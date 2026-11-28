@@ -1,40 +1,23 @@
 {
- "as_of": "2026-11-27",
+ "as_of": "2026-11-28",
  "note": "지역별 세대수 보강 커버리지. total=그 지역 전체 실거래 단지(target 잔여분 + filled 기보강), kapt_list=K-apt 단지목록 수, kapt_ratio=kapt_list/total(수록범위 상한), name_gap=K-apt에 있을 법한데 아직 못 붙인 수(이름 규칙으로 회수 가능한 상한), matched=이번 실행의 이름매칭 성공. kapt_ratio가 1보다 많이 작으면 수록범위 한계라 이름 규칙을 고쳐도 소용없고, 1에 가까운데 name_gap이 크면 표기 차이다. target만 kapt_list와 견주면 분모가 틀려 반대로 읽히니 주의.",
  "total": {
-  "complexes": 15180,
-  "filled": 14917,
-  "target": 341,
-  "kapt_list": 9004,
+  "complexes": 13038,
+  "filled": 12820,
+  "target": 325,
+  "kapt_list": 7681,
   "kapt_ratio": 0.59,
-  "name_gap": 3,
-  "matched_this_run": 24,
+  "name_gap": 1,
+  "matched_this_run": 21,
   "filled_this_run": 0,
   "addr_reject": 0,
-  "addr_purged": 25,
+  "addr_purged": 23,
   "addr_backfill": 0,
   "addr_backfill_queue": 0,
-  "jibun_seeded": 29,
-  "dong_indexed": 9004
+  "jibun_seeded": 27,
+  "dong_indexed": 7681
  },
  "regions": [
-  {
-   "region": "경기 양주시",
-   "target": 2,
-   "filled": 141,
-   "total": 143,
-   "kapt_list": 150,
-   "kapt_ratio": 1.05,
-   "name_gap": 2,
-   "matched": 0,
-   "codes": [
-    "41630"
-   ],
-   "unmatched_sample": [
-    "회천트루엘시그니쳐",
-    "아트시티"
-   ]
-  },
   {
    "region": "경기 김포시",
    "target": 1,
@@ -53,13 +36,13 @@
   },
   {
    "region": "서울 강남구",
-   "target": 13,
-   "filled": 413,
+   "target": 12,
+   "filled": 414,
    "total": 426,
    "kapt_list": 236,
    "kapt_ratio": 0.55,
    "name_gap": 0,
-   "matched": 3,
+   "matched": 2,
    "codes": [
     "11680"
    ],
@@ -213,8 +196,8 @@
   {
    "region": "인천 미추홀구",
    "target": 13,
-   "filled": 338,
-   "total": 351,
+   "filled": 337,
+   "total": 350,
    "kapt_list": 117,
    "kapt_ratio": 0.33,
    "name_gap": 0,
@@ -226,11 +209,11 @@
     "월드스테이트(101~111,124~132)",
     "학익SKVIEW",
     "월드스테이트(112~123)",
-    "수봉아파트B동",
-    "서원",
     "투민힐스빌",
     "그레이스타워",
-    "국일"
+    "국일",
+    "다인리치뷰",
+    "서원"
    ]
   },
   {
@@ -368,8 +351,8 @@
   },
   {
    "region": "경기 의정부시",
-   "target": 3,
-   "filled": 293,
+   "target": 2,
+   "filled": 294,
    "total": 296,
    "kapt_list": 248,
    "kapt_ratio": 0.84,
@@ -380,8 +363,7 @@
    ],
    "unmatched_sample": [
     "풍림",
-    "한국아파트",
-    "금용"
+    "한국아파트"
    ]
   },
   {
@@ -402,9 +384,9 @@
   },
   {
    "region": "인천 부평구",
-   "target": 18,
+   "target": 16,
    "filled": 331,
-   "total": 349,
+   "total": 347,
    "kapt_list": 160,
    "kapt_ratio": 0.46,
    "name_gap": 0,
@@ -414,13 +396,13 @@
    ],
    "unmatched_sample": [
     "우성1차2차(294-35)",
-    "무한레뷰8차",
-    "한결(101동)",
-    "대명노블리안",
-    "블루밍아파트A동",
     "웰링턴",
     "서광팰리스",
-    "퍼스트City56"
+    "블루밍아파트A동",
+    "퍼스트City56",
+    "벨라루체",
+    "투엠캐슬(204-9)",
+    "한결(101동)"
    ]
   },
   {
@@ -442,8 +424,8 @@
   },
   {
    "region": "경기 수원시 권선구",
-   "target": 3,
-   "filled": 190,
+   "target": 2,
+   "filled": 191,
    "total": 193,
    "kapt_list": 143,
    "kapt_ratio": 0.74,
@@ -453,8 +435,7 @@
     "41113"
    ],
    "unmatched_sample": [
-    "엘지빌리지2",
-    "전원"
+    "엘지빌리지2"
    ]
   },
   {
@@ -608,13 +589,13 @@
   },
   {
    "region": "서울 마포구",
-   "target": 8,
-   "filled": 278,
+   "target": 7,
+   "filled": 279,
    "total": 286,
    "kapt_list": 144,
    "kapt_ratio": 0.5,
    "name_gap": 0,
-   "matched": 3,
+   "matched": 2,
    "codes": [
     "11440"
    ],
@@ -711,11 +692,11 @@
   },
   {
    "region": "서울 종로구",
-   "target": 7,
+   "target": 6,
    "filled": 114,
-   "total": 121,
+   "total": 120,
    "kapt_list": 39,
-   "kapt_ratio": 0.32,
+   "kapt_ratio": 0.33,
    "name_gap": 0,
    "matched": 0,
    "codes": [
@@ -724,7 +705,6 @@
    "unmatched_sample": [
     "종로아인스빌",
     "버넷하임1",
-    "익성씨티하임",
     "롯데미도파광화문빌딩",
     "종로동광모닝스카이",
     "디팰리스",
@@ -815,187 +795,6 @@
    "unmatched_sample": [
     "선덕빌라트아파트",
     "그린스테이트"
-   ]
-  },
-  {
-   "region": "인천 남동구",
-   "target": 14,
-   "filled": 269,
-   "total": 283,
-   "kapt_list": 167,
-   "kapt_ratio": 0.59,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "28200"
-   ],
-   "unmatched_sample": [
-    "휴하임(114-4)",
-    "더클래스Ⅱ-A동",
-    "베네시안2차",
-    "DS더웰가",
-    "간석트인자리애",
-    "The레지던스아파트",
-    "미래타운",
-    "파티오"
-   ]
-  },
-  {
-   "region": "세종 세종시",
-   "target": 0,
-   "filled": 234,
-   "total": 234,
-   "kapt_list": 216,
-   "kapt_ratio": 0.92,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "36110"
-   ],
-   "unmatched_sample": []
-  },
-  {
-   "region": "부산 해운대구",
-   "target": 1,
-   "filled": 300,
-   "total": 301,
-   "kapt_list": 201,
-   "kapt_ratio": 0.67,
-   "name_gap": 0,
-   "matched": 1,
-   "codes": [
-    "26350"
-   ],
-   "unmatched_sample": []
-  },
-  {
-   "region": "부산 수영구",
-   "target": 6,
-   "filled": 237,
-   "total": 243,
-   "kapt_list": 64,
-   "kapt_ratio": 0.26,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "26500"
-   ],
-   "unmatched_sample": [
-    "더클래스센텀",
-    "수영엔스타Ⅱ",
-    "광안센텀스카이뷰",
-    "W-PARKⅡ",
-    "성우이린타워",
-    "에이스센텀스카이뷰"
-   ]
-  },
-  {
-   "region": "부산 동래구",
-   "target": 1,
-   "filled": 303,
-   "total": 304,
-   "kapt_list": 126,
-   "kapt_ratio": 0.41,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "26260"
-   ],
-   "unmatched_sample": [
-    "아시아드코오롱하늘채"
-   ]
-  },
-  {
-   "region": "부산 부산진구",
-   "target": 8,
-   "filled": 374,
-   "total": 382,
-   "kapt_list": 172,
-   "kapt_ratio": 0.45,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "26230"
-   ],
-   "unmatched_sample": [
-    "더블루오피스텔",
-    "다솜빌",
-    "목연정M팰리스",
-    "성원쌍떼뷰",
-    "예일프라자",
-    "메리온시티",
-    "전자종합상가",
-    "타워팰리스"
-   ]
-  },
-  {
-   "region": "대구 수성구",
-   "target": 2,
-   "filled": 328,
-   "total": 330,
-   "kapt_list": 271,
-   "kapt_ratio": 0.82,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "27260"
-   ],
-   "unmatched_sample": [
-    "한도맨션",
-    "범어네거리클래시아"
-   ]
-  },
-  {
-   "region": "대전 서구",
-   "target": 1,
-   "filled": 256,
-   "total": 257,
-   "kapt_list": 174,
-   "kapt_ratio": 0.68,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "30170"
-   ],
-   "unmatched_sample": [
-    "타워렉스"
-   ]
-  },
-  {
-   "region": "대전 유성구",
-   "target": 2,
-   "filled": 215,
-   "total": 217,
-   "kapt_list": 173,
-   "kapt_ratio": 0.8,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "30200"
-   ],
-   "unmatched_sample": [
-    "K-town",
-    "유성캠퍼스타워-I"
-   ]
-  },
-  {
-   "region": "울산 남구",
-   "target": 5,
-   "filled": 394,
-   "total": 399,
-   "kapt_list": 176,
-   "kapt_ratio": 0.44,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "31140"
-   ],
-   "unmatched_sample": [
-    "동부2",
-    "동부1",
-    "블루힐",
-    "드림펠리스",
-    "수아지오시티"
    ]
   },
   {
@@ -1148,7 +947,86 @@
    "unmatched_sample": [
     "한건",
     "이연아마빌레(293-8)",
-    "두산위브센티움"
+    "두산위브센티움",
+    "광남아파트",
+    "동양넥스빌"
+   ]
+  },
+  {
+   "region": "경기 성남시 수정구",
+   "target": 1,
+   "filled": 105,
+   "total": 106,
+   "kapt_list": 64,
+   "kapt_ratio": 0.6,
+   "name_gap": 0,
+   "matched": 0,
+   "codes": [
+    "41131"
+   ],
+   "unmatched_sample": [
+    "에드모스"
+   ]
+  },
+  {
+   "region": "경기 용인시 기흥구",
+   "target": 0,
+   "filled": 262,
+   "total": 262,
+   "kapt_list": 234,
+   "kapt_ratio": 0.89,
+   "name_gap": 0,
+   "matched": 0,
+   "codes": [
+    "41463"
+   ],
+   "unmatched_sample": []
+  },
+  {
+   "region": "경기 용인시 처인구",
+   "target": 0,
+   "filled": 171,
+   "total": 171,
+   "kapt_list": 89,
+   "kapt_ratio": 0.52,
+   "name_gap": 0,
+   "matched": 0,
+   "codes": [
+    "41461"
+   ],
+   "unmatched_sample": []
+  },
+  {
+   "region": "경기 안양시 동안구",
+   "target": 2,
+   "filled": 203,
+   "total": 205,
+   "kapt_list": 133,
+   "kapt_ratio": 0.65,
+   "name_gap": 0,
+   "matched": 0,
+   "codes": [
+    "41173"
+   ],
+   "unmatched_sample": [
+    "뉴골든(다동)",
+    "렉스타워"
+   ]
+  },
+  {
+   "region": "경기 부천시 오정구",
+   "target": 1,
+   "filled": 210,
+   "total": 211,
+   "kapt_list": 47,
+   "kapt_ratio": 0.22,
+   "name_gap": 0,
+   "matched": 0,
+   "codes": [
+    "41196"
+   ],
+   "unmatched_sample": [
+    "문화2차"
    ]
   }
  ]
