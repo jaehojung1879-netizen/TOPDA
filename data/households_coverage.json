@@ -1,21 +1,21 @@
 {
- "as_of": "2026-11-28",
+ "as_of": "2026-11-29",
  "note": "지역별 세대수 보강 커버리지. total=그 지역 전체 실거래 단지(target 잔여분 + filled 기보강), kapt_list=K-apt 단지목록 수, kapt_ratio=kapt_list/total(수록범위 상한), name_gap=K-apt에 있을 법한데 아직 못 붙인 수(이름 규칙으로 회수 가능한 상한), matched=이번 실행의 이름매칭 성공. kapt_ratio가 1보다 많이 작으면 수록범위 한계라 이름 규칙을 고쳐도 소용없고, 1에 가까운데 name_gap이 크면 표기 차이다. target만 kapt_list와 견주면 분모가 틀려 반대로 읽히니 주의.",
  "total": {
-  "complexes": 13038,
-  "filled": 12820,
-  "target": 325,
-  "kapt_list": 7681,
-  "kapt_ratio": 0.59,
+  "complexes": 10212,
+  "filled": 10054,
+  "target": 254,
+  "kapt_list": 6364,
+  "kapt_ratio": 0.62,
   "name_gap": 1,
-  "matched_this_run": 21,
+  "matched_this_run": 24,
   "filled_this_run": 0,
   "addr_reject": 0,
-  "addr_purged": 23,
+  "addr_purged": 21,
   "addr_backfill": 0,
   "addr_backfill_queue": 0,
-  "jibun_seeded": 27,
-  "dong_indexed": 7681
+  "jibun_seeded": 22,
+  "dong_indexed": 6364
  },
  "regions": [
   {
@@ -36,11 +36,11 @@
   },
   {
    "region": "서울 강남구",
-   "target": 12,
+   "target": 7,
    "filled": 414,
-   "total": 426,
+   "total": 421,
    "kapt_list": 236,
-   "kapt_ratio": 0.55,
+   "kapt_ratio": 0.56,
    "name_gap": 0,
    "matched": 2,
    "codes": [
@@ -51,17 +51,14 @@
     "한보미도맨션1",
     "삼익대청아파트",
     "한보미도맨션2",
-    "선경1차(1동-7동)",
-    "선릉역대우아이빌(890-49)",
-    "논현파라곤",
-    "삼성동신영지웰"
+    "선경1차(1동-7동)"
    ]
   },
   {
    "region": "서울 동작구",
-   "target": 5,
+   "target": 4,
    "filled": 207,
-   "total": 212,
+   "total": 211,
    "kapt_list": 138,
    "kapt_ratio": 0.65,
    "name_gap": 0,
@@ -72,8 +69,7 @@
    "unmatched_sample": [
     "극동(105)",
     "건영(103동-106동)",
-    "사당우성3",
-    "메가스터디타워"
+    "사당우성3"
    ]
   },
   {
@@ -119,9 +115,9 @@
   },
   {
    "region": "서울 성북구",
-   "target": 3,
+   "target": 2,
    "filled": 192,
-   "total": 195,
+   "total": 194,
    "kapt_list": 148,
    "kapt_ratio": 0.76,
    "name_gap": 0,
@@ -131,14 +127,13 @@
    ],
    "unmatched_sample": [
     "한진(609-1)",
-    "한신",
-    "한신플러스B"
+    "한신"
    ]
   },
   {
    "region": "서울 관악구",
-   "target": 5,
-   "filled": 224,
+   "target": 2,
+   "filled": 227,
    "total": 229,
    "kapt_list": 94,
    "kapt_ratio": 0.41,
@@ -149,10 +144,7 @@
    ],
    "unmatched_sample": [
     "관악드림(동아)",
-    "관악드림(삼성)",
-    "신동아",
-    "삼성",
-    "미래"
+    "관악드림(삼성)"
    ]
   },
   {
@@ -195,11 +187,11 @@
   },
   {
    "region": "인천 미추홀구",
-   "target": 13,
-   "filled": 337,
-   "total": 350,
+   "target": 10,
+   "filled": 338,
+   "total": 348,
    "kapt_list": 117,
-   "kapt_ratio": 0.33,
+   "kapt_ratio": 0.34,
    "name_gap": 0,
    "matched": 0,
    "codes": [
@@ -209,11 +201,11 @@
     "월드스테이트(101~111,124~132)",
     "학익SKVIEW",
     "월드스테이트(112~123)",
-    "투민힐스빌",
+    "서원",
+    "넥스빌",
+    "한아름아파트101동",
     "그레이스타워",
-    "국일",
-    "다인리치뷰",
-    "서원"
+    "세명"
    ]
   },
   {
@@ -253,11 +245,11 @@
   },
   {
    "region": "서울 중구",
-   "target": 12,
+   "target": 7,
    "filled": 106,
-   "total": 118,
+   "total": 113,
    "kapt_list": 49,
-   "kapt_ratio": 0.42,
+   "kapt_ratio": 0.43,
    "name_gap": 0,
    "matched": 0,
    "codes": [
@@ -267,17 +259,16 @@
     "한양I-Class",
     "DUO302",
     "한진해모로",
-    "오장동오팰리오",
-    "(1546-0)",
-    "신당역솔하임",
-    "서울역디오빌",
-    "남산트라팰리스"
+    "동평화패션타운",
+    "그랜드힐오피스텔",
+    "동대문솔하임",
+    "신당아르브"
    ]
   },
   {
    "region": "서울 중랑구",
-   "target": 1,
-   "filled": 236,
+   "target": 2,
+   "filled": 235,
    "total": 237,
    "kapt_list": 137,
    "kapt_ratio": 0.58,
@@ -287,37 +278,31 @@
     "11260"
    ],
    "unmatched_sample": [
-    "신내두산아파트"
+    "신내두산아파트",
+    "문수해오름"
    ]
   },
   {
    "region": "서울 구로구",
-   "target": 9,
+   "target": 1,
    "filled": 339,
-   "total": 348,
+   "total": 340,
    "kapt_list": 181,
-   "kapt_ratio": 0.52,
+   "kapt_ratio": 0.53,
    "name_gap": 0,
    "matched": 0,
    "codes": [
     "11530"
    ],
    "unmatched_sample": [
-    "대림2",
-    "대림역포스큐",
-    "오류동삼전솔하임",
-    "비즈트위트레인보우",
-    "대림우성2",
-    "비즈트위트그린",
-    "이좋은집",
-    "종인아네스트"
+    "대림2"
    ]
   },
   {
    "region": "서울 송파구",
-   "target": 5,
-   "filled": 362,
-   "total": 367,
+   "target": 2,
+   "filled": 363,
+   "total": 365,
    "kapt_list": 178,
    "kapt_ratio": 0.49,
    "name_gap": 0,
@@ -326,16 +311,13 @@
     "11710"
    ],
    "unmatched_sample": [
-    "장미2",
-    "현대그린빌",
-    "한영해시안아파트",
-    "올림픽파크리움"
+    "장미2"
    ]
   },
   {
    "region": "경기 고양시 덕양구",
-   "target": 2,
-   "filled": 238,
+   "target": 1,
+   "filled": 239,
    "total": 240,
    "kapt_list": 199,
    "kapt_ratio": 0.83,
@@ -345,8 +327,7 @@
     "41281"
    ],
    "unmatched_sample": [
-    "달빛(라이프)2",
-    "윤창"
+    "달빛(라이프)2"
    ]
   },
   {
@@ -384,11 +365,11 @@
   },
   {
    "region": "인천 부평구",
-   "target": 16,
-   "filled": 331,
-   "total": 347,
+   "target": 12,
+   "filled": 330,
+   "total": 342,
    "kapt_list": 160,
-   "kapt_ratio": 0.46,
+   "kapt_ratio": 0.47,
    "name_gap": 0,
    "matched": 0,
    "codes": [
@@ -396,13 +377,13 @@
    ],
    "unmatched_sample": [
     "우성1차2차(294-35)",
+    "해피에이스",
+    "스위트홈B(2동)",
+    "현대캐슬",
+    "센트럴아파트",
     "웰링턴",
-    "서광팰리스",
     "블루밍아파트A동",
-    "퍼스트City56",
-    "벨라루체",
-    "투엠캐슬(204-9)",
-    "한결(101동)"
+    "원일팰리스"
    ]
   },
   {
@@ -440,41 +421,37 @@
   },
   {
    "region": "경기 부천시 원미구",
-   "target": 10,
-   "filled": 299,
-   "total": 309,
+   "target": 9,
+   "filled": 298,
+   "total": 307,
    "kapt_list": 135,
    "kapt_ratio": 0.44,
    "name_gap": 0,
-   "matched": 4,
+   "matched": 5,
    "codes": [
     "41192"
    ],
    "unmatched_sample": [
     "역곡현대",
-    "에코스마트3",
     "쁘띠-오타운",
-    "한도(7-8동)",
-    "센텀시티",
-    "골든베이아파트"
+    "골든베이아파트",
+    "한도(7-8동)"
    ]
   },
   {
    "region": "경기 부천시 소사구",
-   "target": 5,
-   "filled": 214,
-   "total": 219,
+   "target": 2,
+   "filled": 215,
+   "total": 217,
    "kapt_list": 85,
    "kapt_ratio": 0.39,
    "name_gap": 0,
-   "matched": 1,
+   "matched": 0,
    "codes": [
     "41194"
    ],
    "unmatched_sample": [
     "주공뜨란채",
-    "HB엘림캐슬",
-    "JN팰리스",
     "순영지타워"
    ]
   },
@@ -497,9 +474,9 @@
   },
   {
    "region": "경기 군포시",
-   "target": 5,
+   "target": 4,
    "filled": 203,
-   "total": 208,
+   "total": 207,
    "kapt_list": 98,
    "kapt_ratio": 0.47,
    "name_gap": 0,
@@ -511,43 +488,42 @@
     "퇴계주공(351~359동)",
     "퇴계주공(360~368동)",
     "설악2",
-    "그랑시티Ⅱ",
     "블루오션"
    ]
   },
   {
    "region": "경기 의왕시",
-   "target": 2,
+   "target": 1,
    "filled": 114,
-   "total": 116,
+   "total": 115,
    "kapt_list": 88,
-   "kapt_ratio": 0.76,
+   "kapt_ratio": 0.77,
    "name_gap": 0,
    "matched": 0,
    "codes": [
     "41430"
    ],
    "unmatched_sample": [
-    "두산위브호수마을2단지",
-    "우성4차"
+    "두산위브호수마을2단지"
    ]
   },
   {
    "region": "인천 계양구",
-   "target": 5,
-   "filled": 195,
+   "target": 9,
+   "filled": 191,
    "total": 200,
    "kapt_list": 144,
    "kapt_ratio": 0.72,
    "name_gap": 0,
-   "matched": 2,
+   "matched": 5,
    "codes": [
     "28245"
    ],
    "unmatched_sample": [
     "까치마을한진",
     "까치마을태화",
-    "도두리마을롯데"
+    "도두리마을롯데",
+    "풍림"
    ]
   },
   {
@@ -589,11 +565,11 @@
   },
   {
    "region": "서울 마포구",
-   "target": 7,
+   "target": 6,
    "filled": 279,
-   "total": 286,
+   "total": 285,
    "kapt_list": 144,
-   "kapt_ratio": 0.5,
+   "kapt_ratio": 0.51,
    "name_gap": 0,
    "matched": 2,
    "codes": [
@@ -601,17 +577,16 @@
    ],
    "unmatched_sample": [
     "중앙하이츠104동",
-    "성지",
-    "고려",
     "공덕프로포즈Ⅱ",
-    "신촌다올노블리움"
+    "신촌다올노블리움",
+    "성지"
    ]
   },
   {
    "region": "서울 광진구",
-   "target": 5,
+   "target": 4,
    "filled": 210,
-   "total": 215,
+   "total": 214,
    "kapt_list": 97,
    "kapt_ratio": 0.45,
    "name_gap": 0,
@@ -622,7 +597,6 @@
    "unmatched_sample": [
     "신성그랜드타워",
     "솔렌시아",
-    "화양타워",
     "구의자이르네",
     "파크타운"
    ]
@@ -630,19 +604,18 @@
   {
    "region": "경기 평택시",
    "target": 4,
-   "filled": 338,
-   "total": 342,
+   "filled": 337,
+   "total": 341,
    "kapt_list": 313,
    "kapt_ratio": 0.92,
    "name_gap": 0,
-   "matched": 0,
+   "matched": 1,
    "codes": [
     "41220"
    ],
    "unmatched_sample": [
     "평택화양휴먼빌퍼스트시티아파트",
     "평택서정동롯데캐슬",
-    "외기노조",
     "영흥(라)"
    ]
   },
@@ -692,9 +665,9 @@
   },
   {
    "region": "서울 종로구",
-   "target": 6,
+   "target": 5,
    "filled": 114,
-   "total": 120,
+   "total": 119,
    "kapt_list": 39,
    "kapt_ratio": 0.33,
    "name_gap": 0,
@@ -705,17 +678,16 @@
    "unmatched_sample": [
     "종로아인스빌",
     "버넷하임1",
-    "롯데미도파광화문빌딩",
-    "종로동광모닝스카이",
     "디팰리스",
+    "종로동광모닝스카이",
     "삼전솔하임4차"
    ]
   },
   {
    "region": "서울 금천구",
-   "target": 2,
+   "target": 1,
    "filled": 124,
-   "total": 126,
+   "total": 125,
    "kapt_list": 55,
    "kapt_ratio": 0.44,
    "name_gap": 0,
@@ -724,15 +696,14 @@
     "11545"
    ],
    "unmatched_sample": [
-    "와이즈플레이스",
-    "성지"
+    "와이즈플레이스"
    ]
   },
   {
    "region": "경기 안양시 만안구",
-   "target": 5,
-   "filled": 185,
-   "total": 190,
+   "target": 3,
+   "filled": 186,
+   "total": 189,
    "kapt_list": 91,
    "kapt_ratio": 0.48,
    "name_gap": 0,
@@ -741,8 +712,6 @@
     "41171"
    ],
    "unmatched_sample": [
-    "신흥",
-    "더베이프리미엄아파트",
     "꿈에블리스나인",
     "안양KCC스위첸"
    ]
@@ -781,27 +750,10 @@
    ]
   },
   {
-   "region": "서울 도봉구",
-   "target": 2,
-   "filled": 185,
-   "total": 187,
-   "kapt_list": 120,
-   "kapt_ratio": 0.64,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "11320"
-   ],
-   "unmatched_sample": [
-    "선덕빌라트아파트",
-    "그린스테이트"
-   ]
-  },
-  {
    "region": "서울 동대문구",
-   "target": 3,
+   "target": 2,
    "filled": 262,
-   "total": 265,
+   "total": 264,
    "kapt_list": 135,
    "kapt_ratio": 0.51,
    "name_gap": 0,
@@ -810,16 +762,31 @@
     "11230"
    ],
    "unmatched_sample": [
-    "리베르떼",
     "현대코아",
     "가우디트윈캐슬2"
    ]
   },
   {
+   "region": "서울 도봉구",
+   "target": 1,
+   "filled": 185,
+   "total": 186,
+   "kapt_list": 120,
+   "kapt_ratio": 0.65,
+   "name_gap": 0,
+   "matched": 0,
+   "codes": [
+    "11320"
+   ],
+   "unmatched_sample": [
+    "그린스테이트"
+   ]
+  },
+  {
    "region": "서울 은평구",
-   "target": 5,
+   "target": 4,
    "filled": 371,
-   "total": 376,
+   "total": 375,
    "kapt_list": 163,
    "kapt_ratio": 0.43,
    "name_gap": 0,
@@ -828,206 +795,57 @@
     "11380"
    ],
    "unmatched_sample": [
-    "메트하임",
-    "응암아네스트",
     "경원파발리안",
+    "응암아네스트",
     "제이타워3",
     "대덕타워"
    ]
   },
   {
-   "region": "서울 강북구",
-   "target": 0,
-   "filled": 118,
-   "total": 118,
-   "kapt_list": 58,
-   "kapt_ratio": 0.49,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "11305"
-   ],
-   "unmatched_sample": []
-  },
-  {
    "region": "서울 서대문구",
-   "target": 3,
+   "target": 1,
    "filled": 227,
-   "total": 230,
+   "total": 228,
    "kapt_list": 97,
-   "kapt_ratio": 0.42,
+   "kapt_ratio": 0.43,
    "name_gap": 0,
    "matched": 0,
    "codes": [
     "11410"
    ],
    "unmatched_sample": [
-    "파라타워",
-    "피어리스",
     "세한숲속마을"
    ]
   },
   {
-   "region": "서울 양천구",
+   "region": "경기 안성시",
    "target": 1,
-   "filled": 375,
-   "total": 376,
-   "kapt_list": 152,
-   "kapt_ratio": 0.4,
+   "filled": 101,
+   "total": 102,
+   "kapt_list": 84,
+   "kapt_ratio": 0.82,
    "name_gap": 0,
    "matched": 0,
    "codes": [
-    "11470"
+    "41550"
    ],
    "unmatched_sample": [
-    "정은스카이빌2차"
+    "원곡"
    ]
   },
   {
-   "region": "서울 강서구",
+   "region": "경기 광주시",
    "target": 2,
-   "filled": 457,
-   "total": 459,
-   "kapt_list": 216,
-   "kapt_ratio": 0.47,
+   "filled": 159,
+   "total": 161,
+   "kapt_list": 128,
+   "kapt_ratio": 0.8,
    "name_gap": 0,
    "matched": 1,
    "codes": [
-    "11500"
-   ],
-   "unmatched_sample": [
-    "경동엠파이어스테이트"
-   ]
-  },
-  {
-   "region": "서울 영등포구",
-   "target": 4,
-   "filled": 249,
-   "total": 253,
-   "kapt_list": 180,
-   "kapt_ratio": 0.71,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "11560"
-   ],
-   "unmatched_sample": [
-    "삼익",
-    "라이프콤비",
-    "여의휴젠느",
-    "여의도씨티아이"
-   ]
-  },
-  {
-   "region": "서울 서초구",
-   "target": 0,
-   "filled": 486,
-   "total": 486,
-   "kapt_list": 203,
-   "kapt_ratio": 0.42,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "11650"
+    "41610"
    ],
    "unmatched_sample": []
-  },
-  {
-   "region": "서울 강동구",
-   "target": 6,
-   "filled": 390,
-   "total": 396,
-   "kapt_list": 153,
-   "kapt_ratio": 0.39,
-   "name_gap": 0,
-   "matched": 1,
-   "codes": [
-    "11740"
-   ],
-   "unmatched_sample": [
-    "한건",
-    "이연아마빌레(293-8)",
-    "두산위브센티움",
-    "광남아파트",
-    "동양넥스빌"
-   ]
-  },
-  {
-   "region": "경기 성남시 수정구",
-   "target": 1,
-   "filled": 105,
-   "total": 106,
-   "kapt_list": 64,
-   "kapt_ratio": 0.6,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "41131"
-   ],
-   "unmatched_sample": [
-    "에드모스"
-   ]
-  },
-  {
-   "region": "경기 용인시 기흥구",
-   "target": 0,
-   "filled": 262,
-   "total": 262,
-   "kapt_list": 234,
-   "kapt_ratio": 0.89,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "41463"
-   ],
-   "unmatched_sample": []
-  },
-  {
-   "region": "경기 용인시 처인구",
-   "target": 0,
-   "filled": 171,
-   "total": 171,
-   "kapt_list": 89,
-   "kapt_ratio": 0.52,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "41461"
-   ],
-   "unmatched_sample": []
-  },
-  {
-   "region": "경기 안양시 동안구",
-   "target": 2,
-   "filled": 203,
-   "total": 205,
-   "kapt_list": 133,
-   "kapt_ratio": 0.65,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "41173"
-   ],
-   "unmatched_sample": [
-    "뉴골든(다동)",
-    "렉스타워"
-   ]
-  },
-  {
-   "region": "경기 부천시 오정구",
-   "target": 1,
-   "filled": 210,
-   "total": 211,
-   "kapt_list": 47,
-   "kapt_ratio": 0.22,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "41196"
-   ],
-   "unmatched_sample": [
-    "문화2차"
-   ]
   }
  ]
 }
