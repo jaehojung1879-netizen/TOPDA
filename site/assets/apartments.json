@@ -12,7 +12,7 @@
       "geocode": "도로명주소 API / V-World (주소→좌표)"
     },
     "disclaimer": "예시용 데이터로 실제 시세·거리와 다를 수 있습니다.",
-    "portal_checked_at": "2026-11-29"
+    "portal_checked_at": "2026-12-01"
   },
   "apartments": [
     {
@@ -94860,7 +94860,11 @@
         "여의도": 75,
         "광화문": 84
       },
-      "households": 202
+      "households": 202,
+      "display_name": "한일베라체에코플러스아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-01",
+      "name_evidence": "http://place.map.kakao.com/406784805"
     },
     {
       "name": "중앙동힐스테이트2차",
@@ -130181,7 +130185,11 @@
       "hh_src": "address_alias:recap.hhldCnt",
       "hh_confidence": "high",
       "hh_checked_at": "2026-11-01",
-      "hh_evidence": []
+      "hh_evidence": [],
+      "display_name": "금강아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-01",
+      "name_evidence": "http://place.map.kakao.com/11348379"
     },
     {
       "name": "중앙하이츠",
@@ -137383,7 +137391,11 @@
         10500
       ],
       "builder": "기타",
-      "households": null
+      "households": 112,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": []
     },
     {
       "name": "남산트라팰리스",
@@ -137431,7 +137443,11 @@
       "builder": "기타",
       "display_name": "남산대림아파트",
       "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "households": 400,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": []
     },
     {
       "name": "광남캐스빌",
@@ -137456,7 +137472,11 @@
         55759
       ],
       "builder": "기타",
-      "households": null
+      "households": 15,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": []
     },
     {
       "name": "한강극동",
@@ -137479,7 +137499,11 @@
       "builder": "기타",
       "display_name": "자양한강극동",
       "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "households": 158,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": []
     },
     {
       "name": "중화동건영아파트",
@@ -137506,7 +137530,11 @@
         45845
       ],
       "builder": "기타",
-      "households": null
+      "households": 95,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": []
     },
     {
       "name": "다온APT",
@@ -137532,7 +137560,11 @@
         55500
       ],
       "builder": "기타",
-      "households": null
+      "households": 22,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": []
     },
     {
       "name": "신동아아파트4",
@@ -137559,7 +137591,11 @@
         37308
       ],
       "builder": "기타",
-      "households": null
+      "households": 361,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": []
     },
     {
       "name": "청백3",
@@ -137591,9 +137627,15 @@
         44500
       ],
       "builder": "기타",
-      "display_name": "월계청백3단지",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "display_name": "청백3단지아파트",
+      "name_src": "portal.kakao_local",
+      "households": 458,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-01",
+      "name_evidence": "http://place.map.kakao.com/11371919"
     },
     {
       "name": "유원",
@@ -137620,7 +137662,14 @@
         62767
       ],
       "builder": "기타",
-      "households": null
+      "households": 299,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "display_name": "홍은유원아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-01"
     },
     {
       "name": "마포한강아이파크",
@@ -137648,7 +137697,11 @@
       "builder": "HDC현대산업",
       "display_name": "마포한강 아이파크",
       "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "households": 385,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": []
     },
     {
       "name": "목동신시가지8",
@@ -137674,7 +137727,14 @@
         194000
       ],
       "builder": "기타",
-      "households": null
+      "households": 1352,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "display_name": "목동신시가지8단지아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-01"
     },
     {
       "name": "신동아",
@@ -137700,9 +137760,15 @@
         137783
       ],
       "builder": "기타",
-      "display_name": "염창신동아",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "display_name": "염창신동아아파트",
+      "name_src": "portal.kakao_local",
+      "households": 348,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-01",
+      "name_evidence": "http://place.map.kakao.com/11117036"
     },
     {
       "name": "동아1",
@@ -137729,9 +137795,15 @@
         181870
       ],
       "builder": "기타",
-      "display_name": "신도림동아1차",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "display_name": "신도림동아1차아파트",
+      "name_src": "portal.kakao_local",
+      "households": 1095,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-01",
+      "name_evidence": "http://place.map.kakao.com/11349297"
     },
     {
       "name": "현대(209)",
@@ -137753,7 +137825,11 @@
         43572
       ],
       "builder": "기타",
-      "households": null
+      "households": 197,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": []
     },
     {
       "name": "대방동현대",
@@ -137774,7 +137850,14 @@
         153000
       ],
       "builder": "기타",
-      "households": null
+      "households": 514,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "display_name": "대방현대1차아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-01"
     },
     {
       "name": "현대2",
@@ -137801,7 +137884,11 @@
         448920
       ],
       "builder": "기타",
-      "households": null
+      "households": 557,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": []
     },
     {
       "name": "e편한세상송파파크센트럴",
@@ -137833,7 +137920,14 @@
         281383
       ],
       "builder": "DL이앤씨",
-      "households": null
+      "households": 1199,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "display_name": "e편한세상송파파크센트럴아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-01"
     },
     {
       "name": "퍼스원시티",
@@ -137873,7 +137967,11 @@
         27016
       ],
       "builder": "기타",
-      "households": null
+      "households": 53,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": []
     },
     {
       "name": "강동밀레니얼중흥S-클래스",
@@ -137932,9 +138030,15 @@
         172500
       ],
       "builder": "기타",
-      "display_name": "강동현대홈타운",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "display_name": "강동현대홈타운아파트",
+      "name_src": "portal.kakao_local",
+      "households": 568,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-01",
+      "name_evidence": "http://place.map.kakao.com/8158915"
     },
     {
       "name": "삼천리2차",
@@ -137956,7 +138060,14 @@
         41075
       ],
       "builder": "기타",
-      "households": null
+      "households": 546,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "display_name": "권선삼천리2차아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-01"
     },
     {
       "name": "성지",
@@ -137983,7 +138094,14 @@
         25202
       ],
       "builder": "기타",
-      "households": null
+      "households": 650,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "display_name": "성지아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-01"
     },
     {
       "name": "파크타운(서안)",
@@ -138020,9 +138138,15 @@
         179670
       ],
       "builder": "기타",
-      "display_name": "파크타운아파트",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "display_name": "파크타운서안아파트",
+      "name_src": "portal.kakao_local",
+      "households": 3028,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-01",
+      "name_evidence": "http://place.map.kakao.com/11224406"
     },
     {
       "name": "파크타운(롯데)",
@@ -138059,9 +138183,15 @@
         275145
       ],
       "builder": "기타",
-      "display_name": "파크타운아파트",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "display_name": "파크타운롯데아파트",
+      "name_src": "portal.kakao_local",
+      "households": 3028,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-01",
+      "name_evidence": "http://place.map.kakao.com/11367849"
     },
     {
       "name": "태평동낙원스카이뷰",
@@ -138082,7 +138212,11 @@
         70250
       ],
       "builder": "기타",
-      "households": null
+      "households": 72,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": []
     },
     {
       "name": "용인상하진흥더루벤스2단지",
@@ -138114,7 +138248,14 @@
         50109
       ],
       "builder": "기타",
-      "households": null
+      "households": 851,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "display_name": "지석마을진흥더루벤스2단지아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-01"
     },
     {
       "name": "킨텍스양우파크타운",
@@ -138136,7 +138277,14 @@
         37750
       ],
       "builder": "기타",
-      "households": null
+      "households": 655,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "display_name": "킨텍스양우내안애7단지아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-01"
     },
     {
       "name": "강선마을17단지동성",
@@ -138173,9 +138321,15 @@
         53809
       ],
       "builder": "기타",
-      "display_name": "주엽강선마을17단지동성",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "display_name": "강선마을17단지동성아파트",
+      "name_src": "portal.kakao_local",
+      "households": 476,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-01",
+      "name_evidence": "http://place.map.kakao.com/11039463"
     },
     {
       "name": "후곡마을(럭키)",
@@ -138266,9 +138420,15 @@
         54482
       ],
       "builder": "기타",
-      "display_name": "샛별한양4-2,3차",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "display_name": "샛별마을한양2단지아파트",
+      "name_src": "portal.kakao_local",
+      "households": 1482,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-01",
+      "name_evidence": "http://place.map.kakao.com/11141763"
     },
     {
       "name": "관악성원",
@@ -138300,7 +138460,14 @@
         61150
       ],
       "builder": "기타",
-      "households": null
+      "households": 790,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "display_name": "관악성원아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-01"
     },
     {
       "name": "다정한마을(쌍용)",
@@ -138332,9 +138499,15 @@
         108746
       ],
       "builder": "기타",
-      "display_name": "상동다정한마을쌍용예가",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "display_name": "다정한마을쌍용아파트",
+      "name_src": "portal.kakao_local",
+      "households": 561,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-01",
+      "name_evidence": "http://place.map.kakao.com/19490571"
     },
     {
       "name": "미리내마을(한양)",
@@ -138408,7 +138581,14 @@
         36658
       ],
       "builder": "기타",
-      "households": null
+      "households": 118,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "display_name": "신일해피트리아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-01"
     },
     {
       "name": "동탄2신도시 베라체",
@@ -138440,7 +138620,14 @@
         64821
       ],
       "builder": "기타",
-      "households": null
+      "households": 859,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "display_name": "동탄2신도시베라체아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-01"
     },
     {
       "name": "신일유토빌",
@@ -138472,7 +138659,14 @@
         87770
       ],
       "builder": "기타",
-      "households": null
+      "households": 547,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "display_name": "별내신일유토빌아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-01"
     },
     {
       "name": "부영사랑으로",
@@ -138494,7 +138688,14 @@
         40504
       ],
       "builder": "부영주택",
-      "households": null
+      "households": 1080,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "display_name": "부영사랑으로아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-01"
     },
     {
       "name": "신안인스빌",
@@ -138521,7 +138722,14 @@
         145008
       ],
       "builder": "기타",
-      "households": null
+      "households": 734,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "display_name": "미사강변신안인스빌아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-01"
     },
     {
       "name": "다산주공(3단지)",
@@ -138563,7 +138771,14 @@
         54603
       ],
       "builder": "기타",
-      "households": null
+      "households": 840,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "display_name": "다산주공3단지아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-01"
     },
     {
       "name": "장현더포레마제",
@@ -138590,7 +138805,14 @@
         47609
       ],
       "builder": "기타",
-      "households": null
+      "households": 1232,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-01",
+      "hh_evidence": [],
+      "display_name": "장현더포레마제아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-01"
     }
   ]
 }
