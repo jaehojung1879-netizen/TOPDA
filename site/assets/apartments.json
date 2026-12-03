@@ -12,7 +12,7 @@
       "geocode": "도로명주소 API / V-World (주소→좌표)"
     },
     "disclaimer": "예시용 데이터로 실제 시세·거리와 다를 수 있습니다.",
-    "portal_checked_at": "2026-12-02"
+    "portal_checked_at": "2026-12-03"
   },
   "apartments": [
     {
@@ -138372,7 +138372,11 @@
       "builder": "기타",
       "display_name": "THE 청아진",
       "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "households": 266,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-03",
+      "hh_evidence": []
     },
     {
       "name": "성원",
@@ -138650,9 +138654,15 @@
         134303
       ],
       "builder": "현대건설",
-      "display_name": "마곡13단지 힐스테이트마스터 아파트",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "display_name": "마곡13단지힐스테이트마스터아파트",
+      "name_src": "portal.kakao_local",
+      "households": 1194,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-03",
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-03",
+      "name_evidence": "http://place.map.kakao.com/26533272"
     },
     {
       "name": "한신휴1차",
@@ -138678,7 +138688,11 @@
         59796
       ],
       "builder": "기타",
-      "households": null
+      "households": 143,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-03",
+      "hh_evidence": []
     },
     {
       "name": "서수원레이크푸르지오2단지",
@@ -138706,7 +138720,14 @@
         49490
       ],
       "builder": "대우건설",
-      "households": null
+      "households": 797,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-03",
+      "hh_evidence": [],
+      "display_name": "서수원레이크푸르지오2단지아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-03"
     },
     {
       "name": "미리내마을(우성)",
@@ -138771,9 +138792,15 @@
         52218
       ],
       "builder": "기타",
-      "display_name": "숲속마을요진",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "display_name": "숲속마을아파트",
+      "name_src": "portal.kakao_local",
+      "households": 554,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-03",
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-03",
+      "name_evidence": "http://place.map.kakao.com/11126090"
     },
     {
       "name": "청천마을성원",
@@ -138800,7 +138827,14 @@
         46801
       ],
       "builder": "기타",
-      "households": null
+      "households": 492,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-03",
+      "hh_evidence": [],
+      "display_name": "청천마을성원아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-03"
     },
     {
       "name": "북청라하우스토리",
@@ -138822,7 +138856,14 @@
         34446
       ],
       "builder": "기타",
-      "households": null
+      "households": 430,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-03",
+      "hh_evidence": [],
+      "display_name": "북청라하우스토리아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-03"
     },
     {
       "name": "계양센트레빌1단지",
@@ -138844,7 +138885,14 @@
         42505
       ],
       "builder": "동부건설",
-      "households": null
+      "households": 715,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-03",
+      "hh_evidence": [],
+      "display_name": "계양센트레빌1단지아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-03"
     },
     {
       "name": "나릿재마을3단지",
@@ -138886,7 +138934,11 @@
         117617
       ],
       "builder": "기타",
-      "households": null
+      "households": 771,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-03",
+      "hh_evidence": []
     },
     {
       "name": "유림주상복합",
@@ -138912,7 +138964,11 @@
         10333
       ],
       "builder": "기타",
-      "households": null
+      "households": 423,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-03",
+      "hh_evidence": []
     },
     {
       "name": "시지대성유니드",
@@ -138934,7 +138990,14 @@
         32500
       ],
       "builder": "기타",
-      "households": null
+      "households": 413,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-03",
+      "hh_evidence": [],
+      "display_name": "시지대성유니드아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-03"
     },
     {
       "name": "성서와룡타운",
@@ -138955,7 +139018,14 @@
         14630
       ],
       "builder": "기타",
-      "households": null
+      "households": 630,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-03",
+      "hh_evidence": [],
+      "display_name": "성서와룡타운아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-03"
     },
     {
       "name": "호반써밋그랜드센트럴",
@@ -138987,7 +139057,14 @@
         63347
       ],
       "builder": "호반건설",
-      "households": null
+      "households": 1558,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-03",
+      "hh_evidence": [],
+      "display_name": "대전호반써밋그랜드센트럴아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-03"
     },
     {
       "name": "송강마을2",
@@ -139008,7 +139085,14 @@
         12106
       ],
       "builder": "기타",
-      "households": null
+      "households": 675,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-03",
+      "hh_evidence": [],
+      "display_name": "송강마을2단지아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-03"
     },
     {
       "name": "현대문화1차",
@@ -139031,7 +139115,14 @@
         19400
       ],
       "builder": "기타",
-      "households": null
+      "households": 387,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-03",
+      "hh_evidence": [],
+      "display_name": "현대문화1차아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-03"
     }
   ]
 }
