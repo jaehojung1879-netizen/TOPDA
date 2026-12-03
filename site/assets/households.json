@@ -171227,7 +171227,8 @@
       "elementary": {
         "name": "서울안평초등학교",
         "distance_m": 250
-      }
+      },
+      "hh_src": "title.hhldCnt"
     },
     "서울 서초구|경남아너스빌": {
       "households": 86,
@@ -242749,22 +242750,6 @@
         "distance_m": 639
       }
     },
-    "서울 관악구|신성새실마을103동": {
-      "addr": "서울 관악구 봉천동 1605-40",
-      "lat": 37.477414,
-      "lng": 126.953688,
-      "subway": {
-        "station": "서울대입구역 2호선",
-        "distance_m": 438
-      },
-      "elementary": {
-        "name": "서울청룡초등학교",
-        "distance_m": 281
-      },
-      "households": 19,
-      "hh_src": "title.hhldCnt",
-      "built_year": 2004
-    },
     "경기 부천시 소사구|삼익(2동)": {
       "addr": "경기 부천시 소사구 송내동 589",
       "lat": 37.481765,
@@ -243151,18 +243136,6 @@
       "households": 34,
       "hh_src": "title.hhldCnt",
       "built_year": 2001
-    },
-    "경기 안산시 단원구|오성푸르메APT101동": {
-      "addr": "경기 안산시 단원구 고잔동 616",
-      "lat": 37.330857,
-      "lng": 126.831293,
-      "elementary": {
-        "name": "덕성초등학교",
-        "distance_m": 655
-      },
-      "households": 19,
-      "hh_src": "title.hhldCnt",
-      "built_year": 2014
     },
     "부산 해운대구|신동아": {
       "addr": "부산 해운대구 재송동 131",
@@ -243884,22 +243857,6 @@
       "hh_src": "title.hhldCnt",
       "built_year": 2004
     },
-    "서울 동대문구|정은스카이빌201동": {
-      "addr": "서울 동대문구 장안동 347-8",
-      "lat": 37.567895,
-      "lng": 127.070658,
-      "subway": {
-        "station": "장한평역 5호선",
-        "distance_m": 930
-      },
-      "elementary": {
-        "name": "서울안평초등학교",
-        "distance_m": 252
-      },
-      "households": 94,
-      "hh_src": "title.hhldCnt",
-      "built_year": 2006
-    },
     "서울 은평구|영화빌리지": {
       "addr": "서울 은평구 대조동 6-25",
       "lat": 37.611086,
@@ -243993,18 +243950,6 @@
       "hh_src": "title.hhldCnt",
       "built_year": 2022
     },
-    "경기 안산시 단원구|오성푸르메APT102동": {
-      "addr": "경기 안산시 단원구 고잔동 616-1",
-      "lat": 37.330845,
-      "lng": 126.831556,
-      "elementary": {
-        "name": "덕성초등학교",
-        "distance_m": 637
-      },
-      "households": 19,
-      "hh_src": "title.hhldCnt",
-      "built_year": 2014
-    },
     "경기 파주시|동문1차아파트101동": {
       "addr": "경기 파주시 금촌동 11-7",
       "lat": 37.771,
@@ -244020,38 +243965,6 @@
       "households": 141,
       "hh_src": "title.hhldCnt",
       "built_year": 1993
-    },
-    "서울 관악구|신성새실마을101동": {
-      "addr": "서울 관악구 봉천동 1605-1",
-      "lat": 37.477901,
-      "lng": 126.953658,
-      "subway": {
-        "station": "서울대입구역 2호선",
-        "distance_m": 384
-      },
-      "elementary": {
-        "name": "서울청룡초등학교",
-        "distance_m": 316
-      },
-      "households": 19,
-      "hh_src": "title.hhldCnt",
-      "built_year": 2004
-    },
-    "경기 군포시|베이104동": {
-      "addr": "경기 군포시 당동 946-1",
-      "lat": 37.353841,
-      "lng": 126.939679,
-      "subway": {
-        "station": "산본역 4호선",
-        "distance_m": 748
-      },
-      "elementary": {
-        "name": "군포화산초등학교",
-        "distance_m": 459
-      },
-      "households": 18,
-      "hh_src": "title.hhldCnt",
-      "built_year": 2006
     },
     "서울 서초구|경남아너스빌201동": {
       "addr": "서울 서초구 서초동 1456-2",
@@ -244069,70 +243982,6 @@
       "hh_src": "title.hhldCnt",
       "built_year": 2006
     },
-    "경기 구리시|부영101동": {
-      "addr": "경기 구리시 인창동 641-7",
-      "lat": 37.607919,
-      "lng": 127.130274,
-      "subway": {
-        "station": "동구릉역 8호선",
-        "distance_m": 765
-      },
-      "elementary": {
-        "name": "인창초등학교",
-        "distance_m": 344
-      },
-      "households": 15,
-      "hh_src": "title.hhldCnt",
-      "built_year": 1997
-    },
-    "경기 구리시|신동흥101동": {
-      "addr": "경기 구리시 인창동 576-40",
-      "lat": 37.604053,
-      "lng": 127.135101,
-      "subway": {
-        "station": "구리역 8호선",
-        "distance_m": 523
-      },
-      "elementary": {
-        "name": "인창초등학교",
-        "distance_m": 322
-      },
-      "households": 22,
-      "hh_src": "title.hhldCnt",
-      "built_year": 1992
-    },
-    "서울 광진구|아차산인앤인W클래스102동": {
-      "addr": "서울 광진구 구의동 58-25",
-      "lat": 37.549445,
-      "lng": 127.093911,
-      "subway": {
-        "station": "아차산역 5호선",
-        "distance_m": 494
-      },
-      "elementary": {
-        "name": "서울광진초등학교",
-        "distance_m": 300
-      },
-      "households": 14,
-      "hh_src": "title.hhldCnt",
-      "built_year": 2007
-    },
-    "경기 시흥시|그랜드103동": {
-      "addr": "경기 시흥시 신천동 705-3",
-      "lat": 37.44304,
-      "lng": 126.783581,
-      "subway": {
-        "station": "신천역 서해선",
-        "distance_m": 507
-      },
-      "elementary": {
-        "name": "소래초등학교",
-        "distance_m": 81
-      },
-      "households": 8,
-      "hh_src": "title.hhldCnt",
-      "built_year": 2005
-    },
     "서울 강서구|청솔숲속마을102동": {
       "addr": "서울 강서구 내발산동 738",
       "lat": 37.551938,
@@ -244144,10 +243993,7 @@
       "elementary": {
         "name": "서울내발산초등학교",
         "distance_m": 176
-      },
-      "households": 77,
-      "hh_src": "title.hhldCnt",
-      "built_year": 2007
+      }
     },
     "서울 서초구|현대테라하임102동": {
       "addr": "서울 서초구 양재동 11-74",
@@ -244160,10 +244006,7 @@
       "elementary": {
         "name": "서울언주초등학교",
         "distance_m": 364
-      },
-      "households": 14,
-      "hh_src": "title.hhldCnt",
-      "built_year": 2006
+      }
     },
     "서울 강서구|청솔샤르망1001동": {
       "addr": "서울 강서구 내발산동 676-23",
@@ -244176,10 +244019,7 @@
       "elementary": {
         "name": "서울내발산초등학교",
         "distance_m": 159
-      },
-      "households": 49,
-      "hh_src": "title.hhldCnt",
-      "built_year": 2004
+      }
     },
     "서울 강서구|디아이빌101동": {
       "addr": "서울 강서구 가양동 239-1",
@@ -244192,10 +244032,7 @@
       "elementary": {
         "name": "서울양천초등학교",
         "distance_m": 168
-      },
-      "households": 16,
-      "hh_src": "title.hhldCnt",
-      "built_year": 2006
+      }
     },
     "인천 미추홀구|행복캐슬103동": {
       "addr": "인천 미추홀구 숭의동 122-10",
@@ -244208,10 +244045,7 @@
       "elementary": {
         "name": "인천숭의초등학교",
         "distance_m": 531
-      },
-      "households": 24,
-      "hh_src": "title.hhldCnt",
-      "built_year": 2014
+      }
     },
     "서울 양천구|주함헤븐103동": {
       "addr": "서울 양천구 신월동 203-14",
@@ -244220,10 +244054,7 @@
       "elementary": {
         "name": "서울신원초등학교",
         "distance_m": 57
-      },
-      "households": 12,
-      "hh_src": "title.hhldCnt",
-      "built_year": 2006
+      }
     },
     "서울 강동구|광남캐스빌105동": {
       "addr": "서울 강동구 둔촌동 435-4",
@@ -244236,10 +244067,7 @@
       "elementary": {
         "name": "서울한산초등학교",
         "distance_m": 579
-      },
-      "households": 28,
-      "hh_src": "title.hhldCnt",
-      "built_year": 2006
+      }
     },
     "서울 관악구|에메랄드105동": {
       "addr": "서울 관악구 봉천동 41-261",
@@ -244265,6 +244093,28 @@
       "elementary": {
         "name": "서울신월초등학교",
         "distance_m": 450
+      }
+    },
+    "경기 안산시 단원구|오성푸르메APT101동": {
+      "addr": "경기 안산시 단원구 고잔동 616",
+      "lat": 37.330857,
+      "lng": 126.831293,
+      "elementary": {
+        "name": "덕성초등학교",
+        "distance_m": 655
+      }
+    },
+    "서울 관악구|신성새실마을103동": {
+      "addr": "서울 관악구 봉천동 1605-40",
+      "lat": 37.477414,
+      "lng": 126.953688,
+      "subway": {
+        "station": "서울대입구역 2호선",
+        "distance_m": 438
+      },
+      "elementary": {
+        "name": "서울청룡초등학교",
+        "distance_m": 281
       }
     },
     "경기 부천시 오정구|대림프라우드102동": {
@@ -244310,7 +244160,394 @@
         "name": "대청초등학교",
         "distance_m": 472
       }
+    },
+    "서울 동대문구|정은스카이빌201동": {
+      "addr": "서울 동대문구 장안동 347-8",
+      "lat": 37.567895,
+      "lng": 127.070658,
+      "subway": {
+        "station": "장한평역 5호선",
+        "distance_m": 930
+      },
+      "elementary": {
+        "name": "서울안평초등학교",
+        "distance_m": 252
+      }
+    },
+    "경기 안산시 단원구|오성푸르메APT102동": {
+      "addr": "경기 안산시 단원구 고잔동 616-1",
+      "lat": 37.330845,
+      "lng": 126.831556,
+      "elementary": {
+        "name": "덕성초등학교",
+        "distance_m": 637
+      }
+    },
+    "서울 관악구|신성새실마을101동": {
+      "addr": "서울 관악구 봉천동 1605-1",
+      "lat": 37.477901,
+      "lng": 126.953658,
+      "subway": {
+        "station": "서울대입구역 2호선",
+        "distance_m": 384
+      },
+      "elementary": {
+        "name": "서울청룡초등학교",
+        "distance_m": 316
+      }
+    },
+    "경기 군포시|베이104동": {
+      "addr": "경기 군포시 당동 946-1",
+      "lat": 37.353841,
+      "lng": 126.939679,
+      "subway": {
+        "station": "산본역 4호선",
+        "distance_m": 748
+      },
+      "elementary": {
+        "name": "군포화산초등학교",
+        "distance_m": 459
+      }
+    },
+    "경기 구리시|부영101동": {
+      "addr": "경기 구리시 인창동 641-7",
+      "lat": 37.607919,
+      "lng": 127.130274,
+      "subway": {
+        "station": "동구릉역 8호선",
+        "distance_m": 765
+      },
+      "elementary": {
+        "name": "인창초등학교",
+        "distance_m": 344
+      }
+    },
+    "경기 구리시|신동흥101동": {
+      "addr": "경기 구리시 인창동 576-40",
+      "lat": 37.604053,
+      "lng": 127.135101,
+      "subway": {
+        "station": "구리역 8호선",
+        "distance_m": 523
+      },
+      "elementary": {
+        "name": "인창초등학교",
+        "distance_m": 322
+      }
+    },
+    "서울 광진구|아차산인앤인W클래스102동": {
+      "addr": "서울 광진구 구의동 58-25",
+      "lat": 37.549445,
+      "lng": 127.093911,
+      "subway": {
+        "station": "아차산역 5호선",
+        "distance_m": 494
+      },
+      "elementary": {
+        "name": "서울광진초등학교",
+        "distance_m": 300
+      }
+    },
+    "경기 시흥시|그랜드103동": {
+      "addr": "경기 시흥시 신천동 705-3",
+      "lat": 37.44304,
+      "lng": 126.783581,
+      "subway": {
+        "station": "신천역 서해선",
+        "distance_m": 507
+      },
+      "elementary": {
+        "name": "소래초등학교",
+        "distance_m": 81
+      }
+    },
+    "경기 평택시|안중플러스빌(평생)": {
+      "addr": "경기 평택시 포승읍 석정리 278-3",
+      "lat": 36.988698,
+      "lng": 126.896855,
+      "elementary": {
+        "name": "평택화양초등학교",
+        "distance_m": 872
+      }
+    },
+    "인천 부평구|드림1차": {
+      "addr": "인천 부평구 부평동 13-40",
+      "lat": 37.502741,
+      "lng": 126.72572,
+      "subway": {
+        "station": "부평시장역 인천1호선",
+        "distance_m": 572
+      },
+      "elementary": {
+        "name": "인천부평동초등학교",
+        "distance_m": 352
+      }
+    },
+    "인천 부평구|원창": {
+      "addr": "인천 부평구 부평동 146-18",
+      "lat": 37.496172,
+      "lng": 126.729878,
+      "subway": {
+        "station": "부평시장역 인천1호선",
+        "distance_m": 714
+      },
+      "elementary": {
+        "name": "인천부흥초등학교",
+        "distance_m": 144
+      }
+    },
+    "서울 금천구|한아프라임102동": {
+      "addr": "서울 금천구 독산동 147-1",
+      "lat": 37.475212,
+      "lng": 126.896068,
+      "subway": {
+        "station": "독산역 1호선",
+        "distance_m": 1179
+      },
+      "elementary": {
+        "name": "서울문성초등학교",
+        "distance_m": 301
+      }
+    },
+    "서울 성동구|THE청아진": {
+      "addr": "서울 성동구 홍익동 150",
+      "lat": 37.565112,
+      "lng": 127.034795,
+      "subway": {
+        "station": "왕십리역 5호선",
+        "distance_m": 408
+      },
+      "elementary": {
+        "name": "서울동명초등학교",
+        "distance_m": 423
+      }
+    },
+    "경기 부천시 오정구|이스트힐탑": {
+      "addr": "경기 부천시 오정구 원종동 238-4",
+      "lat": 37.528436,
+      "lng": 126.808379,
+      "subway": {
+        "station": "원종역 서해선",
+        "distance_m": 565
+      },
+      "elementary": {
+        "name": "오정초등학교",
+        "distance_m": 159
+      }
+    },
+    "인천 남동구|신화": {
+      "addr": "인천 남동구 만수동 881-1",
+      "lat": 37.456174,
+      "lng": 126.729671,
+      "subway": {
+        "station": "만수역 인천2호선",
+        "distance_m": 226
+      },
+      "elementary": {
+        "name": "인천만수북초등학교",
+        "distance_m": 403
+      }
+    },
+    "부산 해운대구|스카이파크1차": {
+      "addr": "부산 해운대구 중동 1494-5",
+      "lat": 35.159509,
+      "lng": 129.180065,
+      "subway": {
+        "station": "장산역 부산2호선",
+        "distance_m": 1192
+      },
+      "elementary": {
+        "name": "동백초등학교",
+        "distance_m": 523
+      }
+    },
+    "경기 부천시 오정구|블리체": {
+      "addr": "경기 부천시 오정구 삼정동 299",
+      "lat": 37.519982,
+      "lng": 126.771076,
+      "elementary": {
+        "name": "부천삼정초등학교",
+        "distance_m": 136
+      }
+    },
+    "서울 강남구|상지리츠빌카일룸": {
+      "addr": "서울 강남구 도곡동 202",
+      "lat": 37.487829,
+      "lng": 127.043827,
+      "subway": {
+        "station": "매봉역 3호선",
+        "distance_m": 273
+      },
+      "elementary": {
+        "name": "서울언주초등학교",
+        "distance_m": 634
+      }
+    },
+    "부산 수영구|이린타워빌7": {
+      "addr": "부산 수영구 광안동 733-1",
+      "lat": 35.159218,
+      "lng": 129.109339,
+      "subway": {
+        "station": "광안역 부산2호선",
+        "distance_m": 378
+      },
+      "elementary": {
+        "name": "호암초등학교",
+        "distance_m": 289
+      }
+    },
+    "서울 동작구|숭실골드": {
+      "addr": "서울 동작구 상도동 473",
+      "lat": 37.496306,
+      "lng": 126.952376,
+      "subway": {
+        "station": "숭실대입구역 7호선",
+        "distance_m": 110
+      },
+      "elementary": {
+        "name": "서울상현초등학교",
+        "distance_m": 155
+      }
+    },
+    "대구 수성구|범어아이파크2차아파트(2단지)": {
+      "addr": "대구 수성구 범어동 2311",
+      "lat": 35.850163,
+      "lng": 128.625892,
+      "subway": {
+        "station": "수성구민운동장역 대구3호선",
+        "distance_m": 259
+      },
+      "elementary": {
+        "name": "대구동산초등학교",
+        "distance_m": 231
+      }
+    },
+    "서울 서대문구|연희아트빌": {
+      "addr": "서울 서대문구 연희동 91-2",
+      "lat": 37.571695,
+      "lng": 126.9363,
+      "subway": {
+        "station": "신촌역 경의중앙선",
+        "distance_m": 1428
+      },
+      "elementary": {
+        "name": "서울연희초등학교",
+        "distance_m": 322
+      }
+    },
+    "서울 은평구|선정(177)": {
+      "addr": "서울 은평구 증산동 177-20",
+      "lat": 37.58119,
+      "lng": 126.906064,
+      "subway": {
+        "station": "증산역 6호선",
+        "distance_m": 415
+      },
+      "elementary": {
+        "name": "서울증산초등학교",
+        "distance_m": 192
+      }
+    },
+    "서울 은평구|예승": {
+      "addr": "서울 은평구 응암동 113-2",
+      "lat": 37.598292,
+      "lng": 126.916576,
+      "subway": {
+        "station": "응암역 6호선",
+        "distance_m": 94
+      },
+      "elementary": {
+        "name": "서울은명초등학교",
+        "distance_m": 202
+      }
+    },
+    "경기 광명시|광명리버빌B동": {
+      "addr": "경기 광명시 광명동 741",
+      "lat": 37.468596,
+      "lng": 126.849677,
+      "subway": {
+        "station": "광명사거리역 7호선",
+        "distance_m": 1273
+      },
+      "elementary": {
+        "name": "광문초등학교",
+        "distance_m": 248
+      }
+    },
+    "서울 강서구|지오빌": {
+      "addr": "서울 강서구 염창동 57",
+      "lat": 37.554997,
+      "lng": 126.870111,
+      "subway": {
+        "station": "등촌역 9호선",
+        "distance_m": 620
+      },
+      "elementary": {
+        "name": "서울염경초등학교",
+        "distance_m": 97
+      }
+    },
+    "서울 도봉구|도봉아테라": {
+      "addr": "서울 도봉구 도봉동 95",
+      "lat": 37.67393,
+      "lng": 127.04768,
+      "subway": {
+        "station": "도봉역 1호선",
+        "distance_m": 615
+      },
+      "elementary": {
+        "name": "서울상경초등학교",
+        "distance_m": 521
+      }
+    },
+    "대구 수성구|드림팰리스101동": {
+      "addr": "대구 수성구 파동 581-30",
+      "lat": 35.806085,
+      "lng": 128.620009,
+      "elementary": {
+        "name": "대구용계초등학교",
+        "distance_m": 241
+      }
+    },
+    "경기 부천시 오정구|우박아우름": {
+      "addr": "경기 부천시 오정구 여월동 7-35",
+      "lat": 37.519142,
+      "lng": 126.800994,
+      "subway": {
+        "station": "원종역 서해선",
+        "distance_m": 655
+      },
+      "elementary": {
+        "name": "부천여월초등학교",
+        "distance_m": 397
+      }
+    },
+    "서울 동대문구|청량리롯데캐슬하이루체": {
+      "addr": "서울 동대문구 청량리동 199",
+      "lat": 37.587094,
+      "lng": 127.044435,
+      "subway": {
+        "station": "청량리역 경춘선",
+        "distance_m": 745
+      },
+      "elementary": {
+        "name": "서울삼육초등학교",
+        "distance_m": 340
+      }
+    },
+    "서울 용산구|뉴후암": {
+      "addr": "서울 용산구 후암동 426",
+      "lat": 37.551258,
+      "lng": 126.975216,
+      "subway": {
+        "station": "서울역 4호선",
+        "distance_m": 300
+      },
+      "elementary": {
+        "name": "서울삼광초등학교",
+        "distance_m": 454
+      }
     }
   },
-  "as_of": "2026-12-02"
+  "as_of": "2026-12-03"
 }
