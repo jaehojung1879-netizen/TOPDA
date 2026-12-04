@@ -12,7 +12,7 @@
       "geocode": "도로명주소 API / V-World (주소→좌표)"
     },
     "disclaimer": "예시용 데이터로 실제 시세·거리와 다를 수 있습니다.",
-    "portal_checked_at": "2026-12-03"
+    "portal_checked_at": "2026-12-04"
   },
   "apartments": [
     {
@@ -98253,7 +98253,11 @@
       "hh_src": "address_alias:title.hhldCnt",
       "hh_confidence": "high",
       "hh_checked_at": "2026-08-17",
-      "hh_evidence": []
+      "hh_evidence": [],
+      "display_name": "한솔아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-04",
+      "name_evidence": "http://place.map.kakao.com/11215408"
     },
     {
       "name": "진우",
@@ -139348,7 +139352,11 @@
         38500
       ],
       "builder": "롯데건설",
-      "households": null
+      "households": 55,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-04",
+      "hh_evidence": []
     },
     {
       "name": "목동현대1",
@@ -139372,7 +139380,11 @@
       "builder": "기타",
       "display_name": "목동현대1차",
       "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "households": 242,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-04",
+      "hh_evidence": []
     },
     {
       "name": "e편한세상상도노빌리티",
@@ -139404,7 +139416,14 @@
         246887
       ],
       "builder": "DL이앤씨",
-      "households": null
+      "households": 893,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-04",
+      "hh_evidence": [],
+      "display_name": "e편한세상상도노빌리티아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-04"
     },
     {
       "name": "건영2",
@@ -139432,7 +139451,11 @@
       "builder": "기타",
       "display_name": "신림건영2차",
       "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "households": 338,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-04",
+      "hh_evidence": []
     },
     {
       "name": "신정마을주공1",
@@ -139454,9 +139477,15 @@
         126967
       ],
       "builder": "기타",
-      "display_name": "신정마을주공1단지아파트",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "display_name": "용인수지신정마을1단지주공아파트",
+      "name_src": "portal.kakao_local",
+      "households": 1044,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-04",
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-04",
+      "name_evidence": "http://place.map.kakao.com/10607157"
     },
     {
       "name": "감일스윗시티1단지",
@@ -139486,7 +139515,11 @@
       "builder": "기타",
       "display_name": "감일 스윗시티 1단지",
       "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "households": 669,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-04",
+      "hh_evidence": []
     },
     {
       "name": "포레나미추홀",
@@ -139556,7 +139589,14 @@
         109090
       ],
       "builder": "GS건설",
-      "households": null
+      "households": 1059,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-04",
+      "hh_evidence": [],
+      "display_name": "해운대자이1차아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-04"
     },
     {
       "name": "성서2동서화성",
@@ -139584,7 +139624,14 @@
         16000
       ],
       "builder": "기타",
-      "households": null
+      "households": 1256,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-04",
+      "hh_evidence": [],
+      "display_name": "성서동서화성타운아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-04"
     }
   ]
 }
