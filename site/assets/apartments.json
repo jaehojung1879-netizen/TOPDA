@@ -12,7 +12,7 @@
       "geocode": "도로명주소 API / V-World (주소→좌표)"
     },
     "disclaimer": "예시용 데이터로 실제 시세·거리와 다를 수 있습니다.",
-    "portal_checked_at": "2026-12-04"
+    "portal_checked_at": "2026-12-05"
   },
   "apartments": [
     {
@@ -41539,7 +41539,11 @@
         "여의도": 55,
         "광화문": 38
       },
-      "households": 1800
+      "households": 1800,
+      "display_name": "중계주공2단지아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-05",
+      "name_evidence": "http://place.map.kakao.com/11266759"
     },
     {
       "name": "상계주공2(고층)",
@@ -47056,7 +47060,11 @@
         "name": "서울원명초등학교",
         "distance_m": 304,
         "in_zone": false
-      }
+      },
+      "display_name": "서초래미안아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-05",
+      "name_evidence": "http://place.map.kakao.com/7954008"
     },
     {
       "name": "한보미도맨션1",
@@ -123113,13 +123121,15 @@
         443748
       ],
       "builder": "롯데건설",
-      "display_name": "방배롯데캐슬아르떼",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
+      "display_name": "방배롯데캐슬아르떼아파트",
+      "name_src": "portal.kakao_local",
       "households": 744,
       "hh_src": "address_alias:기존 자료",
       "hh_confidence": "high",
       "hh_checked_at": "2026-10-02",
-      "hh_evidence": []
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-05",
+      "name_evidence": "http://place.map.kakao.com/17167852"
     },
     {
       "name": "삼성광나루",
@@ -130346,12 +130356,14 @@
       ],
       "builder": "GS건설",
       "display_name": "방배그랑자이아파트",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
+      "name_src": "portal.kakao_local",
       "households": 758,
       "hh_src": "address_alias:기존 자료",
       "hh_confidence": "high",
       "hh_checked_at": "2026-11-01",
-      "hh_evidence": []
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-05",
+      "name_evidence": "http://place.map.kakao.com/723578731"
     },
     {
       "name": "서초포레스타2단지",
@@ -134293,7 +134305,11 @@
       "hh_src": "address_alias:기존 자료",
       "hh_confidence": "high",
       "hh_checked_at": "2026-11-10",
-      "hh_evidence": []
+      "hh_evidence": [],
+      "display_name": "장안삼성쉐르빌아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-05",
+      "name_evidence": "http://place.map.kakao.com/19121404"
     },
     {
       "name": "삼부컨비니언",
@@ -136202,7 +136218,11 @@
       "hh_src": "address_alias:기존 자료",
       "hh_confidence": "high",
       "hh_checked_at": "2026-11-21",
-      "hh_evidence": []
+      "hh_evidence": [],
+      "display_name": "당산푸르지오아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-05",
+      "name_evidence": "http://place.map.kakao.com/7814486"
     },
     {
       "name": "포레나북수원",
@@ -139453,13 +139473,15 @@
         43918
       ],
       "builder": "기타",
-      "display_name": "신림건영2차",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
+      "display_name": "건영2차아파트",
+      "name_src": "portal.kakao_local",
       "households": 338,
       "hh_src": "address_alias:기존 자료",
       "hh_confidence": "high",
       "hh_checked_at": "2026-12-04",
-      "hh_evidence": []
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-05",
+      "name_evidence": "http://place.map.kakao.com/11045189"
     },
     {
       "name": "신정마을주공1",
