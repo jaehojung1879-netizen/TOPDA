@@ -1,12 +1,12 @@
 {
- "as_of": "2026-12-04",
+ "as_of": "2026-12-05",
  "note": "지역별 세대수 보강 커버리지. total=그 지역 전체 실거래 단지(target 잔여분 + filled 기보강), kapt_list=K-apt 단지목록 수, kapt_ratio=kapt_list/total(수록범위 상한), name_gap=K-apt에 있을 법한데 아직 못 붙인 수(이름 규칙으로 회수 가능한 상한), matched=이번 실행의 이름매칭 성공. kapt_ratio가 1보다 많이 작으면 수록범위 한계라 이름 규칙을 고쳐도 소용없고, 1에 가까운데 name_gap이 크면 표기 차이다. target만 kapt_list와 견주면 분모가 틀려 반대로 읽히니 주의.",
  "total": {
-  "complexes": 6137,
-  "filled": 5921,
+  "complexes": 5919,
+  "filled": 5708,
   "target": 492,
-  "kapt_list": 3852,
-  "kapt_ratio": 0.63,
+  "kapt_list": 3767,
+  "kapt_ratio": 0.64,
   "name_gap": 2,
   "matched_this_run": 21,
   "filled_this_run": 0,
@@ -14,8 +14,8 @@
   "addr_purged": 0,
   "addr_backfill": 0,
   "addr_backfill_queue": 0,
-  "jibun_seeded": 44,
-  "dong_indexed": 3852
+  "jibun_seeded": 24,
+  "dong_indexed": 3767
  },
  "regions": [
   {
@@ -61,8 +61,8 @@
   {
    "region": "서울 동작구",
    "target": 6,
-   "filled": 209,
-   "total": 215,
+   "filled": 210,
+   "total": 216,
    "kapt_list": 138,
    "kapt_ratio": 0.64,
    "name_gap": 0,
@@ -103,8 +103,8 @@
   {
    "region": "경기 용인시 수지구",
    "target": 3,
-   "filled": 269,
-   "total": 272,
+   "filled": 270,
+   "total": 273,
    "kapt_list": 207,
    "kapt_ratio": 0.76,
    "name_gap": 0,
@@ -140,8 +140,8 @@
   {
    "region": "서울 관악구",
    "target": 5,
-   "filled": 226,
-   "total": 231,
+   "filled": 227,
+   "total": 232,
    "kapt_list": 94,
    "kapt_ratio": 0.41,
    "name_gap": 0,
@@ -221,13 +221,13 @@
   },
   {
    "region": "인천 미추홀구",
-   "target": 20,
+   "target": 21,
    "filled": 340,
-   "total": 360,
+   "total": 361,
    "kapt_list": 117,
-   "kapt_ratio": 0.33,
+   "kapt_ratio": 0.32,
    "name_gap": 0,
-   "matched": 3,
+   "matched": 4,
    "codes": [
     "28177"
    ],
@@ -486,30 +486,7 @@
     "41192"
    ],
    "unmatched_sample": [
-    "역곡현대",
-    "미리내마을(한양)",
-    "미리내마을(우성)",
-    "라비앙힐스",
-    "에코스마트3",
-    "이클래스",
-    "마스터웍바이로뎀",
-    "센텀시티"
-   ]
-  },
-  {
-   "region": "경기 부천시 소사구",
-   "target": 6,
-   "filled": 216,
-   "total": 222,
-   "kapt_list": 85,
-   "kapt_ratio": 0.38,
-   "name_gap": 0,
-   "matched": 1,
-   "codes": [
-    "41194"
-   ],
-   "unmatched_sample": [
-    "주공뜨란채"
+    "역곡현대"
    ]
   }
  ]
