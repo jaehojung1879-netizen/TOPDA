@@ -12,7 +12,7 @@
       "geocode": "도로명주소 API / V-World (주소→좌표)"
     },
     "disclaimer": "예시용 데이터로 실제 시세·거리와 다를 수 있습니다.",
-    "portal_checked_at": "2026-12-05"
+    "portal_checked_at": "2026-12-06"
   },
   "apartments": [
     {
@@ -139692,7 +139692,14 @@
         121445
       ],
       "builder": "기타",
-      "households": null
+      "households": 670,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-06",
+      "hh_evidence": [],
+      "display_name": "신정마을7단지상록아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-06"
     },
     {
       "name": "동천파크자이",
@@ -139716,8 +139723,14 @@
       ],
       "builder": "GS건설",
       "display_name": "동천파크자이아파트",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "name_src": "portal.kakao_local",
+      "households": 388,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-06",
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-06",
+      "name_evidence": "http://place.map.kakao.com/1823108311"
     }
   ]
 }
