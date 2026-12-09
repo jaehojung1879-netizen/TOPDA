@@ -12,7 +12,7 @@
       "geocode": "도로명주소 API / V-World (주소→좌표)"
     },
     "disclaimer": "예시용 데이터로 실제 시세·거리와 다를 수 있습니다.",
-    "portal_checked_at": "2026-12-08"
+    "portal_checked_at": "2026-12-09"
   },
   "apartments": [
     {
@@ -77336,7 +77336,11 @@
         "여의도": 69,
         "광화문": 81
       },
-      "households": 312
+      "households": 312,
+      "display_name": "꽃뫼버들마을금강아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-09",
+      "name_evidence": "http://place.map.kakao.com/11373087"
     },
     {
       "name": "기흥역롯데캐슬스카이",
@@ -102913,7 +102917,11 @@
       "hh_src": "address_alias:title.hhldCnt",
       "hh_confidence": "high",
       "hh_checked_at": "2026-08-17",
-      "hh_evidence": []
+      "hh_evidence": [],
+      "display_name": "MD아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-09",
+      "name_evidence": "http://place.map.kakao.com/11039262"
     },
     {
       "name": "동부",
@@ -140031,7 +140039,11 @@
       "hh_src": "address_alias:recap.hhldCnt",
       "hh_confidence": "high",
       "hh_checked_at": "2026-12-08",
-      "hh_evidence": []
+      "hh_evidence": [],
+      "display_name": "동익미라벨아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-09",
+      "name_evidence": "http://place.map.kakao.com/7848215"
     },
     {
       "name": "삼환",
@@ -140396,13 +140408,15 @@
         25199
       ],
       "builder": "기타",
-      "display_name": "학익신동아5차아파트",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
+      "display_name": "신동아5차아파트",
+      "name_src": "portal.kakao_local",
       "households": 594,
       "hh_src": "address_alias:기존 자료",
       "hh_confidence": "high",
       "hh_checked_at": "2026-12-08",
-      "hh_evidence": []
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-09",
+      "name_evidence": "http://place.map.kakao.com/11117089"
     },
     {
       "name": "용종마을중앙",
@@ -140645,7 +140659,11 @@
         50000
       ],
       "builder": "기타",
-      "households": null
+      "households": null,
+      "display_name": "대아파크빌아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-09",
+      "name_evidence": "http://place.map.kakao.com/11325542"
     },
     {
       "name": "해모로",
@@ -140674,7 +140692,11 @@
       "builder": "HJ중공업",
       "display_name": "서강해모로",
       "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "households": 447,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-09",
+      "hh_evidence": []
     },
     {
       "name": "한강밤섬자이",
@@ -140708,7 +140730,11 @@
       "builder": "GS건설",
       "display_name": "한강밤섬자이아파트",
       "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "households": 488,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-09",
+      "hh_evidence": []
     },
     {
       "name": "호반써밋그랜드에비뉴",
@@ -140745,7 +140771,15 @@
         125850
       ],
       "builder": "호반건설",
-      "households": null
+      "households": 1051,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-09",
+      "hh_evidence": [],
+      "display_name": "광명호반써밋그랜드에비뉴아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-09",
+      "name_evidence": "http://place.map.kakao.com/1417582473"
     }
   ]
 }
