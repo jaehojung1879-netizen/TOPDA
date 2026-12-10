@@ -12,7 +12,7 @@
       "geocode": "도로명주소 API / V-World (주소→좌표)"
     },
     "disclaimer": "예시용 데이터로 실제 시세·거리와 다를 수 있습니다.",
-    "portal_checked_at": "2026-12-09"
+    "portal_checked_at": "2026-12-10"
   },
   "apartments": [
     {
@@ -140770,11 +140770,15 @@
         50000
       ],
       "builder": "기타",
-      "households": null,
+      "households": 67,
       "display_name": "대아파크빌아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-12-09",
-      "name_evidence": "http://place.map.kakao.com/11325542"
+      "name_evidence": "http://place.map.kakao.com/11325542",
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-10",
+      "hh_evidence": []
     },
     {
       "name": "해모로",
@@ -140933,7 +140937,11 @@
       "builder": "기타",
       "display_name": "장위아트포레아파트",
       "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "households": 191,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-10",
+      "hh_evidence": []
     },
     {
       "name": "삼환",
@@ -140965,8 +140973,14 @@
       ],
       "builder": "기타",
       "display_name": "삼환아파트",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "name_src": "portal.kakao_local",
+      "households": 783,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-10",
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-10",
+      "name_evidence": "http://place.map.kakao.com/12441741"
     },
     {
       "name": "부천범박힐스테이트2단지",
@@ -140998,7 +141012,14 @@
         54250
       ],
       "builder": "현대건설",
-      "households": null
+      "households": 490,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-10",
+      "hh_evidence": [],
+      "display_name": "부천범박힐스테이트2단지아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-10"
     },
     {
       "name": "극동늘푸른",
@@ -141026,7 +141047,14 @@
         30400
       ],
       "builder": "기타",
-      "households": null
+      "households": 998,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-10",
+      "hh_evidence": [],
+      "display_name": "극동늘푸른아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-10"
     }
   ]
 }
