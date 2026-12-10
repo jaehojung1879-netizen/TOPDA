@@ -1,20 +1,20 @@
 {
- "as_of": "2026-12-09",
+ "as_of": "2026-12-10",
  "note": "지역별 세대수 보강 커버리지. total=그 지역 전체 실거래 단지(target 잔여분 + filled 기보강), kapt_list=K-apt 단지목록 수, kapt_ratio=kapt_list/total(수록범위 상한), name_gap=K-apt에 있을 법한데 아직 못 붙인 수(이름 규칙으로 회수 가능한 상한), matched=이번 실행의 이름매칭 성공. kapt_ratio가 1보다 많이 작으면 수록범위 한계라 이름 규칙을 고쳐도 소용없고, 1에 가까운데 name_gap이 크면 표기 차이다. target만 kapt_list와 견주면 분모가 틀려 반대로 읽히니 주의.",
  "total": {
-  "complexes": 5937,
-  "filled": 5726,
-  "target": 490,
+  "complexes": 5941,
+  "filled": 5727,
+  "target": 499,
   "kapt_list": 3768,
   "kapt_ratio": 0.63,
   "name_gap": 2,
-  "matched_this_run": 22,
+  "matched_this_run": 18,
   "filled_this_run": 0,
   "addr_reject": 0,
   "addr_purged": 0,
   "addr_backfill": 0,
   "addr_backfill_queue": 0,
-  "jibun_seeded": 32,
+  "jibun_seeded": 33,
   "dong_indexed": 3768
  },
  "regions": [
@@ -139,11 +139,11 @@
   },
   {
    "region": "서울 관악구",
-   "target": 5,
+   "target": 6,
    "filled": 227,
-   "total": 232,
+   "total": 233,
    "kapt_list": 94,
-   "kapt_ratio": 0.41,
+   "kapt_ratio": 0.4,
    "name_gap": 0,
    "matched": 0,
    "codes": [
@@ -152,6 +152,7 @@
    "unmatched_sample": [
     "관악드림(동아)",
     "관악드림(삼성)",
+    "늘푸른",
     "서울대역마에스트로",
     "프라비다1",
     "신동아"
@@ -180,10 +181,10 @@
   {
    "region": "경기 광명시",
    "target": 6,
-   "filled": 119,
-   "total": 125,
+   "filled": 120,
+   "total": 126,
    "kapt_list": 91,
-   "kapt_ratio": 0.73,
+   "kapt_ratio": 0.72,
    "name_gap": 0,
    "matched": 2,
    "codes": [
@@ -221,9 +222,9 @@
   },
   {
    "region": "인천 미추홀구",
-   "target": 21,
+   "target": 22,
    "filled": 342,
-   "total": 363,
+   "total": 364,
    "kapt_list": 117,
    "kapt_ratio": 0.32,
    "name_gap": 0,
@@ -236,10 +237,10 @@
     "학익SKVIEW",
     "월드스테이트(112~123)",
     "서원",
+    "청울림",
+    "다인리치뷰",
     "홈유레카",
-    "대경이즈뷰",
-    "골드프라임",
-    "그레이스타워"
+    "대경이즈뷰"
    ]
   },
   {
@@ -342,9 +343,9 @@
   },
   {
    "region": "서울 송파구",
-   "target": 10,
+   "target": 11,
    "filled": 367,
-   "total": 377,
+   "total": 378,
    "kapt_list": 178,
    "kapt_ratio": 0.47,
    "name_gap": 0,
@@ -355,12 +356,12 @@
    "unmatched_sample": [
     "장미2",
     "더원센트럴",
+    "리치빌(177-2)",
     "동광팰리스",
     "올림픽파크리움",
     "에비뉴잠실",
     "이스턴잠실",
-    "우정에쉐르",
-    "현대그린빌"
+    "우정에쉐르"
    ]
   },
   {
@@ -430,13 +431,13 @@
    ],
    "unmatched_sample": [
     "우성1차2차(294-35)",
+    "부평룩소르주상복합아파트",
     "청담아이리스",
     "서광팰리스",
     "그랜드캐슬",
     "JY팰리스",
     "더갤러리",
-    "신한타워",
-    "프리미엄팰리스"
+    "신한타워"
    ]
   },
   {
@@ -481,13 +482,11 @@
    "kapt_list": 135,
    "kapt_ratio": 0.42,
    "name_gap": 0,
-   "matched": 4,
+   "matched": 0,
    "codes": [
     "41192"
    ],
-   "unmatched_sample": [
-    "역곡현대"
-   ]
+   "unmatched_sample": []
   }
  ]
 }
