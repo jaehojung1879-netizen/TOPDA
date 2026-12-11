@@ -12,7 +12,7 @@
       "geocode": "도로명주소 API / V-World (주소→좌표)"
     },
     "disclaimer": "예시용 데이터로 실제 시세·거리와 다를 수 있습니다.",
-    "portal_checked_at": "2026-12-10"
+    "portal_checked_at": "2026-12-11"
   },
   "apartments": [
     {
@@ -24604,7 +24604,11 @@
         74757
       ],
       "builder": "기타",
-      "households": null
+      "households": null,
+      "display_name": "루원시티1차SK리더스뷰아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-11",
+      "name_evidence": "http://place.map.kakao.com/1186213824"
     },
     {
       "name": "검단신도시디에트르더힐",
@@ -47190,7 +47194,11 @@
       "hh_src": "address_alias:recap.hhldCnt",
       "hh_confidence": "high",
       "hh_checked_at": "2026-08-17",
-      "hh_evidence": []
+      "hh_evidence": [],
+      "display_name": "우면한라아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-11",
+      "name_evidence": "http://place.map.kakao.com/11351854"
     },
     {
       "name": "서초래미안",
@@ -126938,7 +126946,11 @@
       "hh_src": "address_alias:기존 자료",
       "hh_confidence": "high",
       "hh_checked_at": "2026-10-14",
-      "hh_evidence": []
+      "hh_evidence": [],
+      "display_name": "가양강나루1차현대아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-11",
+      "name_evidence": "http://place.map.kakao.com/8147019"
     },
     {
       "name": "동현아파트1~6",
@@ -137455,7 +137467,14 @@
         46500
       ],
       "builder": "기타",
-      "households": null
+      "households": 511,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-11",
+      "hh_evidence": [],
+      "display_name": "브라운스톤더프라임아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-11"
     },
     {
       "name": "트리풀시티레이크포레",
@@ -141118,7 +141137,11 @@
         64500
       ],
       "builder": "기타",
-      "households": null
+      "households": 19,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-11",
+      "hh_evidence": []
     },
     {
       "name": "이수푸르지오더프레티움",
@@ -141140,7 +141163,14 @@
         226000
       ],
       "builder": "대우건설",
-      "households": null
+      "households": 514,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-11",
+      "hh_evidence": [],
+      "display_name": "이수푸르지오더프레티움아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-11"
     },
     {
       "name": "디에이치퍼스티어아이파크",
@@ -141172,7 +141202,11 @@
         146667
       ],
       "builder": "현대건설",
-      "households": null
+      "households": 6702,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-11",
+      "hh_evidence": []
     },
     {
       "name": "명일우성",
@@ -141199,7 +141233,11 @@
         196000
       ],
       "builder": "기타",
-      "households": null
+      "households": 572,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-11",
+      "hh_evidence": []
     },
     {
       "name": "문촌마을2단지라이프",
@@ -141231,7 +141269,11 @@
         62552
       ],
       "builder": "기타",
-      "households": null
+      "households": 348,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-11",
+      "hh_evidence": []
     }
   ]
 }
