@@ -1,21 +1,21 @@
 {
- "as_of": "2026-12-10",
+ "as_of": "2026-12-11",
  "note": "지역별 세대수 보강 커버리지. total=그 지역 전체 실거래 단지(target 잔여분 + filled 기보강), kapt_list=K-apt 단지목록 수, kapt_ratio=kapt_list/total(수록범위 상한), name_gap=K-apt에 있을 법한데 아직 못 붙인 수(이름 규칙으로 회수 가능한 상한), matched=이번 실행의 이름매칭 성공. kapt_ratio가 1보다 많이 작으면 수록범위 한계라 이름 규칙을 고쳐도 소용없고, 1에 가까운데 name_gap이 크면 표기 차이다. target만 kapt_list와 견주면 분모가 틀려 반대로 읽히니 주의.",
  "total": {
-  "complexes": 5941,
-  "filled": 5727,
-  "target": 499,
-  "kapt_list": 3768,
-  "kapt_ratio": 0.63,
+  "complexes": 6171,
+  "filled": 5954,
+  "target": 492,
+  "kapt_list": 3853,
+  "kapt_ratio": 0.62,
   "name_gap": 2,
-  "matched_this_run": 18,
+  "matched_this_run": 22,
   "filled_this_run": 0,
   "addr_reject": 0,
   "addr_purged": 0,
   "addr_backfill": 0,
   "addr_backfill_queue": 0,
-  "jibun_seeded": 33,
-  "dong_indexed": 3768
+  "jibun_seeded": 34,
+  "dong_indexed": 3853
  },
  "regions": [
   {
@@ -37,8 +37,8 @@
   },
   {
    "region": "서울 강남구",
-   "target": 18,
-   "filled": 419,
+   "target": 17,
+   "filled": 420,
    "total": 437,
    "kapt_list": 236,
    "kapt_ratio": 0.54,
@@ -54,8 +54,8 @@
     "한보미도맨션2",
     "선경1차(1동-7동)",
     "현대6차(78~81,83,84,86,87동)",
-    "선릉역풍림아이원레몬",
-    "이스턴오피스텔"
+    "강남웅진베어스빌",
+    "선릉역풍림아이원레몬"
    ]
   },
   {
@@ -121,8 +121,8 @@
   {
    "region": "서울 성북구",
    "target": 5,
-   "filled": 192,
-   "total": 197,
+   "filled": 193,
+   "total": 198,
    "kapt_list": 148,
    "kapt_ratio": 0.75,
    "name_gap": 0,
@@ -139,8 +139,8 @@
   },
   {
    "region": "서울 관악구",
-   "target": 6,
-   "filled": 227,
+   "target": 5,
+   "filled": 228,
    "total": 233,
    "kapt_list": 94,
    "kapt_ratio": 0.4,
@@ -152,7 +152,6 @@
    "unmatched_sample": [
     "관악드림(동아)",
     "관악드림(삼성)",
-    "늘푸른",
     "서울대역마에스트로",
     "프라비다1",
     "신동아"
@@ -200,8 +199,8 @@
   {
    "region": "인천 서구",
    "target": 18,
-   "filled": 200,
-   "total": 218,
+   "filled": 201,
+   "total": 219,
    "kapt_list": 135,
    "kapt_ratio": 0.62,
    "name_gap": 0,
@@ -222,8 +221,8 @@
   },
   {
    "region": "인천 미추홀구",
-   "target": 22,
-   "filled": 342,
+   "target": 21,
+   "filled": 343,
    "total": 364,
    "kapt_list": 117,
    "kapt_ratio": 0.32,
@@ -237,10 +236,10 @@
     "학익SKVIEW",
     "월드스테이트(112~123)",
     "서원",
-    "청울림",
     "다인리치뷰",
     "홈유레카",
-    "대경이즈뷰"
+    "대경이즈뷰",
+    "골드프라임"
    ]
   },
   {
@@ -321,8 +320,8 @@
   {
    "region": "서울 구로구",
    "target": 21,
-   "filled": 343,
-   "total": 364,
+   "filled": 344,
+   "total": 365,
    "kapt_list": 181,
    "kapt_ratio": 0.5,
    "name_gap": 0,
@@ -343,8 +342,8 @@
   },
   {
    "region": "서울 송파구",
-   "target": 11,
-   "filled": 367,
+   "target": 10,
+   "filled": 368,
    "total": 378,
    "kapt_list": 178,
    "kapt_ratio": 0.47,
@@ -356,23 +355,23 @@
    "unmatched_sample": [
     "장미2",
     "더원센트럴",
-    "리치빌(177-2)",
     "동광팰리스",
     "올림픽파크리움",
     "에비뉴잠실",
     "이스턴잠실",
-    "우정에쉐르"
+    "우정에쉐르",
+    "현대그린빌"
    ]
   },
   {
    "region": "경기 고양시 덕양구",
-   "target": 4,
-   "filled": 240,
+   "target": 3,
+   "filled": 241,
    "total": 244,
    "kapt_list": 199,
    "kapt_ratio": 0.82,
    "name_gap": 0,
-   "matched": 1,
+   "matched": 0,
    "codes": [
     "41281"
    ],
@@ -460,9 +459,9 @@
   },
   {
    "region": "경기 수원시 권선구",
-   "target": 2,
+   "target": 3,
    "filled": 194,
-   "total": 196,
+   "total": 197,
    "kapt_list": 143,
    "kapt_ratio": 0.73,
    "name_gap": 0,
@@ -471,7 +470,8 @@
     "41113"
    ],
    "unmatched_sample": [
-    "엘지빌리지2"
+    "엘지빌리지2",
+    "SONOHEIM"
    ]
   },
   {
@@ -482,11 +482,36 @@
    "kapt_list": 135,
    "kapt_ratio": 0.42,
    "name_gap": 0,
-   "matched": 0,
+   "matched": 4,
    "codes": [
     "41192"
    ],
-   "unmatched_sample": []
+   "unmatched_sample": [
+    "역곡현대",
+    "미리내마을(한양)",
+    "미리내마을(우성)",
+    "에코스마트3",
+    "이클래스",
+    "마스터웍바이로뎀",
+    "센텀시티",
+    "JY포에시아"
+   ]
+  },
+  {
+   "region": "경기 부천시 소사구",
+   "target": 7,
+   "filled": 219,
+   "total": 226,
+   "kapt_list": 85,
+   "kapt_ratio": 0.38,
+   "name_gap": 0,
+   "matched": 1,
+   "codes": [
+    "41194"
+   ],
+   "unmatched_sample": [
+    "주공뜨란채"
+   ]
   }
  ]
 }
