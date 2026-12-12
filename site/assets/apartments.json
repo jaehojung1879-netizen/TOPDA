@@ -12,7 +12,7 @@
       "geocode": "도로명주소 API / V-World (주소→좌표)"
     },
     "disclaimer": "예시용 데이터로 실제 시세·거리와 다를 수 있습니다.",
-    "portal_checked_at": "2026-12-11"
+    "portal_checked_at": "2026-12-12"
   },
   "apartments": [
     {
@@ -123116,7 +123116,11 @@
       "hh_src": "address_alias:recap.hhldCnt",
       "hh_confidence": "high",
       "hh_checked_at": "2026-10-01",
-      "hh_evidence": []
+      "hh_evidence": [],
+      "display_name": "미사힐즈파크푸르지오3단지아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-12",
+      "name_evidence": "http://place.map.kakao.com/2033694239"
     },
     {
       "name": "미사강변 파크뷰",
@@ -141418,7 +141422,11 @@
       "hh_src": "address_alias:recap.hhldCnt",
       "hh_confidence": "high",
       "hh_checked_at": "2026-12-11",
-      "hh_evidence": []
+      "hh_evidence": [],
+      "display_name": "우성아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-12",
+      "name_evidence": "http://place.map.kakao.com/11187564"
     },
     {
       "name": "문촌마을2단지라이프",
@@ -141480,7 +141488,11 @@
         39129
       ],
       "builder": "기타",
-      "households": null
+      "households": 42,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-12",
+      "hh_evidence": []
     },
     {
       "name": "거성파스텔",
@@ -141512,9 +141524,15 @@
         108646
       ],
       "builder": "기타",
-      "display_name": "양평거성파스텔",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "display_name": "거성파스텔아파트",
+      "name_src": "portal.kakao_local",
+      "households": 532,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-12",
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-12",
+      "name_evidence": "http://place.map.kakao.com/11044094"
     },
     {
       "name": "이매촌(삼성)",
@@ -141551,9 +141569,15 @@
         279497
       ],
       "builder": "기타",
-      "display_name": "이매촌삼성",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "display_name": "이매촌10단지삼성아파트",
+      "name_src": "portal.kakao_local",
+      "households": 1162,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-12",
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-12",
+      "name_evidence": "http://place.map.kakao.com/11280082"
     },
     {
       "name": "시흥배곧SK뷰",
@@ -141596,7 +141620,14 @@
         51759
       ],
       "builder": "SK에코플랜트",
-      "households": null
+      "households": 1442,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-12",
+      "hh_evidence": [],
+      "display_name": "시흥배곧SK뷰아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-12"
     },
     {
       "name": "서창베라체아파트(11단지)",
@@ -141629,7 +141660,14 @@
         34508
       ],
       "builder": "기타",
-      "households": null
+      "households": 938,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-12",
+      "hh_evidence": [],
+      "display_name": "서창베라체아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-12"
     },
     {
       "name": "반도보라",
@@ -141665,7 +141703,11 @@
         37926
       ],
       "builder": "기타",
-      "households": null
+      "households": 180,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-12",
+      "hh_evidence": []
     },
     {
       "name": "협성스카이라인80",
@@ -141692,7 +141734,11 @@
         6300
       ],
       "builder": "기타",
-      "households": null
+      "households": 440,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-12",
+      "hh_evidence": []
     }
   ]
 }
