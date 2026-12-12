@@ -1,21 +1,21 @@
 {
- "as_of": "2026-12-11",
+ "as_of": "2026-12-12",
  "note": "지역별 세대수 보강 커버리지. total=그 지역 전체 실거래 단지(target 잔여분 + filled 기보강), kapt_list=K-apt 단지목록 수, kapt_ratio=kapt_list/total(수록범위 상한), name_gap=K-apt에 있을 법한데 아직 못 붙인 수(이름 규칙으로 회수 가능한 상한), matched=이번 실행의 이름매칭 성공. kapt_ratio가 1보다 많이 작으면 수록범위 한계라 이름 규칙을 고쳐도 소용없고, 1에 가까운데 name_gap이 크면 표기 차이다. target만 kapt_list와 견주면 분모가 틀려 반대로 읽히니 주의.",
  "total": {
-  "complexes": 6171,
-  "filled": 5954,
-  "target": 492,
-  "kapt_list": 3853,
+  "complexes": 6360,
+  "filled": 6137,
+  "target": 491,
+  "kapt_list": 3942,
   "kapt_ratio": 0.62,
   "name_gap": 2,
-  "matched_this_run": 22,
+  "matched_this_run": 23,
   "filled_this_run": 0,
   "addr_reject": 0,
   "addr_purged": 0,
   "addr_backfill": 0,
   "addr_backfill_queue": 0,
-  "jibun_seeded": 34,
-  "dong_indexed": 3853
+  "jibun_seeded": 33,
+  "dong_indexed": 3942
  },
  "regions": [
   {
@@ -38,8 +38,8 @@
   {
    "region": "서울 강남구",
    "target": 17,
-   "filled": 420,
-   "total": 437,
+   "filled": 421,
+   "total": 438,
    "kapt_list": 236,
    "kapt_ratio": 0.54,
    "name_gap": 0,
@@ -61,10 +61,10 @@
   {
    "region": "서울 동작구",
    "target": 6,
-   "filled": 211,
-   "total": 217,
+   "filled": 212,
+   "total": 218,
    "kapt_list": 138,
-   "kapt_ratio": 0.64,
+   "kapt_ratio": 0.63,
    "name_gap": 0,
    "matched": 1,
    "codes": [
@@ -199,12 +199,12 @@
   {
    "region": "인천 서구",
    "target": 18,
-   "filled": 201,
-   "total": 219,
+   "filled": 203,
+   "total": 221,
    "kapt_list": 135,
-   "kapt_ratio": 0.62,
+   "kapt_ratio": 0.61,
    "name_gap": 0,
-   "matched": 2,
+   "matched": 1,
    "codes": [
     "28275"
    ],
@@ -221,9 +221,9 @@
   },
   {
    "region": "인천 미추홀구",
-   "target": 21,
+   "target": 22,
    "filled": 343,
-   "total": 364,
+   "total": 365,
    "kapt_list": 117,
    "kapt_ratio": 0.32,
    "name_gap": 0,
@@ -236,10 +236,10 @@
     "학익SKVIEW",
     "월드스테이트(112~123)",
     "서원",
+    "제물포(53-24)",
     "다인리치뷰",
     "홈유레카",
-    "대경이즈뷰",
-    "골드프라임"
+    "대경이즈뷰"
    ]
   },
   {
@@ -355,12 +355,12 @@
    "unmatched_sample": [
     "장미2",
     "더원센트럴",
+    "현대그린빌",
     "동광팰리스",
     "올림픽파크리움",
     "에비뉴잠실",
     "이스턴잠실",
-    "우정에쉐르",
-    "현대그린빌"
+    "우정에쉐르"
    ]
   },
   {
@@ -383,11 +383,11 @@
   },
   {
    "region": "경기 의정부시",
-   "target": 4,
+   "target": 5,
    "filled": 294,
-   "total": 298,
+   "total": 299,
    "kapt_list": 249,
-   "kapt_ratio": 0.84,
+   "kapt_ratio": 0.83,
    "name_gap": 0,
    "matched": 0,
    "codes": [
@@ -396,6 +396,7 @@
    "unmatched_sample": [
     "풍림",
     "한국아파트",
+    "뉴삼익5차",
     "신도아크라티움",
     "팰리체"
    ]
@@ -459,8 +460,8 @@
   },
   {
    "region": "경기 수원시 권선구",
-   "target": 3,
-   "filled": 194,
+   "target": 2,
+   "filled": 195,
    "total": 197,
    "kapt_list": 143,
    "kapt_ratio": 0.73,
@@ -470,8 +471,7 @@
     "41113"
    ],
    "unmatched_sample": [
-    "엘지빌리지2",
-    "SONOHEIM"
+    "엘지빌리지2"
    ]
   },
   {
@@ -499,18 +499,40 @@
   },
   {
    "region": "경기 부천시 소사구",
-   "target": 7,
+   "target": 8,
    "filled": 219,
-   "total": 226,
+   "total": 227,
    "kapt_list": 85,
-   "kapt_ratio": 0.38,
+   "kapt_ratio": 0.37,
    "name_gap": 0,
-   "matched": 1,
+   "matched": 2,
    "codes": [
     "41194"
    ],
    "unmatched_sample": [
-    "주공뜨란채"
+    "주공뜨란채",
+    "든해센트럴아파트",
+    "청송",
+    "순영지타워",
+    "HB엘림캐슬",
+    "부성힐하우스"
+   ]
+  },
+  {
+   "region": "경기 구리시",
+   "target": 4,
+   "filled": 178,
+   "total": 182,
+   "kapt_list": 89,
+   "kapt_ratio": 0.49,
+   "name_gap": 0,
+   "matched": 1,
+   "codes": [
+    "41310"
+   ],
+   "unmatched_sample": [
+    "주공4-1",
+    "주공4-2"
    ]
   }
  ]
