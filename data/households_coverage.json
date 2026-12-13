@@ -1,20 +1,20 @@
 {
- "as_of": "2026-12-12",
+ "as_of": "2026-12-13",
  "note": "지역별 세대수 보강 커버리지. total=그 지역 전체 실거래 단지(target 잔여분 + filled 기보강), kapt_list=K-apt 단지목록 수, kapt_ratio=kapt_list/total(수록범위 상한), name_gap=K-apt에 있을 법한데 아직 못 붙인 수(이름 규칙으로 회수 가능한 상한), matched=이번 실행의 이름매칭 성공. kapt_ratio가 1보다 많이 작으면 수록범위 한계라 이름 규칙을 고쳐도 소용없고, 1에 가까운데 name_gap이 크면 표기 차이다. target만 kapt_list와 견주면 분모가 틀려 반대로 읽히니 주의.",
  "total": {
-  "complexes": 6360,
-  "filled": 6137,
+  "complexes": 6362,
+  "filled": 6139,
   "target": 491,
   "kapt_list": 3942,
   "kapt_ratio": 0.62,
   "name_gap": 2,
-  "matched_this_run": 23,
+  "matched_this_run": 24,
   "filled_this_run": 0,
   "addr_reject": 0,
   "addr_purged": 0,
   "addr_backfill": 0,
   "addr_backfill_queue": 0,
-  "jibun_seeded": 33,
+  "jibun_seeded": 24,
   "dong_indexed": 3942
  },
  "regions": [
@@ -81,10 +81,10 @@
   {
    "region": "경기 성남시 분당구",
    "target": 7,
-   "filled": 218,
-   "total": 225,
+   "filled": 219,
+   "total": 226,
    "kapt_list": 215,
-   "kapt_ratio": 0.96,
+   "kapt_ratio": 0.95,
    "name_gap": 0,
    "matched": 0,
    "codes": [
@@ -280,8 +280,8 @@
   {
    "region": "서울 중구",
    "target": 13,
-   "filled": 106,
-   "total": 119,
+   "filled": 107,
+   "total": 120,
    "kapt_list": 49,
    "kapt_ratio": 0.41,
    "name_gap": 0,
@@ -526,7 +526,7 @@
    "kapt_list": 89,
    "kapt_ratio": 0.49,
    "name_gap": 0,
-   "matched": 1,
+   "matched": 2,
    "codes": [
     "41310"
    ],
