@@ -12,7 +12,7 @@
       "geocode": "도로명주소 API / V-World (주소→좌표)"
     },
     "disclaimer": "예시용 데이터로 실제 시세·거리와 다를 수 있습니다.",
-    "portal_checked_at": "2026-12-14"
+    "portal_checked_at": "2026-12-15"
   },
   "apartments": [
     {
@@ -109988,7 +109988,11 @@
       "hh_src": "address_alias:recap.hhldCnt",
       "hh_confidence": "high",
       "hh_checked_at": "2026-08-28",
-      "hh_evidence": []
+      "hh_evidence": [],
+      "display_name": "민락롯데캐슬자이언트아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-15",
+      "name_evidence": "http://place.map.kakao.com/10354353"
     },
     {
       "name": "래미안포레스티지2단지",
@@ -139565,7 +139569,11 @@
         520000
       ],
       "builder": "기타",
-      "households": null
+      "households": null,
+      "display_name": "디팰리스아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-15",
+      "name_evidence": "http://place.map.kakao.com/2083010670"
     },
     {
       "name": "마곡13단지힐스테이트마스터",
@@ -141852,7 +141860,14 @@
         80000
       ],
       "builder": "기타",
-      "households": null
+      "households": 478,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-15",
+      "hh_evidence": [],
+      "display_name": "동성4차아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-15"
     },
     {
       "name": "두산6",
@@ -141879,9 +141894,15 @@
         89576
       ],
       "builder": "기타",
-      "display_name": "면목두산6차",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "display_name": "면목두산6단지아파트",
+      "name_src": "portal.kakao_local",
+      "households": 84,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-15",
+      "hh_evidence": [],
+      "name_checked_at": "2026-12-15",
+      "name_evidence": "http://place.map.kakao.com/11367282"
     },
     {
       "name": "홍은미성",
@@ -141907,7 +141928,14 @@
         51919
       ],
       "builder": "기타",
-      "households": null
+      "households": 308,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-15",
+      "hh_evidence": [],
+      "display_name": "미성아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-15"
     },
     {
       "name": "신정두산위브",
@@ -141944,7 +141972,11 @@
         129400
       ],
       "builder": "두산건설",
-      "households": null
+      "households": 357,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-15",
+      "hh_evidence": []
     },
     {
       "name": "W컨템포287",
