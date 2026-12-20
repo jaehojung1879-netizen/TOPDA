@@ -12,7 +12,7 @@
       "geocode": "도로명주소 API / V-World (주소→좌표)"
     },
     "disclaimer": "예시용 데이터로 실제 시세·거리와 다를 수 있습니다.",
-    "portal_checked_at": "2026-12-19"
+    "portal_checked_at": "2026-12-20"
   },
   "apartments": [
     {
@@ -142518,7 +142518,11 @@
       "builder": "기타",
       "display_name": "성동삼성쉐르빌",
       "name_src": "K-apt 단지목록(주소/법정동 검증)",
-      "households": null
+      "households": 342,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-20",
+      "hh_evidence": []
     }
   ]
 }
