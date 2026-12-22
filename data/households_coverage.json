@@ -1,21 +1,21 @@
 {
- "as_of": "2026-12-20",
+ "as_of": "2026-12-22",
  "note": "지역별 세대수 보강 커버리지. total=그 지역 전체 실거래 단지(target 잔여분 + filled 기보강), kapt_list=K-apt 단지목록 수, kapt_ratio=kapt_list/total(수록범위 상한), name_gap=K-apt에 있을 법한데 아직 못 붙인 수(이름 규칙으로 회수 가능한 상한), matched=이번 실행의 이름매칭 성공. kapt_ratio가 1보다 많이 작으면 수록범위 한계라 이름 규칙을 고쳐도 소용없고, 1에 가까운데 name_gap이 크면 표기 차이다. target만 kapt_list와 견주면 분모가 틀려 반대로 읽히니 주의.",
  "total": {
-  "complexes": 1905,
-  "filled": 1840,
-  "target": 534,
-  "kapt_list": 1249,
-  "kapt_ratio": 0.66,
+  "complexes": 2135,
+  "filled": 2060,
+  "target": 557,
+  "kapt_list": 1464,
+  "kapt_ratio": 0.69,
   "name_gap": 2,
-  "matched_this_run": 7,
+  "matched_this_run": 9,
   "filled_this_run": 0,
   "addr_reject": 0,
   "addr_purged": 0,
   "addr_backfill": 0,
   "addr_backfill_queue": 0,
-  "jibun_seeded": 24,
-  "dong_indexed": 1249
+  "jibun_seeded": 46,
+  "dong_indexed": 1464
  },
  "regions": [
   {
@@ -37,11 +37,11 @@
   },
   {
    "region": "서울 강남구",
-   "target": 19,
+   "target": 20,
    "filled": 422,
-   "total": 441,
+   "total": 442,
    "kapt_list": 236,
-   "kapt_ratio": 0.54,
+   "kapt_ratio": 0.53,
    "name_gap": 0,
    "matched": 2,
    "codes": [
@@ -54,8 +54,8 @@
     "한보미도맨션2",
     "선경1차(1동-7동)",
     "현대6차(78~81,83,84,86,87동)",
-    "한양8(81동한개동)",
-    "선릉역풍림아이원레몬"
+    "강남웅진베어스빌",
+    "신사아이빌(522)"
    ]
   },
   {
@@ -76,6 +76,28 @@
     "사당우성3",
     "메가스터디타워",
     "현대주택조합"
+   ]
+  },
+  {
+   "region": "경기 성남시 분당구",
+   "target": 9,
+   "filled": 220,
+   "total": 229,
+   "kapt_list": 215,
+   "kapt_ratio": 0.94,
+   "name_gap": 0,
+   "matched": 2,
+   "codes": [
+    "41135"
+   ],
+   "unmatched_sample": [
+    "양지마을(5단지)(한양501-514)",
+    "시범한신",
+    "양지마을(5단지)(한양515-529)",
+    "무지개(3단지)(건영)",
+    "정든마을(2단지)(동아)",
+    "정든마을(6단지)(우성)",
+    "양지마을(6단지)(한양603동)"
    ]
   },
   {
