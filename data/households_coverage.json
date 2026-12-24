@@ -1,12 +1,12 @@
 {
- "as_of": "2026-12-23",
+ "as_of": "2026-12-24",
  "note": "지역별 세대수 보강 커버리지. total=그 지역 전체 실거래 단지(target 잔여분 + filled 기보강), kapt_list=K-apt 단지목록 수, kapt_ratio=kapt_list/total(수록범위 상한), name_gap=K-apt에 있을 법한데 아직 못 붙인 수(이름 규칙으로 회수 가능한 상한), matched=이번 실행의 이름매칭 성공. kapt_ratio가 1보다 많이 작으면 수록범위 한계라 이름 규칙을 고쳐도 소용없고, 1에 가까운데 name_gap이 크면 표기 차이다. target만 kapt_list와 견주면 분모가 틀려 반대로 읽히니 주의.",
  "total": {
-  "complexes": 2627,
-  "filled": 2522,
-  "target": 564,
-  "kapt_list": 1698,
-  "kapt_ratio": 0.65,
+  "complexes": 2261,
+  "filled": 2179,
+  "target": 569,
+  "kapt_list": 1580,
+  "kapt_ratio": 0.7,
   "name_gap": 2,
   "matched_this_run": 10,
   "filled_this_run": 0,
@@ -14,8 +14,8 @@
   "addr_purged": 0,
   "addr_backfill": 0,
   "addr_backfill_queue": 0,
-  "jibun_seeded": 31,
-  "dong_indexed": 1698
+  "jibun_seeded": 29,
+  "dong_indexed": 1580
  },
  "regions": [
   {
@@ -83,7 +83,7 @@
    "target": 9,
    "filled": 221,
    "total": 230,
-   "kapt_list": 215,
+   "kapt_list": 214,
    "kapt_ratio": 0.93,
    "name_gap": 0,
    "matched": 2,
@@ -219,20 +219,6 @@
     "원당풍림아이원",
     "검단신도시예미지트리플에듀"
    ]
-  },
-  {
-   "region": "인천 미추홀구",
-   "target": 23,
-   "filled": 343,
-   "total": 366,
-   "kapt_list": 117,
-   "kapt_ratio": 0.32,
-   "name_gap": 0,
-   "matched": 0,
-   "codes": [
-    "28177"
-   ],
-   "unmatched_sample": []
   }
  ]
 }
