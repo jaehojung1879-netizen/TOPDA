@@ -1,21 +1,21 @@
 {
- "as_of": "2026-12-24",
+ "as_of": "2026-12-25",
  "note": "지역별 세대수 보강 커버리지. total=그 지역 전체 실거래 단지(target 잔여분 + filled 기보강), kapt_list=K-apt 단지목록 수, kapt_ratio=kapt_list/total(수록범위 상한), name_gap=K-apt에 있을 법한데 아직 못 붙인 수(이름 규칙으로 회수 가능한 상한), matched=이번 실행의 이름매칭 성공. kapt_ratio가 1보다 많이 작으면 수록범위 한계라 이름 규칙을 고쳐도 소용없고, 1에 가까운데 name_gap이 크면 표기 차이다. target만 kapt_list와 견주면 분모가 틀려 반대로 읽히니 주의.",
  "total": {
-  "complexes": 2261,
-  "filled": 2179,
-  "target": 569,
-  "kapt_list": 1580,
-  "kapt_ratio": 0.7,
+  "complexes": 2626,
+  "filled": 2522,
+  "target": 570,
+  "kapt_list": 1697,
+  "kapt_ratio": 0.65,
   "name_gap": 2,
-  "matched_this_run": 10,
+  "matched_this_run": 11,
   "filled_this_run": 0,
   "addr_reject": 0,
   "addr_purged": 0,
   "addr_backfill": 0,
   "addr_backfill_queue": 0,
-  "jibun_seeded": 29,
-  "dong_indexed": 1580
+  "jibun_seeded": 25,
+  "dong_indexed": 1697
  },
  "regions": [
   {
@@ -37,11 +37,11 @@
   },
   {
    "region": "서울 강남구",
-   "target": 20,
+   "target": 19,
    "filled": 422,
-   "total": 442,
+   "total": 441,
    "kapt_list": 236,
-   "kapt_ratio": 0.53,
+   "kapt_ratio": 0.54,
    "name_gap": 0,
    "matched": 2,
    "codes": [
@@ -218,6 +218,24 @@
     "검단 금호어울림 센트럴",
     "원당풍림아이원",
     "검단신도시예미지트리플에듀"
+   ]
+  },
+  {
+   "region": "인천 미추홀구",
+   "target": 23,
+   "filled": 343,
+   "total": 366,
+   "kapt_list": 117,
+   "kapt_ratio": 0.32,
+   "name_gap": 0,
+   "matched": 1,
+   "codes": [
+    "28177"
+   ],
+   "unmatched_sample": [
+    "월드스테이트(101~111,124~132)",
+    "학익SKVIEW",
+    "월드스테이트(112~123)"
    ]
   }
  ]
