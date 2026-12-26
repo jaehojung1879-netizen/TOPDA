@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "30 15 * * *"   # 매일 00:30 KST
   workflow_dispatch:
+    inputs:
+      history_only:
+        description: "장기 이력만 다시 받기"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -28,6 +33,7 @@ jobs:
       # 두면 뒤의 상업용 임대시세·채권할인율 수집까지 잡 전체가 중단되므로 이 스텝만 실패해도
       # 넘어가게 한다. 실패 시 collect_market.py가 save_json_safe로 기존 market.json을 보존한다.
       - name: Collect market stats (R-ONE)
+        if: ${{ !inputs.history_only }}
         working-directory: _meta
         env:
           R_ONE: ${{ secrets.R_ONE }}
@@ -39,12 +45,26 @@ jobs:
 
       # 커밋·푸시는 공용 스크립트 사용 — 동시 실행 워크플로와의 푸시 경합을 rebase+재시도로 흡수.
       - name: Commit market.json
+        if: ${{ !inputs.history_only }}
         run: bash _meta/git_commit_push.sh "지역 시세 자동 갱신 ($(date -u +%Y-%m-%d))" site/assets/market.json
+
+      # 장기 이력(2012년~). 월 1회 발표라 기준월이 이미 있으면 받지 않고 끝난다.
+      - name: Collect market history (R-ONE 장기 지수)
+        working-directory: _meta
+        env:
+          R_ONE: ${{ secrets.R_ONE }}
+          REB_RONE_KEY: ${{ secrets.REB_RONE_KEY }}
+        run: python collect_market_history.py ${{ inputs.history_only && '--force' || '' }}
+        continue-on-error: true
+
+      - name: Commit market_history.json
+        run: bash _meta/git_commit_push.sh "지역 지수 장기 이력 갱신 ($(date -u +%Y-%m-%d))" site/assets/market_history.json
 
       # 상업용부동산(상가·오피스) 임대시세 — 분기 통계지만 매일 호출(미변경 시 커밋 생략).
       # RONE_COMM_TABLES 미설정 시 최신 진행 통계표를 자동 탐색하고, 설정 시 지정 ID를 우선 사용한다.
       # API 실패·빈 결과·품질 기준 미달이면 기존 commercial.json을 보존한다.
       - name: Collect commercial rents (R-ONE 상업용 임대동향)
+        if: ${{ !inputs.history_only }}
         working-directory: _meta
         env:
           R_ONE: ${{ secrets.R_ONE }}
@@ -56,14 +76,17 @@ jobs:
         continue-on-error: true
 
       - name: Commit commercial.json
+        if: ${{ !inputs.history_only }}
         run: bash _meta/git_commit_push.sh "상업용 임대시세 자동 갱신 ($(date -u +%Y-%m-%d))" site/assets/commercial.json
 
       # 국민주택채권 고객부담률(할인율) — 공식 오픈API가 없어 조회 페이지를 파싱한다.
       # 페이지 구조가 바뀌면 파싱 실패 로그만 남기고 기존 값을 그대로 둔다(save_json_safe).
       - name: Collect bond discount rate (국민주택채권 고객부담률)
+        if: ${{ !inputs.history_only }}
         working-directory: _meta
         run: python collect_bond_rate.py
         continue-on-error: true
 
       - name: Commit bond_rate.json
+        if: ${{ !inputs.history_only }}
         run: bash _meta/git_commit_push.sh "국민주택채권 할인율 자동 갱신 ($(date -u +%Y-%m-%d))" site/assets/bond_rate.json
