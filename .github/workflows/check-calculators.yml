@@ -23,6 +23,7 @@ on:
       - "site/assets/complex.js"
       - "site/assets/score.js"
       - "_meta/build_complex_shards.py"
+      - "_meta/build_tx_shards.py"
       - "site/calculators/**"
       - "site/en/calculators/**"
       - "scripts/check_*.mjs"
@@ -104,6 +105,11 @@ jobs:
         run: |
           (cd _meta && python3 build_complex_shards.py)
           node scripts/check_complex_report.mjs
+
+      - name: 실거래 조회 조각을 원장과 대조
+        run: |
+          (cd _meta && python3 build_tx_shards.py)
+          node scripts/check_tx_shards.mjs
 
       - name: 방문자용 계산기 문구 검사
         run: node scripts/check_public_copy.mjs

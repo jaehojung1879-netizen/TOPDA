@@ -183,20 +183,12 @@ def rone_series(regions, key):
     return regions.get(last)
 
 
-def main():
-    ledger = load("transactions.json")
-    deals = ledger.get("deals") or []
-    if not deals:
-        print("! transactions.json 에 deals 가 없다 — 중단")
-        return 1
+def group_complexes(deals):
+    """거래를 단지별로 묶고 위치·세대수를 붙인다. {시·군·구: [단지]}. 실거래 조회 조각도 이것을 쓴다."""
     households = load("households.json").get("map") or {}
     official = load("official_price.json").get("map") or {}
     curated = {f'{a.get("region_key")}|{a["name"]}': a
                for a in load("apartments.json").get("apartments") or []}
-    ratio = load("jeonse_ratio.json")
-    ratio_map = {} if ratio.get("seed") else {r["key"]: r for r in ratio.get("regions") or []}
-    market = load("market.json")
-    rone = {r["key"]: r["series"] for r in market.get("regions") or []}
 
     dongs = collections.defaultdict(set)
     grouped = collections.defaultdict(list)
@@ -207,13 +199,6 @@ def main():
             continue
         dongs[(rk, d["apt"])].add(dong)
         grouped[(rk, d["apt"], dong)].append(d)
-
-    window = window_of(deals)
-    months = []
-    y, m = int(window["from"][:4]), int(window["from"][5:7])
-    while f"{y}-{m:02d}" <= window["to"]:
-        months.append(f"{y}-{m:02d}")
-        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
 
     regions = collections.defaultdict(list)
     for (rk, name, dong), items in grouped.items():
@@ -232,7 +217,7 @@ def main():
             rec["by"] = years.most_common(1)[0][0]
         if canceled:
             rec["xc"] = len(canceled)
-            rec["x"] = canceled[:MAX_CANCELED]
+            rec["x"] = canceled
 
         hh = households.get(base) or {}
         cur = curated.get(base) or {}
@@ -272,6 +257,28 @@ def main():
     far = drop_far_locations(regions)
     if far:
         print(f"[위치 제외] {len(far)}곳: " + ", ".join(sorted(far)))
+    return regions
+
+
+def main():
+    ledger = load("transactions.json")
+    deals = ledger.get("deals") or []
+    if not deals:
+        print("! transactions.json 에 deals 가 없다 — 중단")
+        return 1
+    ratio = load("jeonse_ratio.json")
+    ratio_map = {} if ratio.get("seed") else {r["key"]: r for r in ratio.get("regions") or []}
+    market = load("market.json")
+    rone = {r["key"]: r["series"] for r in market.get("regions") or []}
+
+    window = window_of(deals)
+    months = []
+    y, m = int(window["from"][:4]), int(window["from"][5:7])
+    while f"{y}-{m:02d}" <= window["to"]:
+        months.append(f"{y}-{m:02d}")
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+
+    regions = group_complexes(deals)
 
     shutil.rmtree(OUT_DIR, ignore_errors=True)
     os.makedirs(OUT_DIR)
@@ -282,6 +289,8 @@ def main():
         finder += [finder_row(ri, r, latest) for r in rows if r["t"]]
         for r in rows:
             r.pop("cm_fixed", None)
+            if "x" in r:
+                r["x"] = r["x"][:MAX_CANCELED]
         fname, size = write("-".join(lib_slug.romanize(p) for p in rk.split(" ")), {"rk": rk, "complexes": rows})
         total += size
         files[rk] = fname

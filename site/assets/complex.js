@@ -315,6 +315,24 @@
   function loadIndex() { return manifest().then(function (m) { return getJson('cx/' + m.index); }); }
   function loadFlow() { return manifest().then(function (m) { return getJson('cx/' + m.flow); }); }
   function loadHistory() { return manifest().then(function (m) { return m.history ? getJson('cx/' + m.history) : null; }); }
+  /** 실거래 조회용 시·도 조각(build_tx_shards.py pack_sido)을 거래 목록으로 푼다. 단지 정보는 apt 로 공유한다. */
+  function unpackDeals(j) {
+    var c = j.cols, t = j.t, out = new Array(t.d.length), i = 0, x = {};
+    j.x.forEach(function (k) { x[k] = 1; });
+    function iso(v) { v = String(v); return '20' + v.slice(0, 2) + '-' + v.slice(2, 4) + '-' + v.slice(4); }
+    c.n.forEach(function (n, a) {
+      var rk = j.regions[c.r[a]], rec = { n: n, d: c.d[a], s: c.s[a] };
+      var apt = { id: idOf(rk, rec), name: c.dn[a] || n, region_key: rk, region: (rk + ' ' + c.d[a]).trim(), built_year: c.by[a] || null, households: c.hh[a] || null,
+        lat: c.la[a] || null, lng: c.ln[a] || null, subway: c.sw[a] ? { station: c.sw[a], distance_m: c.swm[a] } : null, elementary: c.el[a] ? { name: c.el[a], distance_m: c.elm[a] } : null };
+      // 검색은 신고 이름과 보여 주는 이름 양쪽으로 된다.
+      apt.hay = (n + ' ' + apt.name + ' ' + apt.region).toLowerCase();
+      for (var e = i + c.c[a]; i < e; i += 1) {
+        out[i] = { apt: apt, date: iso(t.d[i]), area_m2: t.a[i], pyeong: j.q[i] || Math.round(t.a[i] / 3.3058), price: t.p[i], floor: t.f[i] };
+        if (x[i]) out[i].canceled = true;
+      }
+    });
+    return out;
+  }
   /** 맞춤 내집 찾기 목록. 열 단위 조각을 score.js 가 쓰는 단지 객체로 편다. */
   function loadFinder() {
     return manifest().then(function (m) { return getJson('cx/' + m.finder).then(function (f) { return unpackFinder(f); }); });
@@ -634,7 +652,7 @@
     indexChange: indexChange, cycle: cycle, settledMonths: settledMonths, flowRow: flowRow,
     lineChart: lineChart, barChart: barChart, paceChart: paceChart,
     costs: costs, facts: facts, searchIndex: searchIndex, attachSearch: attachSearch,
-    manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadHistory: loadHistory, loadFinder: loadFinder, unpackFinder: unpackFinder, loadBond: loadBond,
+    manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadHistory: loadHistory, loadFinder: loadFinder, unpackFinder: unpackFinder, unpackDeals: unpackDeals, loadBond: loadBond,
     basket: basket, toggleBasket: toggleBasket, setBasket: function (b) { writeStore(BASKET, b); },
     buyer: buyer, saveBuyer: function (b) { writeStore(BUYER, b); },
     spark: spark, trendChart: trendChart, distChart: distChart, showTip: showTip, tipFor: tipFor, ticks: ticks, onResize: onResize,

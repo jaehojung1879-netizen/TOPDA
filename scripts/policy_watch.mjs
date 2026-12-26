@@ -11,7 +11,8 @@ import { ruleReport } from './check_rule_expiry.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SNAP_DIR = join(ROOT, '_meta', 'policy-snapshots');
-const SNAP = join(SNAP_DIR, 'snapshots.json');
+const SNAP = process.env.POLICY_SNAPSHOT || join(SNAP_DIR, 'snapshots.json');
+const RETRY_MS = Number(process.env.POLICY_RETRY_MS || 15000);
 
 // 감지 대상. label 은 이슈 본문/리포트에 사용.
 //  landing: 기관 첫 화면이라 배너·공지만 바뀌어도 해시가 달라진다. 스냅샷은 남기되
@@ -49,39 +50,58 @@ const next = {};
 const changed = [];
 const unreachable = [];
 
-for (const t of TARGETS) {
-  let h = null, status = 'ok';
+async function read(url) {
+  const ctrl = new AbortController();
+  const to = setTimeout(() => ctrl.abort(), 20000);
   try {
-    const ctrl = new AbortController();
-    const to = setTimeout(() => ctrl.abort(), 20000);
-    const res = await fetch(t.url, { signal: ctrl.signal, headers: { 'user-agent': 'topda-policy-watch/1.0' } });
+    const res = await fetch(url, { signal: ctrl.signal, headers: { 'user-agent': 'topda-policy-watch/1.0' } });
+    if (!res.ok) return { status: 'http-' + res.status };
+    const text = normalize(await res.text());
+    // 본문이 비면(차단·스크립트 화면) 내용을 확인한 것이 아니다.
+    return text ? { status: 'ok', hash: hash(text) } : { status: 'empty' };
+  } catch (e) {
+    return { status: 'unreachable' };
+  } finally {
     clearTimeout(to);
-    if (!res.ok) { status = 'http-' + res.status; }
-    else { h = hash(normalize(await res.text())); }
-  } catch (e) { status = 'unreachable'; }
+  }
+}
+// 일시 장애로 한 주를 통째로 놓치지 않도록 내용 확인용 페이지는 두 번 더 시도한다.
+async function readTarget(t) {
+  let r = await read(t.url);
+  for (let i = 0; r.status !== 'ok' && !t.landing && i < 2; i += 1) {
+    await new Promise((ok) => setTimeout(ok, RETRY_MS));
+    r = await read(t.url);
+  }
+  return r;
+}
 
-  const before = prev[t.id];
-  if (status !== 'ok' || !h) {
-    unreachable.push(t.label + ' (' + status + ')');
-    next[t.id] = before || { hash: null, lastChecked: now, label: t.label, url: t.url };
-    next[t.id].lastChecked = now;
-    next[t.id].lastStatus = status;
-    continue;
+const results = await Promise.all(TARGETS.map(readTarget));
+const blind = [];
+TARGETS.forEach((t, i) => {
+  const { status, hash: h } = results[i], before = prev[t.id];
+  if (status !== 'ok') {
+    const fails = (before?.fails || 0) + 1;
+    unreachable.push(`${t.label} (${status}${fails > 1 ? `, ${fails}회 연속` : ''})`);
+    // 두 번 연속 못 보면 그 사이 개정을 놓쳤을 수 있다. 직접 확인하라고 알린다.
+    if (!t.landing && fails >= 2) blind.push({ key: 'blind:' + t.id, text: `[${t.label}](${t.url})을 ${fails}회 연속 확인하지 못했습니다. 직접 열어 개정 여부를 확인하세요.` });
+    next[t.id] = { hash: null, label: t.label, url: t.url, ...before, lastChecked: now, lastStatus: status, fails };
+    return;
   }
   if (before && before.hash && before.hash !== h) changed.push(t);
   next[t.id] = { hash: h, lastChecked: now, label: t.label, url: t.url, lastStatus: 'ok' };
-}
+});
 
 writeFileSync(SNAP, JSON.stringify(next, null, 2) + '\n');
 
 const material = changed.filter((t) => !t.landing);
 const landing = changed.filter((t) => t.landing);
-const { alerts, note } = await ruleReport();
+const { alerts: ruleAlerts, note } = await ruleReport();
+const alerts = [...ruleAlerts, ...blind];
 // 같은 알림을 매주 새로 달지 않도록, 알림 구성이 바뀌었는지 비교할 지문을 본문에 남긴다.
 const alertKey = hash(alerts.map((a) => a.key).sort().join('|'));
 
 let md = `## 부동산·세제 규정 점검 (${now.slice(0, 10)})\n\n`;
-md += '### rates.js 에서 손볼 곳\n\n';
+md += '### 직접 확인할 것\n\n';
 md += alerts.length ? alerts.map((a) => `- ${a.text}`).join('\n') + '\n' : '없음.\n';
 if (note) md += `\n_${note}_\n`;
 md += '\n### 공식 페이지 변경\n\n';

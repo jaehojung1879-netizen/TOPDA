@@ -22,11 +22,9 @@
   쪼개도 최초 로드 바이트는 같고 요청 수만 늘어난다. 또 원장은 매일 갱신돼 모든 조각이
   함께 바뀌므로, 잘게 나눠도 캐시 적중률은 오르지 않는다.
 
-    서울 1,591KB · 경기 3,829KB · 인천 459KB · 부산 281KB
-    대전 181KB · 대구 186KB · 세종 80KB · 울산 78KB   (gzip 실측)
-
-  기본값 서울 기준 7,153KB → 1,591KB (78% 감소). 'all' 을 고르면 오늘과 같은 양을
-  받지만, 그것은 사용자가 명시적으로 요청한 경우다.
+    서울 432KB · 경기 838KB (gzip). 2026-12 이전에는 거래마다 단지명·지역을 반복해
+    서울 1,441KB 였고, 지도 좌표용으로 apartments.json 351KB 를 따로 받았다. 그 파일에는 좌표가
+    1,941곳뿐이라 거래된 단지의 12%만 지도에 나왔다. 이제 조각에 좌표를 함께 담는다.
 
 ■ 파일명에 해시를 넣는 이유
 
@@ -38,7 +36,7 @@
 ■ 클라이언트 계약 (깨뜨리지 말 것)
 
   1) tx/manifest.json 을 읽는다. 실패하면 transactions.json 원장으로 폴백한다.
-  2) manifest.sido[].file 을 필요한 시·도만 받는다. 실패하면 원장으로 폴백한다.
+  2) manifest.shards[].file 을 필요한 시·도만 받는다. 실패하면 원장으로 폴백한다.
   3) 집계 기간(window)은 manifest 값을 쓴다 — 조각마다 다시 계산하면 시·도별로
      기간 라벨이 달라진다. manifest 는 **전체 데이터** 기준으로 한 번 계산한다.
 
@@ -56,6 +54,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import math
 import os
 import shutil
 
@@ -121,6 +120,38 @@ def dump(obj):
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
+def pack_sido(name, rows, pyeong):
+    """시·도 하나를 열 단위로 담는다. rows 는 [(시·군·구, 단지)]. 푸는 쪽은 complex.js 의 unpackDeals.
+
+    거래마다 단지명·지역·준공연도를 반복하지 않고, 같은 종류의 값을 이어 붙여 gzip 이 잘 듣게 한다.
+    거래는 단지 → 면적 → 최신순이고 c 가 단지별 거래 수다. x 는 해제 신고된 거래의 위치.
+    q 는 면적만으로 계산한 평수가 원장과 다른 거래다(원장은 반올림 전 면적으로 계산했다).
+    """
+    regions = sorted({rk for rk, _ in rows})
+    cols = {k: [] for k in ("r", "n", "dn", "d", "s", "by", "hh", "la", "ln", "sw", "swm", "el", "elm", "c")}
+    t, x, q = {"d": [], "a": [], "p": [], "f": []}, [], {}
+    for rk, rec in rows:
+        deals = [(d, 0) for d in rec["t"]] + [(d, 1) for d in rec.get("x", [])]
+        deals.sort(key=lambda v: (v[0][1], -v[0][0], v[0][2], v[0][3] or 0, v[1]))
+        sw, el = rec.get("sw") or [0, 0], rec.get("el") or [0, 0]
+        for k, v in (("r", regions.index(rk)), ("n", rec["n"]), ("dn", rec.get("dn") or 0), ("d", rec["d"]),
+                     ("s", rec.get("s", 0)), ("by", rec.get("by") or 0), ("hh", rec.get("hh") or 0),
+                     ("la", round(rec["la"], 5) if rec.get("la") else 0),
+                     ("ln", round(rec["ln"], 5) if rec.get("ln") else 0),
+                     ("sw", sw[0]), ("swm", sw[1]), ("el", el[0]), ("elm", el[1]), ("c", len(deals))):
+            cols[k].append(v)
+        for (ymd, area, price, floor), canceled in deals:
+            i = len(t["d"])
+            for k, v in (("d", ymd), ("a", area), ("p", price), ("f", floor or 0)):
+                t[k].append(v)
+            if canceled:
+                x.append(i)
+            real = pyeong.get((rk, rec["n"], rec["d"], ymd, area, price, floor))
+            if real is not None and real != math.floor(area / 3.3058 + 0.5):
+                q[i] = real
+    return {"sido": name, "regions": regions, "cols": cols, "t": t, "x": x, "q": q}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="생성하지 않고 크기만 보고")
@@ -143,6 +174,15 @@ def main():
         print("! region_key 로 시·도를 판별할 수 없다 — 중단")
         return 1
 
+    # 단지 리포트와 같은 묶음·좌표를 쓴다(저쪽이 이 파일을 import 하므로 여기서 부른다).
+    from build_complex_shards import group_complexes
+    complexes = {}
+    for rk, recs in group_complexes(deals).items():
+        complexes.setdefault(norm_sido(rk.split(" ")[0]), []).extend((rk, r) for r in recs)
+    pyeong = {(d.get("region_key"), d["apt"], (d.get("region") or "")[len(d.get("region_key") or ""):].strip(),
+               int(d["date"].replace("-", "")[2:]), d.get("area_m2"), d.get("price"), d.get("floor")): d.get("pyeong")
+              for d in deals}
+
     window = window_of(deals)
     latest = max((d.get("date") or "") for d in deals)
 
@@ -154,7 +194,8 @@ def main():
     sido_entries, total_gz = [], 0
     for name in sorted(groups, key=lambda k: -len(groups[k])):
         items = groups[name]
-        payload = dump({"sido": name, "deals": items})
+        rows = sorted(complexes[name], key=lambda v: (v[0], v[1]["n"], v[1]["d"]))
+        payload = dump(pack_sido(name, rows, pyeong))
         digest = hashlib.sha256(payload).hexdigest()[:8]
         slug = SIDO.get(name) or "etc"
         fname = f"{slug}.{digest}.json"
@@ -185,7 +226,8 @@ def main():
         "window": window,
         "latest_date": latest,
         "total": len(deals),
-        "sido": sido_entries,
+        # 2026-12 이전 화면은 "sido" 를 찾는다. 이름을 바꿔 두면 캐시된 옛 화면은 원장으로 폴백한다.
+        "shards": sido_entries,
     }
     if not args.check:
         with open(os.path.join(OUT_DIR, "manifest.json"), "wb") as f:
@@ -219,9 +261,6 @@ def main():
 
     print(f"[ok] 시·도 조각 {len(sido_entries)}개 · 거래 {len(deals):,}건 · "
           f"전체 gzip {total_gz / 1048576:.1f}MB")
-    print(f"     최초 로드(기본 서울) gzip "
-          f"{gzip.compress(dump({'sido': '서울', 'deals': groups.get('서울', [])}), 6).__len__() / 1024:,.0f}KB"
-          f" ← 원장 전체 {gzip.compress(open(LEDGER, 'rb').read(), 6).__len__() / 1024:,.0f}KB")
     print(f"     data_status.json {os.path.getsize(STATUS) if not args.check else 0:,}B "
           f"(최신 {latest} · {len(deals):,}건)")
     return 0
