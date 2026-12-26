@@ -233,4 +233,14 @@ for (const page of [
   assert.match(html, /data-acq-auto-status/);
 }
 
+// 매수 탭과 자금계획 탭은 같은 함수로 취득세를 낸다. 따로 두었을 때 자금계획에만 출산·양육 감면이 빠졌다.
+assert.equal((appSource.match(/const acq = saleAcquisition\(/g) || []).length, 2, '매수·자금계획 탭의 취득세 계산이 갈라졌습니다.');
+{
+  // 지역은 한 번만 묻는다. 조정대상지역 값은 지역 선택을 따라가고, 두 구역의 범위가 같다는 전제가 rates.js 에 있어야 한다.
+  const html = fs.readFileSync(new URL('../site/calculators/total-cost-dashboard.html', import.meta.url), 'utf8');
+  assert.match(html, /name="regulated" data-from-region/);
+  assert.match(appSource, /byRegion\.checked = getRadio\('loanRegion'\) === 'regulated'/);
+  assert.ok(RATES.regulatedAreas.all.length > 0 && !RATES.adjustedAreas, '조정대상지역 목록이 따로 생겼습니다. 지역 질문을 둘로 나누세요.');
+}
+
 console.log('종합계산기 공통 로직 연동 및 취득세 자동 판정 시나리오 8개 통과');

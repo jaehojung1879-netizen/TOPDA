@@ -476,7 +476,10 @@ check('종합계산기 자금계획 탭이 공통 엔진만 사용한다', () =>
   const end = appSource.indexOf('\n    function switchScn(', start);
   assert.ok(start >= 0 && end > start, 'calcPlan 블록을 찾을 수 없습니다.');
   const plan = appSource.slice(start, end);
-  assert.match(plan, /acquisitionTotal\(/);
+  // 취득세는 매수 탭과 같은 함수로 내고, 그 함수가 공통 엔진을 부른다.
+  assert.match(plan, /saleAcquisition\(/);
+  const from = appSource.indexOf('function saleAcquisition(');
+  assert.match(appSource.slice(from, appSource.indexOf('function renderLimitLine(', from)), /acquisitionTotal\(/);
   assert.match(plan, /brokerFee\(/);
   assert.match(plan, /registrationCost\(/);
 });

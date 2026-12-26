@@ -4327,3 +4327,33 @@ ol.rt-list { list-style: decimal; }
   .cards-grid > .card .meta { margin-top: 8px; }
   .guide-hub .stage .card { padding-bottom: 14px; padding-right: 34px; }
 }
+
+/* ═══ 종합계산기: 필수 입력 먼저, 나머지는 접기 (2026-12) ═══ */
+.calc-fold + .calc-fold, [data-show-on] > .calc-fold { margin-top: 8px; }
+.calc-fold > summary { min-height: 46px; }
+.calc-fold .cf-title { flex: 0 0 auto; }
+.calc-fold .cf-sum { flex: 1 1 auto; min-width: 0; text-align: right; }
+.calc-fold .cf-note { font-size: .8rem; font-weight: 500; color: var(--text-muted); line-height: 1.4; word-break: keep-all; }
+.calc-fold-body > :first-child { margin-top: 12px; }
+.limit-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 8px 0 0; font-size: .84rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.limit-line[hidden] { display: none; }
+.limit-line.is-over span { color: #b45309; font-weight: 600; }
+.limit-line button { min-height: 36px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: #fff; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+.limit-line button[hidden] { display: none; }
+.limit-line button:hover { border-color: var(--accent); }
+.area-list { margin-top: 8px; font-size: .84rem; color: var(--text-muted); }
+.area-list summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.area-list p { margin: 4px 0 0; line-height: 1.6; word-break: keep-all; }
+.cash-note { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid #b45309; background: #fffbeb; color: #78350f; font-size: .86rem; line-height: 1.55; }
+.cash-note[hidden] { display: none; }
+.result-fold { border: 0; background: transparent; margin-top: 14px; }
+.result-fold > summary { border-radius: var(--radius-sm); background: var(--surface-2); }
+.field-row.fr-keep { margin-bottom: 20px; }
+@media (max-width: 640px) {
+  .field-row.fr-keep { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .radio-group.rg-three { flex-wrap: nowrap; gap: 6px; }
+  .radio-group.rg-three label { flex: 1 1 0; padding: 9px 2px; font-size: .82rem; letter-spacing: -.02em; }
+  .calc-check-grid.cg-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .calc-check-grid.cg-two .field { padding: 10px 8px; }
+  .calc-check-grid.cg-two .check-item { gap: 6px; font-size: .86rem; }
+}

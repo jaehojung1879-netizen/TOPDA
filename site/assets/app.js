@@ -2946,6 +2946,60 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       return r;
     }
 
+    // 매수 탭과 자금계획 탭이 함께 쓴다. 따로 두면 감면 항목이 한쪽에만 빠져 두 탭의 취득세가 갈린다.
+    function saleAcquisition(price, homes, regulated, areaOver85, nonhouse) {
+      if (nonhouse) {
+        // 비주택(상가·오피스텔(업무용)·토지 등): 취득세 4.0% + 농특세 0.2% + 지방교육세 0.4% = 4.6%
+        const base = price * 0.04, rural = price * 0.002, edu = price * 0.004;
+        return { total: base + rural + edu, acquisition: base, ruralTax: rural, localEduTax: edu, firstHomeDeduct: 0, unsoldDeduct: 0, baseRate: 0.04 };
+      }
+      const localRaw = root.querySelector('[name="unsold2026LocalExtra"]')?.value;
+      return acquisitionTotal(price, {
+        homes, regulated, areaOver85,
+        firstHome: getCheck('firstHome'),
+        tempTwoHome: getCheck('tempTwoHome'),
+        unsold2026: getCheck('unsold2026'),
+        unsold2026LocalExtra: (localRaw === '' || localRaw == null || localRaw === 'unknown') ? null : Number(localRaw),
+        childbirth: getCheck('childbirth'),
+        firstHomeSmallHouse: getCheck('firstHomeSmallHouse'),
+        acqType: 'purchase',
+      });
+    }
+
+    // 대출 입력칸 바로 아래와 결과 맨 위에 한도 초과를 알린다. 한도를 넘는 대출로 계산한
+    // '필요한 내 돈'은 실제보다 적게 나오므로 금액 옆에서 바로 보여야 한다.
+    let loanLimit = null;
+    function renderLimitLine(limit, loan, cashAtLimit) {
+      const line = root.querySelector('[data-limit-line]'), note = root.querySelector('[data-cash-note]');
+      loanLimit = limit ? Math.floor(limit.limit / 10000) * 10000 : null;
+      const over = limit ? loan - limit.limit : 0;
+      if (line) {
+        line.hidden = !limit;
+        line.classList.toggle('is-over', over > 0);
+        if (limit) setText('limitLine', '예상 한도 ' + fmt.won(limit.limit) + (over > 0 ? ' · ' + fmt.won(over) + ' 초과' : ''));
+        const btn = line.querySelector('[data-use-limit]');
+        if (btn) btn.hidden = !limit || loan === loanLimit;
+      }
+      if (note) {
+        note.hidden = !(over > 0);
+        if (over > 0) note.textContent = (limit.limit > 0
+          ? '대출이 예상 한도를 ' + fmt.won(over) + ' 넘습니다. 한도까지만 빌리면 내 돈이 '
+          : '이 조건에서는 주택담보대출이 나오지 않습니다(예상 한도 0원). 대출 없이 사면 내 돈이 ') + fmt.won(cashAtLimit) + ' 필요합니다.';
+      }
+    }
+
+    // 접어 둔 묶음의 현재 값을 제목 줄에 적는다. 열지 않아도 무엇으로 계산했는지 보이게.
+    function paintFolds() {
+      const picked = [['tempTwoHome', '일시적 2주택'], ['childbirth', '출산·양육'], ['firstHomeSmallHouse', '소형·인구감소지역'], ['unsold2026', '지방 미분양']]
+        .filter((x) => getCheck(x[0])).map((x) => x[1]);
+      setText('foldRelief', picked.length ? picked.join(' · ') : '선택 없음');
+      const type = { variable: '변동', mixed: '혼합형', periodic: '주기형', fixed: '고정' }[getRadio('loanRateType')] || '';
+      const debts = getN('creditDebt') > 0 || otherLoansTotal() > 0;
+      setText('foldLoan', type + ' · ' + (getRadio('repay') === 'principal' ? '원금균등' : '원리금균등') + (getN('kbPrice') > 0 ? ' · KB시세 입력' : '') + (debts ? ' · 기존 대출 있음' : ''));
+      const nonhouse = getRadio('assetType') === 'nonhouse';
+      setText('foldDeal', (nonhouse ? '비주택' : '주택') + (currentScn !== 'sale' ? '' : getRadio('purpose') === 'gap' ? (nonhouse ? ' · 임대' : ' · 갭투자') : (nonhouse ? ' · 직접 사용' : ' · 실거주')));
+    }
+
     function calcSale() {
       const price = getN('price');
       const homes = Number(getRadio('homes') || 1);
@@ -2973,21 +3027,7 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       const isLeaseBiz = purpose === 'gap' && getCheck('leaseBiz');
       const rtiField = root.querySelector('[data-rti-input]');
       if (rtiField) rtiField.style.display = isLeaseBiz ? '' : 'none';
-      let acq;
-      if (nonhouse) {
-        // 비주택(상가·오피스텔(업무용)·토지 등): 취득세 4.0% + 농특세 0.2% + 지방교육세 0.4% = 4.6%
-        const base = price * 0.04, rural = price * 0.002, edu = price * 0.004;
-        acq = { total: base + rural + edu, acquisition: base, ruralTax: rural, localEduTax: edu, firstHomeDeduct: 0, baseRate: 0.04 };
-      } else {
-        const localRaw = root.querySelector('[name="unsold2026LocalExtra"]')?.value;
-        acq = acquisitionTotal(price, {
-          homes, regulated, areaOver85, firstHome, tempTwoHome, unsold2026,
-          unsold2026LocalExtra: (localRaw === '' || localRaw == null || localRaw === 'unknown') ? null : Number(localRaw),
-          childbirth: getCheck('childbirth'),
-          firstHomeSmallHouse: getCheck('firstHomeSmallHouse'),
-          acqType: 'purchase',
-        });
-      }
+      const acq = saleAcquisition(price, homes, regulated, areaOver85, nonhouse);
       renderAcqNotes(root, acq);
       const broker = nonhouse ? Math.round(price * 0.009 * 1.1) : brokerFee(price, 'sale');
       const regStd = getN('regStd');
@@ -3005,12 +3045,13 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       const dsrAnnual = pay.annualPayment;
       const existingAnnualDebt = getN('creditDebt') / 5 + otherLoansTotal();
       const mortgageBox = root.querySelector('[data-mortgage-limit-box]');
+      let limit = null;
       if (!nonhouse && !isLeaseBiz) {
         // ⚠ LTV·가격대별 한도는 매매가가 아니라 '대출 신청일 기준 시가'(KB시세 일반평균가 등)로
         //   판정한다. 매매가를 그대로 넘기면 15.65억에 산 집(신청일 KB시세 15억)이 15~25억
         //   구간으로 잘못 걸려 한도가 6억 → 4억으로 2억 깎여 나온다. 실제 사례로 확인된 오류다.
         const kbPrice = getN('kbPrice');
-        renderMortgageLimit(kbPrice > 0 ? kbPrice : price, homes, regulated, firstHome, tempTwoHome,
+        limit = renderMortgageLimit(kbPrice > 0 ? kbPrice : price, homes, regulated, firstHome, tempTwoHome,
           rate, term, repay, existingAnnualDebt, loan, kbPrice <= 0);
       } else if (mortgageBox) {
         mortgageBox.hidden = true;
@@ -3021,17 +3062,18 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
 
       if (resultTitle) resultTitle.textContent = purpose === 'gap'
         ? (nonhouse ? L('임대 — 실제 투입 자기자본', 'Rental — actual equity invested') : L('갭투자 — 실제 투입 자기자본', 'Gap investment — actual equity invested'))
-        : L('예상 총 매수 비용', 'Estimated total purchase cost');
+        : L('필요한 내 돈 (대출 제외)', 'Cash you need (excluding the loan)');
       setText('primaryTotal', fmt.won(initialCapital));
+      renderLimitLine(limit, loan, limit ? Math.max(0, price - limit.limit - jeonseDeposit) + acq.total + broker + reg.total : 0);
       setLabel('data-quick-label1', monthlyLabel);
       setText('quick1', fmt.won(monthly));
-      setLabel('data-quick-label2', L('총 이자 (만기까지)', 'Total interest (to maturity)'));
-      setText('quick2', fmt.won(totalInterest));
-      setLabel('data-quick-label3', L('취득세 합계', 'Total acquisition tax'));
-      setText('quick3', fmt.won(acq.total));
+      setLabel('data-quick-label2', L('취득세 합계', 'Total acquisition tax'));
+      setText('quick2', fmt.won(acq.total));
+      setLabel('data-quick-label3', L('중개보수·등기비용', 'Brokerage & registration'));
+      setText('quick3', fmt.won(broker + reg.total));
 
       renderChart([
-        { label: L('자기자본', 'Equity'), value: equity, color: '#1e3a8a' },
+        { label: L('집값 중 내 돈', 'Down payment'), value: equity, color: '#1e3a8a' },
         { label: L('대출 원금', 'Loan principal'), value: loan, color: '#3b82f6' },
         { label: L('전세보증금 인수', 'Assumed Jeonse deposit'), value: jeonseDeposit, color: '#60a5fa' },
         { label: L('취득세 합계', 'Total acquisition tax'), value: acq.total, color: '#f59e0b' },
@@ -3039,8 +3081,9 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
         { label: L('등기·법무사', 'Registration & scrivener'), value: reg.total, color: '#a855f7' },
       ]);
       renderDetail([
-        { label: L('자기자본', 'Equity'), value: equity, color: '#1e3a8a' },
+        { label: L('집값 중 내 돈', 'Down payment'), value: equity, color: '#1e3a8a' },
         { label: L('대출 원금', 'Loan principal'), value: loan, color: '#3b82f6' },
+        { label: L('총 이자 (만기까지)', 'Total interest (to maturity)'), value: totalInterest, sub: true },
         ...(purpose === 'gap' ? [{ label: L('전세보증금 인수', 'Assumed Jeonse deposit'), value: jeonseDeposit, color: '#60a5fa' }] : []),
         { label: L('취득세 (감면 후)', 'Acquisition tax (after relief)'), value: acq.acquisition, color: '#f59e0b', sub: true },
         ...(acq.firstHomeDeduct > 0 ? [{ label: L('생애최초 감면', 'First-home relief'), value: '−' + fmt.won(acq.firstHomeDeduct), sub: true }] : []),
@@ -3447,19 +3490,7 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       const nonhouse = (getRadio('assetType') || 'house') === 'nonhouse';
 
       // ── 공통 엔진 재사용 ──
-      let acq;
-      if (nonhouse) {
-        const base = price * 0.04;
-        acq = { total: price * 0.046, acquisition: base, ruralTax: price * 0.002, localEduTax: price * 0.004, firstHomeDeduct: 0, unsoldDeduct: 0 };
-      } else {
-        acq = acquisitionTotal(price, {
-          homes, regulated, areaOver85,
-          firstHome: getCheck('firstHome'),
-          tempTwoHome: getCheck('tempTwoHome'),
-          unsold2026: getCheck('unsold2026'),
-          acqType: 'purchase',
-        });
-      }
+      const acq = saleAcquisition(price, homes, regulated, areaOver85, nonhouse);
       const broker = nonhouse ? Math.round(price * 0.009 * 1.1) : brokerFee(price, 'sale');
       const reg = registrationCost(price, getN('regStd'), (getNum('regDiscount') || 0) / 100,
         getCheck('selfReg'), nonhouse ? 'land' : 'house');
@@ -3607,6 +3638,9 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       // 간편 추정 안내는 범위·추정이 포함된 시나리오에서만 노출
       const estBox = root.querySelector('[data-estimate-note]');
       if (estBox) estBox.hidden = !['inherit', 'gift', 'plan'].includes(name);
+      // 휴대폰 매수 탭은 내역이 20줄이 넘어 접어 둔다. 자금계획 등은 내역이 곧 결과라 펴 둔다.
+      const detailFold = root.querySelector('[data-result-fold]');
+      if (detailFold) detailFold.open = name !== 'sale' || window.matchMedia('(min-width: 768px)').matches;
       recalc();
     }
     document.querySelectorAll('[data-scn]').forEach((t) => t.addEventListener('click', () => switchScn(t.dataset.scn)));
@@ -3631,6 +3665,13 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
 
     function recalc() {
       applyAssetType();
+      // 조정대상지역(취득세·양도세)은 지역 선택을 따라간다. 두 구역의 범위가 갈리면 rates.js regulatedAreas 를
+      // 둘로 나누고 여기서도 따로 물어야 한다.
+      const byRegion = root.querySelector('[name="regulated"][data-from-region]');
+      if (byRegion) byRegion.checked = getRadio('loanRegion') === 'regulated';
+      const cashNote = root.querySelector('[data-cash-note]');
+      if (cashNote) cashNote.hidden = true;
+      paintFolds();
       if (currentScn === 'sale') calcSale();
       else if (currentScn === 'plan') calcPlan();
       else if (currentScn === 'transfer') calcTransfer();
@@ -3645,6 +3686,19 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
     });
     const leaseBizInput = root.querySelector('[data-lease-biz]');
     if (leaseBizInput) leaseBizInput.addEventListener('change', () => { leaseBizTouched = true; });
+    const useLimit = root.querySelector('[data-use-limit]');
+    if (useLimit) useLimit.addEventListener('click', () => {
+      const el = root.querySelector('[name="loan"]');
+      if (!el || loanLimit == null) return;
+      el.value = fmt.num ? fmt.num(loanLimit) : loanLimit.toLocaleString('ko-KR');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const areaList = root.querySelector('[data-regulated-list]');
+    if (areaList && RATES.regulatedAreas) {
+      const A = RATES.regulatedAreas;
+      areaList.textContent = A.all.map((x) => x + ' 전역').concat(A.regions, Object.keys(A.partial).map((k) => k + ' ' + A.partial[k].label)).join(', ')
+        + ' (' + A.reviewedAt + ' 확인). 지정은 수시로 바뀌니 계약 전 국토교통부 고시를 확인하세요.';
+    }
     initOtherLoans();
     switchScn('sale');
   }
@@ -5011,16 +5065,18 @@ function calcInteriorEstimate({ area, grade, items }) {
   const man = (v) => (Number(v) > 0 ? String(Math.round(Number(v) / 1e4)) : '');
   const won = (v) => (Number(v) > 0 ? String(Number(v) * 1e4) : '');
   const HOUSE = { price: 'price', homes: 'homes', regulated: 'regulated' };
+  // 종합계산기는 지역을 하나로 묻는다. 앞 계산기에는 조정대상지역 여부뿐이라, 아니면 수도권 비규제로 넘기고 화면에서 고르게 한다.
+  const REGION = { loanRegion: (g) => { const v = g('regulated'); return v === '' ? '' : v === '1' ? 'regulated' : 'metroNonRegulated'; } };
   const NEXT = {
     'acquisition-tax': [
       ['registration-cost', '등기·법무사 비용', '채권·인지세·법무사 보수까지', Object.assign({ area85: 'areaOver85', first: 'firstHome' }, HOUSE)],
       ['loan-limit', '대출 한도', 'LTV·가격대별 한도·DSR', { price: 'price' }],
-      ['total-cost-dashboard', '종합 계산', '세금·대출·부대비용 한 번에', Object.assign({ areaOver85: 'areaOver85', firstHome: 'firstHome' }, HOUSE)],
+      ['total-cost-dashboard', '종합 계산', '세금·대출·부대비용 한 번에', Object.assign({ areaOver85: 'areaOver85', firstHome: 'firstHome' }, HOUSE, REGION)],
     ],
     'registration-cost': [
       ['loan-limit', '대출 한도', 'LTV·가격대별 한도·DSR', { price: 'price' }],
       ['brokerage-fee', '중개보수', '매매 상한요율로', { price: 'price', type: () => 'sale' }],
-      ['total-cost-dashboard', '종합 계산', '세금·대출·부대비용 한 번에', Object.assign({ areaOver85: 'area85', firstHome: 'first' }, HOUSE)],
+      ['total-cost-dashboard', '종합 계산', '세금·대출·부대비용 한 번에', Object.assign({ areaOver85: 'area85', firstHome: 'first' }, HOUSE, REGION)],
     ],
     'brokerage-fee': [
       ['acquisition-tax', '취득세', '매매가 그대로', { price: (g) => (g('type') === 'sale' ? g('price') : '') }],
@@ -5217,6 +5273,8 @@ function calcInteriorEstimate({ area, grade, items }) {
 
   function collectInputs(scope) {
     const rows = [];
+    const folds = Array.from(scope.querySelectorAll('details.calc-fold:not([open])')); // 접힌 입력도 보고서에 담는다
+    folds.forEach((d) => { d.open = true; });
     const scn = document.querySelector('[data-scn].active');
     if (scn) rows.push(['시나리오', cleanText(scn)]);
     scope.querySelectorAll('.field').forEach((field) => {
@@ -5238,11 +5296,12 @@ function calcInteriorEstimate({ area, grade, items }) {
         label = cleanText(field.querySelector('label'));
         value = (free.value || '').trim();
         if (free.tagName === 'SELECT' && free.selectedOptions[0]) value = free.selectedOptions[0].textContent.trim();
-        const suffix = (field.querySelector('.input-suffix') || {}).getAttribute && field.querySelector('.input-suffix').getAttribute('data-suffix');
+        const suffix = free.tagName !== 'SELECT' && (field.querySelector('.input-suffix') || {}).getAttribute && field.querySelector('.input-suffix').getAttribute('data-suffix');
         if (value && suffix) value += suffix;
       }
       if (label && value !== '') rows.push([label, value]);
     });
+    folds.forEach((d) => { d.open = false; });
     return rows;
   }
 
@@ -5290,7 +5349,7 @@ function calcInteriorEstimate({ area, grade, items }) {
         else if (canvas.width > 0) dataUrl = canvas.toDataURL('image/png');
       } catch (e) { dataUrl = ''; }
     }
-    if (dataUrl) chartImg = '<img class="pr-chart" alt="구성 차트" src="' + dataUrl + '" />';
+    if (dataUrl && dataUrl.length > 1000) chartImg = '<img class="pr-chart" alt="구성 차트" src="' + dataUrl + '" />';
 
     const esc = (s) => String(s).replace(/[&<>]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
     const inputRows = inputs.map(([k, v]) => '<tr><th>' + esc(k) + '</th><td>' + esc(v) + '</td></tr>').join('');

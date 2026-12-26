@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://topda.kr/assets/images/brand/logo.png" />
 <script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=46c8e943ce" />
+<link rel="stylesheet" href="../assets/styles.css?v=622c24619d" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -109,18 +109,29 @@
 
     <div class="calc-form">
 
-      <!-- ===== 공통: 자산 유형 (sale/plan/transfer 노출) ===== -->
-      <div class="field" data-show-on="sale,plan,transfer">
-        <label>자산 유형<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="주택(아파트·빌라·단독 등)과 비주택(상가·오피스텔(업무용)·토지 등)은 취득세율과 양도세 규정이 다릅니다. 비주택은 취득세 4.6%(농특·교육세 포함), 양도 시 단기세율 50/40%가 적용되고 1세대1주택 비과세·다주택 중과 같은 주택 전용 규정은 적용되지 않습니다.">?</span></label>
-        <div class="radio-group">
-          <label><input type="radio" name="assetType" value="house" checked/><span>주택</span></label>
-          <label><input type="radio" name="assetType" value="nonhouse"/><span>비주택(상가·토지 등)</span></label>
+      <!-- 먼저 묻는 값: 매매가·지역·주택 수·대출·소득. 나머지는 접고, 지금 값을 제목 줄에 보여 준다. -->
+        <div class="field" data-show-on="sale">
+          <label for="td-price">매매가</label>
+          <div class="input-suffix" data-suffix="원">
+            <input id="td-price" name="price" type="text" inputmode="numeric" data-format="won" value="800,000,000" />
+          </div>
         </div>
-      </div>
+
+        <div class="field" data-show-on="sale,plan,transfer" data-house-only>
+          <label>지역<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="취득세·양도세 중과는 조정대상지역 여부로, 대출은 세 지역으로 나눠 판정합니다. 지금은 조정대상지역과 투기과열지구가 같은 범위라 한 번만 고르면 됩니다. 수도권 비규제지역은 LTV 70%지만 가격대별 한도와 스트레스 3.0%p가 그대로 붙고, 지방 비규제지역은 가격대별 한도가 없고 스트레스가 0.75%p입니다.">?</span></label>
+          <div class="radio-group rg-three">
+            <label><input type="radio" name="loanRegion" value="regulated" checked/><span>규제지역</span></label>
+            <label><input type="radio" name="loanRegion" value="metroNonRegulated"/><span>수도권 비규제</span></label>
+            <label><input type="radio" name="loanRegion" value="provincialNonRegulated"/><span>지방 비규제</span></label>
+          </div>
+          <details class="area-list"><summary>규제지역은 어디인가요?</summary><p data-regulated-list></p></details>
+        </div>
+      <!-- 취득세·양도세 엔진이 읽는 조정대상지역 값. 위 지역 선택을 따라간다(app.js recalc). -->
+      <input type="checkbox" name="regulated" data-from-region checked hidden />
 
       <!-- ===== 공통: 주택 수 (sale/transfer/rent 노출) ===== -->
       <div class="field" data-show-on="sale,plan,transfer,rent" data-house-only>
-        <label>현재 주택 수 (본 거래 포함)</label>
+        <label>주택 수 (이 집 포함)</label>
         <div class="radio-group">
           <label><input type="radio" name="homes" value="1" checked/><span>1주택</span></label>
           <label><input type="radio" name="homes" value="2"/><span>2주택</span></label>
@@ -129,44 +140,61 @@
         </div>
       </div>
 
-      <div class="field" data-show-on="sale,plan,transfer" data-house-only>
-        <label class="check-item" style="padding: 0; cursor: pointer;">
-          <input type="checkbox" name="regulated"/>
-          <span class="text">조정대상지역<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="정부가 과열됐다고 지정한 지역. 지정되면 다주택 취득세 중과(8~12%)·양도세 중과·LTV·DSR 강화가 적용됩니다. 최근 기준 서울 강남·서초·송파·용산구가 대표적으로 지정돼 있고 그 외 지역은 대부분 해제됐습니다. 수시로 바뀌니 국토교통부 공고로 최신 현황을 확인하세요.">?</span></span>
-        </label>
-      </div>
-
       <!-- ===== 매수 ===== -->
       <div class="scn-panel" data-scn-panel="sale">
-        <h3 class="scn-section-title">매수 정보</h3>
-
         <p class="scn-note" data-nonhouse-note style="display:none;">비주택(상가·오피스텔·토지)도 등기 시 <strong>국민주택채권 매입 의무</strong>가 있고 취득세는 <strong>4.6%</strong>가 적용됩니다. 대출은 가계대출이면 <strong>DSR</strong>(비주택담보 원금 산정만기 8년), 임대 목적의 임대사업자 대출이면 <strong>RTI</strong>로 심사됩니다.</p>
 
-        <div class="field">
-          <label for="td-price">매매가</label>
-          <div class="input-suffix" data-suffix="원">
-            <input id="td-price" name="price" type="text" inputmode="numeric" data-format="won" value="800,000,000" />
+        <div class="calc-check-grid cg-two" data-house-only>
+          <div class="field">
+            <label class="check-item" style="padding: 0; cursor: pointer;">
+              <input type="checkbox" name="firstHome"/>
+              <span class="text">생애최초 구입<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="세대원 모두 과거 주택 소유 이력이 없다면 선택하세요. 1주택·12억원 이하인지 자동 확인해 취득세를 최대 200만원 감면합니다.">?</span></span>
+            </label>
           </div>
-          <span class="hint">취득세·중개보수·등기비용의 기준값입니다.</span>
-        </div>
-
-        <div class="calc-check-grid" data-house-only>
           <div class="field">
             <label class="check-item" style="padding: 0; cursor: pointer;">
               <input type="checkbox" name="areaOver85"/>
               <span class="text">전용 85㎡ 초과<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="85㎡를 초과하면 농어촌특별세가 추가됩니다. 85㎡ 이하는 면제되고, 이 선택에 따라 2026 미분양 감면 가능 여부도 자동 판정합니다.">?</span></span>
             </label>
           </div>
+        </div>
+
+        <div class="field">
+          <label for="td-loan">대출 금액</label>
+          <div class="input-suffix" data-suffix="원">
+            <input id="td-loan" name="loan" type="text" inputmode="numeric" data-format="won" value="280,000,000" />
+          </div>
+          <p class="limit-line" data-limit-line hidden><span data-out="limitLine"></span> <button type="button" data-use-limit>한도만큼 넣기</button></p>
+        </div>
+        <div class="field-row fr-keep">
+          <div class="field">
+            <label for="td-rate">금리 (연 %)</label>
+            <input id="td-rate" name="rate" type="number" min="1" max="15" step="0.01" value="4.5" />
+          </div>
+          <div class="field">
+            <label for="td-term">기간 (년)</label>
+            <input id="td-term" name="term" type="number" min="1" max="40" step="1" value="30" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="td-income">연 소득 (세전)</label>
+          <div class="input-suffix" data-suffix="원">
+            <input id="td-income" name="annualIncome" type="text" inputmode="numeric" data-format="won" value="60,000,000" />
+          </div>
+        </div>
+
+        <details class="calc-fold" data-house-only>
+          <summary>
+            <span class="cf-title">취득세 감면</span>
+            <span class="cf-sum cf-note" data-out="foldRelief"></span>
+          </summary>
+          <div class="calc-fold-body">
+            <div class="calc-check-grid">
           <div class="field">
             <label class="check-item" style="padding: 0; cursor: pointer;">
               <input type="checkbox" name="tempTwoHome"/>
               <span class="text">일시적 2주택<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="취득세 일시적 2주택 특례 요건을 직접 확인한 경우에만 선택하세요. 2026-10-01부터 두 주택 모두 조정대상지역인 경우 원칙 2년, 그 외 3년이며 2026-08-26 이전 계약·계약금 지급 등 경과규정이 있습니다. 대출 처분 요건은 별도입니다.">?</span></span>
-            </label>
-          </div>
-          <div class="field">
-            <label class="check-item" style="padding: 0; cursor: pointer;">
-              <input type="checkbox" name="firstHome"/>
-              <span class="text">생애최초 구입<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="세대원 모두 과거 주택 소유 이력이 없다면 선택하세요. 1주택·12억원 이하인지 자동 확인해 취득세를 최대 200만원 감면합니다.">?</span></span>
             </label>
           </div>
           <div class="field">
@@ -188,9 +216,8 @@
             </label>
           </div>
           <p class="acq-auto-status" data-dashboard-acq-status>가격·주택 수·면적으로 감면 적용 가능 여부를 자동 확인합니다.</p>
-        </div>
-
-        <div class="field" data-house-only>
+            </div>
+        <div class="field">
           <label for="td-unsold-local">지자체 조례 추가 감면<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="지방 미분양 감면은 법정 25%가 기본이고, 취득 예정지 시·군·구 조례로 최대 25%p가 추가됩니다. 조례를 확인하지 못했다면 「확인 못함」을 두세요.">?</span></label>
           <select id="td-unsold-local" name="unsold2026LocalExtra">
             <option value="unknown" selected>조례 확인 못함 — 법정 25%만 반영</option>
@@ -201,40 +228,21 @@
           <span class="hint">최종 감면율 = 법정 25% + 조례 추가 0~25%. <strong>전국 일률 50%가 아닙니다.</strong></span>
         </div>
 
-        <h3 class="scn-section-title" data-loan-title>주담대</h3>
+          </div>
+        </details>
+
+        <details class="calc-fold">
+          <summary>
+            <span class="cf-title">대출 세부 조건</span>
+            <span class="cf-sum cf-note" data-out="foldLoan"></span>
+          </summary>
+          <div class="calc-fold-body">
         <div class="field" data-house-only>
           <label for="td-kbprice">KB시세 (담보 평가액) <span class="field-badge">2025·10·15 대책 한도 판정</span><span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="2025년 6·27 대책에서 수도권·규제지역 주택구입 목적 주담대 상한 6억원이 도입됐고, 2025년 10·15 대책(10월 16일 시행)에서 신청일 시가별로 15억원 이하 6억 / 15억원 초과~25억원 이하 4억 / 25억원 초과 2억으로 차등화됐습니다. 주택가격은 대출 신청일 기준 KB부동산 일반평균가·한국부동산원 가격 등으로 판단합니다. 15.65억원에 샀어도 신청일 KB 일반평균가가 15억원이면 6억원 구간입니다. 취득세·중개보수·등기비용은 이 값이 아니라 매매가를 씁니다.">?</span></label>
           <div class="input-suffix" data-suffix="원">
             <input id="td-kbprice" name="kbPrice" type="text" inputmode="numeric" data-format="won" value="" placeholder="비워두면 매매가로 판정" />
           </div>
           <span class="hint">2025.10.16 시행된 시가별 6억·4억·2억원 한도 판정용입니다. <a href="https://kbland.kr" target="_blank" rel="noopener">KB부동산</a> 일반평균가를 넣고, 비우면 매매가로 추정합니다.</span>
-        </div>
-
-        <div class="field">
-          <label for="td-loan">대출 금액</label>
-          <div class="input-suffix" data-suffix="원">
-            <input id="td-loan" name="loan" type="text" inputmode="numeric" data-format="won" value="400,000,000" />
-          </div>
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label for="td-rate">금리 (연 %)</label>
-            <input id="td-rate" name="rate" type="number" min="1" max="15" step="0.01" value="4.5" />
-          </div>
-          <div class="field">
-            <label for="td-term">기간 (년)</label>
-            <input id="td-term" name="term" type="number" min="1" max="40" step="1" value="30" />
-          </div>
-        </div>
-
-        <div class="field">
-          <label>대출 규제 지역<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="대출 규제는 세 지역으로 갈립니다. 수도권 비규제지역은 LTV 70%지만 가격대별 한도(15억↓ 6억 등)와 스트레스 3.0%p가 그대로 붙고, 지방 비규제지역만 가격대별 한도가 없고 스트레스가 0.75%p입니다. 취득세의 '조정대상지역'과는 별개 항목입니다.">?</span></label>
-          <div class="radio-group">
-            <label><input type="radio" name="loanRegion" value="metroNonRegulated"/><span>수도권 비규제</span></label>
-            <label><input type="radio" name="loanRegion" value="regulated" checked/><span>규제지역</span></label>
-            <label><input type="radio" name="loanRegion" value="provincialNonRegulated"/><span>지방 비규제</span></label>
-          </div>
-          <span class="hint">자세한 조건은 <a href="loan-limit.html">대출 한도 시뮬레이터</a>에서.</span>
         </div>
 
         <div class="field">
@@ -257,34 +265,20 @@
         </div>
 
         <div class="field">
-          <label data-purpose-label>구매 목적</label>
-          <div class="radio-group">
-            <label><input type="radio" name="purpose" value="own" checked/><span data-purpose-own>실거주</span></label>
-            <label><input type="radio" name="purpose" value="gap"/><span data-purpose-gap>갭투자</span></label>
-          </div>
-        </div>
-
-        <div class="field" data-purpose="gap" style="display:none;">
-          <label for="td-jeonse" data-jeonse-label>예상 전세 보증금 인수</label>
+          <label for="td-credit">신용대출 잔액</label>
           <div class="input-suffix" data-suffix="원">
-            <input id="td-jeonse" name="jeonseDeposit" type="text" inputmode="numeric" data-format="won" value="500,000,000" />
+            <input id="td-credit" name="creditDebt" type="text" inputmode="numeric" data-format="won" value="0" />
           </div>
+          <span class="hint">DSR 산정에서 신용대출은 잔액 ÷ 5년으로 연환산됩니다.</span>
         </div>
-
-        <!-- 임대 목적(갭투자/임대)일 때만 노출: 임대사업자 대출 여부를 명시적으로 구분 -->
-        <div class="field" data-lease-biz-field style="display:none;">
-          <label class="check-item" style="padding: 0; cursor: pointer;">
-            <input type="checkbox" name="leaseBiz" data-lease-biz />
-            <span class="text">임대사업자 대출로 진행<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="임대사업자 등록을 하고 임대 목적으로 담보대출을 받으면 가계 DSR이 아니라 RTI(임대업이자상환비율)로 심사됩니다. 상가·오피스텔 등 비주택은 기본 체크되어 있고(대부분 사업자 대출), 주택은 실거주 갭투자가 흔해 기본 미체크입니다 — 직접 조정하세요.">?</span></span>
-          </label>
+        <div class="field">
+          <label>기타 대출 (DSR 합산)<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="추가 신용대출은 위 ‘신용대출 잔액’에 합산하세요. 그 외 대출은 종류를 고르면 금액·만기 입력란과 DSR 반영 방식이 바로 나타납니다. 대출이 여러 건이면 ‘추가’로 늘릴 수 있습니다.">?</span></label>
+          <div data-other-loans></div>
+          <button type="button" class="btn-add-loan" data-add-loan>＋ 기타 대출 추가</button>
+          
         </div>
-        <div class="field" data-rti-input style="display:none;">
-          <label for="td-saleRent">예상 월 임대료<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="RTI = 연 임대수입 ÷ 연 이자비용. 주택 1.25배, 비주택 1.5배 이상이면 일반적 승인 수준입니다.">?</span></label>
-          <div class="input-suffix" data-suffix="원">
-            <input id="td-saleRent" name="saleRent" type="text" inputmode="numeric" data-format="won" value="3,000,000" />
           </div>
-          <span class="hint">임대사업자 대출은 DSR이 아니라 RTI로 심사됩니다. 위 ‘대출 금액·금리’를 기준으로 RTI를 함께 계산합니다.</span>
-        </div>
+        </details>
 
         <!-- ═══ 등기·법무사 ═════════════════════════════════════════════════════
              접어 둔다. 네 칸 중 사용자가 실제로 정해야 하는 값은 시가표준액 하나뿐이고,
@@ -719,35 +713,63 @@
         </div>
       </div>
 
-      <!-- ===== DSR (sale에서만 노출) ===== -->
-      <div data-show-on="sale">
-        <h3 class="scn-section-title">소득 · DSR 점검</h3>
+      <!-- ===== 자산 유형·거래 방식 ===== -->
+      <div data-show-on="sale,plan,transfer">
+        <details class="calc-fold">
+          <summary>
+            <span class="cf-title">자산 유형·거래 방식</span>
+            <span class="cf-sum cf-note" data-out="foldDeal"></span>
+          </summary>
+          <div class="calc-fold-body">
+      <div class="field">
+        <label>자산 유형<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="주택(아파트·빌라·단독 등)과 비주택(상가·오피스텔(업무용)·토지 등)은 취득세율과 양도세 규정이 다릅니다. 비주택은 취득세 4.6%(농특·교육세 포함), 양도 시 단기세율 50/40%가 적용되고 1세대1주택 비과세·다주택 중과 같은 주택 전용 규정은 적용되지 않습니다.">?</span></label>
+        <div class="radio-group">
+          <label><input type="radio" name="assetType" value="house" checked/><span>주택</span></label>
+          <label><input type="radio" name="assetType" value="nonhouse"/><span>비주택(상가·토지 등)</span></label>
+        </div>
+      </div>
+            <div data-show-on="sale">
         <div class="field">
-          <label for="td-income">연 소득 (세전)</label>
-          <div class="input-suffix" data-suffix="원">
-            <input id="td-income" name="annualIncome" type="text" inputmode="numeric" data-format="won" value="60,000,000" />
+          <label data-purpose-label>구매 목적</label>
+          <div class="radio-group">
+            <label><input type="radio" name="purpose" value="own" checked/><span data-purpose-own>실거주</span></label>
+            <label><input type="radio" name="purpose" value="gap"/><span data-purpose-gap>갭투자</span></label>
           </div>
         </div>
-        <div class="field">
-          <label for="td-credit">신용대출 잔액</label>
+
+        <div class="field" data-purpose="gap" style="display:none;">
+          <label for="td-jeonse" data-jeonse-label>예상 전세 보증금 인수</label>
           <div class="input-suffix" data-suffix="원">
-            <input id="td-credit" name="creditDebt" type="text" inputmode="numeric" data-format="won" value="0" />
+            <input id="td-jeonse" name="jeonseDeposit" type="text" inputmode="numeric" data-format="won" value="500,000,000" />
           </div>
-          <span class="hint">DSR 산정에서 신용대출은 잔액 ÷ 5년으로 연환산됩니다.</span>
         </div>
-        <div class="field">
-          <label>기타 대출 (DSR 합산)<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="추가 신용대출은 위 ‘신용대출 잔액’에 합산하세요. 그 외 대출은 종류를 고르면 금액·만기 입력란과 DSR 반영 방식이 바로 나타납니다. 대출이 여러 건이면 ‘추가’로 늘릴 수 있습니다.">?</span></label>
-          <div data-other-loans></div>
-          <button type="button" class="btn-add-loan" data-add-loan>＋ 기타 대출 추가</button>
-          
+
+        <!-- 임대 목적(갭투자/임대)일 때만 노출: 임대사업자 대출 여부를 명시적으로 구분 -->
+        <div class="field" data-lease-biz-field style="display:none;">
+          <label class="check-item" style="padding: 0; cursor: pointer;">
+            <input type="checkbox" name="leaseBiz" data-lease-biz />
+            <span class="text">임대사업자 대출로 진행<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="임대사업자 등록을 하고 임대 목적으로 담보대출을 받으면 가계 DSR이 아니라 RTI(임대업이자상환비율)로 심사됩니다. 상가·오피스텔 등 비주택은 기본 체크되어 있고(대부분 사업자 대출), 주택은 실거주 갭투자가 흔해 기본 미체크입니다 — 직접 조정하세요.">?</span></span>
+          </label>
         </div>
+        <div class="field" data-rti-input style="display:none;">
+          <label for="td-saleRent">예상 월 임대료<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="RTI = 연 임대수입 ÷ 연 이자비용. 주택 1.25배, 비주택 1.5배 이상이면 일반적 승인 수준입니다.">?</span></label>
+          <div class="input-suffix" data-suffix="원">
+            <input id="td-saleRent" name="saleRent" type="text" inputmode="numeric" data-format="won" value="3,000,000" />
+          </div>
+          <span class="hint">임대사업자 대출은 DSR이 아니라 RTI로 심사됩니다. 위 ‘대출 금액·금리’를 기준으로 RTI를 함께 계산합니다.</span>
+        </div>
+            </div>
+          </div>
+        </details>
+
       </div>
     </div>
 
     <!-- ===== 결과 영역 ===== -->
     <div class="calc-result">
-      <h3 data-scn-result-title>예상 총 매수 비용</h3>
+      <h3 data-scn-result-title>필요한 내 돈 (대출 제외)</h3>
       <div class="total" data-out="primaryTotal">0원</div>
+      <p class="cash-note" data-cash-note hidden></p>
 
       <div class="breakdown" data-scn-quick>
         <div class="row"><span class="key" data-quick-label1>—</span><span class="val" data-out="quick1">—</span></div>
@@ -755,6 +777,8 @@
         <div class="row"><span class="key" data-quick-label3>—</span><span class="val" data-out="quick3">—</span></div>
       </div>
 
+      <details class="calc-fold result-fold" data-result-fold open>
+      <summary><span class="cf-title">세부 내역</span></summary>
       <div class="chart-wrap">
         <canvas id="costChart" height="220"></canvas>
       </div>
@@ -762,6 +786,7 @@
       <div class="breakdown" data-detail-breakdown style="border-top:1px solid var(--border); padding-top:14px; margin-top:8px;">
         <!-- JS에서 채움 -->
       </div>
+      </details>
 
       <!-- 간편 추정·범위 안내 (상속·증여·자금계획) -->
       <p class="estimate-note" data-estimate-note hidden></p>
@@ -916,7 +941,7 @@
   <h3>확인할 수 있는 내용</h3>
 <p>매수 결정 직전에 &#x27;잔금일까지 현금이 얼마나 필요한가&#x27;를 한 화면에서 확인하려는 사람. 취득세·중개보수·등기비용·대출·인테리어·이사비를 따로 계산하다 빠뜨리는 항목을 막는 것이 목적입니다.</p>
   <h3>준비할 값</h3>
-<ul><li>매매가, 자산 유형(주택·비주택), 본 거래 포함 주택 수, 조정대상지역 여부</li><li>전용면적 85㎡ 초과 여부와 감면 요건</li><li>대출 금액·금리·기간·상환 방식</li><li>시가표준액(국민주택채권 매입 기준) — 공시가격 조회 링크를 함께 제공합니다</li><li>계약금·중도금 비율, 인테리어·수리비, 이사비 등 예상 지출</li></ul>
+<ul><li>매매가, 이 집을 포함한 주택 수, 지역(규제지역·수도권 비규제·지방 비규제)</li><li>전용면적 85㎡ 초과 여부와 감면 요건</li><li>대출 금액·금리·기간·상환 방식</li><li>시가표준액(국민주택채권 매입 기준) — 공시가격 조회 링크를 함께 제공합니다</li><li>계약금·중도금 비율, 인테리어·수리비, 이사비 등 예상 지출</li></ul>
   <h3>계산 기준</h3>
 <ul><li>총비용 = 매매가 + 취득세·지방교육세·농어촌특별세 + 중개보수 + 등기비용(채권 매입·할인 + 법무사 보수 + 인지세) + 부대비용(인테리어·이사 등).</li><li>필요 현금 = 총비용 − 대출금 − (갭투자 시 인수하는 전세보증금).</li><li>월 상환액은 선택한 상환 방식(원리금균등·원금균등)으로 산출합니다.</li><li>각 세목은 개별 계산기와 같은 공통 함수를 씁니다 — 취득세 계산기와 결과가 어긋나지 않도록 로직을 공유합니다.</li></ul>
   <h3>입력 예시</h3>
@@ -924,7 +949,7 @@
   <h3>결과가 달라지는 경우</h3>
 <ul><li>국민주택채권 할인율(고객부담률)은 매일 바뀝니다. 톺다가 자동으로 수집해 채우고 적용 기준일을 함께 표시하지만, 잔금일 당일 값은 「직접 입력」으로 바꿔 넣으세요. 자동 수집이 실패한 날에는 예시값 경고가 대신 표시됩니다.</li><li>중개보수는 상한요율 기준이며 실제로는 협의로 정해집니다.</li><li>대출 실행 가능액은 은행 심사 결과이므로, 여기 입력한 금액이 그대로 나온다는 보장은 없습니다.</li><li>임대사업자 대출·갭투자 조건은 상품별 규제가 달라 별도 확인이 필요합니다.</li><li>종합부동산세는 2027년분부터 6월 1일에 그 집에 거주하는지에 따라 공제액이 달라집니다.</li></ul>
   <h3>계산 순서</h3>
-<ol><li>매매가와 자산 조건 입력 — 매매가, 자산 유형, 본 거래를 포함한 주택 수, 조정대상지역 여부를 넣습니다.</li><li>면적과 감면 요건 입력 — 전용 85㎡ 초과 여부와 생애최초·출산양육 등 감면 요건을 고릅니다.</li><li>대출 조건 입력 — 대출 금액·금리·기간·상환 방식을 넣습니다.</li><li>시가표준액 입력 — 국민주택채권 매입 기준입니다. 공시가격 조회 링크로 확인할 수 있습니다.</li><li>계약금·중도금·부대비용 입력 — 지급 비율과 인테리어·이사비 등 예상 지출을 넣습니다.</li><li>총비용과 잔금일 현금 확인 — 세금·등기비용·부대비용 합계와, 잔금일에 필요한 현금을 확인합니다.</li></ol>
+<ol><li>매매가와 자산 조건 입력 — 매매가와 지역, 이 집을 포함한 주택 수를 넣습니다. 상가·토지나 갭투자는 맨 아래 묶음에서 바꿉니다.</li><li>면적과 감면 요건 입력 — 전용 85㎡ 초과 여부와 생애최초·출산양육 등 감면 요건을 고릅니다.</li><li>대출 조건 입력 — 대출 금액·금리·기간·상환 방식을 넣습니다.</li><li>시가표준액 입력 — 국민주택채권 매입 기준입니다. 공시가격 조회 링크로 확인할 수 있습니다.</li><li>계약금·중도금·부대비용 입력 — 지급 비율과 인테리어·이사비 등 예상 지출을 넣습니다.</li><li>총비용과 잔금일 현금 확인 — 세금·등기비용·부대비용 합계와, 잔금일에 필요한 현금을 확인합니다.</li></ol>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -935,7 +960,7 @@
       "@type": "HowToStep",
       "position": 1,
       "name": "매매가와 자산 조건 입력",
-      "text": "매매가, 자산 유형, 본 거래를 포함한 주택 수, 조정대상지역 여부를 넣습니다."
+      "text": "매매가와 지역, 이 집을 포함한 주택 수를 넣습니다. 상가·토지나 갭투자는 맨 아래 묶음에서 바꿉니다."
     },
     {
       "@type": "HowToStep",
@@ -1067,7 +1092,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="../assets/rates.js?v=2374431632"></script>
-<script src="../assets/app.js?v=f8bf3a2c9d"></script>
+<script src="../assets/app.js?v=740ac3bafe"></script>
 <script src="../assets/official_price.js?v=c81ea19a89"></script>
 <script src="../assets/calculator_sources.js?v=7d8e2de06e"></script>
 <script>
