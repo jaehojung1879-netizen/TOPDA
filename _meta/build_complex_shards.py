@@ -12,6 +12,7 @@
     cx/index.{hash}.json   단지명 검색 색인(이름·동·대표 면적 시세만)
     cx/flow.{hash}.json    시·군·구별 거래량·84㎡ 중앙값·가격지수
     cx/finder.{hash}.json  맞춤 내집 찾기용. 조건·점수에 쓰는 값만 열 단위로 담는다
+    data/rent/ 가 있으면(collect_rents.py) 단지에 최근 전세 j 를 붙인다. 없으면 키를 넣지 않는다.
     cx/history.{hash}.json 시·군·구별 장기 가격지수(market_history.json 이 있을 때만)
 
 ■ 지키는 것
@@ -46,6 +47,8 @@ from collect_apartments import estimate_commute  # 통근 추정식은 한 곳�
 
 import lib_slug
 from build_tx_shards import dump, window_of
+from collect_rents import load_store
+from collect_transactions import building_base_name
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.abspath(os.path.join(HERE, "..", "site", "assets"))
@@ -54,6 +57,7 @@ OUT_DIR = os.path.join(ASSETS, "cx")
 # 여러 광역시에 같은 이름의 구가 있어 R-ONE 이름만으로 도시를 가릴 수 없다.
 AMBIGUOUS_GU = {"중구", "동구", "서구", "남구", "북구", "강서구"}
 MAX_CANCELED = 8
+JEONSE_KEEP = 3   # 면적마다 싣는 최근 전세 수. 시세가 최근 3건 중앙값이라 그 이상은 쓰지 않는다
 WIDE = ("전국", "수도권", "서울", "경기", "인천", "부산", "대구", "대전", "울산", "세종")
 
 
@@ -89,6 +93,12 @@ def month_index(ymd):
     return ymd // 10000 * 12 + ymd // 100 % 100
 
 
+def jeonse_ratio_of(rec):
+    """대표 면적의 전세가율(%). 그 면적에 전세가 없으면 0."""
+    sale, rent = jeonse_pairs(rec).get(main_area(rec["t"])[0]) or (0, 0)
+    return round(rent / sale * 100, 1) if sale and rent else 0
+
+
 def finder_row(ri, rec, latest):
     """맞춤 내집 찾기 한 줄. 열 이름은 FINDER_COLS.
 
@@ -112,11 +122,12 @@ def finder_row(ri, rec, latest):
             round(rec["la"], 5) if rec.get("la") else 0, round(rec["ln"], 5) if rec.get("ln") else 0,
             sw[0], sw[1], el[0], el[1], sum(1 for d in rec["t"] if d[0] >= cut),
             units, [round(v / mean * 1000) for v in flow],
-            0 if rec.get("bl") in (None, "기타") else rec["bl"], rec.get("pk") or 0, rec.get("cm_fixed") or 0]
+            0 if rec.get("bl") in (None, "기타") else rec["bl"], rec.get("pk") or 0, rec.get("cm_fixed") or 0,
+            jeonse_ratio_of(rec)]
 
 
 FINDER_COLS = ["r", "n", "dn", "d", "s", "by", "hh", "la", "ln", "sw", "swm", "el", "elm", "r6",
-               "u", "ph", "bl", "pk", "cm"]
+               "u", "ph", "bl", "pk", "cm", "jr"]
 
 
 def pack_history(history, order, others):
@@ -163,6 +174,56 @@ def drop_far_locations(regions, limit_km=4):
                     for k in ("la", "ln", "sw", "el", "cm", "cm_fixed"):
                         r.pop(k, None)
     return dropped
+
+
+def plain_name(name):
+    """이름 비교용. 띄어쓰기·괄호·기호와 끝의 '아파트'를 뺀다."""
+    s = "".join(ch for ch in name.lower() if ch.isalnum())
+    return s[:-3] if s.endswith("아파트") and len(s) > 5 else s
+
+
+def attach_rents(regions, store):
+    """단지에 최근 신규 전세 j = [[YYMMDD, 전용㎡, 보증금(만원), 층]] 를 붙인다. (전세 수, 이어진 수)
+
+    같은 시·군·구, 같은 동 안에서 이름이 같을 때만 잇는다. 띄어쓰기만 다른 이름도 잇되, 그 이름이
+    동 안에서 한 단지를 가리킬 때로 한정한다. 어느 단지인지 모르는 계약은 버린다.
+    """
+    total = hit = 0
+    for rk, months in store.items():
+        rows = regions.get(rk) or []
+        exact, loose = {}, collections.defaultdict(list)
+        for r in rows:
+            exact[(r["d"], r["n"])] = r
+            loose[(r["d"], plain_name(r["n"]))].append(r)
+        found = collections.defaultdict(list)
+        for month in months.values():
+            for name, dong, area, day, deposit, floor in month.get("j") or []:
+                total += 1
+                rec = exact.get((dong, name))
+                if rec is None:
+                    names = [plain_name(name)] + ([plain_name(building_base_name(name))] if building_base_name(name) else [])
+                    rec = next((loose[(dong, x)][0] for x in names if len(loose.get((dong, x), ())) == 1), None)
+                if rec is not None:
+                    hit += 1
+                    found[id(rec)].append([day, area, deposit, floor or None])
+        for r in rows:
+            by_area = collections.defaultdict(list)
+            for d in sorted(found.get(id(r), ()), key=lambda d: (-d[0], d[1], d[2], d[3] or 0)):
+                by_area[area_key(d[1])].append(d)
+            kept = [d for k in sorted(by_area) for d in by_area[k][:JEONSE_KEEP]]
+            if kept:
+                r["j"] = kept
+    return total, hit
+
+
+def jeonse_pairs(rec):
+    """매매와 전세가 모두 있는 면적의 {면적 묶음: (매매 시세, 전세 시세)}"""
+    sale, rent = collections.defaultdict(list), collections.defaultdict(list)
+    for d in rec["t"]:
+        sale[area_key(d[1])].append(d)
+    for d in rec.get("j") or []:
+        rent[area_key(d[1])].append(d)
+    return {k: (rep_price(sale[k]), rep_price(rent[k])) for k in rent if k in sale}
 
 
 def write(name, obj):
@@ -279,6 +340,10 @@ def main():
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
 
     regions = group_complexes(deals)
+    store = load_store()
+    if store:
+        rents, hit = attach_rents(regions, store)
+        print(f"[전세] {len(store)}개 지역 신규 전세 {rents:,}건 중 {hit:,}건을 단지에 이음({hit / max(rents, 1):.0%})")
 
     shutil.rmtree(OUT_DIR, ignore_errors=True)
     os.makedirs(OUT_DIR)
@@ -322,6 +387,8 @@ def main():
         # ratio_region 이 시·도 이름이면 그 구의 값이 아니라 도시 전체 값이다 — 순위에 쓰지 않는다.
         if jr and jr.get("ratio_region") == rk.split(" ")[-1].replace("세종시", "세종"):
             entry["jr"] = jr["jeonse_ratio"]
+            if jr.get("jeonse_n") is None:
+                entry["je"] = 1   # 전월세 실거래가 아니라 R-ONE 통계
         flow.append(entry)
 
     index.sort(key=lambda r: -r[8])
@@ -358,7 +425,7 @@ def main():
             "window": window,
             "source": (ledger.get("_meta") or {}).get("source"),
             "jeonse_as_of": ratio.get("as_of"),
-            "jeonse_estimated": bool(ratio.get("estimated")),
+            **({"rents": 1} if store else {}),
             "index": index_file, "flow": flow_file, "finder": finder_file,
             **({"history": history_file} if history_file else {}), "files": files,
         }))

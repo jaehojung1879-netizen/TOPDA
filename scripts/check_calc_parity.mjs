@@ -54,6 +54,8 @@ const UI_ONLY = new Set([
   'matchesSearch', 'enrichFromIndex', 'enrichWithDeals', 'hasSearchContext', 'pushCommonFacts',
   'sync', 'setEok', 'eokManFromWon', 'addOtherLoanRow', 'updateOtherLoanRow', 'exportICS',
   'renderTimeline',
+  // 맞춤 찾기의 현금 조건 입력·저장·표시. 계산은 complex.js 의 affordable·maxPrice 가 한다.
+  'readBuy', 'keepBuy', 'clearForm', 'restoreBuy', 'paintReach',
   // 영문 검색 페이지의 표기 변환·칩 조립 — 계산이 아니다.
   'hubName', 'romanize', 'romanizeWord', 'romanizeSyl', 'unitLabel', 'reasonChip', 'showFinderMap',
 ]);

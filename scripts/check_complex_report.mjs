@@ -100,6 +100,23 @@ const base = { price: 10e8, area: 84.9, official: 7e8, regulation: reg('부산 �
 ok(C.costs({ ...base, official: null }, E).holding == null, '공시가격이 없으면 보유세를 만들지 않는다');
 ok(C.costs({ ...base, income: 5e7 }, E).limit < C.costs(base, E).limit, '소득을 넣으면 DSR 한도가 걸린다');
 
+// 3-1) 가진 현금으로 찾기: 남긴 평형과 뺀 평형 모두 비용 계산과 맞아야 한다
+for (const buy of [{ cash: 3e8, who: 'none', income: 9e7 }, { cash: 1e8, who: 'first', income: 0 }, { cash: 12e8, who: 'keep1', income: 2e8 }]) {
+  Object.assign(buy, { existingMonthly: 0, rate: 4, term: 30, bondDiscountPct: 10 });
+  const kept = new Map(C.affordable(finder, buy, E, RATES).map((a) => [a.id, a]));
+  ok(kept.size > 0 && kept.size < finder.length, '현금 조건 결과 수 ' + kept.size);
+  for (const a of finder) for (const u of a.units) {
+    const c = C.costs({ ...buy, price: u.recent_price * 1e4, area: u.area_m2, regulation: reg(a.region_key, a.region.slice(a.region_key.length).trim()) }, E);
+    const k = (kept.get(a.id)?.units || []).find((x) => x.area_m2 === u.area_m2);
+    ok(!!k === (c.cash <= buy.cash) && (!k || (k.buy.cash === c.cash && k.buy.limit === c.limit)), '현금 조건 불일치 ' + a.id + ' ' + u.label);
+  }
+  for (const rk of ['서울 송파구', '경기 파주시', '부산 해운대구']) {
+    const top = C.maxPrice(buy, reg(rk, ''), E), at = (p) => C.costs({ ...buy, price: p, area: 84, regulation: reg(rk, '') }, E).cash;
+    ok(top > 0 && at(top) <= buy.cash && at(top + 5e6) > buy.cash && at(top + 5e7) > buy.cash, '살 수 있는 최고가 ' + rk + ' ' + top);
+  }
+}
+ok(finder.every((a) => a.units.every((u) => !u.buy)), '원래 목록을 바꾸지 않는다');
+
 // 4) 경계: 거래 0·1건, 이스케이프
 ok(C.groupByArea([]).length === 0 && !C.mainGroup([]), '거래 0건');
 const one = C.mainGroup(C.groupByArea([[261201, 84.9, 50000, 3]]));

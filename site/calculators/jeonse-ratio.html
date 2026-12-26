@@ -73,12 +73,12 @@
 
   <div class="callout callout-info" data-jr-est style="display:none;">
     <div class="icon">≈</div>
-    <div class="body"><strong>전세 중위가는 추정치입니다.</strong> 매매 실거래 중위가(실측)에 한국부동산원 R-ONE 지역 전세가율을 곱해 산출했습니다. 전월세 실거래 API 승인 후 실거래 기준으로 자동 전환됩니다.</div>
+    <div class="body"><strong>전세 중위가는 추정치입니다.</strong> 표본 칸에 ≈가 있는 지역은 전월세 실거래가 없어, 매매 실거래 중위가에 한국부동산원 R-ONE 지역 전세가율을 곱했습니다.</div>
   </div>
 
   <div class="callout callout-info">
     <div class="icon">i</div>
-    <div class="body"><strong>전세가율 = 전세 중위 보증금 ÷ 매매 중위가</strong> 지역별 최근 3개월 실거래(순수 전세)로 계산합니다. 전세가율이 <strong>높을수록</strong> 매매가 대비 전세 부담이 크고 <strong>역전세·갭 위험</strong>을 살펴야 합니다.</div>
+    <div class="body"><strong>전세가율 = 전세 보증금 ÷ 매매가</strong> 전월세 실거래가 있는 지역은 같은 단지, 같은 면적의 신규 전세와 매매를 짝지어 구한 비율의 중앙값입니다. 그래서 표의 전세 중위가를 매매 중위가로 나눈 값과 다를 수 있습니다. 전세가율이 <strong>높을수록</strong> 매매가 대비 전세 부담이 크고 <strong>역전세·갭 위험</strong>을 살펴야 합니다.</div>
   </div>
 
   <div class="jr-controls">
@@ -266,7 +266,9 @@
       else if (data.estimated) { var eb = document.querySelector('[data-jr-est]'); if (eb) eb.style.display = ''; }
       if (data.as_of) {
         var m = document.querySelector('[data-jr-meta]');
-        if (m) m.textContent = data.estimated
+        if (m) m.textContent = data.estimated && data.estimated_n !== data.regions.length && data.estimated_n != null
+          ? '실거래 ' + (data.regions.length - data.estimated_n) + '개 지역, 추정 ' + data.estimated_n + '개 지역 · ' + data.as_of + ' · 매일 자동 갱신'
+          : data.estimated
           ? '매매 실거래 중위가 × R-ONE 전세가율 (추정) · ' + data.as_of + ' · 매일 자동 갱신'
           : '국토교통부 실거래 중위가 기준 · ' + data.as_of + ' · 매일 자동 갱신';
       }

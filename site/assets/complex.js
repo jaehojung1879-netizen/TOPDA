@@ -149,6 +149,17 @@
     return Math.abs(best[0] - key) <= 2 ? { value: best[2], area: best[0], count: best[1], day: op.day } : null;
   }
 
+  /**
+   * 같은 면적의 전세 시세(만원). 최근 6개월 신규 전세 중 최근 3건 중앙값이고, 갱신 계약은 자료에 없다.
+   * 매매 시세(sale)와 견준 전세가율(%)과 차이를 함께 준다. 전세 자료가 없으면 null.
+   */
+  function jeonseFor(rec, key, sale) {
+    var list = (rec.j || []).filter(function (d) { return areaKey(d[1]) === key; });
+    if (!list.length || !(sale > 0)) return null;
+    var price = repPrice(list), used = Math.min(REP_N, list.length);
+    return { price: price, used: used, last: list[0][0], first: list[used - 1][0], ratio: price / sale * 100, gap: sale - price };
+  }
+
   // ── 지역 안 위치 ──────────────────────────────────────
   /** 단지마다 대표 면적의 ㎡당 시세를 내어 지역 분포와 순위를 만든다. */
   function regionUnits(complexes) {
@@ -230,6 +241,35 @@
       propertyTax: ptax ? ptax.total : null, comprehensiveTax: ctax ? ctax.total : null,
       comprehensiveYear: ctax ? ctax.taxYear : null, holding: ptax ? ptax.total + ctax.total : null,
     };
+  }
+
+  // ── 가진 현금으로 찾기 ────────────────────────────────
+  /**
+   * 필요한 현금이 buy.cash(원) 이하인 평형만 남긴 단지 목록. 평형마다 buy: {cash, limit, monthly}를 붙인다.
+   * 목록 자료에는 공시가격이 없어 등기비용은 추정이다. 원래 목록은 바꾸지 않는다.
+   */
+  function affordable(apts, buy, E, rates) {
+    var memo = {}, regs = {}, out = [];
+    apts.forEach(function (a) {
+      var dong = a.region.slice(a.region_key.length).trim(), rk = a.region_key + '|' + dong;
+      var reg = regs[rk] || (regs[rk] = regulation(a.region_key, dong, rates)), units = [];
+      a.units.forEach(function (u) {
+        var k = reg.loanRegion + reg.bondRegion + (u.area_m2 > 85) + u.recent_price;
+        var c = memo[k] || (memo[k] = costs(Object.assign({}, buy, { price: u.recent_price * 1e4, area: u.area_m2, regulation: reg }), E));
+        if (c.cash <= buy.cash) units.push(Object.assign({}, u, { buy: { cash: c.cash, limit: c.limit, monthly: c.monthly } }));
+      });
+      if (units.length) out.push(Object.assign({}, a, { units: units }));
+    });
+    return out;
+  }
+  /** 가진 현금으로 살 수 있는 가장 비싼 매매가(원, 전용 85㎡ 이하). 500만원 단위로 내림한다. */
+  function maxPrice(buy, reg, E) {
+    var step = 5e6, lo = 0, hi = 2e4; // 1,000억
+    while (hi - lo > 1) {
+      var mid = (lo + hi) >> 1;
+      if (costs(Object.assign({}, buy, { price: mid * step, area: 84, regulation: reg }), E).cash <= buy.cash) lo = mid; else hi = mid;
+    }
+    return lo * step;
   }
 
   // ── 요약 문장 ─────────────────────────────────────────
@@ -356,7 +396,7 @@
         subway: c.sw[i] ? { station: c.sw[i], line: '', distance_m: c.swm[i] } : null,
         elementary: c.el[i] ? { name: c.el[i], distance_m: c.elm[i] } : null,
         units: units, price_history: c.ph[i], recent_tx_count: c.r6[i], latest: latest,
-        builder: c.bl[i] || '', parking_per_household: c.pk[i] || null, commute: c.cm[i] || null,
+        builder: c.bl[i] || '', parking_per_household: c.pk[i] || null, commute: c.cm[i] || null, jeonse_ratio: (c.jr && c.jr[i]) || null,
       });
     }
     return out;
@@ -648,10 +688,10 @@
     areaKey: areaKey, repPrice: repPrice, nominal: nominal, groupByArea: groupByArea, mainGroup: mainGroup,
     monthly: monthly, monthList: monthList, momentum: momentum,
     idOf: idOf, parseId: parseId, find: find, nameOf: nameOf, reportUrl: reportUrl,
-    regulation: regulation, officialFor: officialFor, regionUnits: regionUnits, position: position, similar: similar,
+    regulation: regulation, officialFor: officialFor, jeonseFor: jeonseFor, regionUnits: regionUnits, position: position, similar: similar,
     indexChange: indexChange, cycle: cycle, settledMonths: settledMonths, flowRow: flowRow,
     lineChart: lineChart, barChart: barChart, paceChart: paceChart,
-    costs: costs, facts: facts, searchIndex: searchIndex, attachSearch: attachSearch,
+    costs: costs, affordable: affordable, maxPrice: maxPrice, facts: facts, searchIndex: searchIndex, attachSearch: attachSearch,
     manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadHistory: loadHistory, loadFinder: loadFinder, unpackFinder: unpackFinder, unpackDeals: unpackDeals, loadBond: loadBond,
     basket: basket, toggleBasket: toggleBasket, setBasket: function (b) { writeStore(BASKET, b); },
     buyer: buyer, saveBuyer: function (b) { writeStore(BUYER, b); },
