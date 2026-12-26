@@ -1,15 +1,11 @@
 /*
  * 톺다 — 맞춤 내집 찾기 점수 엔진 (score.js)
  * ------------------------------------------------------------------
- * 아파트 단지 데이터(apartments.json)와 사용자 조건을 받아
- *  1) 입력한 조건으로 필터링 (입력하지 않은 조건은 무시 → 부분 입력 허용)
- *  2) 단지별 종합점수(0~100) 계산
- *  3) 점수 내림차순 정렬 + 추천 이유 생성
- * 브라우저(window.TopdaScore)와 Node(module.exports) 양쪽에서 쓸 수 있습니다.
- *
- * 종합점수 가중치 (요구사항):
- *   예산 적합도 25 · 역세권 20 · 초등학교 접근성 20 · 실거래 안정성 15 · 단지규모 10 · 연식 10
- * 입력이 없어 계산 불가한 항목(예: 예산 미입력)은 가중치에서 제외하고 나머지를 재정규화합니다.
+ *  1) 입력한 조건으로 필터링 (입력하지 않은 조건은 무시)
+ *  2) 단지별 종합점수(0~100): 교통 30 · 학군 20 · 단지 25 · 가격 흐름 15 · 거래 10
+ *  3) 조건 대비 가격: 같은 시·군·구에서 연식·세대수·역·학군이 비슷할 때의 시세와 비교(점수와 별개)
+ * 곡선은 단지 15,570곳의 실거래가 회귀에서 가져왔다. 근거와 한계는 docs/finder-score-2026-12-27.md.
+ * 맞춤 찾기와 단지 리포트가 같은 함수를 쓴다. 브라우저(window.TopdaScore)와 Node 양쪽에서 돈다.
  */
 (function (root, factory) {
   const lib = factory();
@@ -19,8 +15,12 @@
   'use strict';
 
   // 가격 단위: 만원 (예: 195000 = 19.5억). 예산 입력은 억 단위로 받아 만원으로 변환.
-  // 가중치 합 100. liquidity(거래 활성도) 5% 추가, 다른 항목은 비례 축소.
-  const WEIGHTS = { appreciation: 23, subway: 19, school: 19, stability: 14, scale: 10, age: 10, liquidity: 5 };
+  const WEIGHTS = { transit: 30, school: 20, complex: 25, trend: 15, deal: 10 };
+  const AREA_NAMES = { transit: '교통', school: '학군', complex: '단지', trend: '가격 흐름', deal: '거래' };
+  // 가장 중요하게 보는 영역은 45로 올리고 나머지는 원래 비율대로 줄인다.
+  const PRIORITY_WEIGHT = 45;
+  // 자료가 없는 항목은 빼지 않고 40점으로 둔다. 빼고 나누면 자료가 적은 단지가 유리해진다.
+  const UNKNOWN = 40;
 
   // 전용면적(㎡) → 평형 밴드
   const AREA_BANDS = [
@@ -32,6 +32,17 @@
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const nowYear = () => new Date().getFullYear();
+  // [[x, y], …] 사이를 직선으로 잇는다. 양 끝 밖은 끝값.
+  function curve(points, x) {
+    if (x <= points[0][0]) return points[0][1];
+    for (let i = 1; i < points.length; i += 1) {
+      if (x <= points[i][0]) {
+        const [a, p] = points[i - 1], [b, q] = points[i];
+        return p + (q - p) * (x - a) / (b - a);
+      }
+    }
+    return points[points.length - 1][1];
+  }
 
   // 경계는 '이하'다. 국민주택규모가 85㎡ 이하이고, 원장은 84.97㎡를 85.0으로 준다.
   function bandOf(areaM2) {
@@ -41,110 +52,148 @@
 
   // ── 개별 항목 점수 (0~100). 데이터가 없으면 null → 가중치에서 제외 ──
 
-  // 역세권: 도보 거리. 300m 이하 만점, 1.5km 이상 0점
-  function scoreSubway(distM) {
-    if (distM == null) return null;
-    if (distM <= 300) return 100;
-    if (distM >= 1500) return 0;
-    return clamp((1500 - distM) / 1200 * 100, 0, 100);
-  }
+  // 역까지 직선거리. 500m 까지는 가격 차이가 거의 없고 그 뒤로 빠르게 준다.
+  const SUBWAY = [[200, 100], [350, 92], [500, 86], [700, 70], [900, 52], [1100, 34], [1300, 22], [1500, 8]];
+  function scoreSubway(distM) { return distM == null ? null : curve(SUBWAY, distM); }
 
-  // 초등학교 접근성: 150m 이하(초품아) 만점, 1.2km 이상 0점
-  function scoreSchool(distM) {
-    if (distM == null) return null;
-    if (distM <= 150) return 100;
-    if (distM >= 1200) return 0;
-    return clamp((1200 - distM) / 1050 * 100, 0, 100);
+  // 업무지구 접근. 고른 곳이 있으면 그곳까지, 없으면 네 곳을 가중 평균한다. 수도권 밖은 그 도시의 중심까지 본다.
+  const HUB_WEIGHTS = { '강남': 0.4, '광화문': 0.25, '판교': 0.2, '여의도': 0.15 };
+  const ACCESS = [[20, 100], [30, 88], [40, 72], [55, 48], [75, 22], [100, 0]];
+  // 지방은 도시가 작아 눈금을 따로 쓴다. [이름, 경도, 위도]
+  const CENTERS = { '부산': ['서면', 129.0593, 35.1578], '대구': ['반월당', 128.5934, 35.8656], '대전': ['둔산', 127.3848, 36.3515], '울산': ['삼산', 129.338, 35.5385], '세종': ['정부세종청사', 127.265, 36.504] };
+  const CITY = [[12, 100], [18, 84], [26, 62], [38, 34], [60, 0]];
+  function minutesTo(lng, lat, hx, hy) {
+    const rad = Math.PI / 180, a = Math.sin((hy - lat) * rad / 2) ** 2 + Math.cos(lat * rad) * Math.cos(hy * rad) * Math.sin((hx - lng) * rad / 2) ** 2;
+    return Math.round(8 + 2 * 6371 * Math.asin(Math.sqrt(a)) / 26 * 60);
   }
-
-  // 단지규모: 2,000세대 이상 만점, 300세대 이하 20점
-  function scoreScale(households) {
-    if (!households) return null;
-    if (households >= 2000) return 100;
-    if (households <= 300) return 20;
-    return clamp(20 + (households - 300) / 1700 * 80, 20, 100);
+  function cityCenter(apt) {
+    const c = CENTERS[(apt.region_key || '').split(' ')[0]];
+    return c && apt.lat != null ? { name: c[0], minutes: minutesTo(apt.lng, apt.lat, c[1], c[2]) } : null;
   }
-
-  // 연식: 준공 2년 이내 만점, 35년 이상 10점 (신축일수록 가점)
-  function scoreAge(builtYear, y) {
-    if (!builtYear) return null;
-    const age = (y || nowYear()) - builtYear;
-    if (age <= 2) return 100;
-    if (age >= 35) return 10;
-    return clamp(100 - (age - 2) / 33 * 90, 10, 100);
+  function accessMinutes(commute, hub) {
+    if (!commute) return null;
+    if (hub) return commute[hub] == null ? null : commute[hub];
+    let sum = 0, w = 0;
+    Object.keys(HUB_WEIGHTS).forEach((h) => { if (commute[h] != null) { sum += HUB_WEIGHTS[h] * commute[h]; w += HUB_WEIGHTS[h]; } });
+    return w ? sum / w : null;
   }
+  function scoreAccess(commute, hub) { const m = accessMinutes(commute, hub); return m == null ? null : curve(ACCESS, m); }
 
-  // 최근 실거래 안정성: 최근 실거래가의 변동계수(표준편차/평균)가 낮을수록 안정적.
-  // 거래 표본이 2건 미만이면 판단 불가 → 중립(60).
+  // 초등학교 통학거리. 350m 안에서는 더 가까워도 값이 다르지 않다.
+  const WALK = [[350, 100], [500, 88], [700, 65], [900, 40], [1200, 10], [1500, 0]];
+  function scoreSchool(distM) { return distM == null ? null : curve(WALK, distM); }
+
+  // 학군 수요 지수(1~100, _meta/lib_school.py). 상위 25% 안에서 차이가 커진다.
+  const DEMAND = [[1, 15], [25, 27], [50, 40], [75, 58], [90, 80], [100, 100]];
+  function scoreDemand(index) { return index ? curve(DEMAND, index) : null; }
+
+  // 세대수. 500세대까지 가파르고 1,500세대부터 완만하다.
+  const SCALE = [[30, 0], [75, 20], [150, 37], [250, 51], [400, 65], [600, 78], [850, 83], [1250, 88], [1750, 92], [2500, 97], [3500, 100]];
+  function scoreScale(households) { return households ? curve(SCALE, households) : null; }
+
+  // 준공 뒤 햇수. 30년이 넘으면 더 내리지 않는다. 재건축 기대는 점수에 넣지 않는다.
+  const AGE = [[2, 100], [4, 93], [8, 78], [13, 55], [18, 40], [23, 26], [28, 18], [33, 12]];
+  function scoreAge(builtYear, y) { return builtYear ? curve(AGE, (y || nowYear()) - builtYear) : null; }
+
+  // 가격 흐름 자료: 오래된 달부터 12칸, 거래가 없는 달은 0. 빈 달을 붙여 세면 드문 거래의 연율이 부풀려진다.
+  function points(history) {
+    return (Array.isArray(history) ? history : []).map((v, i) => [i, v]).filter((p) => typeof p[1] === 'number' && p[1] > 0);
+  }
+  // 면적별 1년 시세를 1로 놓은 월평균의 연 변화율(직선 회귀). 거래한 달이 3개월 미만이거나 6개월 안에 몰려 있으면 null.
+  function annualTrend(history) {
+    const p = points(history), n = p.length;
+    if (n < 3 || p[n - 1][0] - p[0][0] < 5) return null;
+    const mx = p.reduce((a, b) => a + b[0], 0) / n, my = p.reduce((a, b) => a + b[1], 0) / n;
+    let sxy = 0, sxx = 0;
+    p.forEach(([x, v]) => { sxy += (x - mx) * (v - my); sxx += (x - mx) ** 2; });
+    return sxy / sxx * 12 / my;
+  }
+  // 같은 시·군·구 중간값보다 얼마나 더 올랐나. 거래한 달이 적을수록 0 쪽으로 당긴다.
+  function relativeTrend(apt) {
+    const own = annualTrend(apt.price_history);
+    if (own == null || apt._trendBase == null) return null;
+    const n = points(apt.price_history).length;
+    return (own - apt._trendBase) * n / (n + 3);
+  }
+  function scoreMomentum(apt) { const r = relativeTrend(apt); return r == null ? null : clamp(50 + r * 300, 0, 100); }
+
+  // 가격 안정: 추세를 뺀 뒤 남는 들쭉날쭉함. 꾸준히 오른 것을 불안정으로 보지 않는다.
   function scoreStability(history) {
-    if (!Array.isArray(history) || history.length < 2) return 60;
-    const mean = history.reduce((a, b) => a + b, 0) / history.length;
-    if (mean <= 0) return 60;
-    const variance = history.reduce((a, b) => a + (b - mean) ** 2, 0) / history.length;
-    const cv = Math.sqrt(variance) / mean; // 변동계수
-    let s = 100 - cv * 600; // cv 0→100, 0.05→70, 0.13→22
-    if (history.length < 3) s = (s + 60) / 2; // 표본 적으면 중립 쪽으로 보정
-    return clamp(s, 20, 100);
+    const p = points(history), n = p.length;
+    if (n < 4) return null;
+    const mx = p.reduce((a, b) => a + b[0], 0) / n, my = p.reduce((a, b) => a + b[1], 0) / n;
+    let sxy = 0, sxx = 0;
+    p.forEach(([x, v]) => { sxy += (x - mx) * (v - my); sxx += (x - mx) ** 2; });
+    const b = sxy / sxx, sd = Math.sqrt(p.reduce((a, [x, v]) => a + (v - my - b * (x - mx)) ** 2, 0) / (n - 2));
+    return clamp(100 - sd / my * 600, 0, 100);
   }
 
-  // 가격 모멘텀: 최근 실거래 추세(price_history). 선형 회귀 기울기를 이용해
-  // 단순 첫/끝점 비교보다 노이즈에 덜 휘둘리도록 한다. 표본 부족 시 null.
-  function scoreMomentum(history) {
-    if (!Array.isArray(history) || history.length < 2) return null;
-    const valid = history.filter((x) => typeof x === 'number' && x > 0);
-    if (valid.length < 2) return null;
-    const n = valid.length;
-    const mean = valid.reduce((a, b) => a + b, 0) / n;
-    if (mean <= 0) return null;
-    // 선형 회귀: x = 0,1,...,n-1, y = price
-    let sx = 0, sy = 0, sxx = 0, sxy = 0;
-    for (let i = 0; i < n; i++) { sx += i; sy += valid[i]; sxx += i * i; sxy += i * valid[i]; }
-    const slope = (n * sxy - sx * sy) / (n * sxx - sx * sx);
-    // 월 슬로프 → 연환산 비율 (× 12 / 평균)
-    const annual = (slope * 12) / mean;
-    let s = clamp(50 + annual * 250, 0, 100); // +20%/yr→100, +10%→75, 0→50, -10%→25
-    if (n < 4) s = (s + 50) / 2; // 표본 2~3개월이면 중립 쪽으로 보정(단발 거래에 과민 반응 방지)
-    return s;
-  }
-
-  // 거래 활성도(유동성): 단지에 최근 거래가 많을수록(=시장 활성) 가점.
-  // recent_tx_count: 최근 6개월 거래 건수 (외부에서 주입), 없으면 price_history 표본수로 근사.
+  // 거래: 최근 6개월 건수와 회전율(세대수 대비)을 반씩. 건수만 보면 세대수를 두 번 세게 된다.
+  const COUNT = [[0, 0], [1, 22], [3, 45], [6, 64], [12, 84], [25, 100]];
+  const TURNOVER = [[0, 0], [1.5, 40], [3, 60], [5, 80], [9, 100]];
   function scoreLiquidity(apt) {
-    let n = apt.recent_tx_count;
-    if (n == null && Array.isArray(apt.price_history)) n = apt.price_history.length;
-    if (n == null) return null;
-    // 0건 30점, 5건 70점, 15건↑ 100점
-    return clamp(30 + (n / 15) * 70, 30, 100);
+    if (apt.recent_tx_count == null) return null;
+    const count = curve(COUNT, apt.recent_tx_count);
+    return apt.households ? (count + curve(TURNOVER, apt.recent_tx_count * 2 / apt.households * 100)) / 2 : count;
   }
 
-  // 예산 적합도(가격 근접): 입력 예산에 가까운 가격일수록 높은 점수.
-  //  - 예산 초과 평형은 필터에서 이미 제외됨 → 여기선 예산 이하 중 '가장 가까운' 가격을 본다.
-  //  - 너무 싼 단지는 점수가 낮아져 예산대에 맞는 단지가 우선 노출된다.
-  function scoreFit(price, budgetManwon) {
-    if (price == null || !budgetManwon) return null;
-    const ratio = clamp(price / budgetManwon, 0, 1); // 예산 대비 비율 (≤1)
-    // 0.9↑ → 100, 0.5 → 약 56, 0.3 → 25
-    return clamp(25 + (ratio - 0.3) / (0.9 - 0.3) * 75, 25, 100);
+  // ── 조건 대비 가격 ──
+  // 실거래가 회귀 계수(로그). 같은 시·군·구 안에서 조건 하나가 다를 때 ㎡당 시세가 얼마나 다른가.
+  // 지방은 새 아파트와 헌 아파트의 차이가 수도권의 두 배 가까이 커서 따로 잰다.
+  const AGE_X = [1, 4, 8, 13, 18, 23, 28, 33, 38, 45], SCALE_X = [30, 75, 150, 250, 400, 600, 850, 1250, 1750, 2500, 3500];
+  const AREA_X = [35, 50, 67, 80, 94, 118, 150], SUBWAY_X = [150, 275, 425, 600, 800, 1000, 1200, 1400, 1600], SCHOOL_X = [5, 18, 38, 63, 83, 96];
+  const zip = (xs, ys) => xs.map((x, i) => [x, ys[i]]);
+  const HEDONIC = {
+    metro: {
+      area: zip(AREA_X, [-0.264, -0.013, -0.027, 0, 0.002, -0.038, -0.079]),
+      age: zip(AGE_X, [0, -0.049, -0.133, -0.281, -0.394, -0.504, -0.558, -0.584, -0.564, -0.504]),
+      scale: zip(SCALE_X, [-0.526, -0.357, -0.231, -0.116, 0, 0.1, 0.132, 0.169, 0.211, 0.234, 0.263]),
+      subway: zip(SUBWAY_X, [0.252, 0.236, 0.229, 0.19, 0.144, 0.097, 0.058, 0.049, 0]),
+      school: zip(SCHOOL_X, [0.004, -0.003, 0, 0.02, 0.073, 0.169]),
+    },
+    local: {
+      area: zip(AREA_X, [-0.377, -0.163, -0.111, 0, 0.057, 0.119, 0.285]),
+      age: zip(AGE_X, [0, -0.023, -0.288, -0.465, -0.579, -0.76, -0.897, -1.043, -0.92, -0.574]),
+      scale: zip(SCALE_X, [-0.469, -0.326, -0.221, -0.129, 0, 0.061, 0.118, 0.192, 0.158, 0.228, 0.346]),
+      subway: zip(SUBWAY_X, [0.318, 0.288, 0.267, 0.18, 0.135, 0.075, 0.111, -0.01, 0]),
+      school: zip(SCHOOL_X, [-0.138, -0.068, 0, 0.072, 0.15, 0.408]),
+    },
+  };
+  const VALUE_BAND = 0.3;      // 교차검증 중앙오차가 수도권 17%, 지방 20%라 이보다 좁은 차이는 말하지 않는다
+  const VALUE_MIN_PEERS = 20, VALUE_MIN_MONTHS = 3; // 1년에 석 달 이상 거래된 단지만
+  const VALUE_FLOOR = -0.5;    // 절반보다 싼 값은 지분 거래나 세대수·연식 자료 오류일 때가 많아 말하지 않는다
+  // 조건을 모두 아는 단지만. 84㎡에 가까운 면적의 시세를 쓴다.
+  function valueUnit(units) { return units && units.length ? units.slice().sort((a, b) => Math.abs(a.area_m2 - 84) - Math.abs(b.area_m2 - 84))[0] : null; }
+  function residual(apt, y) {
+    const u = valueUnit(apt.units);
+    if (!u || points(apt.price_history).length < VALUE_MIN_MONTHS || !apt.built_year || !apt.households || apt.lat == null || !apt.school) return null;
+    const H = HEDONIC[/^(서울|경기|인천)/.test(apt.region_key) ? 'metro' : 'local'];
+    return Math.log(u.recent_price / u.area_m2) - curve(H.area, u.area_m2) - curve(H.age, y - apt.built_year)
+      - curve(H.scale, apt.households) - curve(H.subway, apt.subway ? apt.subway.distance_m : 1600) - curve(H.school, apt.school.index);
   }
-
-  // 예산 이하 평형 중 예산에 가장 가까운(=가장 비싼) 가격. 없으면 null.
-  function maxWithinBudget(units, budgetManwon) {
-    if (!budgetManwon || !units || !units.length) return null;
-    const within = units.filter((u) => u.recent_price <= budgetManwon);
-    if (!within.length) return null;
-    return Math.max.apply(null, within.map((u) => u.recent_price));
+  function middle(list) {
+    const a = list.slice().sort((p, q) => p - q), h = a.length >> 1;
+    return a.length ? (a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2) : null;
   }
-
-  // 상승기대: 가격 모멘텀 중심 + 전세가율(낮을수록 상급지 경향) 보정.
-  function scoreAppreciation(apt) {
-    const mom = scoreMomentum(apt.price_history);
-    const jr = apt.jeonse_ratio;
-    const jrScore = (jr == null) ? null : clamp(100 - (jr - 45) / (70 - 45) * 100, 0, 100); // 45%→100, 70%→0
-    if (mom == null && jrScore == null) return null;
-    if (jrScore == null) return mom;
-    if (mom == null) return jrScore;
-    return 0.65 * mom + 0.35 * jrScore;
+  // 시·군·구 안의 기준(가격 흐름 중간값, 조건 보정 시세 중간값)을 단지마다 붙인다. 점수를 매기기 전에 한 번 부른다.
+  function calibrate(apts, y) {
+    y = y || nowYear();
+    const by = {};
+    apts.forEach((a) => { (by[a.region_key] = by[a.region_key] || []).push(a); });
+    Object.keys(by).forEach((k) => {
+      const trends = by[k].map((a) => annualTrend(a.price_history)).filter((v) => v != null);
+      const base = trends.length >= 10 ? middle(trends) : null;
+      const res = by[k].map((a) => residual(a, y)), known = res.filter((v) => v != null);
+      const mid = known.length >= VALUE_MIN_PEERS ? middle(known) : null;
+      by[k].forEach((a, i) => {
+        a._trendBase = base;
+        const gap = mid == null || res[i] == null ? null : Math.exp(res[i] - mid) - 1;
+        a.value = gap == null || gap < VALUE_FLOOR ? null : { gap, area: valueUnit(a.units).area_m2, peers: known.length };
+      });
+    });
+    return apts;
   }
+  function valueBand(value) { return !value ? null : value.gap >= VALUE_BAND ? 'high' : value.gap <= -VALUE_BAND ? 'low' : 'mid'; }
 
   // area_type 밴드에 해당하는 평형들 (지정 없으면 전체)
   function candidateUnits(apt, areaType) {
@@ -171,7 +220,7 @@
   const FILTER_LABELS = {
     budget_max: '예산', region: '지역', area_type: '평형', max_age_years: '연식',
     subway_distance_max: '역거리', elementary_distance_max: '초등학교 거리', min_households: '세대수',
-    commute: '통근시간', parking_min: '주차', jeonse_ratio_max: '전세가율',
+    school_top: '학군 수요', commute: '통근시간', parking_min: '주차', jeonse_ratio_max: '전세가율',
   };
 
   // ── 통과하지 못한 필터 목록 (입력한 조건만 검사) ──
@@ -197,6 +246,7 @@
     if (f.max_age_years && apt.built_year && (y - apt.built_year) > f.max_age_years) fails.push('max_age_years');
     if (f.subway_distance_max && apt.subway && apt.subway.distance_m != null && apt.subway.distance_m > f.subway_distance_max) fails.push('subway_distance_max');
     if (f.elementary_distance_max && apt.elementary && apt.elementary.distance_m != null && apt.elementary.distance_m > f.elementary_distance_max) fails.push('elementary_distance_max');
+    if (f.school_top && apt.school && 100 - apt.school.index >= f.school_top) fails.push('school_top');
     if (f.min_households && apt.households && apt.households < f.min_households) fails.push('min_households');
     if (f.commute_hub && f.commute_max) {
       const c = apt.commute && apt.commute[f.commute_hub];
@@ -214,6 +264,7 @@
     if (f.max_age_years && !apt.built_year) no.push('max_age_years');
     if (f.subway_distance_max && !(apt.subway && apt.subway.distance_m != null)) no.push('subway_distance_max');
     if (f.elementary_distance_max && !(apt.elementary && apt.elementary.distance_m != null)) no.push('elementary_distance_max');
+    if (f.school_top && !apt.school) no.push('school_top');
     if (f.min_households && !apt.households) no.push('min_households');
     if (f.commute_hub && f.commute_max && !(apt.commute && apt.commute[f.commute_hub] != null)) no.push('commute');
     if (f.parking_min && apt.parking_per_household == null) no.push('parking_min');
@@ -226,18 +277,47 @@
   const HUBS = { '강남': [127.0276, 37.4979], '판교': [127.1112, 37.3947], '여의도': [126.9244, 37.5215], '광화문': [126.9769, 37.5707] };
   function estimateCommute(lng, lat) {
     if (!(lat >= 36.8 && lat <= 38.3 && lng >= 126.3 && lng <= 127.6)) return null;
-    const rad = Math.PI / 180, out = {};
-    Object.keys(HUBS).forEach((h) => {
-      const [hx, hy] = HUBS[h];
-      const a = Math.sin((hy - lat) * rad / 2) ** 2 + Math.cos(lat * rad) * Math.cos(hy * rad) * Math.sin((hx - lng) * rad / 2) ** 2;
-      out[h] = Math.round(8 + 2 * 6371 * Math.asin(Math.sqrt(a)) / 26 * 60);
-    });
+    const out = {};
+    Object.keys(HUBS).forEach((h) => { out[h] = minutesTo(lng, lat, HUBS[h][0], HUBS[h][1]); });
     return out;
   }
 
   // ── 필터 통과 여부 (입력한 조건만 검사) ──
   function passesFilters(apt, f, y) {
     return failedFilters(apt, f, y).length === 0;
+  }
+
+  function weightsFor(priority) {
+    if (!WEIGHTS[priority]) return Object.assign({}, WEIGHTS);
+    const w = {}, rest = (100 - PRIORITY_WEIGHT) / (100 - WEIGHTS[priority]);
+    Object.keys(WEIGHTS).forEach((k) => { w[k] = k === priority ? PRIORITY_WEIGHT : WEIGHTS[k] * rest; });
+    return w;
+  }
+
+  // 영역 = [항목, 비중] 의 가중 평균. 자료가 없는 항목은 UNKNOWN 으로 두고 missing 에 적는다.
+  function areas(apt, f, y) {
+    const city = cityCenter(apt);
+    const sub = {
+      // 좌표가 있는데 역이 없으면 1.5km 안에서 찾지 못한 것이다(수집 반경).
+      subway: apt.subway ? scoreSubway(apt.subway.distance_m) : apt.lat != null ? 0 : null,
+      access: city ? curve(CITY, city.minutes) : scoreAccess(apt.commute, f.commute_hub),
+      demand: scoreDemand(apt.school && apt.school.index),
+      school: apt.elementary ? scoreSchool(apt.elementary.distance_m) : null,
+      scale: scoreScale(apt.households), age: scoreAge(apt.built_year, y),
+      appreciation: scoreMomentum(apt), stability: scoreStability(apt.price_history),
+      liquidity: scoreLiquidity(apt),
+    };
+    const PARTS = {
+      transit: [['access', 0.55], ['subway', 0.45]],
+      school: [['demand', 0.8], ['school', 0.2]], complex: [['scale', 0.55], ['age', 0.45]],
+      trend: [['appreciation', 0.7], ['stability', 0.3]], deal: [['liquidity', 1]],
+    };
+    const score = {}, missing = [];
+    Object.keys(PARTS).forEach((k) => {
+      score[k] = PARTS[k].reduce((t, [p, w]) => t + w * (sub[p] == null ? UNKNOWN : sub[p]), 0);
+      if (PARTS[k].reduce((t, [p, w]) => t + (sub[p] == null ? w : 0), 0) >= 0.5) missing.push(k);
+    });
+    return { sub, score, missing };
   }
 
   // ── 단지 평가: 종합점수 + 항목점수 + 추천 이유 ──
@@ -247,32 +327,10 @@
     const rep = representativeUnit(cand.length ? cand : (apt.units || []), f.budget_max);
     const price = rep ? rep.recent_price : null;
 
-    const sub = {
-      appreciation: scoreAppreciation(apt),
-      // 좌표가 있는데 역이 없으면 1.5km 안에서 찾지 못한 것이다(수집 반경). 산식대로 0점.
-      subway: apt.subway ? scoreSubway(apt.subway.distance_m) : apt.lat != null ? 0 : null,
-      school: apt.elementary ? scoreSchool(apt.elementary.distance_m) : null,
-      stability: scoreStability(apt.price_history),
-      scale: scoreScale(apt.households),
-      age: scoreAge(apt.built_year, y),
-      liquidity: scoreLiquidity(apt),
-    };
-    // 예산을 입력한 경우에만 '예산 적합도(가격 근접)'를 점수에 포함한다.
-    const weights = Object.assign({}, WEIGHTS);
-    if (f.budget_max) {
-      const near = maxWithinBudget(apt.units || [], f.budget_max);
-      sub.fit = scoreFit(near, f.budget_max);
-      weights.fit = 25; // 예산 입력 시 가격 근접도를 비중 높게 반영
-    }
-
-    // 사용 가능한 항목만으로 가중 평균 (재정규화)
-    let wsum = 0, ssum = 0;
-    Object.keys(weights).forEach((k) => {
-      if (sub[k] == null) return;
-      wsum += weights[k];
-      ssum += weights[k] * sub[k];
-    });
-    const total = wsum ? ssum / wsum : 0;
+    const area = areas(apt, f, y);
+    const sub = area.sub, weights = weightsFor(f.priority);
+    let total = 0;
+    Object.keys(weights).forEach((k) => { total += weights[k] / 100 * area.score[k]; });
 
     // 추천 이유: 강점 위주 (점수 높은 항목 우선) 최대 3개
     // 각 이유에 구조화 데이터(d)를 함께 담아, 다국어 페이지가 한국어 문자열(t) 대신
@@ -290,8 +348,8 @@
     if ((y - apt.built_year) <= 7)
       reasons.push({ t: `준공 ${apt.built_year}년 신축급`, s: sub.age,
         d: { key: 'age', year: apt.built_year } });
-    if (scoreMomentum(apt.price_history) >= 68)
-      reasons.push({ t: `최근 실거래 상승세`, s: sub.appreciation || 70, d: { key: 'momentum' } });
+    if (sub.appreciation >= 68)
+      reasons.push({ t: `지역보다 더 오름`, s: sub.appreciation, d: { key: 'momentum' } });
     if (sub.stability >= 80)
       reasons.push({ t: `실거래가 안정적`, s: sub.stability, d: { key: 'stability' } });
     if (f.commute_hub && apt.commute && apt.commute[f.commute_hub] != null && apt.commute[f.commute_hub] <= 30)
@@ -308,7 +366,7 @@
     let bestKey = null;
     if (!reasonTexts.length) {
       // 강점이 뚜렷하지 않으면 최고 점수 항목으로 한 줄
-      const labels = { appreciation: '최근 가격 흐름', subway: '교통', school: '학군', stability: '실거래 안정', scale: '단지 규모', age: '연식' };
+      const labels = { appreciation: '최근 가격 흐름', subway: '교통', demand: '학군 수요', access: '업무지구 접근', liquidity: '거래', school: '통학거리', stability: '실거래 안정', scale: '단지 규모', age: '연식' };
       const best = Object.keys(sub).filter((k) => sub[k] != null).sort((a, b) => sub[b] - sub[a])[0];
       if (best) { reasonTexts = [`${labels[best]} 항목이 가장 우수`]; bestKey = best; }
     }
@@ -316,9 +374,39 @@
     return {
       apt, rep, price,
       total: Math.round(total * 10) / 10,
-      sub, reasons: reasonTexts, reasonData, bestKey,
+      areas: area.score, missing: area.missing, sub, reasons: reasonTexts, reasonData, bestKey,
       ageYears: y - apt.built_year,
     };
+  }
+
+  // 상위 몇 %인지. 지수 100이 상위 1%다.
+  function topPct(index) { return Math.max(1, 101 - index); }
+  // 화면에 적는 근거. [{ key, name, score, weight, lines, missing }]. school.detail 이 있으면 학교 이름과 학생 수까지 적는다.
+  function explain(apt, f, y) {
+    f = f || {}; y = y || nowYear();
+    const a = areas(apt, f, y), w = weightsFor(f.priority), city = cityCenter(apt), m = accessMinutes(apt.commute, f.commute_hub), n = (v) => v.toLocaleString('ko-KR');
+    const d = apt.school && apt.school.detail, rel = relativeTrend(apt), own = annualTrend(apt.price_history), pct = (v) => (Math.abs(v * 100) < 0.05 ? '0' : (v > 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1)) + '%';
+    const LINES = {
+      transit: [
+        apt.subway ? `${apt.subway.station} 직선 ${n(apt.subway.distance_m)}m` : apt.lat != null ? '1.5km 안에 역 없음' : '위치 자료 없음',
+        city ? `${city.name}까지 약 ${city.minutes}분(추정)` : m == null ? null : f.commute_hub ? `${f.commute_hub}까지 약 ${m}분(추정)` : `강남·광화문·판교·여의도까지 평균 약 ${Math.round(m)}분(추정)`,
+      ],
+      school: [
+        apt.school ? `학군 수요 상위 ${topPct(apt.school.index)}%` : '학군 수요 자료 없음',
+        d ? `${d.e[0]} 1학년 ${n(d.e[2])}명, 6학년 ${n(d.e[3])}명${d.e[4] > 0 ? ` · 해마다 재학생의 ${d.e[4]}% 이상 순전입` : d.e[4] < 0 ? ' · 순전출한 해가 있음' : ''}` : null,
+        d ? `${d.m[0]} 학급당 ${d.m[2]}명` : null,
+        apt.elementary ? `통학거리: ${apt.elementary.name || '가장 가까운 초등학교'} 직선 ${n(apt.elementary.distance_m)}m` : null,
+      ],
+      complex: [apt.households ? `${n(apt.households)}세대` : '세대수 자료 없음', apt.built_year ? `${apt.built_year}년 준공(${Math.max(0, y - apt.built_year)}년차)` : '준공 연도 자료 없음'],
+      trend: own == null || apt._trendBase == null ? ['1년 흐름을 볼 만큼 거래가 없음'] : [`1년 흐름 ${pct(own)}, 시·군·구 중간값 ${pct(apt._trendBase)}`, rel == null ? null : `거래한 달 ${points(apt.price_history).length}개월`],
+      deal: [`최근 6개월 ${n(apt.recent_tx_count || 0)}건`, apt.households ? `연 회전율 ${((apt.recent_tx_count || 0) * 2 / apt.households * 100).toFixed(1)}%` : null],
+    };
+    return Object.keys(WEIGHTS).map((k) => ({ key: k, name: AREA_NAMES[k], score: Math.round(a.score[k]), weight: Math.round(w[k]), lines: LINES[k].filter(Boolean), missing: a.missing.indexOf(k) >= 0 }));
+  }
+  function valueText(value) {
+    const b = valueBand(value);
+    if (!b) return null;
+    return b === 'mid' ? '비슷한 조건의 단지와 비슷한 가격' : `비슷한 조건의 단지보다 ${Math.round(Math.abs(value.gap) * 100)}% ${b === 'high' ? '높은' : '낮은'} 가격`;
   }
 
   // ── 검색: 필터 → 평가 → 정렬 ──
@@ -356,9 +444,9 @@
   }
 
   return {
-    WEIGHTS, AREA_BANDS, FILTER_LABELS, bandOf, walkMin,
-    scoreSubway, scoreSchool, scoreScale, scoreAge, scoreStability, scoreAppreciation, scoreMomentum,
-    scoreLiquidity, scoreFit, maxWithinBudget,
+    WEIGHTS, AREA_NAMES, UNKNOWN, AREA_BANDS, FILTER_LABELS, VALUE_BAND, bandOf, walkMin, curve, weightsFor,
+    scoreSubway, scoreAccess, accessMinutes, cityCenter, scoreSchool, scoreDemand, scoreScale, scoreAge, scoreStability, scoreMomentum, scoreLiquidity,
+    annualTrend, relativeTrend, calibrate, valueBand, valueText, topPct, areas, explain,
     candidateUnits, representativeUnit, failedFilters, unverifiedFilters, passesFilters, estimateCommute,
     evaluate, search, nearMatches, formatEok,
   };

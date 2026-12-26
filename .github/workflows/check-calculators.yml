@@ -24,6 +24,8 @@ on:
       - "site/assets/score.js"
       - "_meta/build_complex_shards.py"
       - "_meta/build_tx_shards.py"
+      - "_meta/lib_school.py"
+      - "data/schools.json"
       - "_meta/collect_rents.py"
       - "_meta/collect_jeonse_ratio.py"
       - "scripts/check_rents.py"
@@ -115,6 +117,7 @@ jobs:
         run: |
           (cd _meta && python3 build_complex_shards.py)
           node scripts/check_complex_report.mjs
+          node scripts/check_score.mjs
 
       - name: 실거래 조회 조각을 원장과 대조
         run: |
