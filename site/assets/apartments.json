@@ -12,7 +12,7 @@
       "geocode": "도로명주소 API / V-World (주소→좌표)"
     },
     "disclaimer": "예시용 데이터로 실제 시세·거리와 다를 수 있습니다.",
-    "portal_checked_at": "2026-12-25"
+    "portal_checked_at": "2026-12-26"
   },
   "apartments": [
     {
@@ -142495,7 +142495,11 @@
         44736
       ],
       "builder": "기타",
-      "households": null
+      "households": 151,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-26",
+      "hh_evidence": []
     },
     {
       "name": "리마크빌마포",
@@ -143026,7 +143030,11 @@
         44555
       ],
       "builder": "기타",
-      "households": null
+      "households": 288,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-26",
+      "hh_evidence": []
     },
     {
       "name": "제로투엔시티성산",
@@ -143066,7 +143074,11 @@
         28963
       ],
       "builder": "기타",
-      "households": null
+      "households": 132,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-26",
+      "hh_evidence": []
     },
     {
       "name": "무지개(1단지)(대림)",
@@ -143238,7 +143250,14 @@
         30100
       ],
       "builder": "기타",
-      "households": null
+      "households": 980,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-26",
+      "hh_evidence": [],
+      "display_name": "삼익아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-26"
     },
     {
       "name": "한일",
@@ -143271,7 +143290,14 @@
         13226
       ],
       "builder": "기타",
-      "households": null
+      "households": 450,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-26",
+      "hh_evidence": [],
+      "display_name": "한일아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-26"
     }
   ]
 }
