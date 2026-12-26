@@ -673,7 +673,7 @@ ${header(lang, c)}
 ${main(lang, t)}
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../../assets/score.js?v=f2487bfb2d"></script>
+<script src="../../assets/score.js?v=975ac27e62"></script>
 <script src="../../assets/region.js?v=20260629"></script>
 <script src="../../assets/kmap.js?v=8ea8089138"></script>
 <script src="../../assets/app.js?v=65fb4d0a25"></script>

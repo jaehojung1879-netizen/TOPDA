@@ -80,6 +80,8 @@ for (const file of targets) {
     // assets/app.js?v=... → assets/app.js?v=<hash>  (경로 접두사는 파일마다 다르므로 느슨하게)
     const re = new RegExp(`(assets/${name.replace('.', '\\.')})\\?v=[A-Za-z0-9._-]+`, 'g');
     after = after.replace(re, `$1?v=${hash}`);
+    // 버전 없이 적힌 태그에도 붙인다. 빠뜨리면 그 페이지만 옛 파일을 계속 쓴다.
+    after = after.replace(new RegExp(`((?:src|href)="[^"]*assets/${name.replace('.', '\\.')})"`, 'g'), `$1?v=${hash}"`);
   }
   if (after !== before) {
     stale.push(path.relative(ROOT, file));

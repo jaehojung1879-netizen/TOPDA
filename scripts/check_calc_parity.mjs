@@ -70,7 +70,7 @@ const ALLOWED_INLINE_CALC = {
     reason: '화면 조립. 계산은 complex.js·app.js',
   },
   'compare.html': {
-    fns: ['num', 'msg', 'parse', 'wanted', 'url', 'sync', 'build', 'load', 'best', 'row', 'group', 'render'],
+    fns: ['aptOf', 'num', 'msg', 'parse', 'wanted', 'url', 'sync', 'build', 'load', 'best', 'row', 'group', 'render'],
     reason: '화면 조립. 계산은 complex.js·app.js',
   },
   'market-trends.html': {

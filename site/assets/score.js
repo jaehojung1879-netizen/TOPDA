@@ -2,8 +2,8 @@
  * 톺다 — 맞춤 내집 찾기 점수 엔진 (score.js)
  * ------------------------------------------------------------------
  *  1) 입력한 조건으로 필터링 (입력하지 않은 조건은 무시)
- *  2) 단지별 종합점수(0~100): 교통 30 · 학군 20 · 단지 25 · 가격 흐름 15 · 거래 10
- *  3) 조건 대비 가격: 같은 시·군·구에서 연식·세대수·역·학군이 비슷할 때의 시세와 비교(점수와 별개)
+ *  2) 단지별 종합점수(0~100): 교통 28 · 학군 20 · 단지 22 · 생활 12 · 가격 흐름 10 · 거래 8
+ *  3) 조건 대비 가격: 같은 시·군·구에서 연식·세대수·역·학군·학원·공원이 비슷할 때의 시세와 비교(점수와 별개)
  * 곡선은 단지 15,570곳의 실거래가 회귀에서 가져왔다. 근거와 한계는 docs/finder-score-2026-12-27.md.
  * 맞춤 찾기와 단지 리포트가 같은 함수를 쓴다. 브라우저(window.TopdaScore)와 Node 양쪽에서 돈다.
  */
@@ -15,8 +15,8 @@
   'use strict';
 
   // 가격 단위: 만원 (예: 195000 = 19.5억). 예산 입력은 억 단위로 받아 만원으로 변환.
-  const WEIGHTS = { transit: 30, school: 20, complex: 25, trend: 15, deal: 10 };
-  const AREA_NAMES = { transit: '교통', school: '학군', complex: '단지', trend: '가격 흐름', deal: '거래' };
+  const WEIGHTS = { transit: 28, school: 20, complex: 22, living: 12, trend: 10, deal: 8 };
+  const AREA_NAMES = { transit: '교통', school: '학군', complex: '단지', living: '생활', trend: '가격 흐름', deal: '거래' };
   // 가장 중요하게 보는 영역은 45로 올리고 나머지는 원래 비율대로 줄인다.
   const PRIORITY_WEIGHT = 45;
   // 자료가 없는 항목은 빼지 않고 40점으로 둔다. 빼고 나누면 자료가 적은 단지가 유리해진다.
@@ -87,6 +87,18 @@
   const DEMAND = [[1, 15], [25, 27], [50, 40], [75, 58], [90, 80], [100, 100]];
   function scoreDemand(index) { return index ? curve(DEMAND, index) : null; }
 
+  // 1km 안 입시·외국어 학원 수. 200곳을 넘는 학원가에서 가격 차이가 다시 커진다.
+  const ACADEMY = [[0, 0], [10, 15], [25, 35], [50, 50], [95, 60], [155, 70], [260, 84], [450, 100]];
+  function scoreAcademy(n) { return n == null ? null : curve(ACADEMY, n); }
+
+  // 생활. 의원·약국은 500m 안 25곳까지, 공원은 1만㎡ 이상인 곳만 본다. 유흥은 가게 가운데 주점·노래방·모텔의 비중(%).
+  const CARE = [[0, 0], [3, 20], [10, 50], [25, 78], [50, 95], [80, 100]];
+  const PARK = [[300, 100], [450, 82], [600, 60], [800, 30], [1000, 15], [1500, 0]];
+  const NIGHT = [[0, 100], [3, 85], [6, 65], [10, 45], [15, 32], [20, 18], [30, 0]];
+  function scoreCare(n) { return n == null ? null : curve(CARE, n); }
+  function scorePark(m) { return m == null ? null : curve(PARK, m); }
+  function scoreNight(pct) { return pct == null ? null : curve(NIGHT, pct); }
+
   // 세대수. 500세대까지 가파르고 1,500세대부터 완만하다.
   const SCALE = [[30, 0], [75, 20], [150, 37], [250, 51], [400, 65], [600, 78], [850, 83], [1250, 88], [1750, 92], [2500, 97], [3500, 100]];
   function scoreScale(households) { return households ? curve(SCALE, households) : null; }
@@ -142,34 +154,42 @@
   // 지방은 새 아파트와 헌 아파트의 차이가 수도권의 두 배 가까이 커서 따로 잰다.
   const AGE_X = [1, 4, 8, 13, 18, 23, 28, 33, 38, 45], SCALE_X = [30, 75, 150, 250, 400, 600, 850, 1250, 1750, 2500, 3500];
   const AREA_X = [35, 50, 67, 80, 94, 118, 150], SUBWAY_X = [150, 275, 425, 600, 800, 1000, 1200, 1400, 1600], SCHOOL_X = [5, 18, 38, 63, 83, 96];
+  const ACADEMY_X = [8, 25, 52, 95, 155, 260, 450], PARK_X = [50, 200, 450, 800, 1200], NIGHT_X = [1, 4.5, 8, 12, 17, 25];
   const zip = (xs, ys) => xs.map((x, i) => [x, ys[i]]);
   const HEDONIC = {
     metro: {
-      area: zip(AREA_X, [-0.264, -0.013, -0.027, 0, 0.002, -0.038, -0.079]),
-      age: zip(AGE_X, [0, -0.049, -0.133, -0.281, -0.394, -0.504, -0.558, -0.584, -0.564, -0.504]),
-      scale: zip(SCALE_X, [-0.526, -0.357, -0.231, -0.116, 0, 0.1, 0.132, 0.169, 0.211, 0.234, 0.263]),
-      subway: zip(SUBWAY_X, [0.252, 0.236, 0.229, 0.19, 0.144, 0.097, 0.058, 0.049, 0]),
-      school: zip(SCHOOL_X, [0.004, -0.003, 0, 0.02, 0.073, 0.169]),
+      area: zip(AREA_X, [-0.244, -0.008, -0.029, 0, -0.018, -0.052, -0.09]),
+      age: zip(AGE_X, [0, -0.067, -0.158, -0.299, -0.404, -0.517, -0.563, -0.595, -0.574, -0.519]),
+      scale: zip(SCALE_X, [-0.502, -0.343, -0.216, -0.108, 0, 0.086, 0.116, 0.15, 0.192, 0.216, 0.246]),
+      subway: zip(SUBWAY_X, [0.244, 0.227, 0.216, 0.169, 0.116, 0.068, 0.034, 0.029, 0]),
+      school: zip(SCHOOL_X, [0.014, -0.004, 0, 0.004, 0.017, 0.043]),
+      academy: zip(ACADEMY_X, [-0.165, -0.061, 0, 0.024, 0.065, 0.142, 0.268]),
+      park: zip(PARK_X, [0.022, 0.029, 0.023, 0, 0]),
+      night: zip(NIGHT_X, [0.037, 0, -0.037, -0.054, -0.077, -0.106]),
     },
     local: {
-      area: zip(AREA_X, [-0.377, -0.163, -0.111, 0, 0.057, 0.119, 0.285]),
-      age: zip(AGE_X, [0, -0.023, -0.288, -0.465, -0.579, -0.76, -0.897, -1.043, -0.92, -0.574]),
-      scale: zip(SCALE_X, [-0.469, -0.326, -0.221, -0.129, 0, 0.061, 0.118, 0.192, 0.158, 0.228, 0.346]),
-      subway: zip(SUBWAY_X, [0.318, 0.288, 0.267, 0.18, 0.135, 0.075, 0.111, -0.01, 0]),
-      school: zip(SCHOOL_X, [-0.138, -0.068, 0, 0.072, 0.15, 0.408]),
+      area: zip(AREA_X, [-0.367, -0.156, -0.101, 0, 0.038, 0.093, 0.214]),
+      age: zip(AGE_X, [0, -0.053, -0.315, -0.491, -0.589, -0.77, -0.893, -1.043, -0.929, -0.596]),
+      scale: zip(SCALE_X, [-0.464, -0.323, -0.219, -0.123, 0, 0.055, 0.121, 0.158, 0.114, 0.256, 0.327]),
+      subway: zip(SUBWAY_X, [0.246, 0.22, 0.204, 0.118, 0.07, 0.028, 0.093, -0.031, 0]),
+      school: zip(SCHOOL_X, [-0.072, -0.031, 0, 0.052, 0.108, 0.261]),
+      academy: zip(ACADEMY_X, [-0.139, -0.083, 0, 0.062, 0.123, 0.205, 0.543]),
+      park: zip(PARK_X, [0.125, 0.104, 0.074, 0.024, 0]),
+      night: zip(NIGHT_X, [0.018, 0, -0.035, -0.005, -0.016, -0.04]),
     },
   };
-  const VALUE_BAND = 0.3;      // 교차검증 중앙오차가 수도권 17%, 지방 20%라 이보다 좁은 차이는 말하지 않는다
+  const VALUE_BAND = 0.3;      // 교차검증 중앙오차가 수도권 16%, 지방 20%라 이보다 좁은 차이는 말하지 않는다
   const VALUE_MIN_PEERS = 20, VALUE_MIN_MONTHS = 3; // 1년에 석 달 이상 거래된 단지만
   const VALUE_FLOOR = -0.5;    // 절반보다 싼 값은 지분 거래나 세대수·연식 자료 오류일 때가 많아 말하지 않는다
   // 조건을 모두 아는 단지만. 84㎡에 가까운 면적의 시세를 쓴다.
   function valueUnit(units) { return units && units.length ? units.slice().sort((a, b) => Math.abs(a.area_m2 - 84) - Math.abs(b.area_m2 - 84))[0] : null; }
   function residual(apt, y) {
     const u = valueUnit(apt.units);
-    if (!u || points(apt.price_history).length < VALUE_MIN_MONTHS || !apt.built_year || !apt.households || apt.lat == null || !apt.school) return null;
+    if (!u || points(apt.price_history).length < VALUE_MIN_MONTHS || !apt.built_year || !apt.households || apt.lat == null || !apt.school || !apt.around) return null;
     const H = HEDONIC[/^(서울|경기|인천)/.test(apt.region_key) ? 'metro' : 'local'];
     return Math.log(u.recent_price / u.area_m2) - curve(H.area, u.area_m2) - curve(H.age, y - apt.built_year)
-      - curve(H.scale, apt.households) - curve(H.subway, apt.subway ? apt.subway.distance_m : 1600) - curve(H.school, apt.school.index);
+      - curve(H.scale, apt.households) - curve(H.subway, apt.subway ? apt.subway.distance_m : 1600) - curve(H.school, apt.school.index)
+      - curve(H.academy, apt.around.academy) - curve(H.park, apt.around.park_m) - curve(H.night, apt.around.night);
   }
   function middle(list) {
     const a = list.slice().sort((p, q) => p - q), h = a.length >> 1;
@@ -220,7 +240,7 @@
   const FILTER_LABELS = {
     budget_max: '예산', region: '지역', area_type: '평형', max_age_years: '연식',
     subway_distance_max: '역거리', elementary_distance_max: '초등학교 거리', min_households: '세대수',
-    school_top: '학군 수요', commute: '통근시간', parking_min: '주차', jeonse_ratio_max: '전세가율',
+    school_top: '학군 수요', academy_min: '학원 수', park_distance_max: '공원 거리', commute: '통근시간', parking_min: '주차', jeonse_ratio_max: '전세가율',
   };
 
   // ── 통과하지 못한 필터 목록 (입력한 조건만 검사) ──
@@ -247,6 +267,8 @@
     if (f.subway_distance_max && apt.subway && apt.subway.distance_m != null && apt.subway.distance_m > f.subway_distance_max) fails.push('subway_distance_max');
     if (f.elementary_distance_max && apt.elementary && apt.elementary.distance_m != null && apt.elementary.distance_m > f.elementary_distance_max) fails.push('elementary_distance_max');
     if (f.school_top && apt.school && 100 - apt.school.index >= f.school_top) fails.push('school_top');
+    if (f.academy_min && apt.around && apt.around.academy < f.academy_min) fails.push('academy_min');
+    if (f.park_distance_max && apt.around && apt.around.park_m > f.park_distance_max) fails.push('park_distance_max');
     if (f.min_households && apt.households && apt.households < f.min_households) fails.push('min_households');
     if (f.commute_hub && f.commute_max) {
       const c = apt.commute && apt.commute[f.commute_hub];
@@ -265,6 +287,8 @@
     if (f.subway_distance_max && !(apt.subway && apt.subway.distance_m != null)) no.push('subway_distance_max');
     if (f.elementary_distance_max && !(apt.elementary && apt.elementary.distance_m != null)) no.push('elementary_distance_max');
     if (f.school_top && !apt.school) no.push('school_top');
+    if (f.academy_min && !apt.around) no.push('academy_min');
+    if (f.park_distance_max && !apt.around) no.push('park_distance_max');
     if (f.min_households && !apt.households) no.push('min_households');
     if (f.commute_hub && f.commute_max && !(apt.commute && apt.commute[f.commute_hub] != null)) no.push('commute');
     if (f.parking_min && apt.parking_per_household == null) no.push('parking_min');
@@ -296,20 +320,22 @@
 
   // 영역 = [항목, 비중] 의 가중 평균. 자료가 없는 항목은 UNKNOWN 으로 두고 missing 에 적는다.
   function areas(apt, f, y) {
-    const city = cityCenter(apt);
+    const city = cityCenter(apt), near = apt.around || {};
     const sub = {
       // 좌표가 있는데 역이 없으면 1.5km 안에서 찾지 못한 것이다(수집 반경).
       subway: apt.subway ? scoreSubway(apt.subway.distance_m) : apt.lat != null ? 0 : null,
       access: city ? curve(CITY, city.minutes) : scoreAccess(apt.commute, f.commute_hub),
       demand: scoreDemand(apt.school && apt.school.index),
       school: apt.elementary ? scoreSchool(apt.elementary.distance_m) : null,
+      academy: scoreAcademy(near.academy), care: scoreCare(near.care), park: scorePark(near.park_m), night: scoreNight(near.night),
       scale: scoreScale(apt.households), age: scoreAge(apt.built_year, y),
       appreciation: scoreMomentum(apt), stability: scoreStability(apt.price_history),
       liquidity: scoreLiquidity(apt),
     };
     const PARTS = {
       transit: [['access', 0.55], ['subway', 0.45]],
-      school: [['demand', 0.8], ['school', 0.2]], complex: [['scale', 0.55], ['age', 0.45]],
+      school: [['demand', 0.5], ['academy', 0.35], ['school', 0.15]], complex: [['scale', 0.55], ['age', 0.45]],
+      living: [['care', 0.35], ['park', 0.35], ['night', 0.3]],
       trend: [['appreciation', 0.7], ['stability', 0.3]], deal: [['liquidity', 1]],
     };
     const score = {}, missing = [];
@@ -366,7 +392,7 @@
     let bestKey = null;
     if (!reasonTexts.length) {
       // 강점이 뚜렷하지 않으면 최고 점수 항목으로 한 줄
-      const labels = { appreciation: '최근 가격 흐름', subway: '교통', demand: '학군 수요', access: '업무지구 접근', liquidity: '거래', school: '통학거리', stability: '실거래 안정', scale: '단지 규모', age: '연식' };
+      const labels = { appreciation: '최근 가격 흐름', subway: '교통', demand: '학군 수요', access: '업무지구 접근', liquidity: '거래', school: '통학거리', stability: '실거래 안정', academy: '학원', care: '의원·약국', park: '공원', night: '주거 환경', scale: '단지 규모', age: '연식' };
       const best = Object.keys(sub).filter((k) => sub[k] != null).sort((a, b) => sub[b] - sub[a])[0];
       if (best) { reasonTexts = [`${labels[best]} 항목이 가장 우수`]; bestKey = best; }
     }
@@ -385,6 +411,7 @@
   function explain(apt, f, y) {
     f = f || {}; y = y || nowYear();
     const a = areas(apt, f, y), w = weightsFor(f.priority), city = cityCenter(apt), m = accessMinutes(apt.commute, f.commute_hub), n = (v) => v.toLocaleString('ko-KR');
+    const near = apt.around, at = near && near.detail, far = (m) => (m ? `직선 ${n(m)}m` : '바로 옆');
     const d = apt.school && apt.school.detail, rel = relativeTrend(apt), own = annualTrend(apt.price_history), pct = (v) => (Math.abs(v * 100) < 0.05 ? '0' : (v > 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1)) + '%';
     const LINES = {
       transit: [
@@ -393,11 +420,18 @@
       ],
       school: [
         apt.school ? `학군 수요 상위 ${topPct(apt.school.index)}%` : '학군 수요 자료 없음',
+        near ? `1km 안 입시·외국어 학원 ${n(near.academy)}곳` : null,
         d ? `${d.e[0]} 1학년 ${n(d.e[2])}명, 6학년 ${n(d.e[3])}명${d.e[4] > 0 ? ` · 해마다 재학생의 ${d.e[4]}% 이상 순전입` : d.e[4] < 0 ? ' · 순전출한 해가 있음' : ''}` : null,
         d ? `${d.m[0]} 학급당 ${d.m[2]}명` : null,
         apt.elementary ? `통학거리: ${apt.elementary.name || '가장 가까운 초등학교'} 직선 ${n(apt.elementary.distance_m)}m` : null,
       ],
       complex: [apt.households ? `${n(apt.households)}세대` : '세대수 자료 없음', apt.built_year ? `${apt.built_year}년 준공(${Math.max(0, y - apt.built_year)}년차)` : '준공 연도 자료 없음'],
+      living: near ? [
+        `500m 안 의원·약국 ${n(near.care)}곳${at ? `, 가게·음식점 ${n(at.s)}곳` : ''}`,
+        near.park_m >= 9999 ? '3km 안에 1만㎡ 이상 공원 없음' : `1만㎡ 이상 공원: ${at && at.p ? at.p[0] + ' ' : ''}${far(near.park_m)}`,
+        `주변 가게 중 주점·노래방·모텔 ${near.night}%`,
+        at ? (at.h ? `종합병원: ${at.h[0]} ${far(at.h[1])}(점수에는 넣지 않음)` : '5km 안에 종합병원 없음(점수에는 넣지 않음)') : null,
+      ] : ['위치 자료 없음'],
       trend: own == null || apt._trendBase == null ? ['1년 흐름을 볼 만큼 거래가 없음'] : [`1년 흐름 ${pct(own)}, 시·군·구 중간값 ${pct(apt._trendBase)}`, rel == null ? null : `거래한 달 ${points(apt.price_history).length}개월`],
       deal: [`최근 6개월 ${n(apt.recent_tx_count || 0)}건`, apt.households ? `연 회전율 ${((apt.recent_tx_count || 0) * 2 / apt.households * 100).toFixed(1)}%` : null],
     };
@@ -445,7 +479,7 @@
 
   return {
     WEIGHTS, AREA_NAMES, UNKNOWN, AREA_BANDS, FILTER_LABELS, VALUE_BAND, bandOf, walkMin, curve, weightsFor,
-    scoreSubway, scoreAccess, accessMinutes, cityCenter, scoreSchool, scoreDemand, scoreScale, scoreAge, scoreStability, scoreMomentum, scoreLiquidity,
+    scoreSubway, scoreAccess, accessMinutes, cityCenter, scoreSchool, scoreDemand, scoreAcademy, scoreCare, scorePark, scoreNight, scoreScale, scoreAge, scoreStability, scoreMomentum, scoreLiquidity,
     annualTrend, relativeTrend, calibrate, valueBand, valueText, topPct, areas, explain,
     candidateUnits, representativeUnit, failedFilters, unverifiedFilters, passesFilters, estimateCommute,
     evaluate, search, nearMatches, formatEok,
