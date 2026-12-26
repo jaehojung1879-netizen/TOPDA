@@ -154,3 +154,18 @@ button.cx-chip[aria-pressed="true"] { background: var(--accent); border-color: v
   .cx-price { font-size: 3rem; }
 }
 @media print { .cx-actions, .cx-search, .cx-bar, .cx-tabs, .content-comments { display: none !important; } }
+
+/* 점수 표: 이름·점수·막대·근거 */
+.cx-score { margin: 16px 0 0; border-top: 1px solid var(--border); }
+.cx-score > div { display: grid; grid-template-columns: 96px 44px 120px minmax(0, 1fr); gap: 4px 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.cx-score dt { font-weight: 700; font-size: 0.92rem; }
+.cx-score small { display: block; font-size: 0.77rem; font-weight: 400; color: var(--text-muted); }
+.cx-score dd { margin: 0; }
+.cx-score .n { font-weight: 700; font-size: 1.05rem; text-align: right; font-variant-numeric: tabular-nums; }
+.cx-score .b { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.cx-score .b i { display: block; height: 100%; background: var(--accent); }
+.cx-score .t { font-size: 0.86rem; color: var(--text-muted); line-height: 1.6; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .cx-score > div { grid-template-columns: 88px 40px minmax(0, 1fr); }
+  .cx-score .t { grid-column: 1 / -1; }
+}

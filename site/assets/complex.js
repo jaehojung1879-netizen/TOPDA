@@ -308,6 +308,13 @@
     return lo * step;
   }
 
+  /** 점수 엔진의 explain() 결과를 표로. 맞춤 찾기 팝업과 단지 리포트가 함께 쓴다 */
+  function scoreRows(list) {
+    return '<dl class="cx-score">' + list.map(function (x) {
+      return '<div><dt>' + esc(x.name) + '<small>비중 ' + x.weight + '%</small></dt><dd class="n">' + (x.missing ? '<small>자료 부족</small>' : x.score) + '</dd><dd class="b"><i style="width:' + (x.missing ? 0 : x.score) + '%"></i></dd><dd class="t">' + x.lines.map(esc).join('<br>') + '</dd></div>';
+    }).join('') + '</dl>';
+  }
+
   // ── 요약 문장 ─────────────────────────────────────────
   /** 데이터가 있는 항목만 말한다. 평가하는 말 대신 숫자를 앞세운다. */
   function facts(ctx) {
@@ -433,9 +440,29 @@
         elementary: c.el[i] ? { name: c.el[i], distance_m: c.elm[i] } : null,
         units: units, price_history: c.ph[i], recent_tx_count: c.r6[i], latest: latest,
         builder: c.bl[i] || '', parking_per_household: c.pk[i] || null, commute: c.cm[i] || null, jeonse_ratio: (c.jr && c.jr[i]) || null,
+        school: c.sc && c.sc[i] ? { index: c.sc[i] } : null,
       });
     }
     return out;
+  }
+  /** 단지 하나를 점수 엔진(score.js)이 읽는 모양으로. 맞춤 찾기 목록과 같은 점수가 나온다. latest 는 자료의 마지막 거래일(YYYY-MM-DD) */
+  function toApt(rk, rec, latest) {
+    var end = +latest.slice(0, 4) * 12 + +latest.slice(5, 7) - 1, sums = [], ns = [], cut = Date.parse(latest) - 180 * 86400000, r6 = 0, mid = {};
+    rec.t.forEach(function (d) { var k = areaKey(d[1]); (mid[k] = mid[k] || []).push(d[2]); });
+    Object.keys(mid).forEach(function (k) { mid[k] = median(mid[k]); });
+    for (var i = 0; i < 12; i += 1) { sums.push(0); ns.push(0); }
+    rec.t.forEach(function (d) {
+      var m = monthOf(d[0]), at = 11 - (end - (+m.slice(0, 4) * 12 + +m.slice(5, 7) - 1));
+      if (at >= 0 && at < 12) { sums[at] += d[2] / mid[areaKey(d[1])]; ns[at] += 1; }
+      if (dateOf(d[0]) >= cut) r6 += 1;
+    });
+    return {
+      id: idOf(rk, rec), region_key: rk, built_year: rec.by || null, households: rec.hh || null, lat: rec.la || null, lng: rec.ln || null,
+      subway: rec.sw ? { station: rec.sw[0], distance_m: rec.sw[1] } : null, elementary: rec.el ? { name: rec.el[0], distance_m: rec.el[1] } : null,
+      school: rec.sc ? { index: rec.sc.i, detail: rec.sc } : null, commute: rec.cm || null, recent_tx_count: r6,
+      units: groupByArea(rec.t).map(function (g) { return { area_m2: Math.round(g.area * 10) / 10, recent_price: g.price }; }),
+      price_history: sums.map(function (v, k) { return ns[k] ? v / ns[k] : 0; }),
+    };
   }
   function loadBond(E) {
     return getJson('bond_rate.json').then(function (j) { return E.applyBondDiscountRate(j); })
@@ -732,7 +759,7 @@
     indexChange: indexChange, cycle: cycle, settledMonths: settledMonths, flowRow: flowRow,
     lineChart: lineChart, barChart: barChart, paceChart: paceChart,
     costs: costs, rentGap: rentGap, breakEven: breakEven, affordable: affordable, maxPrice: maxPrice, facts: facts, searchIndex: searchIndex, attachSearch: attachSearch,
-    manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadHistory: loadHistory, loadFinder: loadFinder, unpackFinder: unpackFinder, unpackDeals: unpackDeals, loadBond: loadBond,
+    manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadHistory: loadHistory, loadFinder: loadFinder, unpackFinder: unpackFinder, toApt: toApt, scoreRows: scoreRows, unpackDeals: unpackDeals, loadBond: loadBond,
     basket: basket, toggleBasket: toggleBasket, setBasket: function (b) { writeStore(BASKET, b); },
     buyer: buyer, saveBuyer: function (b) { writeStore(BUYER, b); },
     spark: spark, trendChart: trendChart, distChart: distChart, showTip: showTip, tipFor: tipFor, ticks: ticks, onResize: onResize,

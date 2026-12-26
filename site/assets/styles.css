@@ -4400,3 +4400,28 @@ ol.rt-list { list-style: decimal; }
   .mk-tables { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mk-start { grid-template-columns: minmax(0, 1fr) auto; }
 }
+
+/* 전세 보증금 안전 점검 */
+.ds-verdict { margin: 16px 0 0; padding: 10px 14px; border-radius: 8px; font-weight: 600; background: #ecfdf5; color: #065f46; }
+.ds-verdict.no { background: #fef2f2; color: #991b1b; }
+.ds-checks { list-style: none; margin: 12px 0 0; padding: 0; }
+.ds-row { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.ds-row b { display: block; font-weight: 600; }
+.ds-row small { display: block; margin-top: 2px; color: var(--text-muted); font-size: 0.85rem; }
+.ds-mark { flex: none; min-width: 42px; padding: 2px 0; border-radius: 4px; text-align: center; font-size: 0.8rem; font-weight: 600; background: #ecfdf5; color: #065f46; }
+.ds-row.no .ds-mark { background: #fef2f2; color: #991b1b; }
+.ds-note { margin: 10px 0 0; color: var(--text-muted); font-size: 0.88rem; }
+.ds-note:empty { display: none; }
+.ds-h { margin: 22px 0 8px; font-size: 1rem; }
+.ds-loss { color: #991b1b; }
+[data-calc="deposit-safety"] [hidden] { display: none; }
+@media (max-width: 480px) { [data-calc="deposit-safety"] table.data { min-width: 0; } [data-calc="deposit-safety"] table.data th, [data-calc="deposit-safety"] table.data td { padding: 10px 8px; font-size: 0.86rem; white-space: nowrap; } }
+[data-calc="deposit-safety"] th.num { text-align: right; }
+/* 좁은 화면: 메뉴 글자가 중간에서 잘리지 않게 세 개만 두고 나머지는 ☰ 에 둔다. */
+@media (max-width: 480px) {
+  .site-header .nav { gap: 8px; }
+  .site-header .nav a { font-size: 0.84rem; }
+  html[lang="ko"] .site-header .nav a { letter-spacing: -0.02em; }
+  .site-header .nav a[href$="checklists/index.html"] { display: none; }
+}
+@media (max-width: 340px) { .site-header .nav a[href$="market.html"] { display: none; } }

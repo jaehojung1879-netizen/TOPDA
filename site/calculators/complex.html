@@ -10,8 +10,8 @@
 <link rel="canonical" href="https://topda.kr/calculators/complex.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=6e4f1bd057" />
-<link rel="stylesheet" href="../assets/complex.css?v=8c1e82df30" />
+<link rel="stylesheet" href="../assets/styles.css?v=eb6652471e" />
+<link rel="stylesheet" href="../assets/complex.css?v=e52247f16d" />
 </head>
 <body>
 
@@ -62,9 +62,10 @@
       <li><strong>역·학교 거리</strong>는 단지 대표 좌표에서 잰 직선거리입니다. 실제 걷는 거리는 더 깁니다. 역은 1.5km 안에서만 찾습니다. 통근 시간은 거리로 추정한 값입니다.</li>
       <li><strong>드는 돈</strong>은 톺다 계산기와 같은 산식을 씁니다. 취득세·중개보수 상한·등기비용, LTV·가격대별 한도·스트레스 DSR, 공시가격 기준 재산세와 종합부동산세를 반영합니다.</li>
       <li><strong>전세와 비교</strong>의 손익분기 상승률은 예측이 아닙니다. 집값이 해마다 그만큼 올라야 두 선택의 결과가 같아진다는 뜻입니다.</li>
-      <li>주거 환경 점수나 투자 점수는 매기지 않습니다. 근거를 하나하나 보여 드릴 수 있는 숫자만 싣습니다.</li>
+      <li><strong>점수</strong>는 교통 30, 학군 20, 단지 25, 가격 흐름 15, 거래 10으로 합칩니다. 지난 1년 자료로 매긴 값이며 앞으로의 가격을 말하지 않습니다.</li>
+      <li><strong>학군 수요</strong>는 고학년 쏠림과 전입·전출, 중학교 학급당 학생 수로 잰 값입니다. 학교의 우열이 아니며, 가까운 학교 기준이라 배정 학교와 다를 수 있습니다.</li>
     </ul>
-    <p class="cx-note">출처: 국토교통부 실거래가 공개시스템, 건축물대장(공동주택가격), K-apt 공동주택관리정보시스템, 한국부동산원, 카카오 로컬. 세금 근거: 지방세법, 지방세법 시행령, 종합부동산세법, 주택도시기금법 시행령.</p>
+    <p class="cx-note">출처: 국토교통부 실거래가 공개시스템, 건축물대장(공동주택가격), K-apt 공동주택관리정보시스템, 한국부동산원, 학교알리미, 카카오 로컬. 세금 근거: 지방세법, 지방세법 시행령, 종합부동산세법, 주택도시기금법 시행령.</p>
     <p class="cx-note">본 계산기는 일반 정보 제공용입니다. 계약 전 등기부등본과 현장, 대출 한도와 세액은 반드시 따로 확인하세요.</p>
   </section>
 </main>
@@ -111,13 +112,14 @@
 </footer>
 
 <script src="../assets/kmap.js?v=8ea8089138"></script>
-<script src="../assets/rates.js?v=2374431632"></script>
-<script src="../assets/app.js?v=6c0f58e06f"></script>
-<script src="../assets/complex.js?v=a76e612a92"></script>
+<script src="../assets/rates.js?v=5afb07640c"></script>
+<script src="../assets/app.js?v=65fb4d0a25"></script>
+<script src="../assets/score.js"></script>
+<script src="../assets/complex.js?v=5e1c9757d6"></script>
 <script>
 (function () {
   'use strict';
-  var C = window.TopdaComplex, E = window, RATES = window.TOPDA_RATES;
+  var C = window.TopdaComplex, SC = window.TopdaScore, E = window, RATES = window.TOPDA_RATES;
   var $ = function (id) { return document.getElementById(id); };
   var body = $('cxBody'), S = null, bond = null;
 
@@ -143,6 +145,10 @@
       S = { man: r[0], all: r[1].complexes, rk: key.rk, rec: rec, id: C.idOf(key.rk, rec), groups: groups, units: units,
         since: r[2] && r[2].since, flow: r[2] && r[2].regions.filter(function (f) { return f.k === key.rk; })[0],
         months: C.monthList(r[0].window), reg: C.regulation(key.rk, rec.d, RATES), gu: key.rk.split(' ').slice(1).join(' '), price: null, showAll: false };
+      var apts = r[1].complexes.filter(function (c) { return c.t.length; }).map(function (c) { return C.toApt(key.rk, c, r[0].latest_date); });
+      apts.forEach(function (a) { if (!a.commute && a.lat != null) a.commute = SC.estimateCommute(a.lng, a.lat); });
+      S.apt = SC.calibrate(apts).filter(function (a) { return a.id === S.id; })[0];
+      if (S.apt) { S.score = SC.evaluate(S.apt, {}); S.rank = apts.map(function (a) { return SC.evaluate(a, {}).total; }).filter(function (t) { return t > S.score.total; }).length + 1; S.peers = apts.length; }
       S.g = groups.filter(function (g) { return g.key === +area; })[0] || C.mainGroup(groups);
       render();
       if (push) window.scrollTo({ top: 0 });
@@ -183,9 +189,11 @@
       '<div class="cx-legend"><span><i class="dot" style="background:' + C.INK.line + ';opacity:.35"></i>거래</span><span><i class="ln" style="background:' + C.INK.line + '"></i>월 중앙값</span></div><div class="cx-chart" id="cxTrend"></div>' + monthTable());
     html += sec('실제로 드는 돈', '전용 ' + g.label + '를 살 때 필요한 현금과 매년 나가는 보유세입니다. 조건은 이 브라우저에만 저장되고 전송되지 않습니다.', costHtml());
     html += sec('전세로 살 때와 비교', '같은 집에 전세로 살 때보다 사는 쪽이 유리하려면 집값이 해마다 얼마나 올라야 하는지 계산합니다.', rentHtml());
+    html += sec('전세 보증금 점검', '위에 넣은 전세보증금을 이 단지 시세와 주택도시보증공사(HUG) 보증 기준에 견줍니다.', '<div id="cxSafe" aria-live="polite"></div>');
     html += sec('면적별 시세', '누르면 화면 전체가 그 면적으로 바뀝니다.', '<div class="cx-areas">' + S.groups.map(function (x) {
       return '<button type="button" class="cx-area" data-area="' + x.key + '" aria-pressed="' + (x === g) + '"><b>전용 ' + x.label + '</b> <span class="m">' + x.pyeong + '평</span><div class="p">' + C.man(x.price) + '원</div><div class="m">' + basis(x) + '</div>' + C.spark(C.monthly(x.deals, S.months)) + '</button>';
     }).join('') + '</div>');
+    if (S.score) html += sec('입지와 단지 점수', '맞춤 내집 찾기와 같은 산식입니다. 실거래가에서 확인한 가격 차이로 점수 곡선을 정했습니다.', scoreHtml());
     html += sec(S.gu + ' 안에서의 가격', '막대는 단지 수입니다. 거래 3건 이상인 ' + S.units.length + '개 단지를 ㎡당 시세로 놓았습니다.', positionHtml());
     html += sec('비슷한 조건의 단지', S.gu + '에서 전용면적 차이 6㎡, 가격 차이 7% 안에 있는 단지를 세대수가 많은 순으로 보여 줍니다.', similarHtml());
     html += sec('실거래 내역', '전용 ' + g.label + ' 최근 거래입니다. 취소선은 해제 신고된 거래입니다.', '<div id="cxDeals"></div>');
@@ -290,10 +298,26 @@
     var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
     return (d.getFullYear() + years) + '-' + p(d.getMonth() + 1) + '-' + p(Math.min(28, d.getDate()));
   }
+  /** 전세 보증금 점검. 근저당은 모르므로 없다고 보고, 자세한 입력은 계산기로 넘긴다. */
+  function paintSafe(dep) {
+    var out = $('cxSafe'); if (!out) return;
+    var off = C.officialFor(S.rec, S.g.key), metro = /^(서울|경기|인천)/.test(S.rk);
+    var r = E.calcDepositSafety({ type: 'apt', metro: metro, deposit: dep * 1e4, price: S.g.price * 1e4, official: off && off.value });
+    if (!r) { out.innerHTML = '<div class="cx-empty">위에서 전세보증금을 넣으면 점검합니다.</div>'; return; }
+    var o = r.bases[1], cap = Math.min(r.base.limit, r.depositCap);
+    out.innerHTML = '<dl class="cx-kv">'
+      + kv('시세 대비 보증금', r.needPct.toFixed(0) + '%', r.needPct > 100 ? '지금 시세에 팔려도 보증금이 모자람' : '이 비율보다 싸게 팔리면 보증금을 다 돌려받지 못함')
+      + kv('보증 가능한 보증금', C.won(cap), r.base.limit > r.depositCap ? (metro ? '수도권' : '수도권 밖') + ' 상한. 시세의 90%는 ' + C.won(r.base.limit) : '시세의 90%')
+      + kv('넣은 보증금', r.pass ? '기준 안' : C.won(Math.max(r.deposit - cap, 0)) + ' 초과', C.won(r.deposit) + (S.dep && dep === S.dep.v ? ' · 추정치' : ''))
+      + (o ? kv('공시가격으로 심사하면', C.won(Math.min(o.limit, r.depositCap)), '공시가격 × 140% × 90%. 심사에 쓸 시세가 없을 때') : '') + '</dl>'
+      + '<p class="cx-note">근저당이 없다고 보고 계산했습니다. HUG는 KB·부동산테크 시세로 심사하므로 톺다 시세와 다를 수 있습니다. 근저당이 있으면 그만큼 보증 가능한 보증금이 줄어듭니다.</p>'
+      + '<div class="cx-links"><a href="deposit-safety.html?' + q({ type: 'apt', area: metro ? 'metro' : 'other', deposit: r.deposit, monthly: 0, price: S.g.price * 1e4, official: off ? off.value : 0, senior: 0, seniorDeposits: 0 }) + '">근저당까지 넣어 점검</a><a href="../posts/landlord-tax-arrears-check.html">집주인 세금 체납 확인</a></div>';
+  }
   function paintRent() {
     var out = $('cxRentOut'), f = $('cxRent'), c = S.cost; if (!out) return;
     var dep = num(f.deposit.value), years = S.years = +f.years.value;
     S.save = Math.min(20, num(f.save.value));
+    paintSafe(dep);
     $('cxDepNote').textContent = dep === S.dep.v ? S.dep.from : '';
     if (!c || !dep) { out.innerHTML = '<div class="cx-empty">' + (c ? '전세보증금을' : '매매가를') + ' 넣으면 비교합니다.</div>'; return; }
     if (c.who === 'keep1' || c.who === 'multi') { out.innerHTML = '<div class="cx-empty">이 비교는 살 집을 하나만 고르는 경우에 맞춘 계산입니다. 위에서 지금 내 상황을 무주택, 생애최초, 기존 집 처분 가운데 하나로 바꾸면 나옵니다.</div>'; return; }
@@ -318,6 +342,13 @@
   }
   function q(o) { return Object.keys(o).filter(function (k) { return o[k] !== '' && o[k] != null; }).map(function (k) { return k + '=' + encodeURIComponent(o[k]); }).join('&'); }
 
+  function scoreHtml() {
+    var v = S.apt.value, b = SC.valueBand(v);
+    return '<dl class="cx-kv">' + kv('종합점수', S.score.total + '점', S.gu + ' ' + S.peers + '곳 중 ' + S.rank + '번째')
+      + kv('조건 대비 가격', b ? { low: '낮은 편', mid: '비슷함', high: '높은 편' }[b] : '비교 불가', b ? SC.valueText(v) + ' · 전용 ' + Math.floor(v.area + 0.05) + '㎡ 기준' : '최근 거래가 적거나 자료가 부족함') + '</dl>'
+      + C.scoreRows(SC.explain(S.apt))
+      + '<p class="cx-note">조건 대비 가격은 같은 시·군·구에서 연식, 세대수, 역 거리, 학군이 비슷하다고 놓고 견준 값입니다. 중앙 오차가 수도권 17%, 지방 20%라 30% 안쪽 차이는 비슷한 것으로 봅니다. 같은 시·군·구 안의 외곽 여부, 경사, 소음, 조망, 재건축 기대는 들어 있지 않습니다. <a href="search.html#finderHowto">점수 산정 방식</a></p>';
+  }
   function positionHtml() {
     var p = S.pos, u = S.g.unit;
     if (!p || S.units.length < 5) return '<div class="cx-empty">비교할 단지가 부족합니다.</div>';
@@ -395,7 +426,8 @@
       if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); }); else done(false);
     }
   });
-  ['input', 'change'].forEach(function (ev) { body.addEventListener(ev, function (e) { if (e.target.closest('#cxForm')) paintCost(); else if (e.target.closest('#cxRent')) paintRent(); }); });
+  // 글자 칸의 change 는 칸을 떠날 때 온다. 그때 다시 그리면 방금 누른 링크가 바뀌어 클릭이 사라진다.
+  ['input', 'change'].forEach(function (ev) { body.addEventListener(ev, function (e) { if (ev === 'change' && e.target.tagName !== 'SELECT') return; if (e.target.closest('#cxForm')) paintCost(); else if (e.target.closest('#cxRent')) paintRent(); }); });
   body.addEventListener('submit', function (e) { e.preventDefault(); });
   C.onResize(function () { if (S && S.g) { C.trendChart($('cxTrend'), S.g, S.months); if ($('cxDist')) C.distChart($('cxDist'), S.units, S.g.unit); } });
 

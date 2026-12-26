@@ -45,6 +45,7 @@ import statistics
 
 from collect_apartments import estimate_commute  # 통근 추정식은 한 곳에만 둔다
 
+import lib_school
 import lib_slug
 from build_tx_shards import dump, window_of
 from collect_rents import load_store
@@ -53,6 +54,7 @@ from collect_transactions import building_base_name
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.abspath(os.path.join(HERE, "..", "site", "assets"))
 OUT_DIR = os.path.join(ASSETS, "cx")
+SCHOOLS = os.path.join(HERE, "..", "data", "schools.json")
 
 # 여러 광역시에 같은 이름의 구가 있어 R-ONE 이름만으로 도시를 가릴 수 없다.
 AMBIGUOUS_GU = {"중구", "동구", "서구", "남구", "북구", "강서구"}
@@ -104,18 +106,24 @@ def finder_row(ri, rec, latest):
 
     면적별 [전용㎡, 가격, 최근 거래일]. 가격은 리포트와 같은 최근 3건 중앙값이다. 면적을 정수로
     반올림하면 84.9㎡가 85가 되어 60~85㎡ 조건에서 빠지므로 소수 첫째 자리를 남긴다. 월별 흐름은 점수(추세·변동계수)에만
-    쓰이고 두 식 모두 배율에 영향을 받지 않으므로, 평균을 1000으로 맞춘 정수로 줄인다.
+    쓰이고 두 식 모두 배율에 영향을 받지 않으므로, 평균을 1000으로 맞춘 정수로 줄인다. 최근 12개월을
+    오래된 달부터 담고 거래가 없는 달은 0이다.
     """
     groups = collections.defaultdict(list)
     by_month = collections.defaultdict(list)
     for d in rec["t"]:
         groups[area_key(d[1])].append(d)
-        by_month[month_index(d[0])].append(d[2] / d[1])
     units = []
     for k in sorted(groups):
-        units += [round(statistics.median(d[1] for d in groups[k]), 1), rep_price(groups[k]), groups[k][0][0]]
-    flow = [sum(v) / len(v) for _, v in sorted(by_month.items())][-12:]
-    mean = sum(flow) / len(flow)
+        units += [math.floor(statistics.median(d[1] for d in groups[k]) * 10 + 0.5) / 10, rep_price(groups[k]), groups[k][0][0]]
+    # 어느 면적이 거래됐는지에 흔들리지 않게 거래마다 그 면적의 1년 중앙값으로 나눈다.
+    for g in groups.values():
+        mid = statistics.median(d[2] for d in g)
+        for d in g:
+            by_month[month_index(d[0])].append(d[2] / mid)
+    end = month_index(int(latest.strftime("%y%m%d")))
+    flow = [sum(by_month[m]) / len(by_month[m]) if by_month.get(m) else 0 for m in range(end - 11, end + 1)]
+    mean = sum(flow) / max(1, sum(1 for v in flow if v)) or 1
     cut = int((latest - dt.timedelta(days=180)).strftime("%y%m%d"))
     sw, el = rec.get("sw") or [0, 0], rec.get("el") or [0, 0]
     return [ri, rec["n"], rec.get("dn") or 0, rec["d"], rec.get("s", 0), rec.get("by") or 0, rec.get("hh") or 0,
@@ -123,11 +131,11 @@ def finder_row(ri, rec, latest):
             sw[0], sw[1], el[0], el[1], sum(1 for d in rec["t"] if d[0] >= cut),
             units, [round(v / mean * 1000) for v in flow],
             0 if rec.get("bl") in (None, "기타") else rec["bl"], rec.get("pk") or 0, rec.get("cm_fixed") or 0,
-            jeonse_ratio_of(rec)]
+            jeonse_ratio_of(rec), (rec.get("sc") or {}).get("i", 0)]
 
 
 FINDER_COLS = ["r", "n", "dn", "d", "s", "by", "hh", "la", "ln", "sw", "swm", "el", "elm", "r6",
-               "u", "ph", "bl", "pk", "cm", "jr"]
+               "u", "ph", "bl", "pk", "cm", "jr", "sc"]
 
 
 def pack_history(history, order, others):
@@ -345,6 +353,7 @@ def main():
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
 
     regions = group_complexes(deals)
+    print(f"[학군] {lib_school.attach([r for rows in regions.values() for r in rows], json.load(open(SCHOOLS, encoding='utf-8')))}곳에 학군 수요 지수를 붙임")
     store = load_store()
     if store:
         rents, hit = attach_rents(regions, store)

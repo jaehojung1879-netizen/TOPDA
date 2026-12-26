@@ -52,16 +52,24 @@ ok(finder.length === index.rows.length && new Set(finder.map((a) => a.id)).size 
 ok(S.bandOf(84.9) === 'medium-small' && S.bandOf(85) === 'medium-small' && S.bandOf(60) === 'small' && S.bandOf(85.1) === 'medium' && S.bandOf(134) === 'large', '평형 경계는 이하');
 ok(!finder.find((a) => a.id === '부산 해운대구|대우').lat && finder.find((a) => a.id === '서울 송파구|헬리오시티').lat, '다른 도시로 잡힌 좌표 제외');
 {
-  // 흐름을 1/1000 단위로 줄여 담아 생기는 오차. 종합점수에는 최대 0.3점 안쪽이다.
-  const close = (a, b, t) => (a == null || b == null ? a === b : Math.abs(a - b) <= t);
+  // 맞춤 찾기 목록과 단지 리포트는 다른 자료(목록 요약 / 지역 거래 내역)로 같은 점수를 내야 한다.
+  finder.forEach((a) => { if (!a.commute && a.lat != null) a.commute = S.estimateCommute(a.lng, a.lat); });
+  S.calibrate(finder, 2026);
+  const REPORT = {};
+  for (const rk of Object.keys(REG)) {
+    const list = REG[rk].complexes.filter((c) => c.t.length).map((c) => C.toApt(rk, c, man.latest_date));
+    list.forEach((a) => { if (!a.commute && a.lat != null) a.commute = S.estimateCommute(a.lng, a.lat); });
+    S.calibrate(list, 2026).forEach((a) => { REPORT[a.id] = a; });
+  }
   let wide = 0, ms = 0;
   for (const a of finder) {
     const key = C.parseId(a.id), rec = C.find(REG[key.rk].complexes, key), gs = C.groupByArea(rec.t);
     ok(gs.length === a.units.length && gs.every((g, i) => g.price === a.units[i].recent_price && g.last === a.units[i].last && C.areaKey(a.units[i].area_m2) === g.key), '찾기 가격 불일치 ' + a.id);
-    const by = {};
-    rec.t.forEach((d) => { const m = C.monthOf(d[0]); (by[m] = by[m] || []).push(d[2] / d[1]); });
-    const flow = Object.keys(by).sort().slice(-12).map((m) => by[m].reduce((x, y) => x + y, 0) / by[m].length);
-    ok(close(S.scoreMomentum(flow), S.scoreMomentum(a.price_history), 1.6) && close(S.scoreStability(flow), S.scoreStability(a.price_history), 0.7), '찾기 흐름 점수 불일치 ' + a.id);
+    if (rec.t.length) {
+      const p = S.evaluate(a, {}, 2026), q = REPORT[a.id] && S.evaluate(REPORT[a.id], {}, 2026);
+      ok(q && Math.abs(p.total - q.total) <= 0.5, `찾기와 리포트의 점수가 다르다 ${a.id} ${p.total} / ${q && q.total}`);
+      ok(q && S.valueBand(a.value) === S.valueBand(REPORT[a.id].value), '찾기와 리포트의 조건 대비 가격이 다르다 ' + a.id);
+    }
     if (rec.t.some((d) => d[1] > 60 && d[1] <= 85)) { ms += 1; if (!S.failedFilters(a, { area_type: 'medium-small' }, 2026).length) wide += 1; }
   }
   ok(ms - wide <= ms * 0.002, `60~85㎡ 거래가 있는 ${ms}곳 중 ${ms - wide}곳이 평형 조건에서 빠진다`);

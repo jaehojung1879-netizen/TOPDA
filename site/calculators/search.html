@@ -11,8 +11,8 @@
 <link rel="canonical" href="https://topda.kr/calculators/search.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=6e4f1bd057" />
-<link rel="stylesheet" href="../assets/complex.css?v=8c1e82df30" />
+<link rel="stylesheet" href="../assets/styles.css?v=eb6652471e" />
+<link rel="stylesheet" href="../assets/complex.css?v=e52247f16d" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <style>
   .finder-intro { color: var(--text-muted); max-width: 720px; line-height: 1.7; }
@@ -88,11 +88,6 @@
   .ft-add { border: 1px solid var(--border-strong); border-radius: 6px; background: #fff; padding: 6px 10px; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
   .ft-add:hover { border-color: var(--accent); color: var(--accent); }
   .ft-add[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .apt-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 7px 24px; margin-bottom: 18px; }
-  .apt-bar { display: grid; grid-template-columns: 84px 1fr 28px; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--text-muted); }
-  .apt-bar span:last-child { text-align: right; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-  .apt-bar .track { height: 5px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
-  .apt-bar .fill { display: block; height: 100%; background: var(--accent); }
   .finder-toggle { display: none; }
   .finder-empty { border: 1px dashed var(--border, #d1d5db); border-radius: 14px; padding: 28px; text-align: center; color: var(--text-muted); }
   .finder-relaxed-banner { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; font-size: 0.9rem; }
@@ -102,6 +97,10 @@
   }
   .finder-howto { border: 1px solid var(--border, #e5e7eb); border-radius: 12px; padding: 12px 16px; background: var(--surface-2, #f8fafc); }
   .finder-howto summary { font-weight: 700; cursor: pointer; }
+  .finder-count small { display: block; font-size: 0.79rem; font-weight: 400; color: var(--text-muted); }
+  .fh-p { color: var(--text-muted); font-size: 0.88rem; margin: 10px 0; max-width: 78ch; }
+  .fh-h { font-size: 0.95rem; margin: 20px 0 4px; }
+  .ft .c-price .val { color: var(--text-muted); } .ft .c-price .val.low { color: var(--success, #047857); } .ft .c-price .val.high { color: var(--warning, #b45309); }
   .finder-sample-note { color: var(--text-muted); font-size: 0.8rem; margin-top: 16px; }
   .ft.is-more .c-elem, .ft.is-more .c-ratio { display: none; }
   @media (max-width: 1080px) { .ft .c-elem, .ft .c-ratio { display: none; } }
@@ -135,7 +134,16 @@
     .ft .c-sub { grid-column: span 4; } .ft .c-hh { grid-column: span 2; }
     .ft .c-sub small { max-width: none; white-space: nowrap; }
     .ft .c-add { grid-column: span 3; order: 7; text-align: right; align-self: center; }
-    .ft .c-commute, .ft .c-score { display: none; }
+    .ft .c-commute { display: none; }
+    .ft .c-score, .ft .c-elem, .ft.is-more .c-elem { order: 8; display: flex; align-items: baseline; gap: 6px; font-size: 0.84rem; }
+    .ft .c-score { grid-column: span 4; } .ft .c-elem { grid-column: span 8; }
+    .ft .c-score::before { content: '점수'; color: var(--text-muted); } .ft .c-elem::before { content: '학군'; color: var(--text-muted); }
+    .ft .c-score i { display: none; }
+    .ft .c-elem small { margin: 0; max-width: none; white-space: nowrap; }
+    #finderHowto table, #finderHowto tbody, #finderHowto tr, #finderHowto td { display: block; width: auto; min-width: 0; }
+    #finderHowto thead { display: none; }
+    #finderHowto tr { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    #finderHowto td { display: inline; padding: 0; border: 0; } #finderHowto td:first-child { font-weight: 700; margin-right: 6px; } #finderHowto td:last-child { display: block; margin-top: 4px; }
     .ft-add { min-height: 36px; }
   }
 
@@ -341,6 +349,18 @@
       </div>
 
       <div class="finder-field">
+        <label for="f-priority">가장 중요하게 보는 것</label>
+        <select id="f-priority" name="priority">
+          <option value="">고르게</option>
+          <option value="transit">출퇴근·교통</option>
+          <option value="school">자녀 학군</option>
+          <option value="complex">새 아파트·대단지</option>
+          <option value="trend">가격 흐름</option>
+        </select>
+        <span class="finder-hint">고른 항목이 종합점수의 45%가 됩니다.</span>
+      </div>
+
+      <div class="finder-field">
         <label for="f-subway">역까지 거리 (최대)</label>
         <div class="finder-suffix" data-suffix="m">
           <input id="f-subway" name="subway_distance_max" type="number" min="0" step="50" inputmode="numeric" placeholder="예: 500" />
@@ -365,7 +385,7 @@
       </div>
 
       <details class="finder-more-filters" id="finderMoreFilters">
-        <summary>연식·세대수·학교·주차 조건</summary>
+        <summary>연식·세대수·학군·주차 조건</summary>
       <div class="finder-field">
         <label for="f-age">최대 연식</label>
         <div class="finder-suffix" data-suffix="년">
@@ -378,6 +398,17 @@
         <div class="finder-suffix" data-suffix="세대">
           <input id="f-house" name="min_households" type="number" min="0" step="100" inputmode="numeric" placeholder="예: 1000" />
         </div>
+      </div>
+
+      <div class="finder-field">
+        <label for="f-schooltop">학군 수요</label>
+        <select id="f-schooltop" name="school_top">
+          <option value="">전체</option>
+          <option value="10">상위 10%</option>
+          <option value="25">상위 25%</option>
+          <option value="50">상위 50%</option>
+        </select>
+        <span class="finder-hint">고학년이 될수록 전학 오는 학생이 많은 학교 근처인지 봅니다. 학교의 우열이 아닙니다.</span>
       </div>
 
       <div class="finder-field">
@@ -399,7 +430,7 @@
         <div class="finder-suffix" data-suffix="%">
           <input id="f-ratio" name="jeonse_ratio_max" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="예: 55" />
         </div>
-        <span class="finder-hint">낮을수록 갭(매매−전세)이 큰 상급지 경향입니다.</span>
+        
       </div>
 
       <div class="finder-field">
@@ -430,7 +461,9 @@
             <option value="price_asc">가격 낮은 순</option>
             <option value="price_desc">가격 높은 순</option>
             <option value="recent">최근 거래 순</option>
-            <option value="momentum">최근 가격이 오른 순</option>
+            <option value="momentum">지역보다 많이 오른 순</option>
+            <option value="value">조건에 비해 가격 낮은 순</option>
+            <option value="school">학군 수요 높은 순</option>
             <option value="subway">역 가까운 순</option>
             <option value="new">새 아파트 순</option>
             <option value="households">세대수 많은 순</option>
@@ -454,30 +487,26 @@
 
   <details id="finderHowto" class="finder-howto" style="margin-top: 32px;">
     <summary>종합점수 산정 방식</summary>
-    <p style="color: var(--text-muted); font-size: 0.85rem; margin: 12px 0 8px;">
-      각 항목을 0~100점으로 매긴 뒤 <strong>아래 가중치로 가중평균</strong>한 값이 종합점수(0~100)입니다.
-      데이터가 없거나 입력하지 않은 항목은 계산에서 빼고, 그 비중은 나머지 항목으로 자동 재배분됩니다.
-    </p>
-    <div class="table-wrap" style="margin-top: 12px;">
+    <p class="fh-p">다섯 영역을 0~100점으로 매겨 가중 평균합니다. 역 거리, 세대수, 연식, 학군의 점수 곡선은 단지 15,570곳의 실거래가에서 그 조건만 다를 때 가격이 얼마나 다른지 재서 정했습니다. 영역 사이의 비중은 톺다가 정한 값이라, 우선순위를 골라 바꿀 수 있습니다.</p>
+    <div class="table-wrap">
       <table class="data">
-        <thead><tr><th>항목</th><th>가중치</th><th>점수 산식(0~100)</th></tr></thead>
+        <thead><tr><th>영역</th><th>비중</th><th>무엇을 보나</th></tr></thead>
         <tbody>
-          <tr><td>최근 가격 흐름</td><td>23%</td><td>최근 실거래 <strong>㎡당 가격</strong>의 추세(선형회귀 기울기→연환산)를 65%, <strong>전세가율</strong>(낮을수록 상급지 경향)을 35%로 합산. 연 +20%면 만점, 0%면 50점.</td></tr>
-          <tr><td>역세권</td><td>19%</td><td>가장 가까운 지하철역까지의 직선거리. 300m 이하 100점, 1.5km 이상 0점(선형).</td></tr>
-          <tr><td>학군</td><td>19%</td><td>가장 가까운 초등학교 거리. 150m 이하(초품아) 100점, 1.2km 이상 0점(선형).</td></tr>
-          <tr><td>실거래 안정</td><td>14%</td><td>최근 실거래가의 변동계수(표준편차÷평균)가 작을수록 가점. 표본 2건 미만은 중립(60점).</td></tr>
-          <tr><td>단지규모</td><td>10%</td><td>세대수 2,000 이상 100점, 300 이하 20점(선형).</td></tr>
-          <tr><td>연식</td><td>10%</td><td>준공 2년 이내 100점, 35년 이상 10점(선형).</td></tr>
-          <tr><td>거래활성</td><td>5%</td><td>최근 6개월 거래 건수. 15건 이상 100점, 0건 30점.</td></tr>
-          <tr><td>예산 적합도</td><td>25%<br/><span style="font-size:0.8em;color:var(--text-muted)">예산 입력 시</span></td><td>예산 이하 평형 중 가장 가까운 가격일수록 가점. 예산을 입력하면 이 항목이 추가되고 비중이 가장 큽니다.</td></tr>
+          <tr><td>교통</td><td>30%</td><td>업무지구까지 추정 시간(강남 40, 광화문 25, 판교 20, 여의도 15) 55%와 역까지 직선거리 45%. 직장을 고르면 그곳까지의 시간만 봅니다. 지방은 도심까지의 시간입니다. 역은 500m 안이면 거의 같은 점수이고 그 뒤로 빠르게 줄어듭니다.</td></tr>
+          <tr><td>학군</td><td>20%</td><td>학군 수요 80%와 통학거리 20%. 학군 수요는 가까운 초등학교에 고학년이 얼마나 몰리고 전입이 전출보다 많은지, 가까운 중학교 학급이 얼마나 찼는지로 잽니다.</td></tr>
+          <tr><td>단지</td><td>25%</td><td>세대수 55%와 준공 뒤 햇수 45%. 세대수는 500세대까지 점수가 빠르게 오르고 1,500세대부터는 거의 늘지 않습니다. 재건축 기대는 넣지 않습니다.</td></tr>
+          <tr><td>가격 흐름</td><td>15%</td><td>1년 가격 변화가 같은 시·군·구 중간값보다 나은지 70%, 거래마다 가격이 들쭉날쭉하지 않은지 30%. 지난 1년의 성적이며 앞으로의 가격이 아닙니다.</td></tr>
+          <tr><td>거래</td><td>10%</td><td>최근 6개월 거래 건수와 세대수 대비 회전율을 반씩 봅니다.</td></tr>
         </tbody>
       </table>
     </div>
-    <p style="color: var(--text-muted); font-size: 0.82rem; margin-top: 8px;">
-      ※ 가격 추세는 어떤 평형이 거래됐는지에 따른 왜곡을 없애기 위해 <strong>월별 ㎡당 평균가</strong> 기준으로 계산합니다.
-      전세가율은 단지별 실거래가 없으면 <strong>지역 평균</strong>을 사용하며 카드에 '(지역)'으로 표시됩니다.
-      본 점수는 공개 실거래·공공데이터 기반의 <strong>참고 지표</strong>이며 투자 수익을 보장하지 않습니다.
-    </p>
+    <h3 class="fh-h">가까운 초등학교가 좋은 학군은 아닙니다</h3>
+    <p class="fh-p">초등학교까지 150m인 단지와 400m인 단지의 가격 차이는 2~3%였습니다. 반면 학군 수요 상위 10%인 단지는 같은 시·군·구에서 연식과 역 거리 등이 비슷한 중간 수준 단지보다 약 24% 비쌌습니다. 그래서 거리 비중을 낮추고 학군 수요를 새로 넣었습니다.</p>
+    <p class="fh-p">고학년만 많은 곳은 아이가 줄어드는 지역이고 전입만 많은 곳은 새 아파트 입주 지역이라, 두 가지가 함께 나타날 때만 높게 봅니다. 가까운 학교 기준이라 배정 학교와 다를 수 있습니다.</p>
+    <h3 class="fh-h">조건에 비해 높은 가격, 낮은 가격</h3>
+    <p class="fh-p">점수와 따로 봅니다. 같은 시·군·구에서 연식, 세대수, 역 거리, 학군이 비슷하다고 놓았을 때의 시세와 비교합니다. 곡선은 수도권과 지방을 따로 쟀습니다. 이 추정의 중앙 오차가 수도권 17%, 지방 20%라서 30% 넘게 차이 날 때만 표시하고, 1년에 거래한 달이 석 달이 안 되면 표시하지 않습니다. 같은 시·군·구라도 외곽이면 낮게 나오고, 경사나 소음, 동 배치처럼 자료에 없는 이유도 있으니 저평가라는 뜻은 아닙니다.</p>
+    <h3 class="fh-h">알아 둘 한계</h3>
+    <p class="fh-p">상가, 공원, 병원, 학원, 단지 품질은 아직 들어 있지 않습니다. 자료가 없는 항목은 40점으로 두고 "자료 부족"이라고 적습니다. 서울과 지방의 점수는 눈금이 달라 서로 비교하기보다 같은 생활권 안에서 비교하는 편이 맞습니다. 자료: 국토교통부 실거래가, 학교알리미 공개용 데이터(2025·2026년 공시), 건축물대장, 카카오 로컬.</p>
   </details>
 
   <p class="finder-sample-note">거리는 모두 직선거리이고 통근시간은 추정값입니다. 계약 전에는 실거래가와 현장, 권리관계를 직접 확인하세요.</p>
@@ -561,11 +590,11 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="../assets/kmap.js?v=8ea8089138"></script>
-<script src="../assets/rates.js?v=2374431632"></script>
-<script src="../assets/complex.js?v=a76e612a92"></script>
-<script src="../assets/score.js?v=9ce98103c2"></script>
+<script src="../assets/rates.js?v=5afb07640c"></script>
+<script src="../assets/complex.js?v=5e1c9757d6"></script>
+<script src="../assets/score.js?v=f2487bfb2d"></script>
 <script src="../assets/region.js?v=20260629"></script>
-<script src="../assets/app.js?v=6c0f58e06f"></script>
+<script src="../assets/app.js?v=65fb4d0a25"></script>
 <script>
 (function () {
   'use strict';
@@ -632,6 +661,8 @@
     var sub = num(form.subway_distance_max.value); if (sub) f.subway_distance_max = sub;
     var elem = num(form.elementary_distance_max.value); if (elem) f.elementary_distance_max = elem;
     var house = num(form.min_households.value); if (house) f.min_households = house;
+    if (form.priority.value) f.priority = form.priority.value;
+    var top = num(form.school_top.value); if (top) f.school_top = top;
     if (form.commute_hub.value) {
       f.commute_hub = form.commute_hub.value;
       f.commute_max = num(form.commute_max.value) || 60; // 업무지구만 고르면 기본 60분
@@ -663,23 +694,11 @@
         return b.apt.latest - a.apt.latest || b.total - a.total;
       };
     }
-    if (mode === 'momentum') {
-      return function (a, b) {
-        var am = S.scoreMomentum(a.apt.price_history) || 0;
-        var bm = S.scoreMomentum(b.apt.price_history) || 0;
-        return bm - am;
-      };
-    }
     // 자료가 없는 단지는 뒤로 보낸다.
-    var KEY = { subway: function (r) { return r.apt.subway && r.apt.subway.distance_m; }, 'new': function (r) { return r.apt.built_year && -r.apt.built_year; }, households: function (r) { return r.apt.households && -r.apt.households; } }[mode];
+    var KEY = { subway: function (r) { return r.apt.subway && r.apt.subway.distance_m; }, 'new': function (r) { return r.apt.built_year && -r.apt.built_year; }, households: function (r) { return r.apt.households && -r.apt.households; },
+      momentum: function (r) { var t = r.apt.recent_tx_count >= 3 ? S.relativeTrend(r.apt) : null; return t == null ? null : -t; }, value: function (r) { return r.apt.value && r.apt.value.gap; }, school: function (r) { return r.apt.school && -r.apt.school.index; } }[mode];
     if (KEY) return function (a, b) { var x = KEY(a), y = KEY(b); return (x == null) - (y == null) || (x || 0) - (y || 0) || b.total - a.total; };
     return function (a, b) { return b.total - a.total; };
-  }
-
-  function barRow(label, val) {
-    if (val == null) return '';
-    var w = Math.round(val);
-    return '<div class="apt-bar"><span>' + label + '</span><span class="track"><span class="fill" style="width:' + w + '%"></span></span><span>' + w + '</span></div>';
   }
 
   // 국토부 공개 자료에 동·호수는 없다(개인정보). 공개되는 세로 위치는 층뿐이라
@@ -703,7 +722,7 @@
     return [[null, '단지', 'name'], [['price_asc', 'price_desc'], '시세', 'price']]
       .concat(readBuy() ? [[null, '필요한 현금', 'cash']] : [])
       .concat(curHub ? [[null, curHub + '까지', 'commute']] : [])
-      .concat([[['subway'], '역', 'sub'], [null, '초등학교', 'elem'], [['new'], '준공', 'year'], [['households'], '세대수', 'hh'], [null, '전세가율', 'ratio'], [['score'], '점수', 'score'], [null, '비교', 'add']]);
+      .concat([[['subway'], '역', 'sub'], [['school'], '학군 수요', 'elem'], [['new'], '준공', 'year'], [['households'], '세대수', 'hh'], [null, '전세가율', 'ratio'], [['score'], '점수', 'score'], [null, '비교', 'add']]);
   }
   function headRow() {
     var cur = sortSel.value || 'score';
@@ -713,6 +732,11 @@
         + (c[0] ? '<button type="button" data-sort="' + c[0].join(',') + '">' + esc(c[1]) + (on ? (asc ? ' ↑' : ' ↓') : '') + '</button>' : esc(c[1])) + '</th>';
     }).join('') + '</tr></thead>';
   }
+  /** 비슷한 조건의 단지보다 30% 넘게 높거나 낮을 때만 적는다 */
+  function valueNote(v) {
+    var b = S.valueBand(v);
+    return b === 'low' || b === 'high' ? '<small class="val ' + b + '">조건 대비 ' + Math.round(Math.abs(v.gap) * 100) + '% ' + (b === 'low' ? '낮음' : '높음') + '</small>' : '';
+  }
   var NONE = '<span class="none">자료 없음</span>';
   function row(r) {
     var a = r.apt, on = C.basket().indexOf(a.id) >= 0;
@@ -720,11 +744,11 @@
       name: '<a href="' + C.reportUrl(a.id, r.rep && C.areaKey(r.rep.area_m2)) + '">' + esc(displayName(a)) + '</a><small>' + esc(a.region) + '</small>'
         + (r.relaxed ? '<small class="near">' + esc(r.relaxed.join(', ')) + ' 조건은 맞지 않음</small>' : ''),
       // 가격은 이 면적의 최근 3건 중앙값, 날짜는 이 면적의 마지막 거래일이다.
-      price: '<b>' + fmt(r.price) + '</b>' + (r.rep ? '<small>' + esc(r.rep.label) + ' · ' + ago(daysSince(r.rep.last)) + '</small>' : ''),
+      price: '<b>' + fmt(r.price) + '</b>' + (r.rep ? '<small>' + esc(r.rep.label) + ' · ' + ago(daysSince(r.rep.last)) + '</small>' : '') + valueNote(a.value),
       cash: r.rep && r.rep.buy ? '<b>' + C.won(r.rep.buy.cash) + '</b><small>' + (r.rep.buy.limit ? '대출 ' + C.won(r.rep.buy.limit) + ' · 월 ' + C.won(r.rep.buy.monthly) : '대출 없이') + '</small>' : '',
       commute: a.commute && a.commute[curHub] != null ? '약 ' + a.commute[curHub] + '분' : NONE,
       sub: a.subway && a.subway.distance_m != null ? a.subway.distance_m.toLocaleString() + 'm<small title="' + esc(a.subway.station || '') + '">' + esc(a.subway.station || '') + '</small>' : a.lat != null ? '<span class="none">1.5km 밖</span>' : NONE,
-      elem: a.elementary && a.elementary.distance_m != null ? a.elementary.distance_m.toLocaleString() + 'm<small>' + esc(a.elementary.name || '') + '</small>' : NONE,
+      elem: (a.school ? '상위 ' + S.topPct(a.school.index) + '%' : NONE) + (a.elementary && a.elementary.distance_m != null ? '<small title="' + esc(a.elementary.name || '') + '">' + esc((a.elementary.name || '').replace('초등학교', '초')) + ' ' + a.elementary.distance_m.toLocaleString() + 'm</small>' : ''),
       year: a.built_year ? a.built_year + '년<small>' + r.ageYears + '년차</small>' : NONE,
       hh: a.households ? a.households.toLocaleString() + '<small>세대</small>' : '<span class="none">세대수 미상</span>',
       ratio: a.jeonse_ratio != null ? a.jeonse_ratio + '%<small>' + (a._jr_region ? '지역 평균' : '이 단지') + '</small>' : NONE,
@@ -735,9 +759,9 @@
   }
   function scoreHtml(r) {
     if (!r) return '';
-    return '<div class="apt-modal-list"><h3>종합점수 ' + r.total + '점 <span class="hint">항목별 0~100점</span></h3></div><div class="apt-bars">'
-      + [['예산적합', 'fit'], ['최근 가격 흐름', 'appreciation'], ['역세권', 'subway'], ['학군', 'school'], ['가격 안정', 'stability'], ['거래활성', 'liquidity'], ['규모', 'scale'], ['연식', 'age']]
-        .map(function (x) { return barRow(x[0], r.sub[x[1]]); }).join('') + '</div>';
+    var v = S.valueText(r.apt.value);
+    return '<div class="apt-modal-list"><h3>종합점수 ' + r.total + '점</h3></div>' + C.scoreRows(S.explain(r.apt, readFilters()))
+      + (v ? '<p class="finder-hint" style="margin:10px 0 18px">가격 위치: ' + esc(v) + '</p>' : '');
   }
 
   // 결과는 한 번에 다 그리지 않고 PAGE개씩 이어붙인다. 조건이 느슨하면 수백 곳이
@@ -887,7 +911,7 @@
       ? '역 거리나 세대수 같은 자료가 없어 조건에 맞는지 확인하지 못한 ' + unknown.toLocaleString() + '곳이 섞여 있습니다.' + (withUnknown ? ' <button type="button" class="finder-howto-toggle" data-unknown="0">빼고 보기</button>' : '')
       : '자료가 없어 확인하지 못한 ' + unknown.toLocaleString() + '곳은 뺐습니다. <button type="button" class="finder-howto-toggle" data-unknown="1">함께 보기</button>') + '</p>' : '';
     if (list.length) {
-      countEl.innerHTML = (applied.length ? '조건에 맞는 단지' : '전체 단지') + ' <span class="em">' + list.length.toLocaleString() + '곳</span>';
+      countEl.innerHTML = (applied.length ? '조건에 맞는 단지' : '전체 단지') + ' <span class="em">' + list.length.toLocaleString() + '곳</span>' + (sidoSel.value === 'all' ? '<small>점수는 같은 시·도 안에서 견주는 편이 맞습니다</small>' : '');
       showList(list);
     } else {
       // 조건을 1~2개 완화한 근접 추천
@@ -1005,13 +1029,16 @@
 
     C.loadRegion(a.region_key).then(function (reg) {
       if (modalId !== id) return;
-      paintModal(a, C.find(reg.complexes, C.parseId(id)), row && row.rep);
+      paintModal(a, C.find(reg.complexes, C.parseId(id)), row);
     }).catch(function () {
       if (modalId === id) body.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);text-align:left;">거래 내역을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</td></tr>';
     });
   }
 
-  function paintModal(a, rec, rep) {
+  function paintModal(a, rec, row) {
+    var rep = row && row.rep;
+    // 학교 이름과 학생 수는 목록에 없고 지역 자료에만 있다.
+    if (a.school && rec.sc && rec.sc.e) { a.school.detail = rec.sc; document.getElementById('aptModalScore').innerHTML = scoreHtml(row); }
     // 카드에 보인 면적을 그대로 쓴다. 최고·최저도 같은 면적 안에서만 비교한다.
     var groups = C.groupByArea(rec.t), key = rep ? C.areaKey(rep.area_m2) : null;
     var g = groups.filter(function (x) { return x.key === key; })[0] || C.mainGroup(groups);
@@ -1095,7 +1122,7 @@
       ['f-sido', v('f-sido') !== 'all' && v('f-gu') === 'all' && pick('f-sido')], ['f-gu', v('f-gu') !== 'all' && v('f-gu')],
       ['f-area', v('f-area') !== 'all' && pick('f-area')], ['f-subway', num(v('f-subway')) && '역 ' + v('f-subway') + 'm 이내'],
       ['f-hub', v('f-hub') && v('f-hub') + ' ' + (num(v('f-commute')) || 60) + '분 이내'], ['f-age', num(v('f-age')) && v('f-age') + '년 이내 준공'],
-      ['f-house', num(v('f-house')) && Number(v('f-house')).toLocaleString() + '세대 이상'], ['f-elem', num(v('f-elem')) && '초등학교 ' + v('f-elem') + 'm 이내'],
+      ['f-house', num(v('f-house')) && Number(v('f-house')).toLocaleString() + '세대 이상'], ['f-priority', v('f-priority') && pick('f-priority') + ' 우선'], ['f-schooltop', v('f-schooltop') && '학군 수요 ' + pick('f-schooltop')], ['f-elem', num(v('f-elem')) && '초등학교 ' + v('f-elem') + 'm 이내'],
       ['f-parking', num(v('f-parking')) && '주차 ' + v('f-parking') + '대 이상'], ['f-ratio', num(v('f-ratio')) && '전세가율 ' + v('f-ratio') + '% 이하'],
     ].filter(function (x) { return x[1]; });
     appliedEl.innerHTML = applied.map(function (x) { return '<button type="button" data-clear="' + x[0] + '" aria-label="' + esc(x[1]) + ' 조건 지우기">' + esc(x[1]) + '<span aria-hidden="true">×</span></button>'; }).join('');
@@ -1105,7 +1132,7 @@
   appliedEl.addEventListener('click', function (e) {
     var b = e.target.closest('[data-clear]'); if (!b) return;
     var el = document.getElementById(b.dataset.clear);
-    el.value = el.tagName === 'SELECT' && el.id !== 'f-hub' ? 'all' : '';
+    el.value = el.tagName === 'SELECT' && el.options[0].value ? 'all' : '';
     if (el.id === 'f-hub') document.getElementById('f-commute').value = '';
     if (el.id === 'f-sido') fillGu();
     render();
@@ -1123,13 +1150,13 @@
     var buy = readBuy(), list = curList.slice(0, EXCEL_MAX), num0 = function (v) { return { v: v == null ? null : v, s: 'num' }; };
     var cols = [['순위', 6], ['단지', 26], ['지역', 24], ['전용면적(㎡)', 12], ['시세(원)', 16], ['마지막 거래일', 13]]
       .concat(buy ? [['필요한 현금(원)', 16], ['대출(원)', 16], ['월 상환(원)', 13]] : []).concat(curHub ? [[curHub + ' 통근(분, 추정)', 16]] : [])
-      .concat([['가까운 역', 18], ['역 거리(m)', 10], ['초등학교', 18], ['학교 거리(m)', 11], ['준공', 8], ['세대수', 9], ['전세가율(%)', 11], ['전세가율 기준', 13], ['종합점수', 9], ['단지 리포트', 60]]);
+      .concat([['가까운 역', 18], ['역 거리(m)', 10], ['초등학교', 18], ['학교 거리(m)', 11], ['학군 수요(상위 %)', 14], ['준공', 8], ['세대수', 9], ['전세가율(%)', 11], ['전세가율 기준', 13], ['종합점수', 9]].concat(Object.keys(S.AREA_NAMES).map(function (k) { return [S.AREA_NAMES[k] + ' 점수', 11]; })).concat([['조건 대비 가격', 15], ['단지 리포트', 60]]));
     var rows = [cols.map(function (c) { return { v: c[0], s: 'head' }; })].concat(list.map(function (r, i) {
       var a = r.apt, u = r.rep || {}, b = u.buy;
       return [i + 1, displayName(a), a.region, num0(u.area_m2), { v: r.price ? r.price * 10000 : null, s: 'won' }, u.last ? new Date(C.dateOf(u.last)) : null]
         .concat(buy ? [{ v: b && b.cash, s: 'won' }, { v: b && b.limit, s: 'won' }, { v: b && Math.round(b.monthly), s: 'won' }] : []).concat(curHub ? [num0(a.commute && a.commute[curHub])] : [])
-        .concat([a.subway ? a.subway.station : null, num0(a.subway && a.subway.distance_m), a.elementary ? a.elementary.name : null, num0(a.elementary && a.elementary.distance_m),
-          a.built_year || null, num0(a.households), a.jeonse_ratio, a.jeonse_ratio == null ? null : a._jr_region ? '지역 평균' : '이 단지', r.total, new URL(C.reportUrl(a.id, u.area_m2 && C.areaKey(u.area_m2)), location.href).href]);
+        .concat([a.subway ? a.subway.station : null, num0(a.subway && a.subway.distance_m), a.elementary ? a.elementary.name : null, num0(a.elementary && a.elementary.distance_m), num0(a.school && S.topPct(a.school.index)),
+          a.built_year || null, num0(a.households), a.jeonse_ratio, a.jeonse_ratio == null ? null : a._jr_region ? '지역 평균' : '이 단지', r.total].concat(Object.keys(S.AREA_NAMES).map(function (k) { return Math.round(r.areas[k]); })).concat([{ low: '낮음', mid: '비슷', high: '높음' }[S.valueBand(a.value)] || null, new URL(C.reportUrl(a.id, u.area_m2 && C.areaKey(u.area_m2)), location.href).href]));
     }));
     var info = [[{ v: '톺다 맞춤 내집 찾기', s: 'title' }], [{ v: '만든 날', s: 'bold' }, new Date()],
       [{ v: '조건', s: 'bold' }, applied.map(function (x) { return x[1]; }).join(' · ') || '없음'], [{ v: '정렬', s: 'bold' }, sortSel.options[sortSel.selectedIndex].text],
@@ -1179,6 +1206,7 @@
   // 점수 산정 방식 토글
   var howtoBtn = document.querySelector('[data-finder-howto]');
   var howtoEl = document.getElementById('finderHowto');
+  if (location.hash === '#finderHowto') howtoEl.open = true;
   if (howtoBtn && howtoEl) {
     howtoBtn.addEventListener('click', function () {
       howtoEl.open = !howtoEl.open;
@@ -1191,7 +1219,7 @@
     ['현금 3억으로 살 수 있는 곳', '전용 60~85㎡', { 'f-cash': 3, area_type: 'medium-small' }],
     ['6억 이하 역세권', '역 500m · 500세대 이상', { budget: 6, subway_distance_max: 500, min_households: 500 }],
     ['강남 40분, 10억 이하', '전용 60~85㎡', { budget: 10, commute_hub: '강남', commute_max: 40, area_type: 'medium-small' }],
-    ['초등학교 가까운 대단지', '학교 300m · 1,000세대 이상', { elementary_distance_max: 300, min_households: 1000 }],
+    ['학군 수요 상위 10%', '500세대 이상 · 학군 우선', { school_top: 10, min_households: 500, priority: 'school' }],
     ['10년 이내 새 아파트', '전용 60~85㎡ · 15억 이하', { budget: 15, max_age_years: 10, area_type: 'medium-small' }],
   ];
   var presetsEl = document.getElementById('finderPresets');
@@ -1267,6 +1295,7 @@
       if (a.lat && !a.commute) a.commute = S.estimateCommute(a.lng, a.lat);
       if (a.jeonse_ratio == null && RATIO[a.region_key] != null) { a.jeonse_ratio = RATIO[a.region_key]; a._jr_region = true; }
     });
+    S.calibrate(DATA);
     if (!DATA.length) {
       countEl.textContent = '';
       showMessage('<div class="finder-empty">데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요</div>');
