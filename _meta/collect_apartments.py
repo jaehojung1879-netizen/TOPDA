@@ -22,11 +22,23 @@ import lib_pdata as L
 
 # ── K-apt(공동주택) 단지정보 — 세대수·준공연도 보강 ──
 # data.go.kr이 버전을 올리면(예: V3→V4) 구버전 엔드포인트는 403/폐기된다.
-# 현재 승인 현황: 단지목록=AptListService3(V3), 기본정보=AptBasisInfoServiceV4(V4)로 서로 다름.
-# 확인된 버전을 먼저 시도하고 다른 버전을 폴백으로 둬, 향후 버전 변경에도 자동 대응한다.
+# 2026-12-26 확인: 단지목록은 V4, 기본정보는 V6(2026-12-14 교체). 기본정보 V3·V4 는 폐기돼 400을 준다.
+# 그동안 V4·V3만 불러 세대수가 매일 0건이었다. 아는 버전이 모두 폐기되면 다음 번호를 스스로 찾는다.
+# 새 버전은 활용신청을 다시 해야 할 수 있다(403).
 KAPT_HOST = "https://apis.data.go.kr/1613000/"
-KAPT_LIST_OPS = ["AptListService3/getSigunguAptList3", "AptListService4/getSigunguAptList4"]
-KAPT_INFO_OPS = ["AptBasisInfoServiceV4/getAphusBassInfoV4", "AptBasisInfoServiceV3/getAphusBassInfoV3"]
+KAPT_LIST_OPS = ["AptListService4/getSigunguAptList4", "AptListService3/getSigunguAptList3"]
+KAPT_INFO_OPS = ["AptBasisInfoServiceV6/getAphusBassInfoV6", "AptBasisInfoServiceV5/getAphusBassInfoV5"]
+
+
+def drop_gone(ops, op, ahead=4):
+    """폐기된 버전을 목록에서 뺀다. 아는 버전이 다 없어지면 다음 번호들을 후보로 넣는다."""
+    if op in ops:
+        ops.remove(op)
+    if not ops:
+        n = int(re.search(r"(\d+)$", op).group(1))
+        ops.extend(re.sub(r"\d+(?=/|$)", str(n + i), op) for i in range(1, ahead + 1))
+
+
 _list_op = None   # 작동 확인된 목록 오퍼레이션(첫 성공 후 캐시)
 _info_op = None   # 작동 확인된 기본정보 오퍼레이션(첫 성공 후 캐시)
 
@@ -285,20 +297,27 @@ def _to_int(v):
 
 
 def kapt_info(code, api_key):
-    """kaptCode → (세대수, 준공연도, 주소). V4→V3 순으로 시도. 실패 시 (None, None, None).
+    """kaptCode → (세대수, 준공연도, 주소). 아는 버전 순으로 시도. 실패 시 (None, None, None).
     주소(kaptAddr)는 실거래 전용 단지의 좌표·역·학교 보강(Kakao 지오코딩)에 쓴다.
 
     버그 수정: 과거에는 get_items가 예외 없이 '빈 응답/세대수 없음'을 줘도 _info_op를
     캐시해버려, 첫 호출에서 V4가 비면 V3 폴백을 영영 못 타고 전 단지 세대수가 0이 됐다.
     이제는 '세대수를 실제로 얻은' op만 캐시하고, 못 얻으면 다음 버전을 시도한다."""
     global _info_op
-    ops = [_info_op] if _info_op else KAPT_INFO_OPS
+    ops = [_info_op] if _info_op else list(KAPT_INFO_OPS)
     for op in ops:
         try:
             items = L.get_items(KAPT_HOST + op, {"serviceKey": api_key, "kaptCode": code})
         except L.AuthError as e:
             if len(_info_diag) < 4:
                 _info_diag.append(f"{op}: 권한오류 {e}")
+            continue
+        except L.EndpointGone as e:
+            _info_diag.append(f"{op}: {e}")
+            _info_op = None
+            before = set(KAPT_INFO_OPS)
+            drop_gone(KAPT_INFO_OPS, op)
+            ops.extend(o for o in KAPT_INFO_OPS if o not in before)   # 새 후보는 이번 단지부터 시도
             continue
         except Exception as e:  # noqa: BLE001 — 404·네트워크 등
             if len(_info_diag) < 4:

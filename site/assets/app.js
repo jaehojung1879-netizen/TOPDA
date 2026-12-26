@@ -3704,6 +3704,17 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
   }
 })();
 
+// 엑셀 만들기는 누를 때만 내려받는다.
+function withExcel(run) {
+  if (window.TOPDA_XLSX) { run(); return; }
+  const me = document.querySelector('script[src*="assets/app.js"]');
+  const s = document.createElement('script');
+  s.src = me ? me.src.replace('app.js', 'xlsx.js') : '/assets/xlsx.js';
+  s.onload = run;
+  s.onerror = () => alert('엑셀 파일을 만들지 못했습니다. 새로고침한 뒤 다시 눌러 주세요.');
+  document.head.appendChild(s);
+}
+
 // ===== D-Day Scheduler (체크리스트 페이지) =====
 // 단계별 이벤트(일정+금액+방향) 입력 → 달력 시각화 + 타임라인 + ICS 내보내기
 (function () {
@@ -3741,14 +3752,21 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
     if (diff === 0) return 'D-day';
     return diff > 0 ? 'D-' + diff : 'D+' + Math.abs(diff);
   }
+  // 'YYYY-MM-DD' 를 그대로 new Date 에 넣으면 UTC 자정이라 시간대에 따라 하루가 밀린다.
+  function localDate(v) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v));
+    return m ? new Date(+m[1], m[2] - 1, +m[3]) : new Date(v);
+  }
   function loadEvents() {
     try {
       const arr = JSON.parse(localStorage.getItem(KEY) || '[]');
-      if (Array.isArray(arr) && arr.length) return arr.map(e => ({ ...e, date: new Date(e.date) }));
+      if (Array.isArray(arr) && arr.length) return arr.map(e => ({ ...e, date: localDate(e.date) }));
     } catch (e) {}
     return null;
   }
+  let viewing = false;   // 공유받은 일정을 보는 중에는 내 일정을 덮어쓰지 않는다
   function saveEvents() {
+    if (viewing) return;
     localStorage.setItem(KEY, JSON.stringify(events.map(e => ({ ...e, date: isoDate(e.date) }))));
   }
   function presetSale() { return [
@@ -3774,7 +3792,8 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
   events = loadEvents() || (dealType === 'lease' ? presetLease() : presetSale());
   setType(dealType);
 
-  function escapeAttr(s) { return String(s||'').replace(/"/g, '&quot;'); }
+  // 일정은 공유 링크로 남에게서 받을 수도 있다. 화면에 넣기 전에 모두 이스케이프한다.
+  function escapeAttr(s) { return String(s||'').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
   function renderEvents() {
     if (!eventsBox) return;
@@ -3795,7 +3814,7 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
         <button type="button" class="de-del" aria-label="삭제">✕</button>
       `;
       row.querySelector('.de-title').addEventListener('input', (e) => { ev.title = e.target.value; persist(); });
-      row.querySelector('.de-date').addEventListener('change', (e) => { ev.date = new Date(e.target.value); persist(); });
+      row.querySelector('.de-date').addEventListener('change', (e) => { if (!e.target.value) return; ev.date = localDate(e.target.value); persist(); });
       row.querySelector('.de-amount').addEventListener('input', (e) => {
         const raw = e.target.value.replace(/[^0-9]/g, '');
         ev.amount = Number(raw) || 0;
@@ -3821,8 +3840,9 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
 
   function updateSummary() {
     setText('totalCount', events.length + '건');
-    const total = events.filter(e => e.dir !== 'info').reduce((a, b) => a + (Number(b.amount)||0), 0);
-    setText('totalAmount', total.toLocaleString('ko-KR') + '원');
+    const sum = (dir) => events.filter(e => e.dir === dir).reduce((a, b) => a + (Number(b.amount)||0), 0);
+    setText('outAmount', sum('out').toLocaleString('ko-KR') + '원');
+    setText('inAmount', sum('in').toLocaleString('ko-KR') + '원');
     const t = today();
     const future = events.filter(e => new Date(e.date) >= t).sort((a,b) => new Date(a.date)-new Date(b.date))[0];
     setText('nextEvent', future ? (dDayLabel(future.date) + ' · ' + future.title) : '예정 일정 없음');
@@ -3918,7 +3938,11 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       lines.push('DTSTART;VALUE=DATE:' + stamp);
       const dirLabel = ev.dir === 'in' ? '[수령] ' : (ev.dir === 'out' ? '[지급] ' : '[일정] ');
       const amt = ev.amount ? ` (${Number(ev.amount).toLocaleString('ko-KR')}원)` : '';
-      lines.push('SUMMARY:' + dirLabel + ev.title + amt);
+      const next = addDays(dt, 1);
+      lines.push('DTEND;VALUE=DATE:' + `${next.getFullYear()}${pad(next.getMonth()+1)}${pad(next.getDate())}`);
+      lines.push('SUMMARY:' + (dirLabel + ev.title + amt).replace(/[\\;,]/g, '\\$&').replace(/\n/g, ' '));
+      // 하루 전 오전 9시에 알린다(종일 일정의 자정 기준 15시간 전).
+      lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + ev.title.replace(/[\\;,]/g, '\\$&'), 'TRIGGER:-PT15H', 'END:VALARM');
       lines.push('END:VEVENT');
     });
     lines.push('END:VCALENDAR');
@@ -3951,6 +3975,83 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
     saveEvents(); renderAll();
   });
   root.querySelector('[data-dday-export]')?.addEventListener('click', exportICS);
+
+  // ===== 엑셀 =====
+  function exportExcel() {
+    const list = events.slice().sort((a, b) => new Date(a.date) - new Date(b.date));
+    const first = 4, last = first + list.length - 1;
+    let balance = 0;
+    const rows = [
+      [{ v: '거래 일정과 자금 계획 (' + (dealType === 'lease' ? '전세·월세' : '매매') + ')', s: 'title' }],
+      [{ v: '만든 날 ' + isoDate(today()) + ' · 톺다 topda.kr · D-Day는 파일을 여는 날 기준으로 다시 계산됩니다', s: 'note' }],
+      ['날짜', 'D-Day', '일정', '태그', '지급', '수령', '누적 (수령 − 지급)', '메모'].map((v, i) => ({ v, s: i > 3 && i < 7 ? 'headnum' : 'head' })),
+      ...list.map((ev, i) => {
+        const r = first + i, amt = Number(ev.amount) || 0;
+        const out = ev.dir === 'out' ? amt : 0, inn = ev.dir === 'in' ? amt : 0;
+        balance += inn - out;
+        return [new Date(ev.date), { v: dDayLabel(ev.date), f: `IF(A${r}=TODAY(),"D-day",IF(A${r}>TODAY(),"D-"&(A${r}-TODAY()),"D+"&(TODAY()-A${r})))`, s: 'mid' }, ev.title, ev.tag || '',
+          { v: out || null, s: 'won' }, { v: inn || null, s: 'won' }, { v: balance, f: `SUM(F$${first}:F${r})-SUM(E$${first}:E${r})`, s: 'won' }, ''];
+      }),
+      [{ v: '합계', s: 'bold' }, { s: 'bold' }, { s: 'bold' }, { s: 'bold' },
+        ...['E', 'F'].map((c, k) => ({ v: list.filter((e) => e.dir === (k ? 'in' : 'out')).reduce((a, e) => a + (Number(e.amount) || 0), 0), f: `SUM(${c}${first}:${c}${last})`, s: 'boldwon' })),
+        { v: balance, f: `F${last + 1}-E${last + 1}`, s: 'boldwon' }, { s: 'bold' }],
+    ];
+    window.TOPDA_XLSX.save('톺다_거래일정_' + isoDate(today()), [{ name: '거래 일정', cols: [12, 9, 34, 10, 16, 16, 20, 24], rows, freeze: 3, filter: true, filterTo: last }]);
+  }
+  root.querySelector('[data-dday-excel]')?.addEventListener('click', () => {
+    if (events.length) withExcel(exportExcel);
+  });
+
+  // ===== 일정 공유 링크 =====
+  // 일정은 이 브라우저에만 있다. 주소만 보내면 받은 사람에게는 기본 일정이 보인다. 그래서 일정을 주소의
+  // # 뒤에 담는다. # 뒤는 서버로 전송되지 않는다. 금액은 사용자가 고를 때만 담는다.
+  const SHARE_MAX = 30;
+  function shareUrl(withAmount) {
+    const pack = [dealType, ...events.slice().sort((a, b) => new Date(a.date) - new Date(b.date)).slice(0, SHARE_MAX)
+      .map((e) => [isoDate(e.date), e.title, e.dir, e.tag || '', withAmount ? Number(e.amount) || 0 : 0])];
+    const bytes = new TextEncoder().encode(JSON.stringify(pack));
+    const b64 = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return location.origin + location.pathname + '#s=' + b64;
+  }
+  function readShared() {
+    const m = /^#s=([\w-]{4,12000})$/.exec(location.hash);
+    if (!m) return null;
+    try {
+      const bin = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
+      const [type, ...list] = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
+      const evs = list.slice(0, SHARE_MAX).filter((x) => Array.isArray(x) && /^\d{4}-\d{2}-\d{2}$/.test(x[0]) && !isNaN(localDate(x[0]))).map((x) => ({
+        id: uid(), date: localDate(x[0]), title: String(x[1] || '').slice(0, 80), dir: ['in', 'out', 'info'].includes(x[2]) ? x[2] : 'info',
+        tag: String(x[3] || '').slice(0, 20), amount: Math.min(1e13, Math.max(0, Math.round(Number(x[4]) || 0))),
+      }));
+      return evs.length ? { type: type === 'lease' ? 'lease' : 'sale', evs } : null;
+    } catch (e) { return null; }
+  }
+  // 받은 일정은 내 일정을 덮어쓰지 않고 미리 보여 준 뒤, 사용자가 고르면 저장한다.
+  function offerShared() {
+    const got = readShared();
+    if (!location.hash.startsWith('#s=')) return;
+    history.replaceState(null, '', location.pathname + location.search);   // 주소창과 방문 기록에 일정을 남기지 않는다
+    const box = document.createElement('div');
+    box.className = 'dday-shared';
+    if (!got) {
+      box.textContent = '공유받은 링크를 읽지 못했습니다. 보낸 분에게 링크를 다시 요청하세요.';
+      root.prepend(box);
+      return;
+    }
+    const mine = { events, dealType, stored: localStorage.getItem(KEY), type: localStorage.getItem(KEY_TYPE) };
+    events = got.evs; dealType = got.type; viewing = true;
+    root.querySelectorAll('[name="dealType"]').forEach((el) => { el.checked = el.value === got.type; });
+    box.innerHTML = '<p><strong>공유받은 일정 ' + got.evs.length + '건을 보고 있습니다.</strong> 아직 저장되지 않았습니다.</p>'
+      + '<div><button type="button" class="btn btn-primary" data-take>내 일정으로 저장</button><button type="button" class="btn btn-secondary" data-back>내 일정으로 돌아가기</button></div>';
+    root.prepend(box);
+    box.querySelector('[data-take]').addEventListener('click', () => {
+      if (mine.stored && !confirm('이 브라우저에 저장된 내 일정이 공유받은 일정으로 바뀝니다. 저장할까요?')) return;
+      viewing = false; setType(dealType); saveEvents(); box.remove();
+    });
+    box.querySelector('[data-back]').addEventListener('click', () => {
+      viewing = false; events = mine.events; setType(mine.dealType); box.remove(); renderAll();
+    });
+  }
 
   // ===== 카카오톡 공유(안내) =====
   // 다음 일정을 카카오톡으로 공유해 리마인드로 쓸 수 있게 한다. 예약 발송이 아니라
@@ -3988,13 +4089,14 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
     lines.push(upcoming
       ? dDayLabel(upcoming.date) + ' · ' + upcoming.title + ' (' + fmtDate(upcoming.date) + ')'
       : '등록된 예정 일정이 없습니다.');
-    lines.push('전체 일정·자금 흐름 보기 ↓');
-    return lines.join('\n');
+    const rest = events.filter((e) => new Date(e.date) >= t).length - 1;
+    if (rest > 0) lines.push('이후 일정 ' + rest + '건은 아래에서 확인하세요.');
+    return lines.join('\n').slice(0, 190);   // 카카오 텍스트 메시지는 200자까지
   }
 
   function shareKakao() {
     const btn = root.querySelector('[data-dday-kakao]');
-    const url = location.href.split('#')[0].split('?')[0];
+    const url = shareUrl(!!root.querySelector('[data-dday-amount]')?.checked);
     const text = shareMessage();
     ensureKakao((ok) => {
       if (ok) {
@@ -4003,7 +4105,7 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
             objectType: 'text',
             text,
             link: { mobileWebUrl: url, webUrl: url },
-            buttons: [{ title: '내 일정 보기', link: { mobileWebUrl: url, webUrl: url } }],
+            buttons: [{ title: '일정 보기', link: { mobileWebUrl: url, webUrl: url } }],
           });
           return;
         } catch (e) { /* 실패 시 아래 클립보드 복사로 대체 */ }
@@ -4018,6 +4120,12 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
     });
   }
   root.querySelector('[data-dday-kakao]')?.addEventListener('click', shareKakao);
+  root.querySelector('[data-dday-link]')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget, label = btn.textContent;
+    navigator.clipboard?.writeText(shareUrl(!!root.querySelector('[data-dday-amount]')?.checked)).then(() => {
+      btn.textContent = '복사했습니다'; setTimeout(() => { btn.textContent = label; }, 1800);
+    });
+  });
 
   root.querySelector('[data-cal-prev]')?.addEventListener('click', () => { calCursor.setMonth(calCursor.getMonth()-1); renderCalendar(); });
   root.querySelector('[data-cal-next]')?.addEventListener('click', () => { calCursor.setMonth(calCursor.getMonth()+1); renderCalendar(); });
@@ -4028,6 +4136,7 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
     renderTimeline();
     renderCalendar();
   }
+  offerShared();
   renderAll();
 })();
 
@@ -4812,8 +4921,8 @@ function calcInteriorEstimate({ area, grade, items }) {
   const lang = (document.documentElement.lang || 'ko').toLowerCase();
   const isEn = lang.startsWith('en');
   const T = isEn
-    ? { copy: '🔗 Copy result link', print: '🖨 Print / PDF', copied: 'Link copied', copyFail: 'Copy failed — link shown for manual copy' }
-    : { copy: '🔗 결과 링크 복사', print: '🖨 인쇄 / PDF', copied: '링크가 복사되었습니다', copyFail: '복사 실패 — 링크를 직접 복사하세요' };
+    ? { copy: 'Copy result link', print: 'Print / PDF', copied: 'Link copied', copyFail: 'Copy failed — link shown for manual copy' }
+    : { copy: '결과 링크 복사', print: '인쇄 / PDF', copied: '링크가 복사되었습니다', copyFail: '복사 실패 — 링크를 직접 복사하세요' };
 
   // 인쇄 트리거(기본은 단순 print, wirePrint에서 '보고서 생성 후 인쇄'로 교체).
   // beforeprint가 발생하지 않는 모바일 브라우저 대응의 핵심.

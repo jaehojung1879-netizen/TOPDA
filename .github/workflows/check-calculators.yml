@@ -123,7 +123,7 @@ jobs:
       # 호별 공시가격 분포를 벗어난 값이 배포되지 않게 막는다.
       - name: 평형별 추정 시가표준액 테스트
         working-directory: _meta
-        run: python3 -m unittest test_build_official_price_units -v
+        run: python3 -m unittest test_build_official_price_units test_household_sources test_collect_building_ledger test_collect_households -v
 
       # 로고 원본(688KB)이 바뀌었는데 파생본을 안 만들면 모든 페이지가 다시 원본을
       # 받게 된다 — 2026-08-02 실측에서 계산기 화면의 가장 느린 리소스였다.

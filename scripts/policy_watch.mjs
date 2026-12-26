@@ -3,7 +3,7 @@
 // 각 대상 페이지를 받아 텍스트를 정규화·해시하여 이전 스냅샷과 비교한다.
 // 변경 감지 시 콘솔/GITHUB_OUTPUT 로 알리고 스냅샷을 갱신한다(자동 덮어쓰기 금지 — 콘텐츠는 사람이 반영).
 // 네트워크 차단·오류에 관대: 실패한 대상은 'unreachable' 로 기록하고 계속 진행.
-import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -95,8 +95,25 @@ writeFileSync(SNAP, JSON.stringify(next, null, 2) + '\n');
 
 const material = changed.filter((t) => !t.landing);
 const landing = changed.filter((t) => t.landing);
+// 수집기가 부르는 data.go.kr 주소가 폐기됐는지 본다. 키 없이도 폐기(코드 12)와 미등록 키(30)는 갈린다.
+// 2026-12-14 공동주택 기본정보가 V6 으로 바뀐 뒤 세대수가 매일 0건이었는데 아무도 몰랐다.
+export function dataApis() {
+  const dir = join(ROOT, '_meta');
+  const src = readdirSync(dir).filter((f) => /^(collect_|lib_).*\.py$/.test(f)).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
+  const urls = [...src.matchAll(/["'](https:\/\/apis\.data\.go\.kr\/\d+\/\w+\/\w+)["']/g)].map((m) => m[1]);
+  // 버전을 여러 개 적어 둔 목록은 첫 번째(지금 쓰는 것)만 본다.
+  for (const m of src.matchAll(/^KAPT_\w+_OPS = \["([^"]+)"/gm)) urls.push('https://apis.data.go.kr/1613000/' + m[1]);
+  return [...new Set(urls)];
+}
+const retired = (await Promise.all(dataApis().map(async (url) => {
+  try {
+    const res = await fetch(url + '?serviceKey=check&_type=json', { signal: AbortSignal.timeout(20000) });
+    return (await res.text()).includes('NO_OPENAPI_SERVICE_ERROR') ? url : null;
+  } catch { return null; }   // 연결 실패는 폐기가 아니다
+}))).filter(Boolean).map((url) => ({ key: 'api:' + url, text: `**수집 API 폐기** — ${url} 이(가) 없어졌습니다. data.go.kr 에서 새 버전을 확인하고 활용신청과 수집기 주소를 바꾸세요.` }));
+
 const { alerts: ruleAlerts, note } = await ruleReport();
-const alerts = [...ruleAlerts, ...blind];
+const alerts = [...retired, ...ruleAlerts, ...blind];
 // 같은 알림을 매주 새로 달지 않도록, 알림 구성이 바뀌었는지 비교할 지문을 본문에 남긴다.
 const alertKey = hash(alerts.map((a) => a.key).sort().join('|'));
 

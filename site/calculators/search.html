@@ -11,15 +11,15 @@
 <link rel="canonical" href="https://topda.kr/calculators/search.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=622c24619d" />
+<link rel="stylesheet" href="../assets/styles.css?v=6e4f1bd057" />
+<link rel="stylesheet" href="../assets/complex.css?v=8c1e82df30" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <style>
   .finder-intro { color: var(--text-muted); max-width: 720px; line-height: 1.7; }
-  .apt-card { cursor: pointer; }
-  .finder-layout { display: grid; grid-template-columns: 320px 1fr; gap: 28px; margin-top: 28px; align-items: start; }
+  .finder-layout { display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 28px; margin-top: 20px; align-items: start; }
   .finder-panel {
     background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb);
-    border-radius: 16px; padding: 20px; position: sticky; top: 88px;
+    border-radius: 12px; padding: 18px; position: sticky; top: 80px; max-height: calc(100vh - 96px); overflow-y: auto; scrollbar-width: thin;
   }
   .finder-panel h2 { font-size: 1rem; margin: 0 0 14px; }
   .finder-field { margin-bottom: 14px; }
@@ -40,59 +40,60 @@
   .finder-reach dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 16px; margin: 8px 0; }
   .finder-reach dt { color: var(--text-muted); font-size: 0.8rem; }
   .finder-reach dd { margin: 0; font-weight: 700; font-size: 1.05rem; }
-  .apt-buy { font-size: 0.85rem; margin: 6px 0 0; }
   .finder-hint { font-size: 0.76rem; color: var(--text-muted); margin-top: 4px; display: block; }
   .finder-actions { display: flex; gap: 8px; margin-top: 8px; }
   .finder-actions .btn { flex: 1; }
   .finder-more-filters { border-top: 1px solid var(--border, #e5e7eb); padding-top: 14px; margin-bottom: 14px; }
   .finder-more-filters summary { font-weight: 700; font-size: 0.92rem; cursor: pointer; }
   .finder-more-filters[open] summary { margin-bottom: 14px; }
-  .finder-presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 22px 0 0; }
+  .finder-presets { display: flex; gap: 8px; margin: 18px 0 0; overflow-x: auto; scrollbar-width: none; }
   .finder-presets[hidden] { display: none; }
-  .finder-presets button { border: 1px solid var(--border-strong, #d1d5db); border-radius: 10px; background: #fff; padding: 10px 14px; font: inherit; font-size: 0.88rem; font-weight: 600; text-align: left; cursor: pointer; }
-  .finder-presets button:hover { border-color: var(--accent, #2563eb); }
-  .finder-presets small { display: block; font-weight: 500; color: var(--text-muted); font-size: 0.78rem; }
-  .finder-count { font-weight: 700; margin: 0 0 14px; font-size: 1.05rem; }
+  .finder-presets button { flex: none; border: 1px solid var(--border-strong); border-radius: 8px; background: #fff; padding: 8px 12px; font: inherit; font-size: 0.86rem; font-weight: 600; text-align: left; cursor: pointer; }
+  .finder-presets button:hover { border-color: var(--accent); color: var(--accent); }
+  .finder-presets small { font-weight: 500; color: var(--text-muted); font-size: 0.8rem; margin-left: 6px; }
+  .finder-count { font-weight: 700; margin: 0 0 12px; font-size: 1.02rem; line-height: 40px; }
   .finder-count .em { color: var(--accent, #2563eb); }
-  .finder-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-  /* 더보기 버튼은 카드 그리드 한 줄을 통째로 차지한다(그리드 칸에 끼면 카드처럼 보인다). */
-  .finder-more {
-    grid-column: 1 / -1; justify-self: center; min-width: 200px; margin-top: 4px;
-  }
+  .finder-more { display: block; min-width: 200px; margin: 18px auto 0; }
   .finder-more-left { opacity: .7; font-weight: 400; margin-left: 6px; }
-  .apt-card {
-    border: 1px solid var(--border, #e5e7eb); border-radius: 16px; padding: 18px; background: #fff;
-    display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden;
-  }
-  .apt-card .rank {
-    position: absolute; top: 0; left: 0; background: var(--accent, #2563eb); color: #fff;
-    font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-bottom-right-radius: 10px;
-  }
-  .apt-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-top: 8px; }
-  .apt-name { font-size: 1.12rem; font-weight: 800; letter-spacing: -0.02em; }
-  .apt-region { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
-  .apt-score { text-align: center; flex-shrink: 0; }
-  .apt-score .num { font-size: 1.7rem; font-weight: 800; line-height: 1; color: var(--accent, #2563eb); font-variant-numeric: tabular-nums; }
-  .apt-score .lbl { font-size: 0.68rem; color: var(--text-muted); }
-  .apt-price { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
-  .apt-price small { font-size: 0.78rem; font-weight: 500; color: var(--text-muted); }
-  .apt-units { display: flex; flex-wrap: wrap; gap: 5px; }
-  .apt-unit { font-size: 0.74rem; padding: 3px 8px; border: 1px solid var(--border, #e5e7eb); border-radius: 8px; color: var(--text-muted); }
-  .apt-unit.is-rep { border-color: var(--accent, #2563eb); color: var(--accent, #2563eb); font-weight: 600; }
-  .apt-spec { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; font-size: 0.85rem; }
-  .apt-spec .k { color: var(--text-muted); }
-  .apt-spec .v { font-weight: 600; }
-  .apt-reasons { display: flex; flex-wrap: wrap; gap: 6px; }
-  .apt-chip {
-    background: color-mix(in srgb, var(--accent, #2563eb) 10%, transparent);
-    color: var(--accent, #2563eb); border-radius: 999px; padding: 4px 10px; font-size: 0.78rem; font-weight: 600;
-    word-break: keep-all;
-  }
-  .apt-relaxed { font-size: 0.76rem; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 6px 10px; }
-  .apt-bars { display: grid; gap: 5px; }
-  .apt-bar { display: grid; grid-template-columns: 64px 1fr 34px; align-items: center; gap: 8px; font-size: 0.72rem; color: var(--text-muted); }
-  .apt-bar .track { height: 6px; background: var(--surface-2, #f1f5f9); border-radius: 4px; overflow: hidden; }
-  .apt-bar .fill { display: block; height: 100%; background: var(--accent, #2563eb); border-radius: 4px; }
+  .finder-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .finder-tools select { min-height: 40px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: #fff; font-size: 0.88rem; font-weight: 600; }
+  .finder-tools .btn { min-height: 40px; padding: 0 14px; font-size: 0.88rem; }
+  .finder-tools [hidden] { display: none; }
+  .finder-applied { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+  .finder-applied:empty { display: none; }
+  .finder-applied button { border: 0; border-radius: 6px; background: var(--accent-soft); color: var(--accent); padding: 6px 10px; font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+  .finder-applied button span { margin-left: 6px; opacity: 0.6; }
+  /* 결과 표. 넓은 화면은 표, 좁은 화면은 같은 칸을 두세 줄로 접는다. */
+  .ft { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--border); border-radius: 12px; border-spacing: 0; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+  .ft th { position: sticky; top: 64px; z-index: 2; background: #f8fafc; border-bottom: 1px solid var(--border-strong); padding: 0 10px; height: 42px; text-align: right; font-size: 0.79rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+  .ft th:first-child, .ft td:first-child { padding-left: 16px; text-align: left; }
+  .ft th button { font: inherit; color: inherit; font-weight: inherit; min-height: 40px; }
+  .ft th button:hover { color: var(--accent); }
+  .ft th[aria-sort] button { color: var(--accent); font-weight: 700; }
+  .ft td { padding: 11px 10px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; white-space: nowrap; }
+  .ft tr:last-child td { border-bottom: 0; }
+  .ft tbody tr { cursor: pointer; }
+  .ft tbody tr:hover { background: #f8fafc; }
+  .ft td small { display: block; font-size: 0.77rem; font-weight: 400; color: var(--text-muted); margin-top: 1px; }
+  .ft .c-name { white-space: normal; min-width: 150px; overflow-wrap: anywhere; }
+  .ft .c-sub small, .ft .c-elem small { max-width: 104px; margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
+  .ft .c-name a { font-weight: 700; font-size: 0.95rem; }
+  .ft .c-name a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .ft .c-price b, .ft .c-cash b { font-size: 0.98rem; font-weight: 700; }
+  .ft .c-score b { font-weight: 700; }
+  .ft .c-score i { display: block; width: 44px; height: 4px; margin: 4px 0 0 auto; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+  .ft .c-score i::before { content: ''; display: block; height: 100%; width: var(--w); background: var(--accent); }
+  .ft .none { color: var(--text-subtle); font-weight: 400; }
+  .ft .near { color: var(--warning); white-space: normal; }
+  .ft-add { border: 1px solid var(--border-strong); border-radius: 6px; background: #fff; padding: 6px 10px; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .ft-add:hover { border-color: var(--accent); color: var(--accent); }
+  .ft-add[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .apt-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 7px 24px; margin-bottom: 18px; }
+  .apt-bar { display: grid; grid-template-columns: 84px 1fr 28px; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--text-muted); }
+  .apt-bar span:last-child { text-align: right; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+  .apt-bar .track { height: 5px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+  .apt-bar .fill { display: block; height: 100%; background: var(--accent); }
+  .finder-toggle { display: none; }
   .finder-empty { border: 1px dashed var(--border, #d1d5db); border-radius: 14px; padding: 28px; text-align: center; color: var(--text-muted); }
   .finder-relaxed-banner { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; font-size: 0.9rem; }
   .finder-howto-toggle {
@@ -102,17 +103,47 @@
   .finder-howto { border: 1px solid var(--border, #e5e7eb); border-radius: 12px; padding: 12px 16px; background: var(--surface-2, #f8fafc); }
   .finder-howto summary { font-weight: 700; cursor: pointer; }
   .finder-sample-note { color: var(--text-muted); font-size: 0.8rem; margin-top: 16px; }
+  .ft.is-more .c-elem, .ft.is-more .c-ratio { display: none; }
+  @media (max-width: 1080px) { .ft .c-elem, .ft .c-ratio { display: none; } }
   @media (max-width: 860px) {
-    .finder-layout { grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
-    .finder-panel { position: static; padding: 16px; }
-    .finder-results { grid-template-columns: 1fr; }
+    .finder-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 12px; }
+    .finder-panel { position: static; padding: 14px; max-height: none; overflow: visible; }
+    .finder-panel h2, .finder-panel .finder-search .finder-hint { display: none; }
+    .finder-panel .finder-search { margin: 0; }
+    .finder-toggle { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; margin-top: 10px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 10px; font-weight: 600; font-size: 0.92rem; }
+    .finder-toggle::after { content: '열기'; font-size: 0.82rem; color: var(--accent); }
+    .finder-toggle[aria-expanded="true"]::after { content: '접기'; }
+    .finder-fields { display: none; margin-top: 14px; }
+    .finder-fields.is-open { display: block; }
+    .finder-fields.is-open .finder-actions { position: sticky; bottom: 0; z-index: 5; margin: 0 -14px -14px; padding: 12px 14px; background: #fff; border-top: 1px solid var(--border); border-radius: 0 0 12px 12px; }
+    .finder-layout .finder-bar { flex-direction: column; align-items: stretch; gap: 0; }
+    .finder-tools { justify-content: flex-start; margin-bottom: 12px; }
+    .finder-tools select { flex: 1; min-width: 0; }
+    /* 표를 줄 카드로: 단지·가격 / 역·준공·세대수·담기 */
+    .ft, .ft tbody { display: block; }
+    .ft thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .ft tr { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px 6px; padding: 13px 14px; border-bottom: 1px solid var(--border); }
+    .ft tr:last-child { border-bottom: 0; }
+    .ft td, .ft td:first-child { padding: 0; border: 0; text-align: left; white-space: normal; min-width: 0; }
+    .ft .c-name { grid-column: span 7; }
+    .ft .c-price { grid-column: span 5; text-align: right; }
+    .ft .c-cash { grid-column: 1 / -1; order: 5; display: flex; align-items: baseline; gap: 8px; background: var(--surface-2); border-radius: 6px; padding: 7px 10px; }
+    .ft .c-cash::before { content: '필요한 현금'; font-size: 0.79rem; color: var(--text-muted); }
+    .ft .c-cash small { margin: 0 0 0 auto; }
+    .ft .c-sub, .ft .c-hh { grid-column: span 3; order: 6; font-size: 0.84rem; }
+    .ft .c-year { grid-column: span 3; order: 6; font-size: 0.84rem; }
+    .ft .c-sub { grid-column: span 4; } .ft .c-hh { grid-column: span 2; }
+    .ft .c-sub small { max-width: none; white-space: nowrap; }
+    .ft .c-add { grid-column: span 3; order: 7; text-align: right; align-self: center; }
+    .ft .c-commute, .ft .c-score { display: none; }
+    .ft-add { min-height: 36px; }
   }
 
-  .finder-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-  .finder-view { display: inline-flex; flex-shrink: 0; border: 1px solid var(--border-strong, #d4d4d8); border-radius: 10px; overflow: hidden; background: var(--surface, #fff); }
+  .finder-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .finder-view { display: inline-flex; flex-shrink: 0; border: 1px solid var(--border-strong, #d4d4d8); border-radius: 8px; overflow: hidden; background: var(--surface, #fff); }
   .finder-view[hidden] { display: none; }
   .finder-view button { min-height: 40px; padding: 0 16px; border: 0; background: none; font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--text-muted); cursor: pointer; }
-  .finder-view button[aria-pressed="true"] { background: var(--text, #18181b); color: var(--surface, #fff); }
+  .finder-view button[aria-pressed="true"] { background: var(--accent); color: #fff; }
   .finder-map { height: min(640px, 72vh); min-height: 380px; border: 1px solid var(--border, #e5e7eb); border-radius: 14px; background: var(--surface-2, #f1f5f9); isolation: isolate; overflow: hidden; }
   .kmap-label-anchor { overflow: visible; }
   .kmap-label-anchor .kmap-label { position: absolute; left: 0; bottom: 0; transform: translateX(-50%); }
@@ -213,7 +244,7 @@
   }
 </style>
 </head>
-<body>
+<body class="page-wide">
 
 <header class="site-header">
   <div class="container row">
@@ -251,11 +282,13 @@
     <form class="finder-panel" id="finderForm" autocomplete="off">
       <h2>조건 입력</h2>
 
-      <div class="finder-field">
+      <div class="finder-field finder-search">
         <label for="f-search">단지명·키워드 검색</label>
         <input id="f-search" name="search" type="search" placeholder="예: 헬리오시티, 래미안" />
-        <span class="finder-hint">단지·지역명으로 빠르게 찾기</span>
       </div>
+
+      <button type="button" class="finder-toggle" id="finderToggle" aria-expanded="false" aria-controls="finderFields">예산·지역·입지 조건</button>
+      <div class="finder-fields" id="finderFields">
 
       <div class="finder-field">
         <label for="f-budget">예산 (최대)</label>
@@ -331,17 +364,6 @@
         <span class="finder-hint">수도권만 됩니다. 직선거리로 어림한 시간이라 실제 소요시간과 다릅니다.</span>
       </div>
 
-      <div class="finder-field">
-        <label for="f-sort">정렬</label>
-        <select id="f-sort" name="sort">
-          <option value="score">종합점수 높은 순</option>
-          <option value="price_asc">가격 낮은 순</option>
-          <option value="price_desc">가격 높은 순</option>
-          <option value="recent">최근 거래 순</option>
-          <option value="momentum">상승 모멘텀 순</option>
-        </select>
-      </div>
-
       <details class="finder-more-filters" id="finderMoreFilters">
         <summary>연식·세대수·학교·주차 조건</summary>
       <div class="finder-field">
@@ -395,16 +417,31 @@
         <button type="submit" class="btn btn-primary">단지 찾기</button>
         <button type="button" class="btn btn-secondary" id="finderReset">초기화</button>
       </div>
+      </div>
     </form>
 
     <!-- 결과 -->
     <section>
       <div class="finder-bar">
         <p class="finder-count" id="finderCount">단지를 불러오는 중…</p>
-        <div class="finder-view" id="finderView" role="group" aria-label="보기 방식" hidden>
-          <button type="button" data-view="list" aria-pressed="true">목록</button><button type="button" data-view="map" aria-pressed="false">지도</button>
+        <div class="finder-tools">
+          <select id="f-sort" name="sort" form="finderForm" aria-label="정렬">
+            <option value="score">종합점수 높은 순</option>
+            <option value="price_asc">가격 낮은 순</option>
+            <option value="price_desc">가격 높은 순</option>
+            <option value="recent">최근 거래 순</option>
+            <option value="momentum">최근 가격이 오른 순</option>
+            <option value="subway">역 가까운 순</option>
+            <option value="new">새 아파트 순</option>
+            <option value="households">세대수 많은 순</option>
+          </select>
+          <div class="finder-view" id="finderView" role="group" aria-label="보기 방식" hidden>
+            <button type="button" data-view="list" aria-pressed="true">목록</button><button type="button" data-view="map" aria-pressed="false">지도</button>
+          </div>
+          <button type="button" class="btn btn-secondary" id="finderExcel" hidden>엑셀</button>
         </div>
       </div>
+      <div class="finder-applied" id="finderApplied" aria-label="적용한 조건"></div>
       <div class="finder-reach" id="finderReach" hidden></div>
       <div id="finderRelaxed"></div>
       <div id="finderMapBox" hidden>
@@ -464,6 +501,7 @@
       <div id="aptModalMap" role="region" aria-label="단지 위치 지도"></div>
       <p class="apt-map-note" id="aptMapNote"></p>
       <div id="aptModalHeadline"></div>
+      <div id="aptModalScore"></div>
       <div class="apt-facts" id="aptModalFacts"></div>
       <div class="apt-cta" id="aptModalCalc"></div>
       <div class="apt-modal-list">
@@ -482,6 +520,7 @@
 <section class="content-comments" data-comments data-comment-type="page" data-comment-key="calculator:search" data-comment-title="맞춤 내집 찾기" data-comment-page="/calculators/search.html"></section>
 <script src="../assets/supabase-client.js?v=f3fcb8c375"></script>
 <script src="../assets/comments.js?v=5cf2e12589"></script>
+<div class="cx-bar" id="cxBar" hidden><div class="container"><span id="cxBarText"></span><a class="btn btn-primary" href="compare.html">비교하기</a></div></div>
 <footer class="site-footer">
   <div class="container">
     <div class="row">
@@ -524,9 +563,9 @@
 <script src="../assets/kmap.js?v=8ea8089138"></script>
 <script src="../assets/rates.js?v=2374431632"></script>
 <script src="../assets/complex.js?v=a76e612a92"></script>
-<script src="../assets/score.js?v=0176c64717"></script>
+<script src="../assets/score.js?v=9ce98103c2"></script>
 <script src="../assets/region.js?v=20260629"></script>
-<script src="../assets/app.js?v=740ac3bafe"></script>
+<script src="../assets/app.js?v=6c0f58e06f"></script>
 <script>
 (function () {
   'use strict';
@@ -631,6 +670,9 @@
         return bm - am;
       };
     }
+    // 자료가 없는 단지는 뒤로 보낸다.
+    var KEY = { subway: function (r) { return r.apt.subway && r.apt.subway.distance_m; }, 'new': function (r) { return r.apt.built_year && -r.apt.built_year; }, households: function (r) { return r.apt.households && -r.apt.households; } }[mode];
+    if (KEY) return function (a, b) { var x = KEY(a), y = KEY(b); return (x == null) - (y == null) || (x || 0) - (y || 0) || b.total - a.total; };
     return function (a, b) { return b.total - a.total; };
   }
 
@@ -656,55 +698,52 @@
     return Math.floor(days / 365) + '년 전';
   }
 
-  function card(r, rank) {
-    var a = r.apt;
-    var reasons = r.reasons.map(function (t) { return '<span class="apt-chip">' + esc(t) + '</span>'; }).join('');
-    var relaxed = r.relaxed ? '<div class="apt-relaxed">⚠ 입력 조건 중 <strong>' + esc(r.relaxed.join(', ')) + '</strong> 은(는) 충족하지 못했지만 다른 조건이 가까워 함께 표시했습니다.</div>' : '';
-    var bars = (r.sub.fit != null ? barRow('예산적합', r.sub.fit) : '')
-      + barRow('최근 가격 흐름', r.sub.appreciation) + barRow('역세권', r.sub.subway) + barRow('학군', r.sub.school)
-      + barRow('실거래', r.sub.stability) + barRow('거래활성', r.sub.liquidity)
-      + barRow('규모', r.sub.scale) + barRow('연식', r.sub.age);
-    var sub = a.subway && a.subway.distance_m != null
-      ? a.subway.distance_m + 'm · ' + esc(a.subway.station || '') + ' (직선거리, 도보 약 ' + S.walkMin(a.subway.distance_m) + '분' + (a.subway.line ? ', ' + esc(a.subway.line) : '') + ')'
-      : a.lat != null ? '1.5km 안에서 못 찾음' : '정보 없음';
-    var elem = a.elementary && a.elementary.distance_m != null
-      ? a.elementary.distance_m + 'm · ' + esc(a.elementary.name || '')
-      : '정보 없음';
-    var house = a.households ? a.households.toLocaleString() + '세대' : '세대수 미상';
-    if (a.builder && a.builder !== '기타') house += (a.households ? ' · ' : '') + esc(a.builder);
-    // 가격은 이 면적의 최근 3건 중앙값, 날짜는 이 면적의 마지막 거래일이다.
-    var dealNote = r.rep ? '전용 ' + esc(r.rep.label) + ' · ' + C.ymd(r.rep.last) + ' (' + ago(daysSince(r.rep.last)) + ')' : '';
-    return '' +
-      '<article class="apt-card" data-id="' + esc(a.id) + '">' +
-        '<span class="rank">' + rank + '위</span>' +
-        '<div class="apt-head">' +
-          '<div><div class="apt-name">' + esc(displayName(a)) + '</div><div class="apt-region">' + esc(a.region) + '</div></div>' +
-          '<div class="apt-score"><div class="num">' + r.total + '</div><div class="lbl">종합점수</div></div>' +
-        '</div>' +
-        '<div class="apt-price">' + fmt(r.price) + ' <small>' + dealNote + '</small></div>' +
-        (r.rep && r.rep.buy ? '<p class="apt-buy">필요한 현금 <strong>' + C.won(r.rep.buy.cash) + '</strong> · ' + (r.rep.buy.limit ? '대출 ' + C.won(r.rep.buy.limit) + ', 월 ' + C.won(r.rep.buy.monthly) + ' 상환' : '대출 없이') + '</p>' : '') +
-        '<div class="apt-units">' + (a.units || []).map(function (u) {
-          return '<span class="apt-unit' + (r.rep && u.area_m2 === r.rep.area_m2 ? ' is-rep' : '') + '">' + esc(u.label) + ' ' + fmt(u.recent_price) + '</span>';
-        }).join('') + '</div>' +
-        relaxed +
-        '<div class="apt-spec">' +
-          '<span class="k">역거리</span><span class="v">' + sub + '</span>' +
-          '<span class="k">초등학교</span><span class="v">' + elem + '</span>' +
-          '<span class="k">준공연도</span><span class="v">' + (a.built_year ? a.built_year + '년 (' + r.ageYears + '년차)' : '미상') + '</span>' +
-          '<span class="k">세대수</span><span class="v">' + house + '</span>' +
-          (curHub && a.commute && a.commute[curHub] != null ? '<span class="k">' + esc(curHub) + '까지</span><span class="v">약 ' + a.commute[curHub] + '분</span>' : '') +
-          (a.jeonse_ratio != null ? '<span class="k">전세가율</span><span class="v">' + a.jeonse_ratio + '%' + (a._jr_region ? ' <small title="지역 평균 기준">(지역)</small>' : '') + '</span>' : '') +
-          (a.parking_per_household != null ? '<span class="k">세대당 주차</span><span class="v">' + a.parking_per_household.toFixed(2) + '대</span>' : '') +
-        '</div>' +
-        '<div class="apt-reasons">' + reasons + '</div>' +
-        '<div class="apt-bars">' + bars + '</div>' +
-      '</article>';
+  // [정렬값, 이름, 칸 이름]. 정렬값이 배열이면 누를 때마다 번갈아 쓴다.
+  function columns() {
+    return [[null, '단지', 'name'], [['price_asc', 'price_desc'], '시세', 'price']]
+      .concat(readBuy() ? [[null, '필요한 현금', 'cash']] : [])
+      .concat(curHub ? [[null, curHub + '까지', 'commute']] : [])
+      .concat([[['subway'], '역', 'sub'], [null, '초등학교', 'elem'], [['new'], '준공', 'year'], [['households'], '세대수', 'hh'], [null, '전세가율', 'ratio'], [['score'], '점수', 'score'], [null, '비교', 'add']]);
+  }
+  function headRow() {
+    var cur = sortSel.value || 'score';
+    return '<thead><tr>' + columns().map(function (c) {
+      var on = c[0] && c[0].indexOf(cur) >= 0, asc = ['price_asc', 'subway'].indexOf(cur) >= 0;
+      return '<th scope="col" class="c-' + c[2] + '"' + (on ? ' aria-sort="' + (asc ? 'ascending' : 'descending') + '"' : '') + '>'
+        + (c[0] ? '<button type="button" data-sort="' + c[0].join(',') + '">' + esc(c[1]) + (on ? (asc ? ' ↑' : ' ↓') : '') + '</button>' : esc(c[1])) + '</th>';
+    }).join('') + '</tr></thead>';
+  }
+  var NONE = '<span class="none">자료 없음</span>';
+  function row(r) {
+    var a = r.apt, on = C.basket().indexOf(a.id) >= 0;
+    var cell = {
+      name: '<a href="' + C.reportUrl(a.id, r.rep && C.areaKey(r.rep.area_m2)) + '">' + esc(displayName(a)) + '</a><small>' + esc(a.region) + '</small>'
+        + (r.relaxed ? '<small class="near">' + esc(r.relaxed.join(', ')) + ' 조건은 맞지 않음</small>' : ''),
+      // 가격은 이 면적의 최근 3건 중앙값, 날짜는 이 면적의 마지막 거래일이다.
+      price: '<b>' + fmt(r.price) + '</b>' + (r.rep ? '<small>' + esc(r.rep.label) + ' · ' + ago(daysSince(r.rep.last)) + '</small>' : ''),
+      cash: r.rep && r.rep.buy ? '<b>' + C.won(r.rep.buy.cash) + '</b><small>' + (r.rep.buy.limit ? '대출 ' + C.won(r.rep.buy.limit) + ' · 월 ' + C.won(r.rep.buy.monthly) : '대출 없이') + '</small>' : '',
+      commute: a.commute && a.commute[curHub] != null ? '약 ' + a.commute[curHub] + '분' : NONE,
+      sub: a.subway && a.subway.distance_m != null ? a.subway.distance_m.toLocaleString() + 'm<small title="' + esc(a.subway.station || '') + '">' + esc(a.subway.station || '') + '</small>' : a.lat != null ? '<span class="none">1.5km 밖</span>' : NONE,
+      elem: a.elementary && a.elementary.distance_m != null ? a.elementary.distance_m.toLocaleString() + 'm<small>' + esc(a.elementary.name || '') + '</small>' : NONE,
+      year: a.built_year ? a.built_year + '년<small>' + r.ageYears + '년차</small>' : NONE,
+      hh: a.households ? a.households.toLocaleString() + '<small>세대</small>' : '<span class="none">세대수 미상</span>',
+      ratio: a.jeonse_ratio != null ? a.jeonse_ratio + '%<small>' + (a._jr_region ? '지역 평균' : '이 단지') + '</small>' : NONE,
+      score: '<b>' + r.total + '</b><i style="--w:' + Math.round(r.total) + '%"></i>',
+      add: '<button type="button" class="ft-add" aria-pressed="' + on + '" aria-label="' + esc(displayName(a)) + ' 비교함에 담기">' + (on ? '담음' : '담기') + '</button>',
+    };
+    return '<tr data-id="' + esc(a.id) + '">' + columns().map(function (c) { return '<td class="c-' + c[2] + '">' + cell[c[2]] + '</td>'; }).join('') + '</tr>';
+  }
+  function scoreHtml(r) {
+    if (!r) return '';
+    return '<div class="apt-modal-list"><h3>종합점수 ' + r.total + '점 <span class="hint">항목별 0~100점</span></h3></div><div class="apt-bars">'
+      + [['예산적합', 'fit'], ['최근 가격 흐름', 'appreciation'], ['역세권', 'subway'], ['학군', 'school'], ['가격 안정', 'stability'], ['거래활성', 'liquidity'], ['규모', 'scale'], ['연식', 'age']]
+        .map(function (x) { return barRow(x[0], r.sub[x[1]]); }).join('') + '</div>';
   }
 
   // 결과는 한 번에 다 그리지 않고 PAGE개씩 이어붙인다. 조건이 느슨하면 수백 곳이
   // 잡히는데, 카드 하나가 DOM 수십 노드라 한꺼번에 그리면 모바일에서 눈에 띄게 버벅인다.
   // 잘라내는 게 아니라 나눠 그리는 것이라 전체 결과에는 그대로 접근할 수 있다.
-  var PAGE = 50;
+  var PAGE = 30;
   var curList = [], shown = 0;
 
   function paintMore() {
@@ -712,16 +751,14 @@
     if (!next.length) return;
     var oldBtn = document.getElementById('finderMore');
     if (oldBtn) oldBtn.parentNode.removeChild(oldBtn);
-    // 순위 번호는 이어서 매긴다(51번째가 다시 1이 되면 안 된다).
-    resultsEl.insertAdjacentHTML('beforeend', next.map(function (r, i) {
-      return card(r, shown + i + 1);
-    }).join(''));
+    if (!shown) resultsEl.innerHTML = '<table class="ft' + (readBuy() || curHub ? ' is-more' : '') + '">' + headRow() + '<tbody></tbody></table>';
+    resultsEl.querySelector('tbody').insertAdjacentHTML('beforeend', next.map(row).join(''));
     shown += next.length;
     var left = curList.length - shown;
     if (left > 0) {
       resultsEl.insertAdjacentHTML('beforeend',
         '<button type="button" class="btn btn-secondary finder-more" id="finderMore">' +
-        '더보기<span class="finder-more-left">' + left + '곳 남음</span></button>');
+        '더보기<span class="finder-more-left">' + left.toLocaleString() + '곳 남음</span></button>');
     }
   }
 
@@ -729,7 +766,7 @@
     curList = list;
     shown = 0;
     resultsEl.innerHTML = '';
-    viewEl.hidden = false;
+    viewEl.hidden = false; excelBtn.hidden = false;
     showView();
   }
 
@@ -812,7 +849,7 @@
   function showMessage(html) {
     curList = [];
     shown = 0;
-    viewEl.hidden = true; mapBox.hidden = true; resultsEl.hidden = false;
+    viewEl.hidden = true; excelBtn.hidden = true; mapBox.hidden = true; resultsEl.hidden = false;
     resultsEl.innerHTML = html;
   }
 
@@ -836,16 +873,9 @@
     lastKey = key;
     syncUrl(); keepBuy(buy); paintReach(buy);
     curHub = f.commute_hub || '';
-    var hasFilter = Object.keys(f).length > 0 || !!q || !!buy;
-    if (!hasFilter) {
-      relaxedEl.innerHTML = '';
-      countEl.textContent = '';
-      showMessage('<div class="finder-empty"><strong>키워드 검색이나 조건을 하나 이상</strong> 입력해보세요<br/>조건에 가까운 단지를 종합점수 순으로 보여드립니다</div>');
-      return;
-    }
+    paintApplied();
     // 단지 풀: 검색어가 있으면 우선 좁힌다
     var pool = q ? DATA.filter(function (a) { return matchesSearch(a, q); }) : DATA;
-    var base = pool.length;
     if (buy) pool = C.affordable(pool, buy, window, window.TOPDA_RATES);
     var all = S.search(pool, f);
     all.sort(comparator(mode));
@@ -857,8 +887,7 @@
       ? '역 거리나 세대수 같은 자료가 없어 조건에 맞는지 확인하지 못한 ' + unknown.toLocaleString() + '곳이 섞여 있습니다.' + (withUnknown ? ' <button type="button" class="finder-howto-toggle" data-unknown="0">빼고 보기</button>' : '')
       : '자료가 없어 확인하지 못한 ' + unknown.toLocaleString() + '곳은 뺐습니다. <button type="button" class="finder-howto-toggle" data-unknown="1">함께 보기</button>') + '</p>' : '';
     if (list.length) {
-      var label = (mode === 'score') ? '점수 높은 순' : (mode === 'price_asc') ? '가격 낮은 순' : (mode === 'price_desc') ? '가격 높은 순' : (mode === 'recent') ? '최근 거래 순' : '상승 모멘텀 순';
-      countEl.innerHTML = '조건에 맞는 단지 <span class="em">' + list.length.toLocaleString() + '곳</span> / 전체 ' + base.toLocaleString() + '곳 · ' + label;
+      countEl.innerHTML = (applied.length ? '조건에 맞는 단지' : '전체 단지') + ' <span class="em">' + list.length.toLocaleString() + '곳</span>';
       showList(list);
     } else {
       // 조건을 1~2개 완화한 근접 추천
@@ -967,6 +996,7 @@
     var body = document.getElementById('aptModalBody');
     body.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);text-align:left;">불러오는 중…</td></tr>';
     var row = curList.filter(function (r) { return r.apt.id === id; })[0];
+    document.getElementById('aptModalScore').innerHTML = scoreHtml(row);
 
     renderAptMap(a);
     aptModal.classList.add('open');
@@ -1030,10 +1060,84 @@
   }
   resultsEl.addEventListener('click', function (e) {
     if (e.target.closest('#finderMore')) { paintMore(); return; }
-    var card = e.target.closest('.apt-card');
-    if (!card) return;
-    openAptModal(card.dataset.id);
+    var th = e.target.closest('[data-sort]');
+    if (th) {
+      var m = th.dataset.sort.split(',');
+      sortSel.value = m[(m.indexOf(sortSel.value) + 1) % m.length]; render();
+      return;
+    }
+    var tr = e.target.closest('tr[data-id]');
+    if (!tr) return;
+    var add = e.target.closest('.ft-add');
+    if (add) {
+      var res = C.toggleBasket(tr.dataset.id);
+      if (!res.full) { add.setAttribute('aria-pressed', String(res.on)); add.textContent = res.on ? '담음' : '담기'; }
+      paintBar(res.full);
+      return;
+    }
+    if (e.target.closest('a') && (e.metaKey || e.ctrlKey || e.shiftKey)) return;   // 새 탭으로 열기
+    e.preventDefault();
+    openAptModal(tr.dataset.id);
   });
+  function paintBar(full) {
+    var b = C.basket();
+    document.getElementById('cxBar').hidden = !b.length;
+    document.getElementById('cxBarText').textContent = full ? '비교함은 ' + C.MAX_COMPARE + '곳까지 담을 수 있습니다.' : '비교함 ' + b.length + '곳: ' + b.map(function (id) { return C.parseId(id).n; }).join(', ');
+  }
+
+  // ── 적용한 조건. 누르면 그 조건만 푼다 ──
+  var applied = [], appliedEl = document.getElementById('finderApplied');
+  function paintApplied() {
+    var v = function (id) { return document.getElementById(id).value; };
+    var pick = function (id) { var el = document.getElementById(id); return el.options[el.selectedIndex].text; };
+    applied = [
+      ['f-search', v('f-search').trim()], ['f-budget', num(v('f-budget')) && v('f-budget') + '억 이하'], ['f-cash', num(v('f-cash')) && '현금 ' + v('f-cash') + '억'],
+      ['f-sido', v('f-sido') !== 'all' && v('f-gu') === 'all' && pick('f-sido')], ['f-gu', v('f-gu') !== 'all' && v('f-gu')],
+      ['f-area', v('f-area') !== 'all' && pick('f-area')], ['f-subway', num(v('f-subway')) && '역 ' + v('f-subway') + 'm 이내'],
+      ['f-hub', v('f-hub') && v('f-hub') + ' ' + (num(v('f-commute')) || 60) + '분 이내'], ['f-age', num(v('f-age')) && v('f-age') + '년 이내 준공'],
+      ['f-house', num(v('f-house')) && Number(v('f-house')).toLocaleString() + '세대 이상'], ['f-elem', num(v('f-elem')) && '초등학교 ' + v('f-elem') + 'm 이내'],
+      ['f-parking', num(v('f-parking')) && '주차 ' + v('f-parking') + '대 이상'], ['f-ratio', num(v('f-ratio')) && '전세가율 ' + v('f-ratio') + '% 이하'],
+    ].filter(function (x) { return x[1]; });
+    appliedEl.innerHTML = applied.map(function (x) { return '<button type="button" data-clear="' + x[0] + '" aria-label="' + esc(x[1]) + ' 조건 지우기">' + esc(x[1]) + '<span aria-hidden="true">×</span></button>'; }).join('');
+    var n = applied.filter(function (x) { return x[0] !== 'f-search'; }).length;
+    toggleEl.textContent = '예산·지역·입지 조건' + (n ? ' ' + n + '개 적용' : '');
+  }
+  appliedEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-clear]'); if (!b) return;
+    var el = document.getElementById(b.dataset.clear);
+    el.value = el.tagName === 'SELECT' && el.id !== 'f-hub' ? 'all' : '';
+    if (el.id === 'f-hub') document.getElementById('f-commute').value = '';
+    if (el.id === 'f-sido') fillGu();
+    render();
+  });
+
+  // ── 휴대폰에서는 조건을 접어 두고 결과부터 보인다 ──
+  var toggleEl = document.getElementById('finderToggle'), fieldsEl = document.getElementById('finderFields');
+  function openFields(open) { fieldsEl.classList.toggle('is-open', open); toggleEl.setAttribute('aria-expanded', String(open)); }
+  toggleEl.addEventListener('click', function () { openFields(!fieldsEl.classList.contains('is-open')); });
+
+  // ── 엑셀 ──
+  var excelBtn = document.getElementById('finderExcel'), EXCEL_MAX = 1000;
+  excelBtn.addEventListener('click', function () { window.withExcel(saveExcel); });
+  function saveExcel() {
+    var buy = readBuy(), list = curList.slice(0, EXCEL_MAX), num0 = function (v) { return { v: v == null ? null : v, s: 'num' }; };
+    var cols = [['순위', 6], ['단지', 26], ['지역', 24], ['전용면적(㎡)', 12], ['시세(원)', 16], ['마지막 거래일', 13]]
+      .concat(buy ? [['필요한 현금(원)', 16], ['대출(원)', 16], ['월 상환(원)', 13]] : []).concat(curHub ? [[curHub + ' 통근(분, 추정)', 16]] : [])
+      .concat([['가까운 역', 18], ['역 거리(m)', 10], ['초등학교', 18], ['학교 거리(m)', 11], ['준공', 8], ['세대수', 9], ['전세가율(%)', 11], ['전세가율 기준', 13], ['종합점수', 9], ['단지 리포트', 60]]);
+    var rows = [cols.map(function (c) { return { v: c[0], s: 'head' }; })].concat(list.map(function (r, i) {
+      var a = r.apt, u = r.rep || {}, b = u.buy;
+      return [i + 1, displayName(a), a.region, num0(u.area_m2), { v: r.price ? r.price * 10000 : null, s: 'won' }, u.last ? new Date(C.dateOf(u.last)) : null]
+        .concat(buy ? [{ v: b && b.cash, s: 'won' }, { v: b && b.limit, s: 'won' }, { v: b && Math.round(b.monthly), s: 'won' }] : []).concat(curHub ? [num0(a.commute && a.commute[curHub])] : [])
+        .concat([a.subway ? a.subway.station : null, num0(a.subway && a.subway.distance_m), a.elementary ? a.elementary.name : null, num0(a.elementary && a.elementary.distance_m),
+          a.built_year || null, num0(a.households), a.jeonse_ratio, a.jeonse_ratio == null ? null : a._jr_region ? '지역 평균' : '이 단지', r.total, new URL(C.reportUrl(a.id, u.area_m2 && C.areaKey(u.area_m2)), location.href).href]);
+    }));
+    var info = [[{ v: '톺다 맞춤 내집 찾기', s: 'title' }], [{ v: '만든 날', s: 'bold' }, new Date()],
+      [{ v: '조건', s: 'bold' }, applied.map(function (x) { return x[1]; }).join(' · ') || '없음'], [{ v: '정렬', s: 'bold' }, sortSel.options[sortSel.selectedIndex].text],
+      [{ v: '담은 단지', s: 'bold' }, list.length.toLocaleString() + '곳' + (curList.length > EXCEL_MAX ? ' (조건에 맞는 ' + curList.length.toLocaleString() + '곳 중 앞에서부터)' : '')],
+      [{ v: '시세 기준', s: 'bold' }, '해당 면적의 최근 3건 중앙값(국토교통부 실거래가)'], [{ v: '거리 기준', s: 'bold' }, '단지 대표 좌표에서 잰 직선거리'],
+      [{ v: '안내', s: 'bold' }, '일반 정보 제공용입니다. 계약 전에 실거래가 공개시스템과 금융기관에서 확인하세요.']];
+    window.TOPDA_XLSX.save('톺다_단지목록_' + new Date().toLocaleDateString('sv-SE'), [{ name: '단지 목록', cols: cols.map(function (c) { return c[1]; }), rows: rows, freeze: 1, filter: true }, { name: '조건과 기준', cols: [14, 90], rows: info }]);
+  }
   document.querySelectorAll('[data-apt-close]').forEach(function (b) { b.addEventListener('click', closeAptModal); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && aptModal.classList.contains('open')) closeAptModal(); });
 
@@ -1046,11 +1150,11 @@
     render();
   });
 
-  form.addEventListener('submit', function (e) { e.preventDefault(); render(); });
+  form.addEventListener('submit', function (e) { e.preventDefault(); render(); openFields(false); if (window.innerWidth <= 860) countEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   form.addEventListener('input', render);
   form.addEventListener('change', render);
   document.getElementById('finderReset').addEventListener('click', function () {
-    form.reset(); render();
+    form.reset(); fillGu(); render();
   });
 
   var R = window.TopdaRegion;
@@ -1096,14 +1200,14 @@
     presetsEl.innerHTML = PRESETS.map(function (p, i) {
       clearForm(); fill(p[2]);
       var f = readFilters(), buy = readBuy(), n = S.search(buy ? C.affordable(DATA, buy, window, window.TOPDA_RATES) : DATA, f).filter(function (r) { return !S.unverifiedFilters(r.apt, f).length; }).length;
-      return n ? '<button type="button" data-p="' + i + '">' + p[0] + '<small>' + p[1] + ' · ' + n.toLocaleString() + '곳</small></button>' : '';
+      return n ? '<button type="button" data-p="' + i + '" title="' + p[1] + '">' + p[0] + '<small>' + n.toLocaleString() + '곳</small></button>' : '';
     }).join('');
     form.reset();
     presetsEl.hidden = !presetsEl.innerHTML;
   }
   presetsEl.addEventListener('click', function (e) {
     var b = e.target.closest('[data-p]'); if (!b) return;
-    clearForm(); fillGu(); fill(PRESETS[+b.dataset.p][2]); openUsedFilters(); render();
+    clearForm(); fillGu(); fill(PRESETS[+b.dataset.p][2]); openUsedFilters(); render(); openFields(false);
     countEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
@@ -1178,7 +1282,7 @@
     restore(); restoreBuy();
     openUsedFilters();
     applyUrlParams();
-    render();
+    render(); paintBar();
   });
 })();
 </script>

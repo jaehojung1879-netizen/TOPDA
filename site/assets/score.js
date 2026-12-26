@@ -279,23 +279,23 @@
     // key+파라미터로 현지어 문구를 조립할 수 있게 한다(한국어 출력은 t 그대로 사용 → 불변).
     const reasons = [];
     if (sub.subway != null && apt.subway && apt.subway.distance_m <= 600)
-      reasons.push({ t: `🚇 ${apt.subway.station} 도보 약 ${walkMin(apt.subway.distance_m)}분`, s: sub.subway,
+      reasons.push({ t: `${apt.subway.station} 도보 약 ${walkMin(apt.subway.distance_m)}분`, s: sub.subway,
         d: { key: 'subway', station: apt.subway.station, min: walkMin(apt.subway.distance_m) } });
     if (sub.school != null && apt.elementary.distance_m <= 600)
-      reasons.push({ t: `🎒 ${apt.elementary.name} ${apt.elementary.distance_m}m${apt.elementary.in_zone ? ' 배정' : ''}`, s: sub.school,
+      reasons.push({ t: `${apt.elementary.name} ${apt.elementary.distance_m}m${apt.elementary.in_zone ? ' 배정' : ''}`, s: sub.school,
         d: { key: 'school', name: apt.elementary.name, dist: apt.elementary.distance_m, inZone: !!apt.elementary.in_zone } });
     if (apt.households >= 1500)
-      reasons.push({ t: `🏙 ${apt.households.toLocaleString()}세대 대단지`, s: sub.scale,
+      reasons.push({ t: `${apt.households.toLocaleString()}세대 대단지`, s: sub.scale,
         d: { key: 'scale', households: apt.households } });
     if ((y - apt.built_year) <= 7)
-      reasons.push({ t: `🏗 준공 ${apt.built_year}년 신축급`, s: sub.age,
+      reasons.push({ t: `준공 ${apt.built_year}년 신축급`, s: sub.age,
         d: { key: 'age', year: apt.built_year } });
     if (scoreMomentum(apt.price_history) >= 68)
-      reasons.push({ t: `📈 최근 실거래 상승세`, s: sub.appreciation || 70, d: { key: 'momentum' } });
+      reasons.push({ t: `최근 실거래 상승세`, s: sub.appreciation || 70, d: { key: 'momentum' } });
     if (sub.stability >= 80)
-      reasons.push({ t: `🛡 실거래가 안정적`, s: sub.stability, d: { key: 'stability' } });
+      reasons.push({ t: `실거래가 안정적`, s: sub.stability, d: { key: 'stability' } });
     if (f.commute_hub && apt.commute && apt.commute[f.commute_hub] != null && apt.commute[f.commute_hub] <= 30)
-      reasons.push({ t: `🏢 ${f.commute_hub} ${apt.commute[f.commute_hub]}분`, s: 100 - apt.commute[f.commute_hub],
+      reasons.push({ t: `${f.commute_hub} ${apt.commute[f.commute_hub]}분`, s: 100 - apt.commute[f.commute_hub],
         d: { key: 'commute', hub: f.commute_hub, min: apt.commute[f.commute_hub] } });
     if (apt.parking_per_household != null && apt.parking_per_household >= 1.3)
       reasons.push({ t: `🅿 세대당 ${apt.parking_per_household.toFixed(2)}대`, s: 80,

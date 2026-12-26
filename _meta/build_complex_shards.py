@@ -246,7 +246,8 @@ def rone_series(regions, key):
 
 def group_complexes(deals):
     """거래를 단지별로 묶고 위치·세대수를 붙인다. {시·군·구: [단지]}. 실거래 조회 조각도 이것을 쓴다."""
-    households = load("households.json").get("map") or {}
+    hh_file = load("households.json")
+    households, hh_dong = hh_file.get("map") or {}, hh_file.get("by_dong") or {}
     official = load("official_price.json").get("map") or {}
     curated = {f'{a.get("region_key")}|{a["name"]}': a
                for a in load("apartments.json").get("apartments") or []}
@@ -285,6 +286,7 @@ def group_complexes(deals):
         if split:
             tail = dong.split(" ")[-1]
             hh = hh if tail and tail in (hh.get("addr") or "").split(" ") else {}
+            hh = {**hh, **(hh_dong.get(f"{base}|{dong}") or {})}
             cur = cur if (cur.get("region") or "").endswith(dong) and dong else {}
         pick = lambda k: hh.get(k) if hh.get(k) is not None else cur.get(k)
         shown = pick("display_name")
@@ -296,6 +298,9 @@ def group_complexes(deals):
             v = pick(src)
             if v not in (None, "", 0, {}):
                 rec[dst] = v
+        # 1년 거래 수나 최고 거래층보다 적은 세대수는 다른 건물 값이다(예: 15층 단지에 4세대). 모르는 것으로 둔다.
+        if rec.get("hh") and rec["hh"] < max([len(valid)] + [r[3] or 0 for r in valid]):
+            del rec["hh"]
         if rec.get("cm") and cur.get("id"):
             rec["cm_fixed"] = rec["cm"]
         # 수동 입력(id 있음)이 아니면 좌표로 다시 추정한다. 좌표가 고쳐진 뒤 남은 옛 값이 있다.

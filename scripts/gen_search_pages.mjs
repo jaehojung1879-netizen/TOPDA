@@ -357,7 +357,7 @@ function head(lang, t) {
 ${alts}
 <script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../../assets/styles.css?v=622c24619d" />
+<link rel="stylesheet" href="../../assets/styles.css?v=6e4f1bd057" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 ${STYLE}
 </head>
@@ -673,10 +673,10 @@ ${header(lang, c)}
 ${main(lang, t)}
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../../assets/score.js?v=0176c64717"></script>
+<script src="../../assets/score.js?v=9ce98103c2"></script>
 <script src="../../assets/region.js?v=20260629"></script>
 <script src="../../assets/kmap.js?v=8ea8089138"></script>
-<script src="../../assets/app.js?v=740ac3bafe"></script>
+<script src="../../assets/app.js?v=6c0f58e06f"></script>
 <script>
 var T = ${JSON.stringify(t)};
 var HUB_DISPLAY = ${hubDisplayJson};

@@ -94,7 +94,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .section-head p { color: var(--text-muted); max-width: 580px; }
 
 /* ===== Header ===== */
-html, body { overflow-x: hidden; }
+/* body 까지 hidden 으로 두면 body 가 스크롤 상자가 되어 머리말·목차·조건 패널의 sticky 가 모두 풀린다. */
+html { overflow-x: hidden; scroll-padding-top: 80px; }
+body { overflow-x: hidden; overflow-x: clip; }
 .site-header {
   position: sticky; top: 0; z-index: 50;
   background: rgba(255,255,255,0.85);
@@ -222,8 +224,8 @@ html, body { overflow-x: hidden; }
   font-weight: 600; font-size: 0.95rem; transition: all 0.15s;
   border: 1px solid transparent;
 }
-.btn-primary { background: var(--text); color: #fff; }
-.btn-primary:hover { background: var(--accent); }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #172554; }
 .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
 .btn-secondary:hover { background: var(--surface-2); }
 
@@ -2123,6 +2125,15 @@ table.ref-table tr:last-child th, table.ref-table tr:last-child td {
 .dday-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 .dday-actions .btn { font-size: 0.85rem; padding: 8px 14px; }
 
+.dday-out { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border); }
+.dday-out h3 { font-size: 0.95rem; }
+.dday-out .dday-actions { margin-top: 10px; }
+.dday-amount { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin-top: 6px; font-size: 0.88rem; cursor: pointer; }
+.dday-amount input { width: 18px; height: 18px; accent-color: var(--accent); }
+.dday-note { font-size: 0.82rem; line-height: 1.6; color: var(--text-muted); }
+.dday-shared { border: 1px solid var(--accent); border-radius: var(--radius); background: var(--accent-soft); padding: 14px 16px; margin-bottom: 16px; font-size: 0.92rem; }
+.dday-shared > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.dday-shared .btn { font-size: 0.88rem; padding: 9px 14px; }
 .dday-future {
   margin-top: 18px;
   font-size: 0.8rem; line-height: 1.65;
@@ -2137,7 +2148,7 @@ table.ref-table tr:last-child th, table.ref-table tr:last-child td {
   background: var(--surface-2); border-radius: var(--radius);
   padding: 14px; margin: 16px 0 24px;
 }
-@media (min-width: 640px) { .dday-summary { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 640px) { .dday-summary { grid-template-columns: repeat(4, 1fr); } }
 .dday-summary-row {
   display: flex; flex-direction: column; gap: 4px;
 }
@@ -4356,4 +4367,36 @@ ol.rt-list { list-style: decimal; }
   .calc-check-grid.cg-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .calc-check-grid.cg-two .field { padding: 10px 8px; }
   .calc-check-grid.cg-two .check-item { gap: 6px; font-size: .86rem; }
+}
+
+/* ── 자료 화면 폭 ────────────────────────────────────────────────────────
+   표와 지도가 주인공인 화면은 더 넓게 쓴다. 머리말·꼬리말도 같은 선에 맞춘다. */
+.page-wide { --container: 1240px; }
+
+/* ── 시세정보 첫 화면: 지금 시세 ── */
+.mk-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: var(--radius); background: var(--border); gap: 1px; overflow: hidden; }
+.mk-kpis > div { background: #fff; padding: 14px 16px; }
+.mk-kpis dt { font-size: 0.82rem; color: var(--text-muted); }
+.mk-kpis dd { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.mk-kpis small { display: block; font-size: 0.8rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.mk-tables { display: grid; gap: 16px; margin-top: 16px; }
+.mk-tables > div { border: 1px solid var(--border); border-radius: var(--radius); background: #fff; padding: 14px 16px 6px; min-width: 0; }
+.mk-tables h3 { font-size: 0.95rem; margin-bottom: 6px; }
+.mk-tables table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.mk-tables th { font-size: 0.78rem; font-weight: 500; color: var(--text-muted); text-align: right; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.mk-tables td { text-align: right; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.mk-tables tr:last-child td { border-bottom: 0; }
+.mk-tables th:first-child, .mk-tables td:first-child { text-align: left; }
+.mk-tables a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.mk-tables b { font-weight: 700; }
+.mk-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 8px 0 12px; }
+.mk-head h2 { font-size: 1.2rem; }
+.mk-head a { font-size: 0.88rem; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.mk-start { display: grid; gap: 12px; align-items: center; margin: 18px 0 30px; }
+.mk-start .cx-search { max-width: none; }
+.mk-start .btn { justify-content: center; }
+@media (min-width: 760px) {
+  .mk-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mk-tables { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mk-start { grid-template-columns: minmax(0, 1fr) auto; }
 }

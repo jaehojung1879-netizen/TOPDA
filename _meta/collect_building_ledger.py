@@ -50,9 +50,11 @@
 그래서 빈손으로 끝난 단지는 data/ledger_misses.json에 조회일을 적고 MISS_RECHECK_DAYS
 동안 건너뛴다. 이 파일은 site/ 밖이라 브라우저로 내려가지 않는다.
 """
+import collections
 import datetime as dt
 import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 import lib_pdata as L
 
@@ -67,7 +69,10 @@ MISSES_JSON = os.path.join(DATA_DIR, "ledger_misses.json")
 
 ROWS = 100          # 명세상 페이지당 최대 100건
 MAX_PAGES = 10      # 동이 1,000개를 넘는 단지는 없다(무한 루프 방지)
-SAVE_EVERY = 100    # 체크포인트 주기(단지 수)
+SAVE_EVERY = 40     # 체크포인트 주기(단지 수)
+WORKERS = 8         # 응답이 단지당 십수 초라 하나씩 부르면 하루 10곳도 못 채운다(공시가격 수집기와 같은 값)
+RETRIES, TIMEOUT = 2, 25
+TRANSACTIONS_JSON = os.path.join(L.SITE_ASSETS, "transactions.json")
 MISS_RECHECK_DAYS = 45
 
 # 조회키가 어긋났을 때를 걸러내는 상한. 국내 최대 단지는 9,510세대(헬리오시티)다.
@@ -145,15 +150,14 @@ def households_of(recap_items, title_items):
     세대수 칸을 비우고 가구수만 적은 경우가 있다. 어느 칸에서 왔는지 남겨 사후 검증에 쓴다.
     (호수 hoCnt는 쓰지 않는다. 오피스텔·도시형생활주택에서 세대수와 어긋난다.)
     """
-    for field in ("hhldCnt", "fmlyCnt"):
-        total = sum(_to_int(it.get(field)) for it in recap_items)
-        if total > 0:
-            return total, f"recap.{field}"
     residential = [it for it in title_items if is_residential(it)]
+    # 세대수 칸을 두 대장에서 먼저 찾는다. 총괄표제부의 가구수를 앞세우면 상가 위 단독 가구
+    # 몇 개가 단지 세대수로 둔갑한다(2026-12-26: 청량리롯데캐슬하이루체 4세대).
     for field in ("hhldCnt", "fmlyCnt"):
-        total = sum(_to_int(it.get(field)) for it in residential)
-        if total > 0:
-            return total, f"title.{field}"
+        for src, items in (("recap", recap_items), ("title", residential)):
+            total = sum(_to_int(it.get(field)) for it in items)
+            if total > 0:
+                return total, f"{src}.{field}"
     return 0, ""
 
 
@@ -171,7 +175,7 @@ def fetch_ledger(url, keys, service_key):
             "sigunguCd": keys["sgg"], "bjdongCd": keys["umd"],
             "platGbCd": "0", "bun": keys["bun"], "ji": keys["ji"],
             "numOfRows": ROWS, "pageNo": page, "_type": "json",
-        })
+        }, timeout=TIMEOUT, retries=RETRIES)
         items.extend(got)
         if len(got) < ROWS:
             break
@@ -188,10 +192,10 @@ def fetch_complex(keys, service_key):
     recap = fetch_ledger(RECAP_URL, keys, service_key)
     households, src = households_of(recap, [])
     year = build_year_of(recap)
-    if households and year:
+    if households and year and src == "recap.hhldCnt":
         return households, src, year
     title = fetch_ledger(TITLE_URL, keys, service_key)
-    if not households:
+    if src != "recap.hhldCnt":
         households, src = households_of(recap, title)
     return households, src, (year or build_year_of(title))
 
@@ -222,11 +226,27 @@ def curated_filled(apartments):
     return filled
 
 
-def targets(addr_map, hh_map, misses, today=None, filled_elsewhere=()):
-    """보강 대상 [(키, 조회키)]. 이미 세대수가 있거나 최근 빈손이었던 단지는 뺀다."""
+def deal_counts():
+    """원장의 단지별·동별 거래 수. 키는 '지역키|단지명' 과 '지역키|단지명|법정동'."""
+    out = collections.Counter()
+    for d in (L.load_json(TRANSACTIONS_JSON, default=None) or {}).get("deals") or []:
+        key = f"{d.get('region_key')}|{d.get('apt')}"
+        out[key] += 1
+        out[key + "|" + (d.get("region") or "")[len(d.get("region_key") or ""):].strip()] += 1
+    return out
+
+
+def targets(addr_map, hh_map, misses, today=None, filled_elsewhere=(), deals=None):
+    """보강 대상 [(키, 조회키)]. 이미 세대수가 있거나 최근 빈손이었던 단지는 뺀다.
+
+    deals 를 주면 지금 원장에 있는 이름만, 거래가 많은 순서로 본다. 합쳐진 옛 이름('…102동')은
+    다음 날 collect_households 가 지우므로, 거르지 않으면 같은 단지를 매일 다시 채우기만 한다.
+    """
     filled_elsewhere = set(filled_elsewhere)
     out = []
     for name, entry in addr_map.items():
+        if deals is not None and not deals.get(name):
+            continue
         if (hh_map.get(name) or {}).get("households") or name in filled_elsewhere:
             continue
         if not stale_miss(misses.get(name), today):
@@ -234,6 +254,8 @@ def targets(addr_map, hh_map, misses, today=None, filled_elsewhere=()):
         keys = lookup_keys(entry)
         if keys:
             out.append((name, keys))
+    if deals is not None:
+        out.sort(key=lambda x: -deals[x[0]])
     return out
 
 
@@ -275,7 +297,8 @@ def main():
     if not service_key:
         print("[대장] data.go.kr 키 없음 — 건너뜀", file=sys.stderr)
         return
-    addr_map = (L.load_json(COMPLEX_ADDR_JSON, default=None) or {}).get("map") or {}
+    addr_all = L.load_json(COMPLEX_ADDR_JSON, default=None) or {}
+    addr_map = addr_all.get("map") or {}
     if not addr_map:
         print("[대장] complex_addr.json 없음/비어 있음 — collect_transactions.py를 "
               "먼저 실행해야 조회키가 생긴다", file=sys.stderr)
@@ -295,7 +318,14 @@ def main():
         (L.load_json(APARTMENTS_JSON, default=None) or {}).get("apartments") or [])
 
     today = dt.date.today()
-    todo = targets(addr_map, hh_map, misses, today, curated)
+    deals = deal_counts()
+    # 이름이 같은 단지가 여러 동에 있으면 동별 칸(by_dong)에 따로 담는다.
+    by_dong = hh_data.setdefault("by_dong", {})
+    order = {}
+    for store, addrs, known in ((hh_map, addr_map, curated), (by_dong, addr_all.get("by_dong") or {}, ())):
+        for name, keys in targets(addrs, store, misses, today, known, deals or None):
+            order[name] = (store, keys)
+    todo = sorted(order.items(), key=lambda x: -deals[x[0]])
     filled_before = sum(1 for v in hh_map.values() if v.get("households"))
     print(f"[대장] 조회키 {len(addr_map):,}개 · 세대수 기보유 "
           f"{filled_before:,}(원장) + {len(curated):,}(큐레이션)개 · "
@@ -307,46 +337,53 @@ def main():
     deadline = L.deadline_from_env()
     stat = {"hh": 0, "year": 0, "empty": 0, "fail": 0, "reject": 0}
     since_save = 0
-    for name, keys in todo:
-        if L.out_of_time(deadline, margin_sec=30):
-            print(f"시간 예산 소진 — 세대수 {stat['hh']:,}개 확보 후 중단. "
-                  f"남은 단지는 다음 실행에서 이어서 수집")
-            break
+    def ask(item):
+        """네트워크만 맡는다. 자료 쓰기는 메인 스레드가 한다."""
         try:
-            households, src, year = fetch_complex(keys, service_key)
-        except L.AuthError as e:
-            print(f"‼ 권한 오류 — data.go.kr에서 '국토교통부_건축HUB_건축물대장정보 서비스'를 "
-                  f"활용신청·승인했는지 확인하라 ({e})", file=sys.stderr)
-            break
-        except Exception as e:  # noqa: BLE001 — 개별 실패는 다음 단지로
-            stat["fail"] += 1
-            if stat["fail"] <= 3:
-                print(f"  ! {name} 실패: {e}", file=sys.stderr)
-            continue
+            return item, fetch_complex(item[1][1], service_key), None
+        except Exception as e:  # noqa: BLE001 — 사유는 아래에서 가른다
+            return item, None, e
 
-        if households and not plausible(households):
-            # 조회키가 어긋나 다른 지번이 붙은 경우. 값을 버리고 미상으로 남긴다.
-            stat["reject"] += 1
-            if stat["reject"] <= 3:
-                print(f"  ! {name} 세대수 {households:,} — 상한 초과로 버림", file=sys.stderr)
-            households, src = 0, ""
-
-        if not (households or year):
-            stat["empty"] += 1
-            misses[name] = today.strftime("%Y-%m-%d")
-            continue
-        if apply_result(hh_map, name, households, src, year):
-            if households:
-                stat["hh"] += 1
-            if year:
-                stat["year"] += 1
-            since_save += 1
-        misses.pop(name, None)
-        if since_save >= SAVE_EVERY:
-            # 응답없음 기록도 함께 저장한다. households.json만 체크포인트하면 스텝
-            # 타임아웃에 걸렸을 때 misses가 통째로 유실되고, 다음 실행이 대장에 없는
-            # 같은 지번을 처음부터 다시 부른다(워크플로 설계원칙 4).
-            if save_progress(hh_data, miss_data, today):
+    stopped = False
+    with ThreadPoolExecutor(WORKERS) as pool:
+        for i in range(0, len(todo), WORKERS * 2):
+            # 한 묶음은 최악의 경우 재시도까지 3분쯤 걸린다. 그만큼 남기고 멈춘다.
+            if stopped or L.out_of_time(deadline, margin_sec=180):
+                print(f"시간 예산 소진 — 세대수 {stat['hh']:,}개 확보 후 중단. "
+                      f"남은 단지는 다음 실행에서 이어서 수집")
+                break
+            for (name, (store, _keys)), got, err in pool.map(ask, todo[i:i + WORKERS * 2]):
+                if isinstance(err, L.AuthError):
+                    if not stopped:
+                        print(f"‼ 권한 오류 — data.go.kr에서 '국토교통부_건축HUB_건축물대장정보 서비스'를 "
+                              f"활용신청·승인했는지 확인하라 ({err})", file=sys.stderr)
+                    stopped = True
+                    continue
+                if err:
+                    stat["fail"] += 1
+                    if stat["fail"] <= 3:
+                        print(f"  ! {name} 실패: {err}", file=sys.stderr)
+                    continue
+                households, src, year = got
+                if households and not plausible(households):
+                    # 조회키가 어긋나 다른 지번이 붙은 경우. 값을 버리고 미상으로 남긴다.
+                    stat["reject"] += 1
+                    if stat["reject"] <= 3:
+                        print(f"  ! {name} 세대수 {households:,} — 상한 초과로 버림", file=sys.stderr)
+                    households, src = 0, ""
+                if not (households or year):
+                    stat["empty"] += 1
+                    misses[name] = today.strftime("%Y-%m-%d")
+                    continue
+                if apply_result(store, name, households, src, year):
+                    stat["hh"] += bool(households)
+                    stat["year"] += bool(year)
+                    since_save += 1
+                if households:
+                    misses.pop(name, None)
+                else:
+                    misses[name] = today.strftime("%Y-%m-%d")   # 연도만 있는 대장을 매일 다시 부르지 않는다
+            if since_save >= SAVE_EVERY and save_progress(hh_data, miss_data, today):
                 since_save = 0
 
     filled_after = sum(1 for v in hh_map.values() if v.get("households"))

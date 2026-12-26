@@ -61,6 +61,10 @@ class AuthError(RuntimeError):
     """서비스키 미승인·권한 오류(401/403). 재시도해도 동일하므로 즉시 중단 신호로 쓴다."""
 
 
+class EndpointGone(RuntimeError):
+    """폐기됐거나 없는 API 버전(HTTP 400·404, returnReasonCode 12). 재시도하지 않고 다음 버전으로 넘어간다."""
+
+
 class TrafficExceeded(AuthError):
     """일일 요청 한도 초과(data.go.kr returnReasonCode 22).
 
@@ -110,7 +114,14 @@ def _request(url, headers=None, timeout=20, retries=3):
             if e.code in (401, 403):   # 인증·권한 오류는 재시도해도 동일 → 즉시 중단(불필요한 백오프 방지)
                 raise AuthError(f"인증/권한 오류 {e.code} — 서비스키가 해당 API에 활용신청·승인되지 않았을 수 있음 ({url[:80]}...)")
             if e.code == 404:          # 엔드포인트 없음(버전 폐기 등) → 재시도 무의미
-                raise RuntimeError(f"404 Not Found — 엔드포인트 없음(버전 확인) ({url[:80]}...)")
+                raise EndpointGone(f"404 Not Found — 엔드포인트 없음(버전 확인) ({url[:80]}...)")
+            if e.code == 400:          # data.go.kr은 폐기된 버전에 400 + 코드 12를 준다
+                try:
+                    body = e.read(4000).decode("utf-8", "replace")
+                except Exception:  # noqa: BLE001 — 본문을 못 읽으면 일반 오류로 재시도
+                    body = ""
+                if "NO_OPENAPI_SERVICE_ERROR" in body:
+                    raise EndpointGone(f"폐기됐거나 없는 API 버전 ({url[:80]}...)")
             last = e
             time.sleep(2 ** i)
         except Exception as e:  # noqa: BLE001 — 네트워크 계열 전반

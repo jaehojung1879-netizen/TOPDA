@@ -11,7 +11,7 @@
 <link rel="canonical" href="https://topda.kr/calculators/transactions.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=622c24619d" />
+<link rel="stylesheet" href="../assets/styles.css?v=6e4f1bd057" />
 <style>
   .tx-controls { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:20px; }
   .tx-field label { display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px; color:var(--text-muted); }
@@ -429,8 +429,9 @@
 </footer>
 
 <script src="../assets/region.js?v=20260629"></script>
-<script src="../assets/app.js?v=740ac3bafe"></script>
+<script src="../assets/app.js?v=6c0f58e06f"></script>
 <script src="../assets/complex.js?v=a76e612a92"></script>
+<script defer src="../assets/rates.js?v=2374431632"></script>
 <script>
 (function () {
   'use strict';
@@ -704,7 +705,8 @@
     // 실거래 데이터 → 계산기 동선: 최근 실거래가를 매매가로 넘겨 취득세·등기비용·중개수수료까지
     // 한 번에 계산하게 한다. (단지를 보다가 "이 가격이면 총비용이 얼마지?"로 자연스럽게 이어지는 흐름)
     var calcUrl = 'total-cost-dashboard.html?price=' + (last.price * 10000) +
-      '&apt=' + encodeURIComponent(aptName);
+      '&apt=' + encodeURIComponent(aptName) +
+      (window.TOPDA_RATES ? '&loanRegion=' + TopdaComplex.regulation(last.region_key, last.region.slice(last.region_key.length).trim(), window.TOPDA_RATES).loanRegion : '');
     document.getElementById('txModalCalc').innerHTML =
       '<a href="' + calcUrl + '">' + won(last.price) + '으로 총 매수비용 계산 →</a>' +
       '<a href="complex.html?c=' + encodeURIComponent(id) + '">단지 리포트 열기 →</a>' +
