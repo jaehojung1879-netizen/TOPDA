@@ -11,6 +11,8 @@
     cx/{slug}.{hash}.json  시·군·구 하나의 단지 전체(거래·세대수·학교·역·공시가격)
     cx/index.{hash}.json   단지명 검색 색인(이름·동·대표 면적 시세만)
     cx/flow.{hash}.json    시·군·구별 거래량·84㎡ 중앙값·가격지수
+    cx/finder.{hash}.json  맞춤 내집 찾기용. 조건·점수에 쓰는 값만 열 단위로 담는다
+    cx/history.{hash}.json 시·군·구별 장기 가격지수(market_history.json 이 있을 때만)
 
 ■ 지키는 것
 
@@ -32,6 +34,7 @@
   python build_complex_shards.py
 """
 import collections
+import datetime as dt
 import hashlib
 import json
 import math
@@ -51,6 +54,7 @@ OUT_DIR = os.path.join(ASSETS, "cx")
 # 여러 광역시에 같은 이름의 구가 있어 R-ONE 이름만으로 도시를 가릴 수 없다.
 AMBIGUOUS_GU = {"중구", "동구", "서구", "남구", "북구", "강서구"}
 MAX_CANCELED = 8
+WIDE = ("전국", "수도권", "서울", "경기", "인천", "부산", "대구", "대전", "울산", "세종")
 
 
 def load(name, default=None):
@@ -79,6 +83,86 @@ def main_area(deals):
         groups[area_key(d[1])].append(d)
     key = max(groups, key=lambda k: (len(groups[k]), k))
     return key, groups[key]
+
+
+def month_index(ymd):
+    return ymd // 10000 * 12 + ymd // 100 % 100
+
+
+def finder_row(ri, rec, latest):
+    """맞춤 내집 찾기 한 줄. 열 이름은 FINDER_COLS.
+
+    면적별 [전용㎡, 가격, 최근 거래일]. 가격은 리포트와 같은 최근 3건 중앙값이다. 면적을 정수로
+    반올림하면 84.9㎡가 85가 되어 60~85㎡ 조건에서 빠지므로 소수 첫째 자리를 남긴다. 월별 흐름은 점수(추세·변동계수)에만
+    쓰이고 두 식 모두 배율에 영향을 받지 않으므로, 평균을 1000으로 맞춘 정수로 줄인다.
+    """
+    groups = collections.defaultdict(list)
+    by_month = collections.defaultdict(list)
+    for d in rec["t"]:
+        groups[area_key(d[1])].append(d)
+        by_month[month_index(d[0])].append(d[2] / d[1])
+    units = []
+    for k in sorted(groups):
+        units += [round(statistics.median(d[1] for d in groups[k]), 1), rep_price(groups[k]), groups[k][0][0]]
+    flow = [sum(v) / len(v) for _, v in sorted(by_month.items())][-12:]
+    mean = sum(flow) / len(flow)
+    cut = int((latest - dt.timedelta(days=180)).strftime("%y%m%d"))
+    sw, el = rec.get("sw") or [0, 0], rec.get("el") or [0, 0]
+    return [ri, rec["n"], rec.get("dn") or 0, rec["d"], rec.get("s", 0), rec.get("by") or 0, rec.get("hh") or 0,
+            round(rec["la"], 5) if rec.get("la") else 0, round(rec["ln"], 5) if rec.get("ln") else 0,
+            sw[0], sw[1], el[0], el[1], sum(1 for d in rec["t"] if d[0] >= cut),
+            units, [round(v / mean * 1000) for v in flow],
+            0 if rec.get("bl") in (None, "기타") else rec["bl"], rec.get("pk") or 0, rec.get("cm_fixed") or 0]
+
+
+FINDER_COLS = ["r", "n", "dn", "d", "s", "by", "hh", "la", "ln", "sw", "swm", "el", "elm", "r6",
+               "u", "ph", "bl", "pk", "cm"]
+
+
+def pack_history(history, order, others):
+    """market_history.json → 화면에 쓰는 지역만. 이름이 겹치는 구는 뺀다."""
+    regions = history.get("regions") or {}
+    if not regions:
+        return None
+    keys = {rk: regions.get(rk.split(" ")[-1].replace("세종시", "세종"))
+            for rk in order if rk.split(" ")[-1] not in AMBIGUOUS_GU}
+    keys.update({f"w:{k}": regions.get(k) for k in [*WIDE, *others]})
+    return {"start": history["start"], "end": history["end"], "regions": {k: v for k, v in keys.items() if v}}
+
+
+def index_high(row, start):
+    """매매지수의 최고점 [월, 값, 지금 값]. 값이 같으면 최근 달을 쓴다."""
+    values = [(v, i) for i, v in enumerate(row["s"]) if v is not None]
+    top, i = max(values)
+    m = int(start[:4]) * 12 + int(start[5:7]) - 1 + i
+    return [f"{m // 12}-{m % 12 + 1:02d}", top, values[-1][0]]
+
+
+def drop_far_locations(regions, limit_km=4):
+    """주소 없이 이름만으로 좌표를 찾은 단지가 같은 동에서 멀리 떨어져 있으면 위치를 뺀다.
+
+    흔한 이름(대우·두산·현대)이 다른 도시의 단지로 잡힌 경우다. 2026-12 실측 16곳, 가장 먼 것은
+    330km. 역·학교·통근도 그 좌표에서 나온 값이라 함께 뺀다. 송도처럼 넓은 동(3.6km)은 걸리지 않는다.
+    """
+    dropped = []
+    for rk, rows in regions.items():
+        dongs = collections.defaultdict(list)
+        for r in rows:
+            if r.get("la") and r.get("ln"):
+                dongs[r["d"]].append(r)
+        for group in dongs.values():
+            spots = {id(r): (r["la"], r["ln"]) for r in group}
+            for r in group:
+                peers = [spots[id(x)] for x in group if x is not r]
+                if r.get("ad") or len(peers) < 2:
+                    continue
+                far = math.hypot((r["la"] - statistics.median(p[0] for p in peers)) * 111,
+                                 (r["ln"] - statistics.median(p[1] for p in peers)) * 88.8)
+                if far > limit_km:
+                    dropped.append(f"{rk} {r['d']} {r['n']} {far:.0f}km")
+                    for k in ("la", "ln", "sw", "el", "cm", "cm_fixed"):
+                        r.pop(k, None)
+    return dropped
 
 
 def write(name, obj):
@@ -166,6 +250,8 @@ def main():
             v = pick(src)
             if v not in (None, "", 0, {}):
                 rec[dst] = v
+        if rec.get("cm") and cur.get("id"):
+            rec["cm_fixed"] = rec["cm"]
         # 수동 입력(id 있음)이 아니면 좌표로 다시 추정한다. 좌표가 고쳐진 뒤 남은 옛 값이 있다.
         if not (rec.get("cm") and cur.get("id")) and rec.get("la") and rec.get("ln"):
             commute = estimate_commute(rec["ln"], rec["la"])
@@ -183,11 +269,19 @@ def main():
             rec["op"] = {"day": op.get("std_day"), "med": op["med"]}
         regions[rk].append(rec)
 
+    far = drop_far_locations(regions)
+    if far:
+        print(f"[위치 제외] {len(far)}곳: " + ", ".join(sorted(far)))
+
     shutil.rmtree(OUT_DIR, ignore_errors=True)
     os.makedirs(OUT_DIR)
-    files, index, flow, order, total = {}, [], [], sorted(regions), 0
+    files, index, finder, flow, order, total = {}, [], [], [], sorted(regions), 0
+    latest = dt.date.fromisoformat(max(d.get("date") or "" for d in deals))
     for ri, rk in enumerate(order):
         rows = sorted(regions[rk], key=lambda r: (-len(r["t"]), r["n"], r["d"]))
+        finder += [finder_row(ri, r, latest) for r in rows if r["t"]]
+        for r in rows:
+            r.pop("cm_fixed", None)
         fname, size = write("-".join(lib_slug.romanize(p) for p in rk.split(" ")), {"rk": rk, "complexes": rows})
         total += size
         files[rk] = fname
@@ -223,9 +317,12 @@ def main():
 
     index.sort(key=lambda r: -r[8])
     index_file, index_size = write("index", {"regions": order, "rows": index})
+    # 같은 종류의 값이 이어지면 gzip 이 더 잘 줄인다 — 단지별이 아니라 열별로 담는다.
+    finder_file, finder_size = write("finder", {"regions": order, "n": len(finder),
+                                                "cols": {c: [r[i] for r in finder] for i, c in enumerate(FINDER_COLS)}})
     wide = {k: {"si": [s.get("sale_index") for s in rone[k]], "ji": [s.get("jeonse_index") for s in rone[k]],
                 "im": rone[k][0]["month"]}
-            for k in ("전국", "수도권", "서울", "경기", "인천", "부산", "대구", "대전", "울산", "세종") if k in rone}
+            for k in WIDE if k in rone}
     used = {rk.split(" ")[-1].replace("세종시", "세종") for rk in order}
     # 원장에 없는 도시(강릉·전주 등)도 지수는 볼 수 있게 남긴다. 여러 도시를 묶은 권역 이름과
     # 도시를 가릴 수 없는 구 이름은 뺀다.
@@ -234,22 +331,31 @@ def main():
               for k, v in rone.items()
               if k not in used and k not in wide and k not in AMBIGUOUS_GU
               and not k.endswith(("권", "지역", "광역시", "개도")) and k != "전남광주"}
+    history = pack_history(load("market_history.json"), order, others)
+    history_file = write("history", history)[0] if history else None
+    if history:
+        for entry in flow:
+            row = history["regions"].get(entry["k"])
+            if row:
+                entry["hi"] = index_high(row, history["start"])
     flow_file, flow_size = write("flow", {"others": others, "months": months, "index_as_of": market.get("as_of"),
+                                          **({"since": history["start"]} if history else {}),
                                           "regions": flow, "wide": wide})
     with open(os.path.join(OUT_DIR, "manifest.json"), "wb") as f:
         f.write(dump({
             "_readme": "단지 리포트용 시·군·구 조각. 생성: _meta/build_complex_shards.py",
             "updated": ledger.get("updated"),
-            "latest_date": max(d.get("date") or "" for d in deals),
+            "latest_date": latest.isoformat(),
             "window": window,
             "source": (ledger.get("_meta") or {}).get("source"),
             "jeonse_as_of": ratio.get("as_of"),
             "jeonse_estimated": bool(ratio.get("estimated")),
-            "index": index_file, "flow": flow_file, "files": files,
+            "index": index_file, "flow": flow_file, "finder": finder_file,
+            **({"history": history_file} if history_file else {}), "files": files,
         }))
     biggest = max(os.path.getsize(os.path.join(OUT_DIR, f)) for f in files.values())
     print(f"[ok] 단지 {sum(len(v) for v in regions.values()):,}개 · 지역 {len(files)}개 · "
-          f"조각 합계 {total / 1e6:.1f}MB(최대 {biggest / 1024:.0f}KB) · 색인 {index_size / 1024:.0f}KB · "
+          f"조각 합계 {total / 1e6:.1f}MB(최대 {biggest / 1024:.0f}KB) · 색인 {index_size / 1024:.0f}KB · 찾기 {finder_size / 1024:.0f}KB · "
           f"흐름 {flow_size / 1024:.0f}KB")
     return 0
 

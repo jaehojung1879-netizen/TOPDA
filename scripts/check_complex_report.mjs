@@ -33,7 +33,7 @@ const E = ctx;
 // 1) 조각과 색인
 const man = json('cx/manifest.json'), index = json('cx/' + man.index), flow = json('cx/' + man.flow);
 ok(Object.keys(man.files).length >= 70, '지역이 너무 적다');
-ok(readdirSync(join(A, 'cx')).length === Object.keys(man.files).length + 3, 'cx/ 에 남은 파일이 있다');
+ok(readdirSync(join(A, 'cx')).length === Object.keys(man.files).length + 4 + (man.history ? 1 : 0), 'cx/ 에 남은 파일이 있다');
 const REG = {}; for (const [rk, f] of Object.entries(man.files)) REG[rk] = json('cx/' + f);
 let samePrice = 0, resolved = 0;
 for (const row of index.rows) {
@@ -45,6 +45,40 @@ for (const row of index.rows) {
   if (g && g.key === row[6] && g.price === row[7]) samePrice += 1; else ok(false, `대표 시세 불일치 ${id}: 색인 ${row[6]}㎡ ${row[7]} / 화면 ${g && g.key}㎡ ${g && g.price}`);
 }
 ok(resolved === index.rows.length && samePrice === resolved, '색인 전체 일치');
+
+// 1-1) 맞춤 찾기 목록: 리포트와 가격이 같고, 점수에 쓰는 흐름이 원 거래와 같아야 한다.
+const finder = C.unpackFinder(json('cx/' + man.finder));
+ok(finder.length === index.rows.length && new Set(finder.map((a) => a.id)).size === finder.length, '찾기 목록의 단지 수와 식별자');
+ok(S.bandOf(84.9) === 'medium-small' && S.bandOf(85) === 'medium-small' && S.bandOf(60) === 'small' && S.bandOf(85.1) === 'medium' && S.bandOf(134) === 'large', '평형 경계는 이하');
+ok(!finder.find((a) => a.id === '부산 해운대구|대우').lat && finder.find((a) => a.id === '서울 송파구|헬리오시티').lat, '다른 도시로 잡힌 좌표 제외');
+{
+  // 흐름을 1/1000 단위로 줄여 담아 생기는 오차. 종합점수에는 최대 0.3점 안쪽이다.
+  const close = (a, b, t) => (a == null || b == null ? a === b : Math.abs(a - b) <= t);
+  let wide = 0, ms = 0;
+  for (const a of finder) {
+    const key = C.parseId(a.id), rec = C.find(REG[key.rk].complexes, key), gs = C.groupByArea(rec.t);
+    ok(gs.length === a.units.length && gs.every((g, i) => g.price === a.units[i].recent_price && g.last === a.units[i].last && C.areaKey(a.units[i].area_m2) === g.key), '찾기 가격 불일치 ' + a.id);
+    const by = {};
+    rec.t.forEach((d) => { const m = C.monthOf(d[0]); (by[m] = by[m] || []).push(d[2] / d[1]); });
+    const flow = Object.keys(by).sort().slice(-12).map((m) => by[m].reduce((x, y) => x + y, 0) / by[m].length);
+    ok(close(S.scoreMomentum(flow), S.scoreMomentum(a.price_history), 1.6) && close(S.scoreStability(flow), S.scoreStability(a.price_history), 0.7), '찾기 흐름 점수 불일치 ' + a.id);
+    if (rec.t.some((d) => d[1] > 60 && d[1] <= 85)) { ms += 1; if (!S.failedFilters(a, { area_type: 'medium-small' }, 2026).length) wide += 1; }
+  }
+  ok(ms - wide <= ms * 0.002, `60~85㎡ 거래가 있는 ${ms}곳 중 ${ms - wide}곳이 평형 조건에서 빠진다`);
+}
+
+// 1-2) 장기 지수 요약
+{
+  const c = C.cycle([null, 80, 100, 90, 70, 84, 95]);
+  ok(c.high === 2 && c.last === 6 && Math.abs(c.fromHigh + 5) < 1e-9 && c.drop.from === 2 && c.drop.to === 4 && Math.abs(c.drop.pct + 30) < 1e-9 && Math.abs(c.since - (95 / 70 - 1) * 100) < 1e-9, '최고점·하락 폭');
+  const up = C.cycle([80, 90, 100]);
+  ok(up.high === up.last && up.fromHigh === 0 && up.drop === null, '계속 오른 지역');
+  ok(C.cycle([null, null]) === null, '빈 이력');
+  if (man.history) {
+    const h = json('cx/' + man.history);
+    for (const f of flow.regions) if (f.hi) { const x = C.cycle(h.regions[f.k].s); ok(Math.abs(x.fromHigh - (f.hi[2] / f.hi[1] - 1) * 100) < 1e-9, '최고점 대비 불일치 ' + f.k); }
+  }
+}
 
 // 2) 규제지역
 const reg = (rk, d) => C.regulation(rk, d, RATES);

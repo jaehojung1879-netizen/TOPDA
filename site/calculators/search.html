@@ -10,7 +10,7 @@
 <link rel="icon" href="https://topda.kr/assets/images/brand/logo-32.png" type="image/png" />
 <link rel="canonical" href="https://topda.kr/calculators/search.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="../assets/styles.css?v=8dd8d5d3c3" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <style>
@@ -100,6 +100,20 @@
     .finder-panel { position: static; padding: 16px; }
     .finder-results { grid-template-columns: 1fr; }
   }
+
+  .finder-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .finder-view { display: inline-flex; flex-shrink: 0; border: 1px solid var(--border-strong, #d4d4d8); border-radius: 10px; overflow: hidden; background: var(--surface, #fff); }
+  .finder-view[hidden] { display: none; }
+  .finder-view button { min-height: 40px; padding: 0 16px; border: 0; background: none; font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+  .finder-view button[aria-pressed="true"] { background: var(--text, #18181b); color: var(--surface, #fff); }
+  .finder-map { height: min(640px, 72vh); min-height: 380px; border: 1px solid var(--border, #e5e7eb); border-radius: 14px; background: var(--surface-2, #f1f5f9); isolation: isolate; overflow: hidden; }
+  .kmap-label-anchor { overflow: visible; }
+  .kmap-label-anchor .kmap-label { position: absolute; left: 0; bottom: 0; transform: translateX(-50%); }
+  .kmap-label-anchor.is-dot .kmap-label { bottom: auto; top: 0; transform: translate(-50%, -50%); }
+  .kmap-label { display: block; padding: 5px 9px; border: 1px solid #fff; border-radius: 8px; background: #1e3a8a; color: #fff; font: 700 12px/1.2 var(--font-sans, sans-serif); white-space: nowrap; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .kmap-label:hover, .kmap-label:focus-visible { background: #18181b; }
+  .kmap-label.area { padding: 8px 12px; border-radius: 999px; font-size: 13px; }
+  .kmap-label.dot { width: 14px; height: 14px; padding: 0; border-width: 2px; border-radius: 50%; }
 
   /* ── 단지 상세 팝업 ──────────────────────────────────────────────
      실거래가 조회(transactions.html) 모달과 같은 정보 위계를 쓴다:
@@ -357,8 +371,17 @@
 
     <!-- 결과 -->
     <section>
-      <p class="finder-count" id="finderCount">단지를 불러오는 중…</p>
+      <div class="finder-bar">
+        <p class="finder-count" id="finderCount">단지를 불러오는 중…</p>
+        <div class="finder-view" id="finderView" role="group" aria-label="보기 방식" hidden>
+          <button type="button" data-view="list" aria-pressed="true">목록</button><button type="button" data-view="map" aria-pressed="false">지도</button>
+        </div>
+      </div>
       <div id="finderRelaxed"></div>
+      <div id="finderMapBox" hidden>
+        <div class="finder-map" id="finderMap" role="region" aria-label="조건에 맞는 단지 지도"></div>
+        <p class="finder-hint" id="finderMapNote"></p>
+      </div>
       <div class="finder-results" id="finderResults"></div>
     </section>
   </div>
@@ -469,10 +492,11 @@
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../assets/kmap.js?v=20260726"></script>
-<script src="../assets/score.js?v=7e71ba20c4"></script>
+<script src="../assets/kmap.js?v=3fd90dd3f5"></script>
+<script src="../assets/complex.js?v=1e2237063b"></script>
+<script src="../assets/score.js?v=0176c64717"></script>
 <script src="../assets/region.js?v=20260629"></script>
-<script src="../assets/app.js?v=ebd0a035aa"></script>
+<script src="../assets/app.js?v=361f331e6f"></script>
 <script>
 (function () {
   'use strict';
@@ -488,7 +512,8 @@
   var searchInp = document.getElementById('f-search');
   var sortSel = document.getElementById('f-sort');
   var DATA = [];
-  var DEALS = [];   // 실거래 원장 (transactions.json) — 단지 enrich용
+  var C = window.TopdaComplex, WINDOW = { months: 12 };
+  var curHub = '';   // 지금 고른 업무지구. 카드에 통근시간을 보일 때 쓴다
 
   var fmt = S.formatEok;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -534,9 +559,7 @@
     if (mode === 'price_desc') return function (a, b) { return (b.price || 0) - (a.price || 0); };
     if (mode === 'recent') {
       return function (a, b) {
-        var ad = (DEALS_BY_APT[aptKeyOf(a.apt)] || {}).latest || '';
-        var bd = (DEALS_BY_APT[aptKeyOf(b.apt)] || {}).latest || '';
-        return bd < ad ? -1 : bd > ad ? 1 : b.total - a.total;
+        return b.apt.latest - a.apt.latest || b.total - a.total;
       };
     }
     if (mode === 'momentum') {
@@ -549,178 +572,12 @@
     return function (a, b) { return b.total - a.total; };
   }
 
-  var DEALS_BY_APT = {};   // '지역키|단지명' → {latest:거래일, prices:[], canceled:n}
-
-  // 단지 식별은 '지역+단지명' 복합키. 단지명만 쓰면 전국 동명 단지가 한 덩어리로 합쳐진다
-  // (실측: 827개 단지명이 2개 이상 지역에 중복, '삼환'은 14개 지역). 그러면 거래 건수·
-  // 평균가·가격 이력이 전혀 다른 동네 거래로 오염돼 추천 점수까지 틀어진다.
-  function aptKey(regionKey, name) { return (regionKey || '') + '|' + name; }
-  function aptKeyOf(a) { return aptKey(a.region_key || '', a.name); }
-
-  // 원장이 실제로 담고 있는 기간 — "거래 건수 32건"이 몇 개월치인지 밝히는 데 쓴다.
-  var WINDOW = { months: 0, from: '', to: '', label: '최근' };
-  function computeWindow(deals) {
-    var lo = '', hi = '';
-    for (var i = 0; i < deals.length; i++) {
-      var mo = (deals[i].date || '').slice(0, 7);
-      if (!mo) continue;
-      if (!lo || mo < lo) lo = mo;
-      if (!hi || mo > hi) hi = mo;
-    }
-    if (!lo) return;
-    var n = (+hi.slice(0, 4) - +lo.slice(0, 4)) * 12 + (+hi.slice(5, 7) - +lo.slice(5, 7)) + 1;
-    WINDOW = { months: n, from: lo, to: hi, label: '최근 ' + n + '개월' };
-  }
-
-  // 사전집계본(finder_index.json)으로 단지를 enrich. 브라우저에서 30만 건을 다시
-  // 집계하던 일을 빌드 시점으로 옮긴 것이라, 여기서는 완성된 값을 옮겨 담기만 한다.
-  // 집계값(c/av/hi/lo/ua)은 최근 12건이 아니라 **전 기간 유효 거래** 기준이므로,
-  // 모달이 표시용 거래 목록으로 평균을 다시 내지 않도록 agg에 따로 실어 보낸다.
-  function toDeal(a) { return { date: a[0], area_m2: a[1], price: a[2], floor: a[3] }; }
-  function enrichFromIndex(list) {
-    var byKey = {};
-    DATA.forEach(function (a) { byKey[aptKeyOf(a)] = a; });
-    for (var i = 0; i < list.length; i++) {
-      var c = list[i];
-      var key = aptKey(c.rk, c.n);
-      var apt = byKey[key];
-      if (!apt) {
-        var parts = (c.rk || '').split(' ');
-        apt = {
-          name: c.n, region: c.r || c.rk, region_key: c.rk,
-          sido: parts[0] || '', sigungu: parts.slice(1).join(' '),
-          built_year: c.by || null, units: [], price_history: [], _from_deals: true,
-        };
-        DATA.push(apt);
-      }
-      if (!apt.units || !apt.units.length) {
-        apt.units = (c.u || []).map(function (u) {
-          return { label: u[0] + '㎡(' + Math.round(u[0] / 3.3058) + '평)', area_m2: u[0], recent_price: u[1] };
-        });
-      }
-      if (!apt.price_history || !apt.price_history.length) apt.price_history = c.ph || [];
-      if (apt.recent_tx_count == null) apt.recent_tx_count = c.r6;
-      if (!apt.built_year && c.by) apt.built_year = c.by;
-      DEALS_BY_APT[key] = {
-        latest: c.lt,
-        prices: (c.d || []).map(toDeal),
-        canceled: (c.x || []).map(toDeal),
-        agg: { c: c.c, av: c.av, hi: c.hi, lo: c.lo, ua: c.ua, mf: c.mf || 0, xc: c.xc || 0,
-               pv: c.pv || null },
-      };
-    }
-  }
-
-  // 실거래(transactions.json) 데이터를 단지(apartments.json)에 enrich.
-  // 인덱스가 없을 때만 쓰는 폴백 경로다(과도기 안전장치).
-  // 단지가 apartments.json에 없으면 가벼운 placeholder를 생성해 finder에 노출시킨다.
-  function enrichWithDeals() {
-    if (!DEALS.length) return;
-    var byName = {};
-    DATA.forEach(function (a) { byName[aptKeyOf(a)] = a; });
-    var newApts = {};
-    DEALS.forEach(function (d) {
-      var dk = aptKey(d.region_key || '', d.apt);
-      var apt = byName[dk];
-      if (!apt) {
-        // transactions에만 있는 단지 — 실거래 원장의 sido/region_key/region을 그대로 사용
-        if (!newApts[dk]) {
-          var rk = d.region_key || '';
-          var rkParts = rk.split(' ');
-          var sido = d.sido || rkParts[0] || '';
-          var sigungu = rkParts.slice(1).join(' ');
-          newApts[dk] = {
-            name: d.apt,
-            region: d.region || rk,
-            region_key: rk,
-            sido: sido,
-            sigungu: sigungu,
-            built_year: d.build_year || null,
-            units: [], price_history: [],
-            _from_deals: true,
-          };
-        }
-        apt = newApts[dk];
-      }
-      // 단지별 거래 집계 (지역+단지명 복합키)
-      if (!DEALS_BY_APT[dk]) DEALS_BY_APT[dk] = { latest: '', prices: [], canceled: [] };
-      var agg = DEALS_BY_APT[dk];
-      // 해제(거래취소) 신고분은 체결되지 않은 거래다. 시세·점수 어디에도 넣지 않고
-      // 모달 내역에서만 '해제' 배지로 보여준다.
-      if (d.canceled) {
-        agg.canceled.push({ area_m2: d.area_m2, price: d.price, date: d.date, floor: d.floor });
-        return;
-      }
-      if (d.date > agg.latest) agg.latest = d.date;
-      agg.prices.push({ area_m2: d.area_m2, price: d.price, date: d.date, floor: d.floor });
-      // units 보강(없으면)
-      if (!apt.units || !apt.units.length) {
-        // 평형 밴드별로 가장 최신 거래만 채택
-        if (!apt._unitMap) apt._unitMap = {};
-        var band = Math.round(d.area_m2);
-        var slot = apt._unitMap[band];
-        if (!slot || slot.date < d.date) {
-          apt._unitMap[band] = { area_m2: band, recent_price: d.price, date: d.date, label: band + '㎡(' + Math.round(band / 3.3058) + '평)' };
-        }
-      }
-    });
-    // units finalize
-    Object.keys(newApts).forEach(function (n) {
-      var a = newApts[n];
-      // 원장에 있는 거래가 전부 해제 신고분이면(실측 15개 단지) 유효 가격이 하나도 없다.
-      // 그대로 두면 가격 없는 빈 카드가 추천 목록에 뜨므로 아예 싣지 않는다.
-      if (!(DEALS_BY_APT[n] && DEALS_BY_APT[n].prices.length)) return;
-      if (a._unitMap) {
-        a.units = Object.keys(a._unitMap).map(function (k) { return a._unitMap[k]; })
-          .sort(function (x, y) { return x.area_m2 - y.area_m2; })
-          .map(function (u) { return { label: u.label, area_m2: u.area_m2, recent_price: u.recent_price }; });
-        delete a._unitMap;
-      }
-      // 가격 이력: 월별 ㎡당가 평균 × 대표면적(거래 중위 면적) — 최대 12개월.
-      // 단순 가격 평균은 평형 혼합에 왜곡된다(왕십리자이: 85㎡→52㎡ 거래 전환이
-      // 실제 상승장을 -24% 폭락으로 보이게 해 상승기대 점수가 무너졌던 민원).
-      var allPrices = (DEALS_BY_APT[n] && DEALS_BY_APT[n].prices || []).filter(function (p) { return p.area_m2 > 0; });
-      var areas = allPrices.map(function (p) { return p.area_m2; }).sort(function (x, y) { return x - y; });
-      var repArea = areas.length ? areas[Math.floor(areas.length / 2)] : 0;
-      var months = {};
-      allPrices.forEach(function (p) {
-        var mo = p.date.slice(0, 7);
-        if (!months[mo]) months[mo] = [];
-        months[mo].push(p.price / p.area_m2);
-      });
-      a.price_history = Object.keys(months).sort().slice(-12).map(function (mo) {
-        var arr = months[mo]; return Math.round(arr.reduce(function (s, x) { return s + x; }, 0) / arr.length * repArea);
-      });
-      // 거래 활성도(유동성) — 최근 6개월 거래 건수
-      var cutoff = new Date(Date.now() - 180 * 86400000).toISOString().slice(0, 10);
-      var recent = (DEALS_BY_APT[n] && DEALS_BY_APT[n].prices || []).filter(function (p) { return p.date >= cutoff; });
-      a.recent_tx_count = recent.length;
-      DATA.push(a);
-    });
-    // 큐레이션 단지에도 recent_tx_count 보강
-    DATA.forEach(function (a) {
-      var k = aptKeyOf(a);
-      if (a.recent_tx_count == null && DEALS_BY_APT[k]) {
-        var cut = new Date(Date.now() - 180 * 86400000).toISOString().slice(0, 10);
-        a.recent_tx_count = DEALS_BY_APT[k].prices.filter(function (p) { return p.date >= cut; }).length;
-      }
-    });
-  }
-  var curHub = '';
-
-  var SPEC_LABELS = { appreciation: '최근 가격 흐름', subway: '역세권', school: '학군', stability: '실거래 안정', scale: '단지규모', age: '연식' };
-
   function barRow(label, val) {
     if (val == null) return '';
     var w = Math.round(val);
     return '<div class="apt-bar"><span>' + label + '</span><span class="track"><span class="fill" style="width:' + w + '%"></span></span><span>' + w + '</span></div>';
   }
 
-  // 단지별 가장 최근 거래일 ("YYYY-MM-DD") — DEALS_BY_APT 기반
-  function latestDealOf(a) {
-    var x = DEALS_BY_APT[aptKeyOf(a)];
-    return x ? x.latest : '';
-  }
   // 국토부 공개 자료에 동·호수는 없다(개인정보). 공개되는 세로 위치는 층뿐이라
   // 단지 내 관측 최고층 대비 저/중/고를 붙여 같은 평형 안의 가격 차이를 읽게 한다.
   function floorBand(floor, maxFloor) {
@@ -728,10 +585,7 @@
     var r = floor / maxFloor;
     return r <= 1 / 3 ? '저층' : r <= 2 / 3 ? '중층' : '고층';
   }
-  function daysSince(s) {
-    if (!s) return null; var d = new Date(s); if (isNaN(d)) return null;
-    return Math.floor((Date.now() - d.getTime()) / 86400000);
-  }
+  function daysSince(ymd) { return Math.max(0, Math.floor((Date.now() - C.dateOf(ymd)) / 86400000)); }
   function ago(days) {
     if (days == null) return '';
     if (days < 1) return '오늘';
@@ -756,12 +610,10 @@
       : '정보 없음';
     var house = a.households ? a.households.toLocaleString() + '세대' : '세대수 미상';
     if (a.builder && a.builder !== '기타') house += (a.households ? ' · ' : '') + esc(a.builder);
-    // 가격 옆 최근 실거래 표시 (가격이 곧 최근 실거래가이므로, 거래 일자만 작게)
-    var latest = latestDealOf(a);
-    var dealNote = latest ? esc(r.rep ? r.rep.label : '') + ' · ' + latest + ' (' + ago(daysSince(latest)) + ')'
-                          : esc(r.rep ? r.rep.label : '') + ' 최근 실거래';
+    // 가격은 이 면적의 최근 3건 중앙값, 날짜는 이 면적의 마지막 거래일이다.
+    var dealNote = r.rep ? '전용 ' + esc(r.rep.label) + ' · ' + C.ymd(r.rep.last) + ' (' + ago(daysSince(r.rep.last)) + ')' : '';
     return '' +
-      '<article class="apt-card" data-apt="' + esc(a.name) + '" data-region="' + esc(a.region_key || '') + '">' +
+      '<article class="apt-card" data-id="' + esc(a.id) + '">' +
         '<span class="rank">' + rank + '위</span>' +
         '<div class="apt-head">' +
           '<div><div class="apt-name">' + esc(displayName(a)) + '</div><div class="apt-region">' + esc(a.region) + '</div></div>' +
@@ -814,13 +666,90 @@
     curList = list;
     shown = 0;
     resultsEl.innerHTML = '';
-    paintMore();
+    viewEl.hidden = false;
+    showView();
   }
+
+  // ── 지도 보기 ──
+  // 화면 안 단지가 많으면 시·도, 시·군·구 순으로 묶고, 충분히 좁히면 가격을 적는다.
+  var viewEl = document.getElementById('finderView'), mapBox = document.getElementById('finderMapBox'), mapNote = document.getElementById('finderMapNote');
+  var mapOn = new URLSearchParams(location.search).get('view') === 'map', fmap = null, fmapInit = false, fitted = null;
+  function showView() {
+    Array.prototype.forEach.call(viewEl.children, function (b) { b.setAttribute('aria-pressed', String((b.dataset.view === 'map') === mapOn)); });
+    mapBox.hidden = !mapOn; resultsEl.hidden = mapOn;
+    if (!mapOn) { if (!shown) paintMore(); return; }
+    if (fmap) { fitMap(); return; }
+    if (fmapInit) return;
+    fmapInit = true;
+    window.TopdaKMap.init('finderMap', { center: [36.5, 127.8], level: 13, zoom: 7, maxZoom: 16 }, function (m) {
+      if (!m) { fmapInit = false; mapOn = false; viewEl.hidden = true; showView(); return; }
+      fmap = m; m.onMove(paintMap); fitMap();
+    });
+  }
+  function mapPoints() { return curList.filter(function (r) { return r.apt.lat; }); }
+  function fitMap() {
+    fmap.relayout();
+    if (fitted !== curList) { fitted = curList; fmap.fitBounds(mapPoints().map(function (r) { return [r.apt.lat, r.apt.lng]; })); }
+    paintMap();
+  }
+  function groupPoints(pts, key) {
+    var g = {};
+    pts.forEach(function (r) { var k = r.apt[key]; (g[k] = g[k] || []).push(r); });
+    return Object.keys(g).map(function (k) { return { name: k, list: g[k] }; });
+  }
+  function mean(list, k) { return list.reduce(function (s, r) { return s + r.apt[k]; }, 0) / list.length; }
+  var MAP_PRICE_MAX = 400, MAP_WIDE_DEG = 1.6;
+  // 이름표가 겹치는 지역은 단지가 더 많은 쪽에 합친다.
+  function mergeNear(gs, b, w, h) {
+    var out = [];
+    gs.sort(function (x, y) { return y.list.length - x.list.length; }).forEach(function (g) {
+      var x = (mean(g.list, 'lng') - b.w) / (b.e - b.w) * w, y = (mean(g.list, 'lat') - b.s) / (b.n - b.s) * h;
+      var near = out.filter(function (o) { return Math.abs(o.x - x) < 128 && Math.abs(o.y - y) < 36; })[0];
+      if (near) { near.list = near.list.concat(g.list); near.more = (near.more || 0) + 1; }
+      else out.push({ name: g.name, list: g.list, lat: mean(g.list, 'lat'), lng: mean(g.list, 'lng'), x: x, y: y });
+    });
+    return out;
+  }
+  function paintMap() {
+    if (!fmap || !mapOn) return;
+    var b = fmap.bounds(), all = mapPoints(), missing = curList.length - all.length;
+    var pts = all.filter(function (r) { return r.apt.lat >= b.s && r.apt.lat <= b.n && r.apt.lng >= b.w && r.apt.lng <= b.e; });
+    fmap.clear();
+    var note = '';
+    var box = document.getElementById('finderMap'), gs = [];
+    if (pts.length > MAP_PRICE_MAX) gs = mergeNear(groupPoints(pts, b.e - b.w > MAP_WIDE_DEG ? 'sido' : 'region_key'), b, box.clientWidth, box.clientHeight);
+    if (gs.length > 1) {
+      gs.forEach(function (g, i) {
+        var short = g.name.split(' ').pop() + (g.more ? ' 외 ' + g.more : ''), n = g.list.length.toLocaleString();
+        fmap.addLabel(g.lat, g.lng, { text: short + ' · ' + n, title: g.name + (g.more ? ' 외 ' + g.more + '개 지역' : '') + ' ' + n + '곳 보기', className: 'area', z: gs.length - i,
+          onClick: function () { fmap.fitBounds(g.list.map(function (r) { return [r.apt.lat, r.apt.lng]; })); } });
+      });
+      note = '지역을 누르면 확대됩니다. 화면 안 단지가 ' + MAP_PRICE_MAX + '곳 아래로 줄면 가격이 보입니다.';
+    } else {
+      // 가격표가 서로 가리지 않도록 칸마다 순위가 가장 높은 곳만 가격을 적고 나머지는 점으로 둔다.
+      var cols = Math.max(3, Math.floor(box.clientWidth / 72)), rows = Math.max(3, Math.floor(box.clientHeight / 36)), taken = {};
+      pts.forEach(function (r, i) {
+        var x = (r.apt.lng - b.w) / (b.e - b.w) * cols, y = (r.apt.lat - b.s) / (b.n - b.s) * rows, cx = Math.floor(x), cy = Math.floor(y);
+        var side = x - cx < 0.5 ? -1 : 1, up = y - cy < 0.5 ? -1 : 1;
+        var free = r.price && ![[0, 0], [side, 0], [0, up], [side, up]].some(function (d) { return taken[(cx + d[0]) + ',' + (cy + d[1])]; });
+        if (free) taken[cx + ',' + cy] = 1;
+        fmap.addLabel(r.apt.lat, r.apt.lng, { text: free ? fmt(r.price) : '', title: displayName(r.apt) + ' ' + (r.price ? C.man(r.price) + '원' : ''), className: free ? '' : 'dot', dot: !free,
+          z: free ? 1000 - i : 1, onClick: function () { openAptModal(r.apt.id); } });
+      });
+      note = pts.length ? '화면 안 ' + pts.length.toLocaleString() + '곳. 누르면 시세와 실거래 내역이 열립니다. 점은 가격표가 겹쳐 줄인 단지입니다.' : '이 범위에는 조건에 맞는 단지가 없습니다.';
+    }
+    mapNote.textContent = note + (missing ? ' 좌표가 없는 ' + missing.toLocaleString() + '곳은 지도에 없습니다.' : '');
+  }
+  viewEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-view]'); if (!b) return;
+    mapOn = b.dataset.view === 'map'; showView(); syncUrl();
+  });
 
   // 결과 없음·안내 문구를 넣을 때도 상태를 비워야 이전 목록의 '더보기'가 되살아나지 않는다.
   function showMessage(html) {
     curList = [];
     shown = 0;
+    viewEl.hidden = true; mapBox.hidden = true; resultsEl.hidden = false;
     resultsEl.innerHTML = html;
   }
 
@@ -883,11 +812,8 @@
   var aptModal = document.getElementById('aptModal');
   var aptMap = null, aptMapInit = false;
 
-  function findApt(name, regionKey) {
-    for (var i = 0; i < DATA.length; i++) {
-      var a = DATA[i];
-      if (a.name === name && (!regionKey || (a.region_key || '') === regionKey)) return a;
-    }
+  function findApt(id) {
+    for (var i = 0; i < DATA.length; i++) if (DATA[i].id === id) return DATA[i];
     return null;
   }
 
@@ -956,137 +882,82 @@
     if (xn) facts.push({ k: '해제 신고', v: xn + '건 <small>집계 제외</small>' });
   }
 
-  function openAptModal(name, regionKey) {
-    var a = findApt(name, regionKey);
+  // 목록 조각에는 거래 내역이 없다. 단지를 열 때 그 시·군·구만 받는다.
+  var modalId = null;
+  function openAptModal(id) {
+    var a = findApt(id);
     if (!a) return;
+    modalId = id;
     document.getElementById('aptModalTitle').textContent = displayName(a);
     document.getElementById('aptModalSub').textContent = a.region || '';
-
-    var agg = DEALS_BY_APT[aptKeyOf(a)] || { prices: [], canceled: [] };
-    // 최신 → 과거. 해제분은 집계에서 이미 빠져 있고(enrichWithDeals), 내역에서만 합쳐 보여준다.
-    var deals = agg.prices.slice().sort(function (x, y) { return x.date < y.date ? 1 : -1; });
-    var canceled = (agg.canceled || []).slice();
-    var maxFloor = deals.concat(canceled).reduce(function (m, d) { return Math.max(m, d.floor || 0); }, 0);
-
-    // 헤더 pill
     var pills = [];
     if (a.built_year) pills.push(a.built_year + '년 준공 · ' + (new Date().getFullYear() - a.built_year) + '년차');
     if (a.households) pills.push(a.households.toLocaleString() + '세대');
     if (a.subway && a.subway.distance_m != null) pills.push('역 도보 약 ' + S.walkMin(a.subway.distance_m) + '분');
     document.getElementById('aptModalPills').innerHTML =
       pills.map(function (p) { return '<span class="apt-pill">' + esc(p) + '</span>'; }).join('');
-
-    // 대표가 헤드라인 + 가격 레인지
-    var headEl = document.getElementById('aptModalHeadline');
-    var last = deals[0] || null;
-    if (last) {
-      // 집계값은 전 기간 유효 거래 기준(A). 표에 보이는 최신 12건으로 평균을 내면
-      // 전혀 다른 숫자가 되므로, 사전집계본이 있으면 반드시 그쪽을 쓴다.
-      var A = agg.agg || null;
-      var vals = deals.map(function (d) { return d.price; });
-      var count = A ? A.c : deals.length;
-      var avg = A ? A.av : Math.round(vals.reduce(function (s, v) { return s + v; }, 0) / vals.length);
-      var hi = A ? A.hi : Math.max.apply(null, vals);
-      var lo = A ? A.lo : Math.min.apply(null, vals);
-      var unitAvg = A ? A.ua
-        : Math.round(deals.reduce(function (s, d) { return s + d.price / d.area_m2; }, 0) / deals.length);
-      if (A && A.mf) maxFloor = A.mf;
-      var lastPy = Math.round(last.area_m2 / 3.3058);
-      // 변동률은 같은 평형 직전 거래 대비 (평형이 섞이면 의미 없는 숫자가 된다).
-      // 사전집계본은 전 기간에서 찾은 직전 거래(pv)를 실어 준다 — 표에 보이는 최근
-      // 12건만 뒤지면 거래가 많은 단지에서 직전 거래를 놓쳐 변동률이 사라진다.
-      var delta = null;
-      if (A && A.pv) {
-        delta = { pct: (last.price - A.pv[1]) / A.pv[1] * 100, prev: { date: A.pv[0], price: A.pv[1] } };
-      } else {
-        for (var i = 1; i < deals.length; i++) {
-          if (Math.round(deals[i].area_m2 / 3.3058) === lastPy) {
-            delta = { pct: (last.price - deals[i].price) / deals[i].price * 100, prev: deals[i] };
-            break;
-          }
-        }
-      }
-      var deltaHtml = '';
-      if (delta) {
-        var cls = Math.abs(delta.pct) < 0.5 ? 'flat' : (delta.pct > 0 ? 'up' : 'down');
-        deltaHtml = '<span class="apt-delta ' + cls + '" title="같은 평형 직전 거래(' + delta.prev.date + ', ' +
-          fmt(delta.prev.price) + ') 대비">' + (delta.pct > 0 ? '+' : '') + delta.pct.toFixed(1) +
-          '% <small>직전 동일평형</small></span>';
-      }
-      var rangeHtml = '';
-      if (hi > lo) {
-        var pos = Math.round((last.price - lo) / (hi - lo) * 100);
-        rangeHtml = '<div class="apt-range"><div class="bar"><span class="pin" style="left:' + pos + '%"></span></div>' +
-          '<div class="ends"><span>최저 ' + fmt(lo) + '</span><span>최고 ' + fmt(hi) + '</span></div></div>';
-      }
-      headEl.innerHTML = '<div class="apt-headline"><div>' +
-          '<div class="k">최근 실거래 · 전용 ' + last.area_m2 + '㎡(' + lastPy + '평)' +
-            (last.floor ? ' ' + last.floor + '층' : '') + '</div>' +
-          '<div class="v">' + fmt(last.price) + '</div>' +
-          '<div class="when">' + last.date + ' (' + ago(daysSince(last.date)) + ')</div>' +
-        '</div>' + deltaHtml + '</div>' + rangeHtml;
-
-      // 팩트 — 집계 구간을 함께 적는다. "32건"이 몇 개월치인지 없으면 못 읽는 숫자다.
-      var facts = [
-        { k: '거래 건수', v: count.toLocaleString() + '건 <small>/ ' + WINDOW.label + '</small>' },
-        { k: '평균가', v: fmt(avg) },
-        { k: '최고 / 최저', v: fmt(hi) + ' / ' + fmt(lo) },
-        { k: '㎡당 평균', v: unitAvg.toLocaleString() + '만원' },
-      ];
-      pushCommonFacts(facts, a, maxFloor, canceled, agg.agg ? agg.agg.xc : null);
-      document.getElementById('aptModalFacts').innerHTML = facts.map(function (f) {
-        return '<div class="row"><span class="k">' + f.k + '</span><span class="v">' + f.v + '</span></div>';
-      }).join('');
-
-      // 실거래가 → 계산기 동선. transactions.html 모달과 같은 흐름을 맞춤 내집 찾기에도 둔다.
-      // price는 원 단위로 넘긴다(원장은 만원 단위).
-      document.getElementById('aptModalCalc').innerHTML =
-        '<a href="total-cost-dashboard.html?price=' + (last.price * 10000) + '&apt=' + encodeURIComponent(displayName(a)) + '">' +
-        fmt(last.price) + '으로 총 매수비용 계산 →</a>' +
-        '<a href="complex.html?c=' + encodeURIComponent((a.region_key || '') + '|' + a.name) + '">단지 리포트 열기 →</a>' +
-        '<span class="note">리포트에서 면적별 시세 흐름과 필요한 현금, 1년 보유세를 봅니다</span>';
-    } else {
-      headEl.innerHTML = '';
-      var facts0 = [];
-      pushCommonFacts(facts0, a, maxFloor, canceled, agg.agg ? agg.agg.xc : null);
-      document.getElementById('aptModalFacts').innerHTML = facts0.map(function (f) {
-        return '<div class="row"><span class="k">' + f.k + '</span><span class="v">' + f.v + '</span></div>';
-      }).join('');
-      document.getElementById('aptModalCalc').innerHTML =
-        '<span class="note">최근 실거래가 없어 매수비용 계산으로 넘길 가격이 없습니다.</span>';
-    }
-
-    // 내역: 유효 거래 + 해제 거래를 날짜순으로 합쳐 보여준다(해제는 배지로 구분)
-    var rows = deals.map(function (d) { return { d: d, cancel: false }; })
-      .concat(canceled.map(function (d) { return { d: d, cancel: true }; }))
-      .sort(function (x, y) { return x.d.date < y.d.date ? 1 : -1; })
-      .slice(0, 12);
-    document.getElementById('aptModalBody').innerHTML = rows.map(function (r) {
-      var d = r.d, py = Math.round(d.area_m2 / 3.3058), fb = floorBand(d.floor, maxFloor);
-      return '<tr class="' + (r.cancel ? 'is-cancel' : '') + '">' +
-        '<td>' + d.date + (r.cancel ? '<span class="apt-badge cancel">해제</span>' : '') + '</td>' +
-        '<td>' + d.area_m2 + '㎡(' + py + ')</td>' +
-        '<td>' + (d.floor ? d.floor + '층' : '—') + (fb ? '<span class="apt-badge floor">' + fb + '</span>' : '') + '</td>' +
-        '<td class="num">' + fmt(d.price) + '</td>' +
-        '<td class="num">' + (d.area_m2 ? Math.round(d.price / d.area_m2).toLocaleString() : '—') + '</td></tr>';
-    }).join('') || '<tr><td colspan="5" style="color:var(--text-muted);text-align:left;">실거래 내역이 없습니다.</td></tr>';
-    document.getElementById('aptListHint').textContent = deals.length
-      ? WINDOW.label + ' 중 최신 ' + rows.length + '건' + (canceled.length ? ' · 해제 ' + canceled.length + '건 포함' : '')
-      : '';
-    document.getElementById('aptModalNote').innerHTML =
-      '국토교통부 실거래가 공개시스템은 <strong>동·호수를 제공하지 않습니다</strong>(개인정보). ' +
-      '공개 범위는 전용면적 · 층 · 법정동까지이며, 위 표의 층과 저/중/고 구분이 그 안에서 가장 상세한 정보입니다. ' +
-      '해제 신고분은 평균·최고·최저·건수와 정렬 점수 계산에서 제외했습니다.';
-
     document.getElementById('aptModalMore').href = '../calculators/transactions.html?q=' + encodeURIComponent(a.name);
+    ['aptModalHeadline', 'aptModalFacts', 'aptModalCalc', 'aptModalNote', 'aptListHint'].forEach(function (x) { document.getElementById(x).innerHTML = ''; });
+    var body = document.getElementById('aptModalBody');
+    body.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);text-align:left;">불러오는 중…</td></tr>';
+    var row = curList.filter(function (r) { return r.apt.id === id; })[0];
 
     renderAptMap(a);
-
     aptModal.classList.add('open');
     aptModal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+
+    C.loadRegion(a.region_key).then(function (reg) {
+      if (modalId !== id) return;
+      paintModal(a, C.find(reg.complexes, C.parseId(id)), row && row.rep);
+    }).catch(function () {
+      if (modalId === id) body.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);text-align:left;">거래 내역을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</td></tr>';
+    });
+  }
+
+  function paintModal(a, rec, rep) {
+    // 카드에 보인 면적을 그대로 쓴다. 최고·최저도 같은 면적 안에서만 비교한다.
+    var groups = C.groupByArea(rec.t), key = rep ? C.areaKey(rep.area_m2) : null;
+    var g = groups.filter(function (x) { return x.key === key; })[0] || C.mainGroup(groups);
+    var maxFloor = rec.t.concat(rec.x || []).reduce(function (m, d) { return Math.max(m, d[3] || 0); }, 0);
+    var range = g.hi > g.lo ? '<div class="apt-range"><div class="bar"><span class="pin" style="left:' + Math.round((g.price - g.lo) / (g.hi - g.lo) * 100) + '%"></span></div>' +
+      '<div class="ends"><span>최저 ' + fmt(g.lo) + '</span><span>최고 ' + fmt(g.hi) + '</span></div></div>' : '';
+    document.getElementById('aptModalHeadline').innerHTML = '<div class="apt-headline"><div>' +
+      '<div class="k">전용 ' + g.label + '(' + g.pyeong + '평) · 최근 ' + g.used + '건 중앙값</div>' +
+      '<div class="v">' + C.man(g.price) + '원</div>' +
+      '<div class="when">마지막 거래 ' + C.ymd(g.last) + ' (' + ago(daysSince(g.last)) + ')</div></div></div>' + range;
+    var facts = [
+      { k: '거래 건수', v: g.n.toLocaleString() + '건 <small>/ ' + WINDOW.months + '개월, 이 면적</small>' },
+      { k: '단지 전체 거래', v: rec.t.length.toLocaleString() + '건' },
+      { k: '㎡당 가격', v: Math.round(g.unit).toLocaleString() + '만원' },
+    ];
+    pushCommonFacts(facts, a, maxFloor, rec.x, rec.xc || 0);
+    document.getElementById('aptModalFacts').innerHTML = facts.map(function (f) {
+      return '<div class="row"><span class="k">' + f.k + '</span><span class="v">' + f.v + '</span></div>';
+    }).join('');
+    // price는 원 단위로 넘긴다(원장은 만원 단위).
+    document.getElementById('aptModalCalc').innerHTML =
+      '<a href="' + C.reportUrl(a.id, g.key) + '">단지 리포트 열기 →</a>' +
+      '<a href="total-cost-dashboard.html?price=' + (g.price * 10000) + '&apt=' + encodeURIComponent(displayName(a)) + '">총 매수비용 계산 →</a>' +
+      '<span class="note">리포트에서 면적별 시세 흐름과 필요한 현금, 1년 보유세를 봅니다</span>';
+
+    var rows = rec.t.map(function (d) { return { d: d, cancel: false }; })
+      .concat((rec.x || []).map(function (d) { return { d: d, cancel: true }; }))
+      .sort(function (x, y) { return y.d[0] - x.d[0]; }).slice(0, 12);
+    document.getElementById('aptModalBody').innerHTML = rows.map(function (r) {
+      var d = r.d, fb = floorBand(d[3], maxFloor);
+      return '<tr class="' + (r.cancel ? 'is-cancel' : '') + '">' +
+        '<td>' + C.ymd(d[0]) + (r.cancel ? '<span class="apt-badge cancel">해제</span>' : '') + '</td>' +
+        '<td>' + d[1] + '㎡(' + Math.round(d[1] / 3.3058) + ')</td>' +
+        '<td>' + (d[3] ? d[3] + '층' : '—') + (fb ? '<span class="apt-badge floor">' + fb + '</span>' : '') + '</td>' +
+        '<td class="num">' + fmt(d[2]) + '</td>' +
+        '<td class="num">' + Math.round(d[2] / d[1]).toLocaleString() + '</td></tr>';
+    }).join('');
+    document.getElementById('aptListHint').textContent = '모든 면적, 최신 ' + rows.length + '건' + (rows.some(function (r) { return r.cancel; }) ? ' · 해제 포함' : '');
+    document.getElementById('aptModalNote').textContent = '국토교통부는 동·호수를 공개하지 않아 층까지만 표시합니다. 해제 신고된 거래는 시세와 건수, 정렬 점수에서 뺐습니다.';
   }
   function closeAptModal() {
+    modalId = null;
     aptModal.classList.remove('open');
     aptModal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
@@ -1095,7 +966,7 @@
     if (e.target.closest('#finderMore')) { paintMore(); return; }
     var card = e.target.closest('.apt-card');
     if (!card) return;
-    openAptModal(card.dataset.apt, card.dataset.region);
+    openAptModal(card.dataset.id);
   });
   document.querySelectorAll('[data-apt-close]').forEach(function (b) { b.addEventListener('click', closeAptModal); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && aptModal.classList.contains('open')) closeAptModal(); });
@@ -1180,6 +1051,7 @@
     Array.prototype.forEach.call(form.elements, function (el) {
       if (el.name && el.value && el.value !== 'all' && !(el.name === 'sort' && el.value === 'score')) p.set(el.name, el.value);
     });
+    if (mapOn) p.set('view', 'map');
     var s = p.toString();
     history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
   }
@@ -1207,75 +1079,24 @@
   searchInp.addEventListener('input', render);
   sortSel.addEventListener('change', render);
 
-  // 데이터 로드.
-  //
-  // 캐시: 예전에는 '?t=' + Date.now() 로 URL을 매번 바꾸고 cache:'no-store'까지 걸어,
-  // 방문할 때마다 전 파일을 새로 받았다. 원장이 12개월로 커지며 한 번 열 때 60MB를
-  // 내려받는 상태가 됐다("로딩이 너무 오래 걸린다"의 직접 원인). 두 장치를 모두 걷어내고
-  // 브라우저 캐시 + ETag 재검증에 맡긴다 — 내용이 그대로면 304로 끝나므로 갱신은 그대로
-  // 반영되면서 재방문 비용이 사라진다.
-  //
-  // 원장: 파인더는 거래 한 건씩이 아니라 단지별 집계만 쓴다. 그래서 전용 사전집계본
-  // (finder_index.json, 원장의 13%)을 읽는다. 없으면 원장으로 폴백해 동작은 유지한다.
-  function getJson(path, fallback) {
-    return fetch('../assets/' + path)
-      .then(function (r) { if (!r.ok) throw new Error(path); return r.json(); })
-      .catch(function () { return fallback; });
-  }
+  // 데이터 로드. 목록용 조각 하나와 지역 전세가율만 받는다(생성: _meta/build_complex_shards.py).
   Promise.all([
-    getJson('apartments.json', { apartments: [] }),
-    getJson('finder_index.json', null),
-    getJson('households.json', { map: {} }),
-    getJson('jeonse_ratio.json', { regions: [] }),
+    C.loadFinder().catch(function () { return []; }),
+    C.manifest().catch(function () { return null; }),
+    fetch('../assets/jeonse_ratio.json').then(function (r) { return r.json(); }).catch(function () { return {}; }),
   ]).then(function (results) {
-    DATA = (results[0].apartments || []).slice();
-    var index = results[1];
-    if (index && index.complexes) {
-      WINDOW = {
-        months: index.window.months, from: index.window.from, to: index.window.to,
-        label: '최근 ' + index.window.months + '개월',
-      };
-      enrichFromIndex(index.complexes);
-      return results;
-    }
-    // 인덱스가 아직 배포되지 않은 과도기에도 화면이 죽지 않도록 원장으로 폴백한다.
-    return getJson('transactions.json', { deals: [] }).then(function (tx) {
-      DEALS = tx.deals || [];
-      computeWindow(DEALS);
-      enrichWithDeals();
-      return results;
-    });
-  }).then(function (results) {
-    // 실거래 원장에만 있는 단지(placeholder)의 세대수·준공연도·좌표·역·학교 — K-apt/Kakao 보강분 병합
-    var HH = (results[2] && results[2].map) || {};
+    DATA = results[0];
+    if (results[1]) WINDOW = results[1].window;
+    // 단지별 전세가율은 자료가 없어 지역 값을 쓴다. 예시(seed)값은 쓰지 않는다.
+    var jr = results[2] || {}, RATIO = {};
+    if (!jr.seed) (jr.regions || []).forEach(function (r) { if (r.jeonse_ratio != null) RATIO[r.key] = r.jeonse_ratio; });
     DATA.forEach(function (a) {
-      var e = HH[(a.region_key || '') + '|' + (a.name || '')];
-      if (!e) return;
-      if (!a.households && e.households) a.households = e.households;
-      if (!a.built_year && e.built_year) a.built_year = e.built_year;
-      if (!a.display_name && e.display_name) a.display_name = e.display_name;
-      if (!a.name_src && e.name_src) a.name_src = e.name_src;
-      if (a.lat == null && e.lat != null) { a.lat = e.lat; a.lng = e.lng; }
-      if (!a.subway && e.subway && e.subway.station) a.subway = { station: e.subway.station, line: '', distance_m: e.subway.distance_m };
-      if (!a.elementary && e.elementary && e.elementary.name) a.elementary = { name: e.elementary.name, distance_m: e.elementary.distance_m, in_zone: false };
+      if (a.lat && !a.commute) a.commute = S.estimateCommute(a.lng, a.lat);
+      if (RATIO[a.region_key] != null) { a.jeonse_ratio = RATIO[a.region_key]; a._jr_region = true; }
     });
-    DATA.forEach(function (a) { if (a.lat != null && !(a.commute && a.id)) a.commute = S.estimateCommute(a.lng, a.lat); });
-    // 단지 전세가율이 없으면 지역 전세가율로 폴백 — 상승기대(전세가율 보정)과
-    // 전세가율 필터가 전 단지에서 동작하게 한다(단지별 값은 1%뿐이었음). 예시(seed)값은 쓰지 않는다.
-    var jr = results[3] || {};
-    if (!jr.seed && jr.regions && jr.regions.length) {
-      var RATIO = {};
-      jr.regions.forEach(function (r) { if (r.key && r.jeonse_ratio != null) RATIO[r.key] = r.jeonse_ratio; });
-      DATA.forEach(function (a) {
-        if (a.jeonse_ratio == null && RATIO[a.region_key] != null) {
-          a.jeonse_ratio = RATIO[a.region_key];
-          a._jr_region = true;   // 지역 평균 폴백 표시용
-        }
-      });
-    }
     if (!DATA.length) {
       countEl.textContent = '';
-      showMessage('<div class="finder-empty">데이터를 불러오지 못했습니다. 잠시 후 다시 시도해주세요</div>');
+      showMessage('<div class="finder-empty">데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요</div>');
       return;
     }
     var sidos = [];

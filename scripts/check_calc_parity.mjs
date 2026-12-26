@@ -62,7 +62,7 @@ const UI_ONLY = new Set([
 const ALLOWED_INLINE_CALC = {
   // 아래 네 화면의 함수는 HTML 조립과 화면 전환용이다. 비용은 complex.js 의 costs() 가 app.js
   // 공통 함수를 불러 계산하고, check_complex_report.mjs 가 그 결과를 대조한다.
-  'search.html': { fns: ['fill', 'paintPresets', 'openUsedFilters', 'syncUrl', 'restore'], reason: '조건 채우기·주소 동기화' },
+  'search.html': { fns: ['fill', 'paintPresets', 'openUsedFilters', 'syncUrl', 'restore', 'showView', 'mapPoints', 'fitMap', 'groupPoints', 'mean', 'mergeNear', 'paintMap', 'paintModal'], reason: '조건 채우기·주소 동기화·지도 표시(평균은 이름표 위치)' },
   'complex.html': {
     fns: ['paintBar', 'go', 'fail', 'chips', 'render', 'sec', 'basis', 'hero', 'kv', 'summary', 'monthTable', 'costHtml', 'num', 'readForm', 'line', 'paintCost', 'q', 'positionHtml', 'similarHtml', 'paintDeals', 'infoHtml', 'paintMap', 'start'],
     reason: '화면 조립. 계산은 complex.js·app.js',
@@ -72,7 +72,7 @@ const ALLOWED_INLINE_CALC = {
     reason: '화면 조립. 계산은 complex.js·app.js',
   },
   'market-trends.html': {
-    fns: ['card', 'monthsFrom', 'shown', 'stats', 'chips', 'table', 'pace', 'options', 'choose', 'detail'],
+    fns: ['card', 'monthsFrom', 'shown', 'stats', 'chips', 'table', 'pace', 'options', 'choose', 'detail', 'longRun'],
     reason: '화면 조립. 계산은 complex.js·app.js',
   },
   'dsr.html': {

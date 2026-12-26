@@ -65,6 +65,11 @@ jobs:
         working-directory: _meta
         run: python check_index_policy.py
 
+      # 배포할 때 번역판을 빼므로 저장소에서는 열리는 링크가 운영에서만 404가 될 수 있다.
+      - name: 배포본에 없는 페이지로 가는 링크 검사
+        working-directory: _meta
+        run: python check_public_links.py
+
       # calc_meta.json 의 작성 대기 슬롯은 build_calc_meta.py 가 화면에서 걸러내므로
       # 정상 경로로는 배포본에 나갈 수 없다. 사람이 HTML 에 직접 써 넣은 경우만 남는데,
       # 그건 "TODO(작성필요)" 가 본문에 그대로 보이는 상태다 — 재심사 중에는 빈

@@ -1,3 +1,7 @@
+// 배포본에는 번역판을 싣지 않는다. _meta/prune_public_artifact.py 가 이 값을 false 로 바꿔
+// 없는 페이지로 가는 언어 메뉴와 링크를 숨긴다. 번역판을 다시 공개하면 그 스크립트에서 뺀다.
+const LANGS_PUBLISHED = true;
+
 // ===== Common =====
 (function () {
   const toggle = document.querySelector('[data-nav-toggle]');
@@ -63,7 +67,7 @@
 
   try {
     const header = document.querySelector('.site-header .row');
-    if (header) {
+    if (header && LANGS_PUBLISHED) {
       // 현재 언어와 base 경로(언어 접두사 제거)를 URL에서 계산 (브라우저 저장 미사용)
       const segs = location.pathname.replace(/^\/+/, '').split('/');
       let curLang = 'ko';
@@ -224,7 +228,7 @@
     '<div class="icon">!</div><div class="body">' +
     (en
       ? '<strong>Foreigners: loan access is restricted</strong> Eligibility for mortgages, Jeonse loans, and guarantees depends on visa type, residence registration, and income proof. Policy loans and housing-subscription are generally restricted. This tool computes the same figures regardless of nationality — confirm what you can actually use in the <a href="' + loanHref + '">foreigner loan guide</a>.'
-      : '<strong>외국인 안내</strong> 외국인은 주택담보·전세자금 대출과 보증 상품 이용에 제약이 있습니다. 비자·거소증·소득증빙에 따라 취급 여부가 달라지며, 정책대출·청약은 일반적으로 제한됩니다. 계산 결과는 국적과 무관하게 동일하니, 실제 이용 가능 여부는 <a href="' + loanHref + '">외국인 대출 안내</a>에서 확인하세요.') +
+      : '<strong>외국인 안내</strong> 외국인은 주택담보·전세자금 대출과 보증 상품 이용에 제약이 있습니다. 비자·거소증·소득증빙에 따라 취급 여부가 달라지며, 정책대출·청약은 일반적으로 제한됩니다. 계산 결과는 국적과 무관하게 동일하니, 실제 이용 가능 여부는 ' + (LANGS_PUBLISHED ? '<a href="' + loanHref + '">외국인 대출 안내</a>에서' : '금융회사에') + ' 확인하세요.') +
     '</div>';
   const firstSection = main.querySelector('.article-header, section, .container, .container-narrow');
   if (firstSection && firstSection.parentElement === main) main.insertBefore(box, firstSection.nextSibling);
