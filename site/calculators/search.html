@@ -492,7 +492,7 @@
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../assets/kmap.js?v=3fd90dd3f5"></script>
+<script src="../assets/kmap.js?v=8ea8089138"></script>
 <script src="../assets/complex.js?v=1e2237063b"></script>
 <script src="../assets/score.js?v=0176c64717"></script>
 <script src="../assets/region.js?v=20260629"></script>
@@ -716,13 +716,13 @@
     var pts = all.filter(function (r) { return r.apt.lat >= b.s && r.apt.lat <= b.n && r.apt.lng >= b.w && r.apt.lng <= b.e; });
     fmap.clear();
     var note = '';
-    var box = document.getElementById('finderMap'), gs = [];
-    if (pts.length > MAP_PRICE_MAX) gs = mergeNear(groupPoints(pts, b.e - b.w > MAP_WIDE_DEG ? 'sido' : 'region_key'), b, box.clientWidth, box.clientHeight);
-    if (gs.length > 1) {
+    var box = document.getElementById('finderMap'), gs = [], wide = b.e - b.w > MAP_WIDE_DEG;
+    if (pts.length > MAP_PRICE_MAX) gs = mergeNear(groupPoints(pts, wide ? 'sido' : 'region_key'), b, box.clientWidth, box.clientHeight);
+    if (gs.length > 1 || (gs.length && wide)) {
       gs.forEach(function (g, i) {
         var short = g.name.split(' ').pop() + (g.more ? ' 외 ' + g.more : ''), n = g.list.length.toLocaleString();
         fmap.addLabel(g.lat, g.lng, { text: short + ' · ' + n, title: g.name + (g.more ? ' 외 ' + g.more + '개 지역' : '') + ' ' + n + '곳 보기', className: 'area', z: gs.length - i,
-          onClick: function () { fmap.fitBounds(g.list.map(function (r) { return [r.apt.lat, r.apt.lng]; })); } });
+          onClick: function () { fmap.zoomInto(g.list.map(function (r) { return [r.apt.lat, r.apt.lng]; }), g.lat, g.lng); } });
       });
       note = '지역을 누르면 확대됩니다. 화면 안 단지가 ' + MAP_PRICE_MAX + '곳 아래로 줄면 가격이 보입니다.';
     } else {
