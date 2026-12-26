@@ -66,6 +66,37 @@ def deals_only_names(apts):
     return out
 
 
+def split_targets(hh_map, by_dong, apts=()):
+    """같은 시·군·구에 이름이 같은 단지가 여러 동에 있을 때 아직 세대수가 없는 동. {지역키: [(이름, 동)]}
+
+    households.json 의 map 은 '지역키|단지명' 하나뿐이라 한 동의 값만 담긴다. 나머지 동은
+    by_dong('지역키|단지명|법정동')에 따로 담는다. 거래가 많은 순.
+    """
+    n = {}
+    for d in (L.load_json(TRANSACTIONS_JSON, default=None) or {}).get("deals", []):
+        rk, name = d.get("region_key"), d.get("apt")
+        if rk in L.LAWD and name:
+            dong = (d.get("region") or "")[len(rk):].strip()
+            n.setdefault((rk, name), {}).setdefault(dong, 0)
+            n[(rk, name)][dong] += 1
+    region_of = {f"{a.get('region_key')}|{a.get('name')}": a.get("region") or "" for a in apts if a.get("households")}
+    out = {}
+    for (rk, name), dongs in n.items():
+        if len(dongs) < 2:
+            continue
+        base = f"{rk}|{name}"
+        rec = hh_map.get(base) or {}
+        for dong, cnt in dongs.items():
+            if not dong or (by_dong.get(f"{base}|{dong}") or {}).get("households"):
+                continue
+            if rec.get("households") and dong.split(" ")[-1] in (rec.get("addr") or "").split(" "):
+                continue
+            if region_of.get(base, "").endswith(dong):
+                continue
+            out.setdefault(rk, []).append((cnt, name, dong))
+    return {rk: [(name, dong) for _c, name, dong in sorted(v, key=lambda x: -x[0])] for rk, v in out.items()}
+
+
 def _merge_kmaps(maps):
     """여러 LAWD 코드에서 받은 K-apt 단지목록을 하나로 합친다.
     같은 변형키를 서로 다른 코드가 주장하면 kapt_map과 같은 규칙으로 ''(모호) 표식."""
@@ -303,8 +334,15 @@ def main():
     # extra_by_region은 아래에서 기보강분이 걸러지므로, 그 전에 대기열을 떠둔다.
     # 실거래 지번으로 주소를 먼저 심는다. K-apt 왕복 없이 좌표를 확보할 수 있으므로
     # 아래 주소 백필 대기열도 그만큼 줄어든다 — 순서가 바뀌면 헛돈다.
-    addr_map = (L.load_json(COMPLEX_ADDR_JSON, default=None) or {}).get("map") or {}
+    addr_all = L.load_json(COMPLEX_ADDR_JSON, default=None) or {}
+    addr_map, addr_dong = addr_all.get("map") or {}, addr_all.get("by_dong") or {}
     seeded = seed_jibun_addrs(hh_map, addr_map, apts) if addr_map else 0
+    by_dong = hh_data.setdefault("by_dong", {})
+    split = split_targets(hh_map, by_dong, apts)
+    for key_, rec_ in addr_dong.items():
+        if rec_.get("addr") and not (by_dong.get(key_) or {}).get("addr") and not (by_dong.get(key_) or {}).get("addr_bad"):
+            by_dong.setdefault(key_, {})["addr"] = rec_["addr"]
+            seeded += 1
     if seeded:
         print(f"실거래 지번으로 주소 {seeded:,}건 확보 — K-apt 미매칭 단지 포함")
     elif not addr_map:
@@ -341,9 +379,14 @@ def main():
               + (" …" if len(purged) > 8 else ""), file=sys.stderr)
 
     need = sum(len(v) for v in by_region.values())
-    regions = list(dict.fromkeys(list(by_region) + list(extra_by_region)))
+    regions = sorted(r for r in {**by_region, **extra_by_region, **split}
+                     if by_region.get(r) or extra_by_region.get(r) or split.get(r) or backfill.get(r))
+    # 예산 안에 다 못 돌면 늘 앞쪽 지역만 채워진다. 날마다 시작 지역을 바꾼다.
+    if regions:
+        off = dt.date.today().toordinal() * 13 % len(regions)
+        regions = regions[off:] + regions[:off]
     print(f"세대수 보강 대상 — 큐레이션 {need}개 · 실거래전용 {extra_need}개 / {len(regions)}개 지역"
-          f" · 주소 백필 대기 {backfill_need}개")
+          f" · 동명 단지 {sum(map(len, split.values()))}개 · 주소 백필 대기 {backfill_need}개")
     stat = {"list_ok": 0, "list_empty": 0, "codes": 0, "matched": 0, "filled": 0, "extra_filled": 0,
             "dong_ok": 0, "addr_reject": 0, "addr_backfill": 0}
     # 한 실행에서 백필할 상한. 수집 시간을 늘리지 않고 며칠에 걸쳐 메운다.
@@ -464,6 +507,25 @@ def main():
                     entry["name_src"] = "K-apt 단지목록(주소/법정동 검증)"
                 hh_map[f"{region}|{name}"] = entry
                 stat["extra_filled"] += 1
+        # 2-b) 이름이 같은 단지의 나머지 동. 법정동이나 지번으로 맞은 것만 붙인다(이름만 맞은 것은 다른 단지다).
+        for name, dong in split.get(region, []):
+            if L.out_of_time(region_deadline, margin_sec=30):
+                break
+            key_ = f"{region}|{name}|{dong}"
+            code, via = CA.kapt_match_via(kmap, name, dong.split(" ")[-1], (addr_dong.get(key_) or {}).get("addr") or "")
+            if not code or via == "sig":
+                continue
+            hh, yr, addr = CA.kapt_info(code, kapt_key)
+            stat["matched"] += 1
+            if not hh or CA.addr_contradicts_dong(addr, {dong.split(" ")[-1]}):
+                continue
+            entry = by_dong.setdefault(key_, {})
+            entry["households"] = hh
+            if yr:
+                entry["built_year"] = yr
+            if addr and not entry.get("addr"):
+                entry["addr"] = addr
+            stat["extra_filled"] += 1
         # 3) 주소 백필 — 세대수는 있으나 주소가 없어 위치 보강을 못 한 항목을 다시 물어본다.
         #    kaptCode를 저장해두지 않으므로 이름으로 재매칭한 뒤 기본정보를 한 번 더 부른다.
         for name, dong, dongs in backfill.get(region, []):
@@ -535,11 +597,13 @@ def main():
     LOC_WORKERS = 4
     loc_filled, loc_bad, loc_retry = 0, 0, 0
     if os.environ.get("KAKAO_REST_API_KEY"):
-        pending = [k for k, e in hh_map.items() if e.get("addr") and e.get("lat") is None]
+        # 두 칸을 함께 본다. 키 모양이 달라('지역|이름' / '지역|이름|동') 겹치지 않는다.
+        places = {**by_dong, **hh_map}
+        pending = [k for k, e in places.items() if e.get("addr") and e.get("lat") is None]
 
         def _locate(key_):
             """네트워크만 담당. (키, 결과, 사유) — 결과 None이면 사유로 처리를 가른다."""
-            entry = hh_map[key_]
+            entry = places[key_]
             try:
                 geo = L.geocode_kakao(entry["addr"], strict=True)
             except Exception:  # noqa: BLE001 — 이번에 못 물어본 것(네트워크·429 등)
@@ -568,13 +632,13 @@ def main():
                     break
                 for key_, out, why in pool.map(_locate, pending[i:i + BATCH]):
                     if why == "ok":
-                        hh_map[key_].update(out)
+                        places[key_].update(out)
                         loc_filled += 1
                     elif why == "bad":
                         # 주소가 잘못된 것만 잠근다. 요청 실패(retry)는 표식 없이 두어
                         # 다음 실행이 다시 시도한다 — 여기서 잠그면 영구 유실이다.
-                        hh_map[key_]["addr_bad"] = True
-                        hh_map[key_].pop("addr", None)
+                        places[key_]["addr_bad"] = True
+                        places[key_].pop("addr", None)
                         loc_bad += 1
                     else:
                         loc_retry += 1
@@ -600,6 +664,10 @@ def main():
         print("  ! 세대수 0건 — 위 단계 카운터로 원인 확인(권한/목록빈값/이름매칭/기본정보응답).", file=sys.stderr)
         for d in getattr(CA, "_info_diag", []):
             print(f"    · 기본정보 실패 샘플: {d}", file=sys.stderr)
+        if stat["matched"]:
+            # 이름은 맞았는데 세대수가 하나도 안 온 날. 2026-12 에 API 버전이 바뀐 걸 이렇게 놓쳤다.
+            print("::error title=세대수 수집 0건::K-apt 기본정보 응답이 없습니다. "
+                  "data.go.kr 15058453 의 서비스 버전과 활용신청을 확인하세요.")
 
     # 커버리지 리포트 저장 — 다음 조치를 정하는 근거다. 판정은 반드시 total(=target+filled)을
     # 분모로 본다. target은 '아직 못 채운 잔여분'이라 kapt_list와 직접 견주면 이미 채운 몫이

@@ -167,7 +167,7 @@ window.TopdaOfficialPrice = (function () {
     // appendChild 해서, 첫 선택 때는 '평형줄 → 안내문', 다시 고를 때는 '안내문 →
     // 평형줄' 로 순서가 뒤집혔다.
     wrap.innerHTML =
-      '<button type="button" class="op-toggle">🔎 단지 검색으로 공시가격 넣기</button>' +
+      '<button type="button" class="op-toggle">단지 검색으로 공시가격 넣기</button>' +
       '<div class="op-panel" hidden>' +
       '  <input type="search" class="op-q" autocomplete="off" placeholder="단지명 또는 단지명 + 전용면적 (예: 헬리오시티 84)" />' +
       '  <div class="op-list"></div>' +
@@ -256,7 +256,7 @@ window.TopdaOfficialPrice = (function () {
       input.dispatchEvent(new Event('input', { bubbles: true }));
 
       var std = stdDayText(rec.std_day);
-      toggle.innerHTML = '🔎 다시 검색 <span class="op-filled">' + h.name +
+      toggle.innerHTML = '다시 검색 <span class="op-filled">' + h.name +
         ' ' + unitLabel(u) + ' · ' + won(value) +
         (std ? ' · ' + std + ' 기준' : '') + '</span>';
 
@@ -308,7 +308,7 @@ window.TopdaOfficialPrice = (function () {
       panel.hidden = true;
       unitsBox._h = h;
       renderUnits(h);
-      toggle.innerHTML = '🔎 다시 검색 <span class="op-filled">' + h.name + ' · 평형 선택 필요</span>';
+      toggle.innerHTML = '다시 검색 <span class="op-filled">' + h.name + ' · 평형 선택 필요</span>';
       warn.hidden = false;
       warn.innerHTML = units(h.rec).length
         ? '<strong>아직 값이 입력되지 않았습니다.</strong> 아래에서 전용면적을 선택하세요.'

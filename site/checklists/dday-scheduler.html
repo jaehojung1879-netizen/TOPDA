@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://topda.kr/assets/images/brand/logo.png" />
 <script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=622c24619d" />
+<link rel="stylesheet" href="../assets/styles.css?v=6e4f1bd057" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -93,7 +93,18 @@
       <a href="../market.html" data-nav>시세정보</a>
       <a href="../checklists/index.html" data-nav class="active">체크리스트</a>
     </nav>
-</div>
+    <button class="nav-toggle" data-nav-toggle aria-label="메뉴 열기">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+  </div>
+  <div class="mobile-menu" data-mobile-menu>
+    <a href="../guides.html">가이드</a>
+    <a href="../calculators/index.html">계산기</a>
+    <a href="../market.html">시세정보</a>
+    <a href="../checklists/index.html">체크리스트</a>
+    <a href="../board.html">게시판</a>
+    <a href="../about.html">안내</a>
+  </div>
 </header>
 
 <main class="container">
@@ -101,7 +112,7 @@
     <div class="breadcrumb"><a href="../index.html">홈</a> / <a href="index.html">체크리스트</a> / D-Day 스케줄러</div>
     <h1>D-Day 거래 스케줄러</h1>
     <div class="byline" data-byline><span><a href="/about.html" rel="author">톺다 운영자</a> 작성</span><span class="dot">·</span><span>게시 <time datetime="2026-05-29">2026-05-29</time></span><span class="dot">·</span><span>내용 검토 <time datetime="2026-08-01">2026-08-01</time></span><p class="byline-basis">2026-08-01 기준입니다. 이후 법령·세율·정책이 바뀌면 달라질 수 있으니, 본문에 링크한 공식 원문의 현행 내용을 함께 확인하세요.</p></div>
-<p class="lead">단계별 일정과 금액을 입력하면 달력에 자금 흐름이 표시됩니다. 입력 내용은 본 브라우저에만 저장되며, ICS 파일로 내보내면 구글·애플 캘린더에 바로 등록할 수 있습니다.</p>
+<p class="lead">단계별 일정과 금액을 입력하면 달력에 자금 흐름이 표시됩니다. 입력 내용은 본 브라우저에만 저장되며, 엑셀이나 캘린더 파일로 내려받을 수 있습니다.</p>
   </div>
 
   <div class="dday-app" data-dday-app>
@@ -125,20 +136,33 @@
       <div class="dday-actions">
         <button class="btn btn-secondary" type="button" data-dday-add>+ 일정 추가</button>
         <button class="btn btn-secondary" type="button" data-dday-reset>초기화</button>
-        <button class="btn btn-secondary" type="button" data-dday-export>달력 내보내기 (.ics)</button>
-        <button class="btn btn-secondary" type="button" data-dday-kakao>카카오톡 공유</button>
+      </div>
+      <div class="dday-out">
+        <h3>내보내기</h3>
+        <div class="dday-actions">
+          <button class="btn btn-primary" type="button" data-dday-excel>엑셀 (.xlsx)</button>
+          <button class="btn btn-secondary" type="button" data-dday-export>캘린더 (.ics)</button>
+          <button class="btn btn-secondary" type="button" data-dday-kakao>카카오톡 공유</button>
+          <button class="btn btn-secondary" type="button" data-dday-link>일정 링크 복사</button>
+        </div>
+        <label class="dday-amount"><input type="checkbox" data-dday-amount /> 공유할 때 금액도 넣기</label>
+        <p class="dday-note">카카오톡은 이 브라우저에 로그인된 내 계정에서 열리고, 받을 사람은 직접 고릅니다. 톺다는 계정과 대화 내용을 받지 않습니다. 링크에는 일정 이름과 날짜가 들어 있으니 필요한 사람에게만 보내세요.</p>
       </div>
     </section>
 
     <!-- 요약·합계 -->
     <section class="dday-summary">
       <div class="dday-summary-row">
-        <span>총 입금/지급 항목</span>
+        <span>일정</span>
         <strong data-out="totalCount">0건</strong>
       </div>
       <div class="dday-summary-row">
-        <span>총 자금 흐름</span>
-        <strong data-out="totalAmount">0원</strong>
+        <span>지급 합계</span>
+        <strong data-out="outAmount">0원</strong>
+      </div>
+      <div class="dday-summary-row">
+        <span>수령 합계</span>
+        <strong data-out="inAmount">0원</strong>
       </div>
       <div class="dday-summary-row">
         <span>가장 가까운 일정</span>
@@ -227,6 +251,6 @@
   </div>
 </footer>
 
-<script src="../assets/app.js?v=740ac3bafe"></script>
+<script src="../assets/app.js?v=6c0f58e06f"></script>
 </body>
 </html>
