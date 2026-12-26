@@ -675,7 +675,7 @@ ${main(lang, t)}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="../../assets/score.js?v=0176c64717"></script>
 <script src="../../assets/region.js?v=20260629"></script>
-<script src="../../assets/kmap.js?v=3fd90dd3f5"></script>
+<script src="../../assets/kmap.js?v=8ea8089138"></script>
 <script src="../../assets/app.js?v=361f331e6f"></script>
 <script>
 var T = ${JSON.stringify(t)};
