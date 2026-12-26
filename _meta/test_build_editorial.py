@@ -32,7 +32,9 @@ class EditorialTests(unittest.TestCase):
         self.assertEqual(home_block.count('<a class="editorial-story"'), 1)
         self.assertEqual(home_block.count('class="editorial-weekly-brief"'), 1)
         self.assertIn('새로 나온 포스트', home_block)
-        self.assertLess(first[0].index('editorial:home:start'), first[0].index('<!-- ===== Tools: calculators'))
+        # 홈 순서: 상황별 도구 → 새 포스트 → 시세정보 → 제도 변경 (2026-12 홈 개편)
+        order = [first[0].index(k) for k in ('id="situations"', 'editorial:home:start', '<!-- ===== 시세정보 =====', 'home:issues:start')]
+        self.assertEqual(order, sorted(order))
 
     def test_publication_not_modification_order(self):
         cards = self.article('old.html') + self.article('new.html', '2026-09-10')

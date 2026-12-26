@@ -466,7 +466,9 @@
   function reportUrl(id, area) { return 'complex.html?c=' + encodeURIComponent(id) + (area ? '&a=' + area : ''); }
 
   /** 입력칸에 단지명 자동완성을 붙인다. 색인은 처음 입력할 때 받는다. */
-  function attachSearch(input, list, onPick) {
+  /** opts.form: 단지가 없는 검색어(취득세 등)도 쓰는 통합 검색창. Enter 는 고른 단지가 없으면 폼을 보낸다. */
+  function attachSearch(input, list, onPick, opts) {
+    var inForm = !!(opts && opts.form);
     var items = [], active = -1, seq = 0;
     function close() { list.hidden = true; list.innerHTML = ''; items = []; active = -1; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); }
     function paint(msg) {
@@ -479,12 +481,13 @@
     function run() {
       var q = input.value.trim(), my = ++seq;
       if (q.length < 2) { close(); return; }
-      if (!items.length) paint('찾는 중…');
+      if (!items.length && !inForm) paint('찾는 중…');
       loadIndex().then(function (idx) {
         if (my !== seq) return;
-        items = searchIndex(idx, q, 8); active = -1;
+        items = searchIndex(idx, q, inForm ? 5 : 8); active = -1;
+        if (inForm && !items.length) { close(); return; }
         paint(items.length ? '' : '일치하는 단지가 없습니다. 최근 12개월 안에 매매가 신고된 단지만 나옵니다.');
-      }).catch(function () { if (my === seq) paint('단지 목록을 불러오지 못했습니다. 잠시 후 다시 시도하세요.'); });
+      }).catch(function () { if (my === seq && !inForm) paint('단지 목록을 불러오지 못했습니다. 잠시 후 다시 시도하세요.'); });
     }
     function pick(i) { if (!items[i]) return; var it = items[i]; close(); input.value = ''; onPick(it); }
     input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list');
@@ -492,6 +495,7 @@
     input.addEventListener('input', run);
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { close(); return; }
+      if (e.key === 'Enter' && inForm && active < 0) return;
       if (e.key === 'Enter') { e.preventDefault(); if (items.length) pick(active < 0 ? 0 : active); return; }
       if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && items.length) {
         e.preventDefault();

@@ -4277,3 +4277,53 @@ ol.rt-list { list-style: decimal; }
   .gchip { padding: 6px 11px; font-size: 0.84rem; }
   .guide-hub .stage .card { padding-bottom: 30px; }
 }
+
+/* ═══ 모바일 사용성 (2026-12) ═══ */
+/* 결과가 화면 아래에 있는 동안 금액을 바닥에 보여 준다 (app.js wireResultBar) */
+.calc-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 11px 16px calc(11px + env(safe-area-inset-bottom));
+  border: 0; border-top: 1px solid var(--border-strong); background: #fff; color: var(--text);
+  box-shadow: 0 -6px 20px -10px rgba(15, 23, 42, .22); font: inherit; text-align: left; cursor: pointer;
+}
+.calc-bar[hidden] { display: none; }
+.calc-bar-k { flex: 0 1 auto; min-width: 0; font-size: .8rem; line-height: 1.35; color: var(--text-muted); word-break: keep-all; }
+.calc-bar-v { flex: 1 1 auto; min-width: 0; text-align: right; font-size: 1.12rem; line-height: 1.35; letter-spacing: -.02em; color: var(--accent); font-variant-numeric: tabular-nums; word-break: keep-all; }
+.calc-bar.is-text .calc-bar-k { display: none; }
+.calc-bar.is-text .calc-bar-v { text-align: left; font-size: .95rem; }
+.calc-bar-go { flex: none; font-size: .8rem; font-weight: 700; padding: 7px 11px; border-radius: 8px; background: var(--accent); color: #fff; }
+.calc-bar:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+@media print { .calc-bar { display: none; } }
+
+/* 체크박스 한 줄: .field label 의 display:block 이 .check-item 의 flex 를 덮어 글자와 어긋났다 */
+.field label.check-item { display: flex; align-items: center; gap: 10px; margin-bottom: 0; }
+.field label.check-item input[type="checkbox"] { margin-top: 0; }
+
+@media (max-width: 767px) {
+  .article-header { padding: 22px 0 16px; margin-bottom: 20px; }
+  .article-header .breadcrumb { margin-bottom: 8px; font-size: .82rem; }
+  .article-header h1 { font-size: 1.65rem; margin: 8px 0 8px; }
+}
+@media (max-width: 639px) {
+  /* 도구·글 목록: 카드 전체가 링크라 '계산하기 →' 줄을 빼고 한 화면에 더 담는다 */
+  .hub-section { padding: 14px 0 10px; }
+  .hub-section-tag { display: none; }
+  .hub-section-head { margin-bottom: 12px; }
+  .hub-section-head h2 { font-size: 1.15rem; }
+  .hub-grid, .topic-grid, .cards-grid { gap: 8px; }
+  .hub-tool { padding: 14px; gap: 12px; align-items: center; }
+  .hub-tool-body h3 { font-size: 1rem; margin-bottom: 2px; }
+  .hub-tool-body p { font-size: .84rem; line-height: 1.5; margin: 0; }
+  .hub-tool:not(.hub-tool-hl) .hub-tool-link, .topic-link { display: none; }
+  .hub-tool:not(.hub-tool-hl)::after { content: "›"; flex: none; font-size: 1.2rem; line-height: 1; color: var(--text-subtle); }
+  .topic-card { min-height: 0; padding: 14px 16px; gap: 4px; }
+  .topic-card h3 { font-size: 1rem; margin: 0; }
+  .topic-card p { font-size: .84rem; line-height: 1.5; }
+  .cards-grid > .card { padding: 14px 16px; }
+  .cards-grid > .card h3 { font-size: 1rem; line-height: 1.45; margin-bottom: 3px; }
+  .cards-grid > .card p { font-size: .84rem; line-height: 1.5; }
+  .cards-grid > .card .badge { margin-bottom: 6px; }
+  .cards-grid > .card .meta { margin-top: 8px; }
+  .guide-hub .stage .card { padding-bottom: 14px; padding-right: 34px; }
+}

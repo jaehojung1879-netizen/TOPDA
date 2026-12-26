@@ -28,8 +28,9 @@
 <script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="assets/styles.css?v=9c06f6d645" />
-<link rel="stylesheet" href="assets/editorial.css?v=3" />
+<link rel="stylesheet" href="assets/styles.css?v=46c8e943ce" />
+<link rel="stylesheet" href="assets/complex.css?v=8c1e82df30" />
+<link rel="stylesheet" href="assets/editorial.css?v=ac2dbe42cb" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -89,22 +90,189 @@
 
 <main>
 
-<!-- ===== Hero: compact tagline ===== -->
+<!-- ===== 첫 화면: 검색과 바로 계산 =====
+     톺다는 "실제로 필요한 돈"을 계산하는 곳이라 첫 화면에서 바로 계산되게 한다.
+     계산은 맞춤 찾기·단지 리포트와 같은 complex.js 를 쓴다. 입력값은 이 브라우저에만 둔다. -->
 <section class="home-intro">
-  <div class="container">
-    <h1 class="home-tagline">부동산,<br/>하나하나 톺아보다</h1>
-    <p class="home-subtagline">궁금한 부동산 이야기를 읽고, 시장의 흐름을 살펴보고, 내 집에 필요한 비용을 계산하세요.</p>
-    <form class="home-search" action="find.html" method="get" role="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      <input name="q" type="search" placeholder="취득세, 전세 보증금, DSR, 단지 검색…" aria-label="통합 검색" />
-      <button type="submit">검색</button>
+  <div class="container home-hero">
+    <div class="home-hero-text">
+      <h1 class="home-tagline">집을 사고 빌릴 때<br/>실제로 드는 돈</h1>
+      <p class="home-subtagline">실거래가와 공시가격에 세금·대출 규정을 연결해, 계약 전에 필요한 현금과 매달 나갈 돈을 계산합니다.</p>
+      <form class="home-search" action="find.html" method="get" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="homeQ" name="q" type="search" placeholder="단지명, 취득세, DSR…" aria-label="단지와 글 통합 검색" autocomplete="off" />
+        <button type="submit">검색</button>
+        <ul class="cx-sg" id="homeSg" role="listbox" aria-label="단지 검색 결과" hidden></ul>
+      </form>
+      <p class="home-search-eg">바로 보기 <a href="calculators/complex.html?c=%EC%84%9C%EC%9A%B8%20%EC%86%A1%ED%8C%8C%EA%B5%AC%7C%ED%97%AC%EB%A6%AC%EC%98%A4%EC%8B%9C%ED%8B%B0">헬리오시티</a><a href="calculators/acquisition-tax.html">취득세</a><a href="calculators/loan-limit.html">대출 한도</a></p>
+    </div>
+    <form class="home-reach" id="homeReach" autocomplete="off">
+      <h2>내 현금으로 얼마짜리 집까지 살 수 있나</h2>
+      <div class="home-reach-in">
+        <label>쓸 수 있는 현금<span class="home-reach-u" data-u="억"><input id="hrCash" type="number" min="0" step="0.1" inputmode="decimal" value="3" /></span></label>
+        <label>부부합산 연소득<span class="home-reach-u" data-u="만원"><input id="hrIncome" type="number" min="0" step="100" inputmode="numeric" value="9000" /></span></label>
+        <label class="wide">지금 내 상황<select id="hrWho"><option value="none">무주택</option><option value="first">생애최초</option><option value="replace">1주택, 기존 집 처분</option><option value="keep1">1주택, 기존 집 유지</option><option value="multi">2주택 이상</option></select></label>
+      </div>
+      <div class="home-reach-out" id="hrOut" aria-live="polite"></div>
+      <a class="home-reach-go" id="hrGo" href="calculators/search.html">살 수 있는 단지 보기</a>
+      <p class="home-reach-note" id="hrNote"></p>
     </form>
   </div>
 </section>
 
-<!-- ===== Categories: primary, no section title ===== -->
+<!-- ===== 지금 상황에서 고르기 ===== -->
+<section class="home-tools" id="situations">
+  <div class="container">
+    <div class="strip-head">
+      <h2>지금 어떤 상황인가요</h2>
+      <a href="calculators/index.html" class="strip-link">전체 계산기 →</a>
+    </div>
+    <div class="sit-grid">
+      <article class="sit-card">
+        <h3>살 집을 찾는 중</h3>
+        <p>예산과 조건에 맞는 단지를 좁힙니다</p>
+        <ul><li><a href="calculators/search.html">맞춤 내집 찾기</a></li><li><a href="calculators/complex.html">단지 리포트</a></li><li><a href="calculators/compare.html">단지 비교</a></li><li><a href="calculators/housing-subscription.html">청약가점</a></li></ul>
+      </article>
+      <article class="sit-card">
+        <h3>살 집을 정했다</h3>
+        <p>계약 전에 필요한 현금을 확정합니다</p>
+        <ul><li><a href="calculators/total-cost-dashboard.html">종합 계산</a></li><li><a href="calculators/loan-limit.html">대출 한도</a></li><li><a href="calculators/acquisition-tax.html">취득세</a></li><li><a href="calculators/registration-cost.html">등기비용</a></li><li><a href="calculators/brokerage-fee.html">중개보수</a></li></ul>
+      </article>
+      <article class="sit-card">
+        <h3>잔금·입주가 다가온다</h3>
+        <p>당일 주고받을 돈과 순서를 챙깁니다</p>
+        <ul><li><a href="calculators/balance-settlement.html">잔금일 정산</a></li><li><a href="checklists/sale-balance-day.html">잔금일 체크리스트</a></li><li><a href="checklists/dday-scheduler.html">일정표</a></li><li><a href="checklists/moving-day.html">이사 당일</a></li></ul>
+      </article>
+      <article class="sit-card">
+        <h3>전세·월세로 살 집을 구한다</h3>
+        <p>보증금을 지키는 조건부터 봅니다</p>
+        <ul><li><a href="checklists/lease-contract.html">전세계약 체크리스트</a></li><li><a href="calculators/loan-limit.html?loanKind=jeonse">전세대출 한도</a></li><li><a href="calculators/jeonse-monthly.html">월세 ↔ 전세 전환</a></li></ul>
+      </article>
+      <article class="sit-card">
+        <h3>살던 집을 판다</h3>
+        <p>언제 팔지에 따라 세금이 달라집니다</p>
+        <ul><li><a href="calculators/transfer-tax.html">양도소득세</a></li><li><a href="calculators/total-cost-dashboard.html">갈아타기 비용</a></li><li><a href="calculators/brokerage-fee.html">파는 쪽 중개보수</a></li></ul>
+      </article>
+      <article class="sit-card">
+        <h3>고치거나 경매로 산다</h3>
+        <p>견적과 입찰가의 기준을 잡습니다</p>
+        <ul><li><a href="calculators/interior-estimate.html">인테리어 견적</a></li><li><a href="checklists/interior-contract.html">인테리어 계약</a></li><li><a href="calculators/auction-bid.html">경매 입찰가</a></li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 최신 글은 _meta/build_editorial.py가 기존 글 목록과 본문 날짜에서 생성합니다. -->
+<!-- editorial:home:start -->
+<section class="editorial-section" aria-labelledby="homeReadingTitle"><div class="container"><div class="strip-head"><h2 id="homeReadingTitle">새로 나온 포스트</h2><a class="strip-link" href="posts/index.html">전체 포스트 →</a></div><div class="editorial-home-grid" aria-label="최신 포스트와 주간 브리핑"><a class="editorial-story" href="posts/real-estate-changes-2027.html"><span class="editorial-story-body"><span class="editorial-label">실용 포스트 · 매매</span><h3>2027년 1월 달라지는 부동산 제도</h3><p>세금·대출·임대차 변경을 시행일 순으로, 계산 예시와 함께</p><time class="editorial-date" datetime="2026-12-26">발행 2026-12-26</time></span></a><a class="editorial-weekly-brief" href="posts/weekly-market-2026-11-22.html"><span class="editorial-label">주간 브리핑</span><span class="editorial-brief-period">2026.11.16~2026.11.22</span><h3>서울 매매 +0.03%·코픽스 3.62% — 거래 판단은 가격과 자금 여력으로</h3><p>11월 16~22일 주간 주택가격, 10월 코픽스와 가계대출, 공급 일정 및 재건축 부담금 폐지안의 의미를 구분합니다.</p><span class="editorial-brief-link">브리핑 읽기 →</span></a></div></div></section>
+<!-- editorial:home:end -->
+
+<!-- ===== 시세정보 ===== -->
+<section class="home-tools">
+  <div class="container">
+    <div class="strip-head">
+      <h2>시세정보</h2>
+      <a href="market.html" class="strip-link">시세정보 전체 →</a>
+    </div>
+    <div class="tool-row tool-row-4">
+      <a href="calculators/complex.html" class="tool-card">
+        <div class="tool-card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6M9 11h.01M15 11h.01"/>
+          </svg>
+        </div>
+        <div class="tool-card-body"><strong>단지 리포트</strong></div>
+      </a>
+      <a href="calculators/compare.html" class="tool-card">
+        <div class="tool-card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M5.5 13h2M16.5 9h2M16.5 13h2"/>
+          </svg>
+        </div>
+        <div class="tool-card-body"><strong>단지 비교</strong></div>
+      </a>
+      <a href="calculators/transactions.html" class="tool-card">
+        <div class="tool-card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>
+          </svg>
+        </div>
+        <div class="tool-card-body"><strong>실거래가 조회</strong></div>
+      </a>
+      <a href="calculators/market-trends.html" class="tool-card">
+        <div class="tool-card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/>
+          </svg>
+        </div>
+        <div class="tool-card-body"><strong>지역 시세 흐름</strong></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 핵심 이슈 (운영자 직접 작성) =====
+     이 구간은 _meta/build_home_issues.py 가 _meta/home_issues.json 을 읽어 생성한다.
+     운영자가 분석을 쓰지 않은 주에는 섹션 자체가 만들어지지 않는다(빈 껍데기를 남기지 않는다).
+     기사 제목만 자동 수집한 목록은 여기에 넣지 않는다 — 무엇이 바뀌었고 누가 영향을 받으며
+     톺다 도구에 어떻게 반영했는지를 운영자가 직접 쓴 항목만 노출한다. -->
+<!-- home:issues:start -->
+<section class="section home-issue">
+  <div class="container">
+    <div class="block-head">
+      <h2>최근 확인이 필요한 제도 변경</h2>
+      <p>운영자가 공식 원문을 확인해 직접 정리한 변경 사항입니다</p>
+    </div>
+    <div class="issue-grid">
+      <article class="issue-card">
+        <h3>다주택 양도세, 2027년 매도분 가산세율 5·10%p로 인하</h3>
+        <p class="issue-changed">12월 22일 공포된 소득세법에 따라 조정대상지역 2주택 20→5%p, 3주택 이상 30→10%p로 낮아집니다. 2028년 10·15%p, 2029년 20·30%p로 돌아갑니다.</p>
+        <details class="issue-more"><summary>자세히 보기</summary>
+        <dl class="issue-fields">
+          <dt>영향을 받는 사람</dt><dd>조정대상지역 다주택자. 2026년 5월 10일 이후 이미 판 사람도 2027년에 신고하면 적용</dd>
+          <dt>톺다에 반영한 내용</dt><dd>양도세 계산기가 양도일로 규정을 고르고 2029년까지의 세액을 나란히 보여줍니다. 대상 주택의 세부 범위는 시행령 확정 전입니다.</dd>
+        </dl>
+        <p class="issue-meta">공식 원문: <a href="https://www.law.go.kr/lsRvsRsnListP.do?lsId=001565" target="_blank" rel="noopener">법제처 소득세법 제정·개정이유</a> · 검토일 2026-12-26</p>
+        </details>
+        <ul class="issue-links"><li><a href="/calculators/transfer-tax.html">양도소득세 계산기</a></li><li><a href="/posts/real-estate-tax-reform-2026.html">세법 개정 해설</a></li></ul>
+      </article>
+      <article class="issue-card">
+        <h3>종부세, 1주택은 거주 여부로 공제가 갈린다</h3>
+        <p class="issue-changed">2027년분부터 1주택 과세기준이 공시가격 14억원으로 오르고 기본공제는 거주 14억원·비거주 12억원입니다. 공정시장가액비율은 60→70%로 오릅니다.</p>
+        <details class="issue-more"><summary>자세히 보기</summary>
+        <dl class="issue-fields">
+          <dt>영향을 받는 사람</dt><dd>공시가격 14억원 초과 1주택자, 9억원 초과 다주택자</dd>
+          <dt>톺다에 반영한 내용</dt><dd>종합계산에 거주 여부 입력을 넣고 다음 과세기준일이 속한 해의 세율로 계산합니다.</dd>
+        </dl>
+        <p class="issue-meta">공식 원문: <a href="https://www.nabo.go.kr/board/file/down.do?fid=33319791" target="_blank" rel="noopener">국회예산정책처 2026년 개정세법 심의 결과</a> · 검토일 2026-12-26</p>
+        </details>
+        <ul class="issue-links"><li><a href="/calculators/total-cost-dashboard.html">종합 비용 계산기</a></li><li><a href="/posts/real-estate-changes-2027.html">2027년 달라지는 제도</a></li></ul>
+      </article>
+      <article class="issue-card">
+        <h3>기준금리 3.25%, 전월세 전환율 상한 5.25%</h3>
+        <p class="issue-changed">한국은행이 11월 26일 기준금리를 3.00%에서 3.25%로 올렸습니다. 기존 계약의 보증금을 월세로 바꿀 때 적용되는 법정 상한도 연 5.25%가 됐습니다.</p>
+        <details class="issue-more"><summary>자세히 보기</summary>
+        <dl class="issue-fields">
+          <dt>영향을 받는 사람</dt><dd>전세보증금 일부를 월세로 돌리는 임대인·임차인, 변동금리 차주</dd>
+          <dt>톺다에 반영한 내용</dt><dd>전월세 계산기의 기준금리와 상한을 갱신했습니다. 새 계약의 시장 전환율과는 다릅니다.</dd>
+        </dl>
+        <p class="issue-meta">공식 원문: <a href="https://www.bok.or.kr/portal/bbs/B0000169/view.do?menuNo=200059&amp;nttId=11067131" target="_blank" rel="noopener">한국은행 통화정책방향</a> · 검토일 2026-12-26</p>
+        </details>
+        <ul class="issue-links"><li><a href="/calculators/jeonse-monthly.html">전월세 전환율 계산기</a></li></ul>
+      </article>
+    </div>
+    <p class="news-note">무엇이 바뀌었는지 확인한 시점을 각 항목에 적었습니다. 투자 권유가 아니며, 적용 여부는 개별 조문을 확인하세요.</p>
+  </div>
+</section>
+<!-- home:issues:end -->
+
+<!-- ===== Categories: 주제별 안내 (매거진은 매매 바로 왼쪽) ===== -->
 <section class="home-cats-primary" id="categories">
   <div class="container">
+    <div class="strip-head">
+      <h2>주제별 안내</h2>
+      <a href="guides.html" class="strip-link">전체 가이드 →</a>
+    </div>
     <div class="cat-tile-grid">
 
       <a href="posts/index.html" class="cat-tile cat-tile-editorial">
@@ -195,228 +363,6 @@
   </div>
 </section>
 
-<!-- 최신 글은 _meta/build_editorial.py가 기존 글 목록과 본문 날짜에서 생성합니다. -->
-<!-- editorial:home:start -->
-<section class="editorial-section" aria-labelledby="homeReadingTitle"><div class="container"><div class="strip-head"><h2 id="homeReadingTitle">새로 나온 포스트</h2><a class="strip-link" href="posts/index.html">전체 포스트 →</a></div><div class="editorial-home-grid" aria-label="최신 포스트와 주간 브리핑"><a class="editorial-story" href="posts/real-estate-changes-2027.html"><span class="editorial-story-body"><span class="editorial-label">실용 포스트 · 매매</span><h3>2027년 1월 달라지는 부동산 제도</h3><p>세금·대출·임대차 변경을 시행일 순으로, 계산 예시와 함께</p><time class="editorial-date" datetime="2026-12-26">발행 2026-12-26</time></span></a><a class="editorial-weekly-brief" href="posts/weekly-market-2026-11-22.html"><span class="editorial-label">주간 브리핑</span><span class="editorial-brief-period">2026.11.16~2026.11.22</span><h3>서울 매매 +0.03%·코픽스 3.62% — 거래 판단은 가격과 자금 여력으로</h3><p>11월 16~22일 주간 주택가격, 10월 코픽스와 가계대출, 공급 일정 및 재건축 부담금 폐지안의 의미를 구분합니다.</p><span class="editorial-brief-link">브리핑 읽기 →</span></a></div></div></section>
-<!-- editorial:home:end -->
-
-<!-- ===== Tools: calculators ===== -->
-<section class="home-tools" style="padding-top: 28px;">
-  <div class="container">
-    <div class="strip-head">
-      <h2>계산기</h2>
-      <a href="calculators/index.html" class="strip-link">전체 계산기 →</a>
-    </div>
-    <div class="hero-calc-grid hero-calc-single">
-      <a href="calculators/total-cost-dashboard.html" class="hero-calc-card">
-        <div class="hero-calc-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9"/>
-            <path d="M12 3v9l6 3"/>
-          </svg>
-        </div>
-        <div class="hero-calc-body">
-          <h3>종합 계산기</h3>
-          <p>매매·전세 등 상황별로 세금·대출·부대비용을 함께 계산</p>
-          <span class="hero-calc-cta">열기 →</span>
-        </div>
-      </a>
-    </div>
-
-    <div class="sector-row">
-      <a href="calculators/acquisition-tax.html" class="sector-card">
-        <span class="sector-label">매매·세금</span>
-        <span class="sector-name">취득세</span>
-      </a>
-      <a href="calculators/loan-limit.html" class="sector-card">
-        <span class="sector-label">대출·금융</span>
-        <span class="sector-name">대출 한도</span>
-      </a>
-      <a href="calculators/balance-settlement.html" class="sector-card">
-        <span class="sector-label">매매·정산</span>
-        <span class="sector-name">잔금일 정산</span>
-      </a>
-      <a href="calculators/interior-estimate.html" class="sector-card">
-        <span class="sector-label">인테리어</span>
-        <span class="sector-name">인테리어 견적</span>
-      </a>
-      <a href="calculators/auction-bid.html" class="sector-card">
-        <span class="sector-label">경매·공매</span>
-        <span class="sector-name">경매 입찰가</span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- ===== Market info section — 맞춤찾기를 메인 hero 로 ===== -->
-<section class="home-tools" style="padding-top: 28px;">
-  <div class="container">
-    <div class="strip-head">
-      <h2>시세정보</h2>
-      <a href="market.html" class="strip-link">시세정보 전체 →</a>
-    </div>
-    <div class="hero-calc-grid hero-calc-single">
-      <a href="calculators/search.html" class="hero-calc-card hero-calc-card-alt">
-        <div class="hero-calc-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
-          </svg>
-        </div>
-        <div class="hero-calc-body">
-          <h3>맞춤 내집 찾기</h3>
-          <p>가진 현금으로 살 수 있는 단지를 지역·역 거리·세대수 조건으로 추리기</p>
-          <span class="hero-calc-cta">조건 입력하고 찾기 →</span>
-        </div>
-      </a>
-    </div>
-    <div class="tool-row tool-row-4" style="margin-top: 12px;">
-      <a href="calculators/complex.html" class="tool-card">
-        <div class="tool-card-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6M9 11h.01M15 11h.01"/>
-          </svg>
-        </div>
-        <div class="tool-card-body"><strong>단지 리포트</strong></div>
-      </a>
-      <a href="calculators/compare.html" class="tool-card">
-        <div class="tool-card-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M5.5 13h2M16.5 9h2M16.5 13h2"/>
-          </svg>
-        </div>
-        <div class="tool-card-body"><strong>단지 비교</strong></div>
-      </a>
-      <a href="calculators/transactions.html" class="tool-card">
-        <div class="tool-card-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>
-          </svg>
-        </div>
-        <div class="tool-card-body"><strong>실거래가 조회</strong></div>
-      </a>
-      <a href="calculators/market-trends.html" class="tool-card">
-        <div class="tool-card-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/>
-          </svg>
-        </div>
-        <div class="tool-card-body"><strong>지역 시세 흐름</strong></div>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- ===== Tools: checklists ===== -->
-<section class="home-tools" style="padding-top: 28px;">
-  <div class="container">
-    <div class="strip-head">
-      <h2>체크리스트</h2>
-      <a href="checklists/index.html" class="strip-link">전체 체크리스트 →</a>
-    </div>
-    <div class="tool-row tool-row-4">
-      <a href="checklists/sale-balance-day.html" class="tool-card">
-        <div class="tool-card-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="4" y="5" width="16" height="16" rx="2"/>
-            <path d="M4 10h16M9 3v4M15 3v4"/>
-            <path d="M9 15l2 2 4-4"/>
-          </svg>
-        </div>
-        <div class="tool-card-body">
-          <strong>매매 잔금일</strong>
-          <span>잔금·등기·관리비 정산</span>
-        </div>
-      </a>
-      <a href="checklists/lease-contract.html" class="tool-card">
-        <div class="tool-card-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="5" y="3" width="14" height="18" rx="2"/>
-            <path d="M9 8h6M9 12h6M9 16h4"/>
-          </svg>
-        </div>
-        <div class="tool-card-body">
-          <strong>전세계약</strong>
-          <span>대항력·확정일자·보증보험</span>
-        </div>
-      </a>
-      <a href="checklists/moving-day.html" class="tool-card">
-        <div class="tool-card-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="8" width="11" height="9" rx="1"/>
-            <path d="M14 11h5l3 3v3h-8z"/>
-            <circle cx="7" cy="18" r="1.8"/>
-            <circle cx="17" cy="18" r="1.8"/>
-          </svg>
-        </div>
-        <div class="tool-card-body">
-          <strong>이사 당일</strong>
-          <span>전입·관리비·인수</span>
-        </div>
-      </a>
-      <a href="checklists/interior-contract.html" class="tool-card">
-        <div class="tool-card-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="4" y="4" width="6" height="6" rx="1"/>
-            <path d="M14 5h6M14 9h6M4 14h16M4 18h11"/>
-          </svg>
-        </div>
-        <div class="tool-card-body">
-          <strong>인테리어 계약</strong>
-          <span>견적·표준계약·하자</span>
-        </div>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- ===== 핵심 이슈 (운영자 직접 작성) =====
-     이 구간은 _meta/build_home_issues.py 가 _meta/home_issues.json 을 읽어 생성한다.
-     운영자가 분석을 쓰지 않은 주에는 섹션 자체가 만들어지지 않는다(빈 껍데기를 남기지 않는다).
-     기사 제목만 자동 수집한 목록은 여기에 넣지 않는다 — 무엇이 바뀌었고 누가 영향을 받으며
-     톺다 도구에 어떻게 반영했는지를 운영자가 직접 쓴 항목만 노출한다. -->
-<!-- home:issues:start -->
-<section class="section home-issue" style="padding-top: 0;">
-  <div class="container">
-    <div class="block-head">
-      <h2>최근 확인이 필요한 제도 변경</h2>
-      <p>운영자가 공식 원문을 확인해 직접 정리한 변경 사항입니다</p>
-    </div>
-    <div class="issue-grid">
-      <article class="issue-card">
-        <h3>다주택 양도세, 2027년 매도분 가산세율 5·10%p로 인하</h3>
-        <dl class="issue-fields">
-          <dt>무엇이 바뀌었나</dt><dd>12월 22일 공포된 소득세법에 따라 조정대상지역 2주택 20→5%p, 3주택 이상 30→10%p로 낮아집니다. 2028년 10·15%p, 2029년 20·30%p로 돌아갑니다.</dd>
-          <dt>영향을 받는 사람</dt><dd>조정대상지역 다주택자. 2026년 5월 10일 이후 이미 판 사람도 2027년에 신고하면 적용</dd>
-          <dt>톺다에 반영한 내용</dt><dd>양도세 계산기가 양도일로 규정을 고르고 2029년까지의 세액을 나란히 보여줍니다. 대상 주택의 세부 범위는 시행령 확정 전입니다.</dd>
-        </dl>
-        <ul class="issue-links"><li><a href="/calculators/transfer-tax.html">양도소득세 계산기</a></li><li><a href="/posts/real-estate-tax-reform-2026.html">세법 개정 해설</a></li></ul>
-        <p class="issue-meta">공식 원문: <a href="https://www.law.go.kr/lsRvsRsnListP.do?lsId=001565" target="_blank" rel="noopener">법제처 소득세법 제정·개정이유</a> · 검토일 2026-12-26</p>
-      </article>
-      <article class="issue-card">
-        <h3>종부세, 1주택은 거주 여부로 공제가 갈린다</h3>
-        <dl class="issue-fields">
-          <dt>무엇이 바뀌었나</dt><dd>2027년분부터 1주택 과세기준이 공시가격 14억원으로 오르고 기본공제는 거주 14억원·비거주 12억원입니다. 공정시장가액비율은 60→70%로 오릅니다.</dd>
-          <dt>영향을 받는 사람</dt><dd>공시가격 14억원 초과 1주택자, 9억원 초과 다주택자</dd>
-          <dt>톺다에 반영한 내용</dt><dd>종합계산에 거주 여부 입력을 넣고 다음 과세기준일이 속한 해의 세율로 계산합니다.</dd>
-        </dl>
-        <ul class="issue-links"><li><a href="/calculators/total-cost-dashboard.html">종합 비용 계산기</a></li><li><a href="/posts/real-estate-changes-2027.html">2027년 달라지는 제도</a></li></ul>
-        <p class="issue-meta">공식 원문: <a href="https://www.nabo.go.kr/board/file/down.do?fid=33319791" target="_blank" rel="noopener">국회예산정책처 2026년 개정세법 심의 결과</a> · 검토일 2026-12-26</p>
-      </article>
-      <article class="issue-card">
-        <h3>기준금리 3.25%, 전월세 전환율 상한 5.25%</h3>
-        <dl class="issue-fields">
-          <dt>무엇이 바뀌었나</dt><dd>한국은행이 11월 26일 기준금리를 3.00%에서 3.25%로 올렸습니다. 기존 계약의 보증금을 월세로 바꿀 때 적용되는 법정 상한도 연 5.25%가 됐습니다.</dd>
-          <dt>영향을 받는 사람</dt><dd>전세보증금 일부를 월세로 돌리는 임대인·임차인, 변동금리 차주</dd>
-          <dt>톺다에 반영한 내용</dt><dd>전월세 계산기의 기준금리와 상한을 갱신했습니다. 새 계약의 시장 전환율과는 다릅니다.</dd>
-        </dl>
-        <ul class="issue-links"><li><a href="/calculators/jeonse-monthly.html">전월세 전환율 계산기</a></li></ul>
-        <p class="issue-meta">공식 원문: <a href="https://www.bok.or.kr/portal/bbs/B0000169/view.do?menuNo=200059&amp;nttId=11067131" target="_blank" rel="noopener">한국은행 통화정책방향</a> · 검토일 2026-12-26</p>
-      </article>
-    </div>
-    <p class="news-note">무엇이 바뀌었는지 확인한 시점을 각 항목에 적었습니다. 투자 권유가 아니며, 적용 여부는 개별 조문을 확인하세요.</p>
-  </div>
-</section>
-<!-- home:issues:end -->
 
 </main>
 
@@ -458,7 +404,48 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=361f331e6f"></script>
+<script src="assets/app.js?v=f8bf3a2c9d"></script>
+<script src="assets/rates.js?v=2374431632"></script>
+<script src="assets/complex.js?v=a76e612a92"></script>
+<script>
+(function () {
+  'use strict';
+  var C = window.TopdaComplex, $ = function (id) { return document.getElementById(id); };
+  var form = $('homeReach'); if (!C || !window.TOPDA_RATES) { form.hidden = true; return; }
+  C.attachSearch($('homeQ'), $('homeSg'), function (it) { location.href = 'calculators/' + C.reportUrl(it.id); }, { form: true });
+
+  // 맞춤 찾기와 같은 자리에 저장해, 여기서 넣은 값이 찾기 화면에 그대로 이어진다.
+  var CASH_KEY = 'topda_finder_cash', touched = false;
+  var cash = $('hrCash'), income = $('hrIncome'), who = $('hrWho');
+  var b = C.buyer(), saved = '';
+  try { saved = sessionStorage.getItem(CASH_KEY) || ''; } catch (e) { /* 저장 불가 환경 */ }
+  if (saved) { touched = true; cash.value = saved; income.value = b.income ? b.income / 1e4 : ''; }
+  if (saved || b.who !== 'none') who.value = b.who;
+
+  function keep() {
+    var now = C.buyer(); now.who = who.value; now.income = (+income.value || 0) * 1e4; C.saveBuyer(now);
+    try { sessionStorage.setItem(CASH_KEY, cash.value); } catch (e) { /* 저장 불가 환경 */ }
+  }
+  function paint() {
+    var c = +cash.value;
+    if (!(c > 0)) { $('hrOut').innerHTML = '<p class="home-reach-note">쓸 수 있는 현금을 넣으면 계산합니다.</p>'; $('hrNote').textContent = ''; return; }
+    var buy = { cash: Math.round(c * 1e8), who: who.value, income: (+income.value || 0) * 1e4, existingMonthly: b.existingMonthly, rate: b.rate, term: b.term, bondDiscountPct: null };
+    $('hrOut').innerHTML = '<dl>' + [['규제지역', '서울 송파구'], ['수도권 비규제지역', '경기 파주시'], ['지방 광역시', '부산 해운대구']].map(function (r) {
+      var reg = C.regulation(r[1], '', window.TOPDA_RATES), top = C.maxPrice(buy, reg, window);
+      var k = top ? C.costs({ price: top, area: 84, regulation: reg, who: buy.who, income: buy.income, existingMonthly: buy.existingMonthly, rate: buy.rate, term: buy.term, bondDiscountPct: null }, window) : null;
+      return '<div><dt>' + r[0] + '<small>' + r[1] + ' 기준</small></dt><dd>' + (top ? C.won(top) : '계산 범위 밖')
+        + (k && k.limit ? '<small>대출 ' + C.won(k.limit) + ' · 월 ' + C.won(k.monthly) + '</small>' : '<small>대출 없음</small>') + '</dd></div>';
+    }).join('') + '</dl>';
+    $('hrNote').textContent = (touched ? '' : '예시 값입니다. 내 숫자로 바꿔 보세요. ')
+      + '취득세·중개보수·등기비용까지 뺀 금액이고, 금리 ' + b.rate + '%, ' + b.term + '년 상환으로 계산했습니다.'
+      + (buy.income ? '' : ' 소득을 비우면 DSR이 빠져 실제보다 크게 나올 수 있습니다.') + ' 입력값은 이 브라우저에만 저장됩니다.';
+  }
+  ['input', 'change'].forEach(function (ev) { form.addEventListener(ev, function () { touched = true; keep(); paint(); }); });
+  form.addEventListener('submit', function (e) { e.preventDefault(); location.href = $('hrGo').href; });
+  $('hrGo').addEventListener('click', keep);
+  paint();
+})();
+</script>
 </body>
 </html>
 
