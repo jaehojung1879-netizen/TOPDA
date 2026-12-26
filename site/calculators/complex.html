@@ -9,7 +9,7 @@
 <link rel="icon" href="https://topda.kr/assets/images/brand/logo-32.png" type="image/png" />
 <link rel="canonical" href="https://topda.kr/calculators/complex.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="../assets/styles.css?v=8dd8d5d3c3" />
 <link rel="stylesheet" href="../assets/complex.css?v=4ff26ae589" />
 </head>
@@ -109,10 +109,10 @@
   </div>
 </footer>
 
-<script src="../assets/kmap.js?v=20260726"></script>
+<script src="../assets/kmap.js?v=3fd90dd3f5"></script>
 <script src="../assets/rates.js?v=2374431632"></script>
-<script src="../assets/app.js?v=ebd0a035aa"></script>
-<script src="../assets/complex.js?v=4522931e51"></script>
+<script src="../assets/app.js?v=361f331e6f"></script>
+<script src="../assets/complex.js?v=1e2237063b"></script>
 <script>
 (function () {
   'use strict';
@@ -140,7 +140,7 @@
       bond = r[3];
       var groups = C.groupByArea(rec.t), units = C.regionUnits(r[1].complexes);
       S = { man: r[0], all: r[1].complexes, rk: key.rk, rec: rec, id: C.idOf(key.rk, rec), groups: groups, units: units,
-        flow: r[2] && r[2].regions.filter(function (f) { return f.k === key.rk; })[0],
+        since: r[2] && r[2].since, flow: r[2] && r[2].regions.filter(function (f) { return f.k === key.rk; })[0],
         months: C.monthList(r[0].window), reg: C.regulation(key.rk, rec.d, RATES), gu: key.rk.split(' ').slice(1).join(' '), price: null, showAll: false };
       S.g = groups.filter(function (g) { return g.key === +area; })[0] || C.mainGroup(groups);
       render();
@@ -271,7 +271,7 @@
       + kv(S.gu + ' 순위', p.rank + '번째 / ' + p.total + '개', '㎡당 시세 높은 순 · 상위 ' + p.topPct + '%')
       + kv(S.gu + ' 중앙값', '㎡당 ' + Math.round(p.median).toLocaleString() + '만원', cmp(p.median))
       + (p.dongMedian ? kv(S.rec.d + ' 중앙값', '㎡당 ' + Math.round(p.dongMedian).toLocaleString() + '만원', cmp(p.dongMedian) + ' · ' + p.dongCount + '개 단지') : kv(S.rec.d + ' 중앙값', '비교 불가', '거래 3건 이상인 단지가 ' + p.dongCount + '곳뿐'))
-      + (S.flow && S.flow.m84 ? kv(S.gu + ' 84㎡ 중앙값', C.man(S.flow.m84) + '원', '최근 3개월 거래 ' + S.flow.c84.toLocaleString() + '건') : '') + '</dl>'
+      + (S.flow && S.flow.m84 ? kv(S.gu + ' 84㎡ 중앙값', C.man(S.flow.m84) + '원', '최근 3개월 거래 ' + S.flow.c84.toLocaleString() + '건') : '') + (S.flow && S.flow.hi ? kv(S.gu + ' 매매지수', S.flow.hi[2] >= S.flow.hi[1] ? '지금이 최고' : C.pct((S.flow.hi[2] / S.flow.hi[1] - 1) * 100), S.since.slice(0, 4) + '년 이후 최고점(' + S.flow.hi[0].replace('-', '.') + ') 대비') : '') + '</dl>'
       + '<p class="cx-note">소형 면적은 ㎡당 가격이 높게 나오는 경향이 있습니다. 순위는 살기 좋은 정도가 아니라 가격의 위치입니다.</p>';
   }
   function similarHtml() {

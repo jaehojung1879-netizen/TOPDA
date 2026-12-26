@@ -33,8 +33,9 @@
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const nowYear = () => new Date().getFullYear();
 
+  // 경계는 '이하'다. 국민주택규모가 85㎡ 이하이고, 원장은 84.97㎡를 85.0으로 준다.
   function bandOf(areaM2) {
-    const b = AREA_BANDS.find((x) => areaM2 >= x.min && areaM2 < x.max);
+    const b = AREA_BANDS.find((x) => areaM2 > x.min && areaM2 <= x.max);
     return b ? b.key : 'medium-small';
   }
 

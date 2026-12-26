@@ -9,7 +9,7 @@
 <link rel="icon" href="https://topda.kr/assets/images/brand/logo-32.png" type="image/png" />
 <link rel="canonical" href="https://topda.kr/calculators/market-trends.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="../assets/styles.css?v=8dd8d5d3c3" />
 <link rel="stylesheet" href="../assets/complex.css?v=4ff26ae589" />
 </head>
@@ -60,6 +60,11 @@
       <div id="mktVolBox"><h3>월별 매매 거래</h3><div class="cx-chart" id="mktVol"></div></div>
     </div>
     <p class="cx-note" id="mktNote"></p>
+    <div id="mktLongBox" style="margin-top:26px" hidden>
+      <h3 id="mktLongTitle"></h3>
+      <dl class="cx-stats" id="mktLongCards" style="margin:10px 0 14px"></dl>
+      <div class="cx-chart" id="mktLong"></div>
+    </div>
     <div id="mktTop"></div>
   </section>
   <section class="cx-sec">
@@ -75,7 +80,8 @@
       <li><strong>가격지수</strong>는 2026년 6월을 100으로 놓은 값입니다. 지역끼리 지수 높이를 견주는 것은 의미가 없고, 같은 지역의 변화율을 봐야 합니다.</li>
       <li><strong>전세가율</strong>이 높으면 매매가와 전세가의 차이가 작습니다. 적은 돈으로 살 수 있는 대신 가격이 내리면 보증금을 돌려주기 어려워집니다.</li>
       <li><strong>거래량</strong>은 해제 신고를 뺀 매매 건수입니다. 신고 기한이 계약 후 30일이라 연한 막대의 달은 더 늘어납니다. 증감은 신고가 끝난 석 달과 그 앞 석 달을 견줍니다.</li>
-      <li>1년보다 긴 흐름(전고점, 하락기)은 아직 자료를 모으지 않아 보여 드리지 않습니다. 이 화면의 숫자는 지나간 변화이며 앞으로의 방향을 뜻하지 않습니다.</li>
+      <li id="mktLongHow" hidden></li>
+      <li>이 화면의 숫자는 지나간 변화이며 앞으로의 방향을 뜻하지 않습니다.</li>
     </ul>
     <p class="cx-note">출처: 한국부동산원 전국주택가격동향조사(월간, 아파트), 국토교통부 실거래가. 본 자료는 일반 정보 제공용입니다. <a href="jeonse-ratio.html" style="color:var(--accent);text-decoration:underline">전세가율 지도</a></p>
   </section>
@@ -124,8 +130,8 @@
 
 <script src="../assets/region.js?v=20260629"></script>
 <script src="../assets/rates.js?v=2374431632"></script>
-<script src="../assets/app.js?v=ebd0a035aa"></script>
-<script src="../assets/complex.js?v=4522931e51"></script>
+<script src="../assets/app.js?v=361f331e6f"></script>
+<script src="../assets/complex.js?v=1e2237063b"></script>
 <script>
 (function () {
   'use strict';
@@ -157,7 +163,7 @@
     $('mktAll').textContent = '전체 ' + rows.length + '곳 보기';
     if (!all) rows = rows.slice(0, SHOW);
     $('mktRows').innerHTML = rows.map(function (r) {
-      return '<tr' + (r.key === pick ? ' class="cx-row-on"' : '') + '><td><button type="button" class="cx-pick" data-r="' + C.esc(r.key) + '">' + C.esc(r.key) + '</button></td><td class="num">' + p1(r.y) + '</td><td class="num">' + p1(r.q) + '</td><td class="num">' + p1(r.jy) + '</td><td class="num">' + (r.jr == null ? '—' : r.jr + '%') + '</td><td class="num">' + (r.m84 ? C.man(r.m84) + '원' : '—') + '</td><td class="num">' + (r.vol == null ? '—' : r.vol.toLocaleString() + '건') + '</td><td class="num">' + (r.volChange == null ? '—' : C.pct(r.volChange, 0)) + '</td></tr>';
+      return '<tr' + (r.key === pick ? ' class="cx-row-on"' : '') + '><td><button type="button" class="cx-pick" data-r="' + C.esc(r.key) + '">' + C.esc(r.key) + '</button></td><td class="num">' + p1(r.y) + '</td><td class="num">' + p1(r.q) + '</td><td class="num">' + p1(r.jy) + '</td><td class="num">' + (r.jr == null ? '—' : r.jr + '%') + '</td><td class="num">' + (r.m84 ? C.man(r.m84) + '원' : '—') + '</td><td class="num">' + (r.vol == null ? '—' : r.vol.toLocaleString() + '건') + '</td><td class="num">' + (r.volChange == null ? '—' : C.pct(r.volChange, 0)) + '</td>' + (F.since ? '<td class="num">' + (r.hi == null ? '—' : r.hi === 0 ? '최고' : C.pct(r.hi)) + '</td>' : '') + '</tr>';
     }).join('');
   }
   function pace() { C.paceChart($('mktPace'), shown(), pick, function (k) { choose(k, true); }); }
@@ -173,6 +179,20 @@
     if (scroll) { history.replaceState(null, '', '?r=' + encodeURIComponent(k)); }
     detail(); table(); pace();
     if (scroll) $('mktDetail').scrollIntoView({ behavior: 'smooth' });
+  }
+  // 장기 이력은 받은 뒤에만 보인다(수집 전이면 F.since 가 없다).
+  function longRun(name) {
+    var mine = pick; $('mktLongBox').hidden = true;
+    if (!F.since) return;
+    C.loadHistory().then(function (h) {
+      var row = h && h.regions[mine]; if (mine !== pick || !row) return;
+      var months = monthsFrom(h.start, row.s.length), c = C.cycle(row.s), at = function (i) { return months[i].replace('-', '.'); };
+      $('mktLongBox').hidden = false;
+      $('mktLongTitle').textContent = h.start.slice(0, 4) + '년부터의 흐름';
+      $('mktLongCards').innerHTML = card('최고점 대비', c.high === c.last ? '지금이 최고' : C.pct(c.fromHigh), '최고 ' + at(c.high))
+        + (c.drop ? card('가장 크게 내린 폭', C.pct(c.drop.pct), at(c.drop.from) + ' → ' + at(c.drop.to)) + (c.drop.to === c.last ? '' : card('그 저점 이후', C.pct(c.since), at(c.last) + '까지')) : '');
+      C.lineChart($('mktLong'), months, [{ name: '매매', color: '#dc2626', values: row.s }].concat(row.j ? [{ name: '전세', color: '#2563eb', values: row.j }] : []), function (v) { return v.toFixed(1); });
+    }).catch(function () {});
   }
   function detail() {
     var wide = pick.indexOf('w:') === 0, name = wide ? pick.slice(2) : pick, r = wide ? null : ROWS.filter(function (x) { return x.key === pick; })[0];
@@ -192,6 +212,7 @@
     $('mktVolBox').hidden = !vol;
     if (vol) C.barChart($('mktVol'), F.months, vol.v, settled);
     $('mktNote').textContent = vol ? '연한 막대는 신고 기한이 끝나지 않은 달입니다. 최근 12개월 해제 신고는 ' + vol.x.toLocaleString() + '건으로 거래량에서 뺐습니다.' : '넓은 지역과 실거래를 모으지 않는 도시는 가격지수만 제공합니다.';
+    longRun(name);
     $('mktTop').innerHTML = '';
     if (!r) return;
     var mine = pick;
@@ -212,6 +233,11 @@
 
   Promise.all([C.manifest(), C.loadFlow()]).then(function (r) {
     M = r[0]; F = r[1];
+    if (F.since) {
+      COLS.push(['hi', '최고점 대비']);
+      $('mktLongHow').hidden = false;
+      $('mktLongHow').innerHTML = '<strong>최고점 대비</strong>는 ' + F.since.slice(0, 4) + '년 이후 매매지수가 가장 높았던 달과 지금의 차이입니다. 지수라서 단지별 실제 가격과는 다를 수 있습니다.';
+    }
     ROWS = F.regions.map(function (x) { return C.flowRow(x, F.months, M.latest_date); });
     var want = new URLSearchParams(location.search).get('r') || '';
     var ok = ROWS.some(function (x) { return x.key === want; }) || (want.indexOf('w:') === 0 && (F.wide[want.slice(2)] || F.others[want.slice(2)]));

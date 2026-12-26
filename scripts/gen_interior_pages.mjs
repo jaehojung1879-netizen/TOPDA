@@ -359,7 +359,7 @@ function head(lang, t) {
 <meta name="twitter:card" content="summary_large_image" />
 ${alts}
 <script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="../../assets/styles.css?v=8dd8d5d3c3" />
 </head>
 <body>`;
@@ -544,7 +544,7 @@ ${sched}
 
 ${footer(c)}
 
-<script src="../../assets/app.js?v=ebd0a035aa"></script>
+<script src="../../assets/app.js?v=361f331e6f"></script>
 </body>
 </html>
 `;

@@ -74,13 +74,13 @@ def rone_result(j):
     return None, None
 
 
-def fetch_metric(statbl_id, start, end, api_key):
+def fetch_metric(statbl_id, start, end, api_key, max_pages=12):
     """STATBL_ID 한 표의 전 지역 시계열 → {지역명: {month: value}}.
     R-ONE이 RESULT 오류(키 미승인·통계표ID 오류 등)를 내려주면 즉시 RuntimeError로 올려
     CI 로그에 실패 사유가 드러나게 한다(과거: 0개 수집을 조용히 삼켜 원인 불명이었음)."""
     out = {}
     page = 1
-    while page <= 12:
+    while page <= max_pages:
         j = L.get_json(RONE, {
             "KEY": api_key, "Type": "json", "STATBL_ID": statbl_id, "DTACYCLE_CD": "MM",
             "START_WRTTIME": start, "END_WRTTIME": end, "pIndex": page, "pSize": 1000,

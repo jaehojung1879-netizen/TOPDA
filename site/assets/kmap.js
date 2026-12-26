@@ -2,7 +2,7 @@
  * 톺다 — 지도 어댑터 (kmap.js)
  * Kakao 지도 우선, 실패 시 Leaflet(OSM) 자동 폴백. 원형 마커 + 팝업 + 범례만 지원하는
  * 얇은 공용 레이어로, 전세가율(jeonse-ratio)·상가 임대(commercial-rent) 지도가 함께 쓴다.
- * (실거래 지도는 클러스터러가 필요해 페이지 자체 구현을 유지)
+ * (맞춤 찾기 지도는 addLabel 로 가격을 적는다. 실거래 지도는 클러스터러가 필요해 페이지 자체 구현을 유지)
  *
  * 배포 시 deploy 워크플로가 __KAKAO_JS_KEY__ 를 secrets.KAKAO_JAVASCRIPT_KEY 로 치환한다.
  * 치환 전(로컬·PR)이나 SDK 로딩 실패(도메인 미등록 등) 시 Leaflet으로 내려간다.
@@ -62,6 +62,18 @@
       new kakao.maps.Size(d, d), { offset: new kakao.maps.Point(r, r) });
   }
 
+  // 글자 표식. 두 엔진이 같은 DOM 을 쓴다(모양은 화면 CSS 의 .kmap-label).
+  function labelNode(o) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'kmap-label ' + (o.className || '');
+    b.textContent = o.text || '';
+    b.title = o.title || '';
+    b.setAttribute('aria-label', o.title || o.text || '');
+    b.addEventListener('click', function (e) { e.stopPropagation(); o.onClick(); });
+    return b;
+  }
+
   function kakaoAdapter(el, opts) {
     var map = new kakao.maps.Map(el, {
       center: new kakao.maps.LatLng(opts.center[0], opts.center[1]),
@@ -86,6 +98,18 @@
         }
         markers.push(m);
       },
+      addLabel: function (lat, lng, o) {
+        var m = new kakao.maps.CustomOverlay({
+          map: map, position: new kakao.maps.LatLng(lat, lng), content: labelNode(o),
+          clickable: true, xAnchor: 0.5, yAnchor: o.dot ? 0.5 : 1, zIndex: o.z || 1,
+        });
+        markers.push(m);
+      },
+      bounds: function () {
+        var b = map.getBounds(), sw = b.getSouthWest(), ne = b.getNorthEast();
+        return { s: sw.getLat(), w: sw.getLng(), n: ne.getLat(), e: ne.getLng() };
+      },
+      onMove: function (cb) { kakao.maps.event.addListener(map, 'idle', cb); },
       fitBounds: function (pts) {
         if (!pts.length) return;
         var b = new kakao.maps.LatLngBounds();
@@ -117,6 +141,15 @@
         }).addTo(layer);
         if (o.popupHtml) m.bindPopup(o.popupHtml);
       },
+      addLabel: function (lat, lng, o) {
+        L.marker([lat, lng], { icon: L.divIcon({ className: 'kmap-label-anchor' + (o.dot ? ' is-dot' : ''), html: '', iconSize: [0, 0] }), zIndexOffset: (o.z || 1) * 100, keyboard: false })
+          .addTo(layer).getElement().appendChild(labelNode(o));
+      },
+      bounds: function () {
+        var b = map.getBounds();
+        return { s: b.getSouth(), w: b.getWest(), n: b.getNorth(), e: b.getEast() };
+      },
+      onMove: function (cb) { map.on('moveend', cb); },
       fitBounds: function (pts) {
         if (pts.length) { try { map.fitBounds(pts, { padding: [40, 40], maxZoom: opts.maxZoom || 11 }); } catch (e) {} }
       },

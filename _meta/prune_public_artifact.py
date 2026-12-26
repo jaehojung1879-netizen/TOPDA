@@ -43,7 +43,18 @@ def remove_language_links() -> int:
     return changed
 
 
+def hide_language_menu() -> None:
+    """상단 언어 메뉴를 끈다. 켜 두면 모든 페이지에서 404로 가는 링크 5개가 보인다."""
+    path = SITE / "assets" / "app.js"
+    text = path.read_text(encoding="utf-8")
+    new = text.replace("const LANGS_PUBLISHED = true;", "const LANGS_PUBLISHED = false;")
+    if new == text and "const LANGS_PUBLISHED = false;" not in text:
+        raise SystemExit("! app.js 에서 LANGS_PUBLISHED 를 찾지 못했다")
+    path.write_text(new, encoding="utf-8")
+
+
 def main():
+    hide_language_menu()
     removed_langs = sum(safe_remove_tree(SITE / name, SITE) for name in LANG_DIRS)
 
     data = json.loads(SLUG_MAP.read_text(encoding="utf-8"))

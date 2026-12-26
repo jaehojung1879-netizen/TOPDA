@@ -266,12 +266,28 @@
   function settledMonths(months, latest) {
     return months.filter(function (m) { return Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0) + 30 * 86400000 <= Date.parse(latest); }).length;
   }
+  /** 매매지수 장기 이력 요약. 최고점과, 고점에서 가장 많이 내린 구간을 찾는다. 앞으로의 방향을 뜻하지 않는다. */
+  function cycle(values) {
+    var hi = null, top = null, drop = { pct: 0 }, last = null;
+    values.forEach(function (v, i) {
+      if (v == null) return;
+      last = i;
+      if (hi == null || v >= values[hi]) hi = i;
+      if (top == null || v > values[top]) top = i;
+      var d = (v / values[top] - 1) * 100;
+      if (d < drop.pct) drop = { pct: d, from: top, to: i };
+    });
+    if (last == null) return null;
+    return { high: hi, last: last, fromHigh: (values[last] / values[hi] - 1) * 100, drop: drop.pct <= -1 ? drop : null,
+      since: drop.pct <= -1 ? (values[last] / values[drop.to] - 1) * 100 : null };
+  }
   function sum(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
   function flowRow(r, months, latest) {
     var k = settledMonths(months, latest), v = r.v || [], a = k >= 6 ? sum(v.slice(k - 3, k)) : null, b = k >= 6 ? sum(v.slice(k - 6, k - 3)) : null;
     return {
       key: r.k, raw: r, y: indexChange(r.si, 12), q: indexChange(r.si, 3), jy: indexChange(r.ji, 12), jr: r.jr == null ? null : r.jr,
       m84: r.m84 || null, vol: a, volChange: b >= 10 ? (a / b - 1) * 100 : null,
+      hi: r.hi ? (r.hi[2] / r.hi[1] - 1) * 100 : null, // 최고점 대비
     };
   }
 
@@ -298,6 +314,35 @@
   }
   function loadIndex() { return manifest().then(function (m) { return getJson('cx/' + m.index); }); }
   function loadFlow() { return manifest().then(function (m) { return getJson('cx/' + m.flow); }); }
+  function loadHistory() { return manifest().then(function (m) { return m.history ? getJson('cx/' + m.history) : null; }); }
+  /** 맞춤 내집 찾기 목록. 열 단위 조각을 score.js 가 쓰는 단지 객체로 편다. */
+  function loadFinder() {
+    return manifest().then(function (m) { return getJson('cx/' + m.finder).then(function (f) { return unpackFinder(f); }); });
+  }
+  function unpackFinder(f) {
+    var c = f.cols, out = [];
+    for (var i = 0; i < f.n; i += 1) {
+      var rk = f.regions[c.r[i]], parts = rk.split(' '), u = c.u[i], units = [], seen = {}, latest = 0;
+      for (var j = 0; j < u.length; j += 3) {
+        var nm = nominal(u[j]); seen[nm] = (seen[nm] || 0) + 1;
+        units.push({ area_m2: u[j], recent_price: u[j + 1], last: u[j + 2], nm: nm });
+        latest = Math.max(latest, u[j + 2]);
+      }
+      units.forEach(function (x) { x.label = (seen[x.nm] > 1 ? x.area_m2.toFixed(1) : x.nm) + '㎡(' + Math.round(x.area_m2 / 3.3058) + '평)'; });
+      out.push({
+        id: rk + '|' + c.n[i] + (c.s[i] ? '|' + c.d[i] : ''),
+        name: c.n[i], display_name: c.dn[i] || '', region: (rk + ' ' + c.d[i]).trim(), region_key: rk,
+        sido: parts[0], sigungu: parts.slice(1).join(' '),
+        built_year: c.by[i] || null, households: c.hh[i] || null,
+        lat: c.la[i] || null, lng: c.ln[i] || null,
+        subway: c.sw[i] ? { station: c.sw[i], line: '', distance_m: c.swm[i] } : null,
+        elementary: c.el[i] ? { name: c.el[i], distance_m: c.elm[i] } : null,
+        units: units, price_history: c.ph[i], recent_tx_count: c.r6[i], latest: latest,
+        builder: c.bl[i] || '', parking_per_household: c.pk[i] || null, commute: c.cm[i] || null,
+      });
+    }
+    return out;
+  }
   function loadBond(E) {
     return getJson('bond_rate.json').then(function (j) { return E.applyBondDiscountRate(j); })
       .catch(function () { return E.applyBondDiscountRate(null); });
@@ -494,11 +539,11 @@
     if (!all.length) { box.innerHTML = '<div class="cx-empty">자료가 없습니다.</div>'; return; }
     var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), ty = ticks(lo, hi === lo ? lo + 1 : hi, 4), y0 = ty[0], y1 = ty[ty.length - 1];
     var X = function (i) { return L + (n > 1 ? i / (n - 1) : 0) * (W - L - R); }, Y = function (v) { return T + (y1 - v) / (y1 - y0) * (H - T - B); };
-    var every = W < 520 ? 4 : 2, ends = series.map(function (s) { return { s: s, v: s.values[n - 1], y: Y(s.values[n - 1]) }; }).filter(function (e) { return e.v != null; }).sort(function (a, b) { return a.y - b.y; });
+    var every = W < 520 ? 4 : 2, years = n > 36 ? Math.ceil(n / 12 / (W < 520 ? 5 : 9)) : 0, ends = series.map(function (s) { return { s: s, v: s.values[n - 1], y: Y(s.values[n - 1]) }; }).filter(function (e) { return e.v != null; }).sort(function (a, b) { return a.y - b.y; });
     for (var i = 1; i < ends.length; i += 1) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16;
     box.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" tabindex="0" aria-label="' + esc(series.map(function (s) { return s.name; }).join(', ')) + ' 추이">'
       + ty.map(function (v) { return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="' + INK.grid + '"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + Number(v.toFixed(1)) + '</text>'; }).join('')
-      + labels.map(function (m, j) { return j % every ? '' : '<text x="' + X(j) + '" y="' + (H - 8) + '" text-anchor="' + (j ? 'middle' : 'start') + '">' + m.slice(2).replace('-', '.') + '</text>'; }).join('')
+      + labels.map(function (m, j) { if (years ? m.slice(5) !== '01' || +m.slice(0, 4) % years : j % every) return ''; return '<text x="' + X(j) + '" y="' + (H - 8) + '" text-anchor="' + (j ? 'middle' : 'start') + '">' + (years ? m.slice(0, 4) : m.slice(2).replace('-', '.')) + '</text>'; }).join('')
       + series.map(function (s) {
         var p = s.values.map(function (v, j) { return v == null ? null : X(j).toFixed(1) + ',' + Y(v).toFixed(1); }).filter(Boolean);
         return '<polyline points="' + p.join(' ') + '" fill="none" stroke="' + s.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
@@ -581,15 +626,15 @@
 
   return {
     BUYERS: BUYERS, MAX_COMPARE: MAX_COMPARE, INK: INK,
-    esc: esc, man: man, won: won, shortMan: shortMan, pct: pct, ymd: ymd, monthOf: monthOf, median: median,
+    esc: esc, man: man, won: won, shortMan: shortMan, pct: pct, ymd: ymd, dateOf: dateOf, monthOf: monthOf, median: median,
     areaKey: areaKey, repPrice: repPrice, nominal: nominal, groupByArea: groupByArea, mainGroup: mainGroup,
     monthly: monthly, monthList: monthList, momentum: momentum,
     idOf: idOf, parseId: parseId, find: find, nameOf: nameOf, reportUrl: reportUrl,
     regulation: regulation, officialFor: officialFor, regionUnits: regionUnits, position: position, similar: similar,
-    indexChange: indexChange, settledMonths: settledMonths, flowRow: flowRow,
+    indexChange: indexChange, cycle: cycle, settledMonths: settledMonths, flowRow: flowRow,
     lineChart: lineChart, barChart: barChart, paceChart: paceChart,
     costs: costs, facts: facts, searchIndex: searchIndex, attachSearch: attachSearch,
-    manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadBond: loadBond,
+    manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadHistory: loadHistory, loadFinder: loadFinder, unpackFinder: unpackFinder, loadBond: loadBond,
     basket: basket, toggleBasket: toggleBasket, setBasket: function (b) { writeStore(BASKET, b); },
     buyer: buyer, saveBuyer: function (b) { writeStore(BUYER, b); },
     spark: spark, trendChart: trendChart, distChart: distChart, showTip: showTip, tipFor: tipFor, ticks: ticks, onResize: onResize,
