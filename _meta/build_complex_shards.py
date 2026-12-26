@@ -45,6 +45,7 @@ import statistics
 
 from collect_apartments import estimate_commute  # 통근 추정식은 한 곳에만 둔다
 
+import lib_amenity
 import lib_school
 import lib_slug
 from build_tx_shards import dump, window_of
@@ -55,6 +56,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.abspath(os.path.join(HERE, "..", "site", "assets"))
 OUT_DIR = os.path.join(ASSETS, "cx")
 SCHOOLS = os.path.join(HERE, "..", "data", "schools.json")
+AMENITIES = os.path.join(HERE, "..", "data", "amenities.json")
 
 # 여러 광역시에 같은 이름의 구가 있어 R-ONE 이름만으로 도시를 가릴 수 없다.
 AMBIGUOUS_GU = {"중구", "동구", "서구", "남구", "북구", "강서구"}
@@ -101,6 +103,14 @@ def jeonse_ratio_of(rec):
     return round(rent / sale * 100, 1) if sale and rent else 0
 
 
+def amenity_cols(am):
+    """[1km 학원, 500m 의원·약국, 유흥·숙박 비중(%), 1만㎡ 공원까지 m]. 좌표가 없으면 -1, 3km 안에 공원이 없으면 9999."""
+    if not am:
+        return -1, -1, -1, -1
+    # 가게가 몇 곳 없는 동네에서 비중이 튀지 않게 분모에 10을 더한다
+    return am["a"], am["c"], int(am["n"] / (am["s"] + am["n"] + 10) * 100 + 0.5), am["p"][1] if "p" in am else 9999
+
+
 def finder_row(ri, rec, latest):
     """맞춤 내집 찾기 한 줄. 열 이름은 FINDER_COLS.
 
@@ -131,11 +141,11 @@ def finder_row(ri, rec, latest):
             sw[0], sw[1], el[0], el[1], sum(1 for d in rec["t"] if d[0] >= cut),
             units, [round(v / mean * 1000) for v in flow],
             0 if rec.get("bl") in (None, "기타") else rec["bl"], rec.get("pk") or 0, rec.get("cm_fixed") or 0,
-            jeonse_ratio_of(rec), (rec.get("sc") or {}).get("i", 0)]
+            jeonse_ratio_of(rec), (rec.get("sc") or {}).get("i", 0), *amenity_cols(rec.get("am"))]
 
 
 FINDER_COLS = ["r", "n", "dn", "d", "s", "by", "hh", "la", "ln", "sw", "swm", "el", "elm", "r6",
-               "u", "ph", "bl", "pk", "cm", "jr", "sc"]
+               "u", "ph", "bl", "pk", "cm", "jr", "sc", "ac", "cl", "nr", "pm"]
 
 
 def pack_history(history, order, others):
@@ -353,7 +363,10 @@ def main():
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
 
     regions = group_complexes(deals)
-    print(f"[학군] {lib_school.attach([r for rows in regions.values() for r in rows], json.load(open(SCHOOLS, encoding='utf-8')))}곳에 학군 수요 지수를 붙임")
+    every = [r for rows in regions.values() for r in rows]
+    for label, path, lib in (("학군", SCHOOLS, lib_school), ("주변", AMENITIES, lib_amenity)):
+        with open(path, encoding="utf-8") as f:
+            print(f"[{label}] {lib.attach(every, json.load(f)):,}곳에 붙임")
     store = load_store()
     if store:
         rents, hit = attach_rents(regions, store)

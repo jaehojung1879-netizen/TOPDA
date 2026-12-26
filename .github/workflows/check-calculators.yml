@@ -26,6 +26,8 @@ on:
       - "_meta/build_tx_shards.py"
       - "_meta/lib_school.py"
       - "data/schools.json"
+      - "_meta/lib_amenity.py"
+      - "data/amenities.json"
       - "_meta/collect_rents.py"
       - "_meta/collect_jeonse_ratio.py"
       - "scripts/check_rents.py"
