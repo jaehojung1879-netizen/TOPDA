@@ -117,6 +117,32 @@ for (const buy of [{ cash: 3e8, who: 'none', income: 9e7 }, { cash: 1e8, who: 'f
 }
 ok(finder.every((a) => a.units.every((u) => !u.buy)), '원래 목록을 바꾸지 않는다');
 
+// 3-2) 전세와 비교
+{
+  const sellDate = (y) => `${2027 + y}-01-15`;
+  for (const [rk, price, dep] of [['서울 송파구', 28.7e8, 13e8], ['경기 파주시', 5e8, 3.9e8], ['부산 해운대구', 9e8, 5e8]]) for (const who of ['none', 'first', 'replace']) {
+    const R = reg(rk, ''), buy = C.costs({ price, area: 84.9, official: price * 0.69, regulation: R, who, income: 1e8, existingMonthly: 0, rate: 4, term: 30, bondDiscountPct: 10 }, E);
+    const o = { buy, deposit: dep, leaseFee: E.calcBrokerageFee({ price: dep, type: 'jeonse' }).total, save: 2.5, rate: 4, holding: buy.holding, regulated: R.regulated, sellDate };
+    const t = `${rk} ${who}`;
+    for (const y of [2, 4, 6, 10, 15, 20]) {
+      const be = C.breakEven(o, y, E);
+      ok(be != null && C.rentGap(o, be - 0.1, y, E).gap < 0 && C.rentGap(o, be + 0.1, y, E).gap > 0, `손익분기 ${t} ${y}년 ${be}`);
+      let last = -Infinity;
+      for (let g = -10; g <= 15; g += 0.5) { const v = C.rentGap(o, g, y, E).gap; ok(v > last, `상승률이 높을수록 사는 쪽이 유리 ${t} ${y}년 ${g}%`); last = v; }
+      if (y === 2) ok(be > C.breakEven(o, 10, E), '짧게 살수록 손익분기가 높다 ' + t);
+    }
+    // 금리를 모두 0으로 두면 차이는 한 번씩 드는 비용뿐이라 손으로 풀 수 있다
+    const free = C.costs({ price, area: 84.9, official: price * 0.69, regulation: R, who, income: 1e8, existingMonthly: 0, rate: 0, term: 30, bondDiscountPct: 10 }, E);
+    for (const y of [2, 10, 20]) {
+      const r = C.rentGap({ ...o, buy: free, rate: 0, save: 0, holding: 3e6 }, 0, y, E);
+      ok(Math.abs(r.gap + (free.extra + r.fee + 3e6 * y - o.leaseFee)) < 10 && r.tax === 0, `이자 없는 경우 ${t} ${y}년 ${r.gap}`);
+    }
+    // 대출이 남은 원금은 원리금균등 공식과 같아야 한다
+    const i = 4 / 1200, n = 120, left = buy.limit * (1 + i) ** n - buy.monthly * ((1 + i) ** n - 1) / i;
+    ok(Math.abs(C.rentGap(o, 0, 10, E).debt - left) < 100, `10년 뒤 남은 대출 ${t}`);
+  }
+}
+
 // 4) 경계: 거래 0·1건, 이스케이프
 ok(C.groupByArea([]).length === 0 && !C.mainGroup([]), '거래 0건');
 const one = C.mainGroup(C.groupByArea([[261201, 84.9, 50000, 3]]));
