@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
-<link rel="stylesheet" href="../../assets/styles.css?v=33042e9c97" />
+<link rel="stylesheet" href="../../assets/styles.css?v=8dd8d5d3c3" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://topda.kr/zh-Hans/index.html"},{"@type":"ListItem","position":2,"name":"计算器","item":"https://topda.kr/zh-Hans/calculators/index.html"},{"@type":"ListItem","position":3,"name":"转让所得税计算器","item":"https://topda.kr/zh-Hans/calculators/transfer-tax.html"}]}
 </script>
@@ -94,7 +94,7 @@
         <input type="checkbox" name="regulated"/><span class="text">位于调整对象地区（出售时点）<span class="note">用于判断是否适用多套房加重税率。</span></span>
       </label></div>
       <div class="field"><label class="check-item" style="padding:0; cursor:pointer;">
-        <input type="checkbox" name="multiSurcharge"/><span class="text">适用多套房加重税率<span class="note">调整地区2套+20%，3套以上+30%。</span></span>
+        <input type="checkbox" name="surchargeExempt"/><span class="text">属于多套房加重税率的例外住宅<span class="note">仅在符合例外条件（长期租赁登记住宅、部分继承住宅等）时勾选。否则调整地区2套以上自动加重：+20/30%p，2027年出售为+5/10%p，2028年为+10/15%p。</span></span>
       </label></div>
     </div>
     <div class="calc-result">
@@ -105,11 +105,17 @@
         <div class="row"><span class="key">转让差益</span><span class="val" data-out="gain">KRW 0</span></div>
         <div class="row sub"><span class="key">− 长期持有特别扣除</span><span class="val" data-out="ltDeduct">KRW 0</span></div>
         <div class="row sub"><span class="key">= 转让所得金额</span><span class="val" data-out="income">KRW 0</span></div>
-        <div class="row sub"><span class="key">− 基本扣除（250万韩元）</span><span class="val" data-out="basicDeduct">KRW 0</span></div>
+        <div class="row sub"><span class="key">− 基本扣除</span><span class="val" data-out="basicDeduct">KRW 0</span></div>
         <div class="row"><span class="key">课税标准</span><span class="val" data-out="taxBase">KRW 0</span></div>
         <div class="row sub"><span class="key">适用税率</span><span class="val" data-out="rate">—</span></div>
         <div class="row"><span class="key">转让所得税</span><span class="val" data-out="incomeTax">KRW 0</span></div>
         <div class="row sub"><span class="key">地方所得税（10%）</span><span class="val" data-out="localTax">KRW 0</span></div>
+      </div>
+      <div class="tt-years" data-out="yearCompare" hidden>
+        <h4>不同出售年份的税额</h4>
+        <label class="check-item"><input type="checkbox" name="keepLiving"/><span class="text">出售前一直居住在此住宅</span></label>
+        <ul data-out="yearRows"></ul>
+        <p class="tt-years-note">假设售价、费用、住宅套数不变，每年同一日期出售。不含持有期间的税费。依据2026年12月22日公布的所得税法修正案，施行令尚未确定。</p>
       </div>
       <div class="callout callout-success" data-out="exemptBox" style="display:none; margin-top:20px; margin-bottom:0;">
         <div class="icon">✓</div><div class="body" data-out="exemptMsg"></div>
@@ -126,7 +132,7 @@
   </div>
 </main>
 <footer class="site-footer"><div class="container"><p class="disclaimer">&copy; TOPDA. 仅供一般信息参考。</p></div></footer>
-<script src="../../assets/rates.js?v=cdf69331ce"></script>
-<script src="../../assets/app.js?v=abdf518dca"></script>
+<script src="../../assets/rates.js?v=2374431632"></script>
+<script src="../../assets/app.js?v=ebd0a035aa"></script>
 </body>
 </html>

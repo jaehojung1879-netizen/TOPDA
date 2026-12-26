@@ -54,7 +54,16 @@ R.check('모든 규정 블록에 effectiveFrom 과 source 가 있다', () => {
 });
 
 R.check('status 가 시행일·종료일과 모순되지 않는다', () => {
+  // 시행일·종료일이 지난 블록은 GRACE_DAYS 동안 경고만 한다. 계산 엔진이 날짜로 규정을 고르므로
+  // 결과는 이미 맞고, 남은 일은 표시(status) 정리다. 해가 바뀐 첫날 데이터 봇 커밋까지 막지 않는다.
+  // 미리 알리는 일은 scripts/check_rule_expiry.mjs(정책 감시 워크플로)가 맡는다.
+  const GRACE_DAYS = 45;
+  const daysPast = (d) => Math.floor((Date.parse(TODAY) - Date.parse(d)) / 86400000);
   const bad = [];
+  const late = (date, msg) => {
+    if (daysPast(date) > GRACE_DAYS) bad.push(msg);
+    else console.log(`  ⚠ ${msg} — ${GRACE_DAYS - daysPast(date)}일 안에 정리하세요`);
+  };
   for (const { path, block } of blocks) {
     const from = block.effectiveFrom && String(block.effectiveFrom).length >= 10
       ? String(block.effectiveFrom).slice(0, 10) : null;
@@ -62,10 +71,10 @@ R.check('status 가 시행일·종료일과 모순되지 않는다', () => {
       ? String(block.effectiveTo || block.validUntil).slice(0, 10) : null;
     if (block.status === S.CURRENT) {
       if (from && from > TODAY) bad.push(`${path}: CURRENT 인데 시행일이 미래(${from})`);
-      if (to && to < TODAY) bad.push(`${path}: CURRENT 인데 종료일이 지남(${to})`);
+      if (to && to < TODAY) late(to, `${path}: CURRENT 인데 종료일이 지남(${to})`);
     }
     if (block.status === S.ENACTED_FUTURE && from && from <= TODAY) {
-      bad.push(`${path}: ENACTED_FUTURE 인데 시행일이 이미 지남(${from}) → CURRENT 로 바꾸세요`);
+      late(from, `${path}: ENACTED_FUTURE 인데 시행일이 이미 지남(${from}) → CURRENT 로 바꾸세요`);
     }
     if (block.status === S.EXPIRED && (!to || to >= TODAY)) {
       bad.push(`${path}: EXPIRED 인데 종료일이 없거나 아직 지나지 않음(${to})`);

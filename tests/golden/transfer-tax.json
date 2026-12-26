@@ -7,8 +7,20 @@
       "case_id": "tt_one_home_exempt_under_1200m",
       "effective_date": "2026-08-17",
       "boundary": "1세대1주택 · 12억원 이하 → 전액 비과세",
-      "inputs": { "sellPrice": 1100000000, "buyPrice": 700000000, "cost": 0, "holdYears": 5, "liveYears": 5, "homes": 1, "onlyHome": true, "regulated": false },
-      "expected": { "exempted": true, "total": 0 },
+      "inputs": {
+        "sellPrice": 1100000000,
+        "buyPrice": 700000000,
+        "cost": 0,
+        "holdYears": 5,
+        "liveYears": 5,
+        "homes": 1,
+        "onlyHome": true,
+        "regulated": false
+      },
+      "expected": {
+        "exempted": true,
+        "total": 0
+      },
       "tolerance": 1,
       "source": {
         "type": "LAW",
@@ -17,7 +29,9 @@
         "effective_from": "2021-12-08",
         "effective_to": null
       },
-      "verification_method": ["independent_reference_formula"],
+      "verification_method": [
+        "independent_reference_formula"
+      ],
       "confidence": "A",
       "verified_at": "2026-08-17"
     },
@@ -25,8 +39,20 @@
       "case_id": "tt_one_home_exact_1200m",
       "effective_date": "2026-08-17",
       "boundary": "정확히 12억원 — 고가주택은 '12억원 초과'이므로 여전히 전액 비과세",
-      "inputs": { "sellPrice": 1200000000, "buyPrice": 700000000, "cost": 0, "holdYears": 5, "liveYears": 5, "homes": 1, "onlyHome": true, "regulated": false },
-      "expected": { "exempted": true, "total": 0 },
+      "inputs": {
+        "sellPrice": 1200000000,
+        "buyPrice": 700000000,
+        "cost": 0,
+        "holdYears": 5,
+        "liveYears": 5,
+        "homes": 1,
+        "onlyHome": true,
+        "regulated": false
+      },
+      "expected": {
+        "exempted": true,
+        "total": 0
+      },
       "tolerance": 1,
       "source": {
         "type": "DECREE",
@@ -35,7 +61,10 @@
         "effective_from": "2021-12-08",
         "effective_to": null
       },
-      "verification_method": ["independent_reference_formula", "boundary_probe"],
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
       "confidence": "A",
       "verified_at": "2026-08-17"
     },
@@ -43,8 +72,20 @@
       "case_id": "tt_one_home_1200m_plus_1won",
       "effective_date": "2026-08-17",
       "boundary": "12억원 + 1원 — 안분 과세 진입. 세액이 0에서 튀지 않고 연속이어야 한다",
-      "inputs": { "sellPrice": 1200000001, "buyPrice": 700000000, "cost": 0, "holdYears": 5, "liveYears": 5, "homes": 1, "onlyHome": true, "regulated": false },
-      "expected": { "exempted": false, "total": 0 },
+      "inputs": {
+        "sellPrice": 1200000001,
+        "buyPrice": 700000000,
+        "cost": 0,
+        "holdYears": 5,
+        "liveYears": 5,
+        "homes": 1,
+        "onlyHome": true,
+        "regulated": false
+      },
+      "expected": {
+        "exempted": false,
+        "total": 0
+      },
       "tolerance": 1,
       "source": {
         "type": "DECREE",
@@ -53,7 +94,10 @@
         "effective_from": "2021-12-08",
         "effective_to": null
       },
-      "verification_method": ["independent_reference_formula", "boundary_probe"],
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
       "confidence": "A",
       "verified_at": "2026-08-17",
       "note": "안분 비율이 8.3e-10 이라 과세표준이 기본공제 250만원에도 못 미쳐 세액 0. 12억 경계에서 세액 급등(cliff)이 없다는 근거."
@@ -62,8 +106,24 @@
       "case_id": "tt_one_home_high_value_table2",
       "effective_date": "2026-08-17",
       "boundary": "고가 1주택 · 보유 10년 · 거주 10년 → 장특공 표2 최대 80%",
-      "inputs": { "sellPrice": 2000000000, "buyPrice": 1000000000, "cost": 0, "holdYears": 10, "liveYears": 10, "homes": 1, "onlyHome": true, "regulated": false },
-      "expected": { "exempted": false, "ltDeductRate": 0.80, "taxBase": 77500000, "incomeTax": 12840000, "localTax": 1284000, "total": 14124000 },
+      "inputs": {
+        "sellPrice": 2000000000,
+        "buyPrice": 1000000000,
+        "cost": 0,
+        "holdYears": 10,
+        "liveYears": 10,
+        "homes": 1,
+        "onlyHome": true,
+        "regulated": false
+      },
+      "expected": {
+        "exempted": false,
+        "ltDeductRate": 0.8,
+        "taxBase": 77500000,
+        "incomeTax": 12840000,
+        "localTax": 1284000,
+        "total": 14124000
+      },
       "tolerance": 1,
       "source": {
         "type": "LAW",
@@ -72,7 +132,9 @@
         "effective_from": "2021-01-01",
         "effective_to": null
       },
-      "verification_method": ["independent_reference_formula"],
+      "verification_method": [
+        "independent_reference_formula"
+      ],
       "confidence": "A",
       "verified_at": "2026-08-17"
     },
@@ -80,8 +142,21 @@
       "case_id": "tt_short_under_1y_house",
       "effective_date": "2026-08-17",
       "boundary": "주택 보유 1년 미만 → 70% 단일세율",
-      "inputs": { "sellPrice": 900000000, "buyPrice": 700000000, "cost": 0, "holdYears": 0, "homes": 1, "onlyHome": false, "regulated": false },
-      "expected": { "taxBase": 197500000, "incomeTax": 138250000, "localTax": 13825000, "total": 152075000 },
+      "inputs": {
+        "sellPrice": 900000000,
+        "buyPrice": 700000000,
+        "cost": 0,
+        "holdYears": 0,
+        "homes": 1,
+        "onlyHome": false,
+        "regulated": false
+      },
+      "expected": {
+        "taxBase": 197500000,
+        "incomeTax": 138250000,
+        "localTax": 13825000,
+        "total": 152075000
+      },
       "tolerance": 1,
       "source": {
         "type": "LAW",
@@ -90,7 +165,9 @@
         "effective_from": "2021-06-01",
         "effective_to": null
       },
-      "verification_method": ["independent_reference_formula"],
+      "verification_method": [
+        "independent_reference_formula"
+      ],
       "confidence": "A",
       "verified_at": "2026-08-17"
     },
@@ -98,8 +175,21 @@
       "case_id": "tt_short_1y_to_2y_house",
       "effective_date": "2026-08-17",
       "boundary": "주택 보유 1년 이상 2년 미만 → 60%",
-      "inputs": { "sellPrice": 900000000, "buyPrice": 700000000, "cost": 0, "holdYears": 1, "homes": 1, "onlyHome": false, "regulated": false },
-      "expected": { "taxBase": 197500000, "incomeTax": 118500000, "localTax": 11850000, "total": 130350000 },
+      "inputs": {
+        "sellPrice": 900000000,
+        "buyPrice": 700000000,
+        "cost": 0,
+        "holdYears": 1,
+        "homes": 1,
+        "onlyHome": false,
+        "regulated": false
+      },
+      "expected": {
+        "taxBase": 197500000,
+        "incomeTax": 118500000,
+        "localTax": 11850000,
+        "total": 130350000
+      },
       "tolerance": 1,
       "source": {
         "type": "LAW",
@@ -108,7 +198,10 @@
         "effective_from": "2021-06-01",
         "effective_to": null
       },
-      "verification_method": ["independent_reference_formula", "boundary_probe"],
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
       "confidence": "A",
       "verified_at": "2026-08-17"
     },
@@ -116,8 +209,21 @@
       "case_id": "tt_basic_rate_at_2y",
       "effective_date": "2026-08-17",
       "boundary": "보유 2년 → 단기 중과 해제, 기본세율",
-      "inputs": { "sellPrice": 900000000, "buyPrice": 700000000, "cost": 0, "holdYears": 2, "homes": 1, "onlyHome": false, "regulated": false },
-      "expected": { "taxBase": 197500000, "incomeTax": 55110000, "localTax": 5511000, "total": 60621000 },
+      "inputs": {
+        "sellPrice": 900000000,
+        "buyPrice": 700000000,
+        "cost": 0,
+        "holdYears": 2,
+        "homes": 1,
+        "onlyHome": false,
+        "regulated": false
+      },
+      "expected": {
+        "taxBase": 197500000,
+        "incomeTax": 55110000,
+        "localTax": 5511000,
+        "total": 60621000
+      },
       "tolerance": 1,
       "source": {
         "type": "LAW",
@@ -126,7 +232,10 @@
         "effective_from": "2023-01-01",
         "effective_to": null
       },
-      "verification_method": ["independent_reference_formula", "boundary_probe"],
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
       "confidence": "A",
       "verified_at": "2026-08-17",
       "note": "과세표준 1억9,750만원 → 1.5억~3억 구간 38%, 누진공제 1,994만원. 구간 적산 방식과 누진공제 방식이 같은 값을 낸다."
@@ -135,8 +244,21 @@
       "case_id": "tt_ltd_exact_3y",
       "effective_date": "2026-08-17",
       "boundary": "장특공 표1 진입 — 보유 정확히 3년 → 6%",
-      "inputs": { "sellPrice": 900000000, "buyPrice": 600000000, "cost": 0, "holdYears": 3, "homes": 2, "onlyHome": false, "regulated": false },
-      "expected": { "ltDeductRate": 0.06, "taxBase": 279500000, "incomeTax": 86270000, "total": 94897000 },
+      "inputs": {
+        "sellPrice": 900000000,
+        "buyPrice": 600000000,
+        "cost": 0,
+        "holdYears": 3,
+        "homes": 2,
+        "onlyHome": false,
+        "regulated": false
+      },
+      "expected": {
+        "ltDeductRate": 0.06,
+        "taxBase": 279500000,
+        "incomeTax": 86270000,
+        "total": 94897000
+      },
       "tolerance": 1,
       "source": {
         "type": "LAW",
@@ -145,7 +267,10 @@
         "effective_from": "2020-01-01",
         "effective_to": null
       },
-      "verification_method": ["independent_reference_formula", "boundary_probe"],
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
       "confidence": "A",
       "verified_at": "2026-08-17"
     },
@@ -153,8 +278,21 @@
       "case_id": "tt_ltd_15y_cap",
       "effective_date": "2026-08-17",
       "boundary": "장특공 표1 상한 — 15년 이상 30%",
-      "inputs": { "sellPrice": 900000000, "buyPrice": 600000000, "cost": 0, "holdYears": 15, "homes": 2, "onlyHome": false, "regulated": false },
-      "expected": { "ltDeductRate": 0.30, "taxBase": 207500000, "incomeTax": 58910000, "total": 64801000 },
+      "inputs": {
+        "sellPrice": 900000000,
+        "buyPrice": 600000000,
+        "cost": 0,
+        "holdYears": 15,
+        "homes": 2,
+        "onlyHome": false,
+        "regulated": false
+      },
+      "expected": {
+        "ltDeductRate": 0.3,
+        "taxBase": 207500000,
+        "incomeTax": 58910000,
+        "total": 64801000
+      },
       "tolerance": 1,
       "source": {
         "type": "LAW",
@@ -163,7 +301,10 @@
         "effective_from": "2020-01-01",
         "effective_to": null
       },
-      "verification_method": ["independent_reference_formula", "boundary_probe"],
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
       "confidence": "A",
       "verified_at": "2026-08-17"
     },
@@ -171,8 +312,22 @@
       "case_id": "tt_multi_home_2_regulated",
       "effective_date": "2026-08-17",
       "boundary": "조정대상지역 2주택 중과 +20%p · 장특공 배제",
-      "inputs": { "sellPrice": 1000000000, "buyPrice": 500000000, "cost": 0, "holdYears": 5, "homes": 2, "onlyHome": false, "regulated": true },
-      "expected": { "ltDeductRate": 0, "taxBase": 497500000, "incomeTax": 272560000, "localTax": 27256000, "total": 299816000 },
+      "inputs": {
+        "sellPrice": 1000000000,
+        "buyPrice": 500000000,
+        "cost": 0,
+        "holdYears": 5,
+        "homes": 2,
+        "onlyHome": false,
+        "regulated": true
+      },
+      "expected": {
+        "ltDeductRate": 0,
+        "taxBase": 497500000,
+        "incomeTax": 272560000,
+        "localTax": 27256000,
+        "total": 299816000
+      },
       "tolerance": 1,
       "source": {
         "type": "LAW",
@@ -181,7 +336,9 @@
         "effective_from": "2021-06-01",
         "effective_to": null
       },
-      "verification_method": ["independent_reference_formula"],
+      "verification_method": [
+        "independent_reference_formula"
+      ],
       "confidence": "A",
       "verified_at": "2026-08-17",
       "note": "중과 한시 유예(2026-05-09 종료)가 지난 시점의 계산. 유예 적용 케이스는 boundary 테스트에서 별도로 다룬다."
@@ -190,8 +347,22 @@
       "case_id": "tt_multi_home_3_regulated",
       "effective_date": "2026-08-17",
       "boundary": "조정대상지역 3주택 이상 중과 +30%p",
-      "inputs": { "sellPrice": 1000000000, "buyPrice": 500000000, "cost": 0, "holdYears": 5, "homes": 3, "onlyHome": false, "regulated": true },
-      "expected": { "ltDeductRate": 0, "taxBase": 497500000, "incomeTax": 322310000, "localTax": 32231000, "total": 354541000 },
+      "inputs": {
+        "sellPrice": 1000000000,
+        "buyPrice": 500000000,
+        "cost": 0,
+        "holdYears": 5,
+        "homes": 3,
+        "onlyHome": false,
+        "regulated": true
+      },
+      "expected": {
+        "ltDeductRate": 0,
+        "taxBase": 497500000,
+        "incomeTax": 322310000,
+        "localTax": 32231000,
+        "total": 354541000
+      },
       "tolerance": 1,
       "source": {
         "type": "LAW",
@@ -200,7 +371,9 @@
         "effective_from": "2021-06-01",
         "effective_to": null
       },
-      "verification_method": ["independent_reference_formula"],
+      "verification_method": [
+        "independent_reference_formula"
+      ],
       "confidence": "A",
       "verified_at": "2026-08-17"
     },
@@ -208,8 +381,21 @@
       "case_id": "tt_nonhouse_under_1y",
       "effective_date": "2026-08-17",
       "boundary": "비주택(상가·토지) 1년 미만 → 50%",
-      "inputs": { "sellPrice": 500000000, "buyPrice": 400000000, "cost": 0, "holdYears": 0, "homes": 1, "onlyHome": false, "regulated": false, "assetType": "nonhouse" },
-      "expected": { "taxBase": 97500000, "incomeTax": 48750000, "total": 53625000 },
+      "inputs": {
+        "sellPrice": 500000000,
+        "buyPrice": 400000000,
+        "cost": 0,
+        "holdYears": 0,
+        "homes": 1,
+        "onlyHome": false,
+        "regulated": false,
+        "assetType": "nonhouse"
+      },
+      "expected": {
+        "taxBase": 97500000,
+        "incomeTax": 48750000,
+        "total": 53625000
+      },
       "tolerance": 1,
       "source": {
         "type": "LAW",
@@ -218,7 +404,9 @@
         "effective_from": "2014-01-01",
         "effective_to": null
       },
-      "verification_method": ["independent_reference_formula"],
+      "verification_method": [
+        "independent_reference_formula"
+      ],
       "confidence": "A",
       "verified_at": "2026-08-17"
     },
@@ -226,8 +414,21 @@
       "case_id": "tt_nonhouse_1y_to_2y",
       "effective_date": "2026-08-17",
       "boundary": "비주택 1년 이상 2년 미만 → 40%",
-      "inputs": { "sellPrice": 500000000, "buyPrice": 400000000, "cost": 0, "holdYears": 1, "homes": 1, "onlyHome": false, "regulated": false, "assetType": "nonhouse" },
-      "expected": { "taxBase": 97500000, "incomeTax": 39000000, "total": 42900000 },
+      "inputs": {
+        "sellPrice": 500000000,
+        "buyPrice": 400000000,
+        "cost": 0,
+        "holdYears": 1,
+        "homes": 1,
+        "onlyHome": false,
+        "regulated": false,
+        "assetType": "nonhouse"
+      },
+      "expected": {
+        "taxBase": 97500000,
+        "incomeTax": 39000000,
+        "total": 42900000
+      },
       "tolerance": 1,
       "source": {
         "type": "LAW",
@@ -236,9 +437,691 @@
         "effective_from": "2014-01-01",
         "effective_to": null
       },
-      "verification_method": ["independent_reference_formula", "boundary_probe"],
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
       "confidence": "A",
       "verified_at": "2026-08-17"
+    },
+    {
+      "case_id": "tt_2027_multi2",
+      "effective_date": "2027-03-15",
+      "boundary": "2027년 양도 · 조정지역 2주택 → +5%p",
+      "inputs": {
+        "cost": 0,
+        "homes": 2,
+        "onlyHome": false,
+        "regulated": true,
+        "sellPrice": 1000000000,
+        "buyPrice": 500000000,
+        "holdYears": 5,
+        "sellDate": "2027-03-15"
+      },
+      "expected": {
+        "ltDeductRate": 0,
+        "ltDeduct": 0,
+        "basicDeduct": 2500000,
+        "taxBase": 497500000,
+        "incomeTax": 197935000,
+        "total": 217728500
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "소득세법 (법률 제22151호, 2026.12.22 공포)",
+        "article": "제104조 제8항 (2027년 양도 100분의 5)",
+        "effective_from": "2027-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "tt_2027_multi3",
+      "effective_date": "2027-12-31",
+      "boundary": "2027년 마지막 날 · 조정지역 3주택 → +10%p",
+      "inputs": {
+        "cost": 0,
+        "homes": 3,
+        "onlyHome": false,
+        "regulated": true,
+        "sellPrice": 1000000000,
+        "buyPrice": 500000000,
+        "holdYears": 5,
+        "sellDate": "2027-12-31"
+      },
+      "expected": {
+        "ltDeductRate": 0,
+        "ltDeduct": 0,
+        "basicDeduct": 2500000,
+        "taxBase": 497500000,
+        "incomeTax": 222810000,
+        "total": 245091000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "소득세법 (법률 제22151호, 2026.12.22 공포)",
+        "article": "제104조 제8항 (3주택 이상 100분의 10)",
+        "effective_from": "2027-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "tt_2028_multi2",
+      "effective_date": "2028-01-01",
+      "boundary": "2028년 첫날 · 조정지역 2주택 → +10%p",
+      "inputs": {
+        "cost": 0,
+        "homes": 2,
+        "onlyHome": false,
+        "regulated": true,
+        "sellPrice": 1000000000,
+        "buyPrice": 500000000,
+        "holdYears": 5,
+        "sellDate": "2028-01-01"
+      },
+      "expected": {
+        "ltDeductRate": 0,
+        "ltDeduct": 0,
+        "basicDeduct": 2500000,
+        "taxBase": 497500000,
+        "incomeTax": 222810000,
+        "total": 245091000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "소득세법 (법률 제22151호, 2026.12.22 공포)",
+        "article": "제104조 제8항 (2028년 양도 100분의 10)",
+        "effective_from": "2027-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "tt_2028_multi3",
+      "effective_date": "2028-06-01",
+      "boundary": "2028년 양도 · 조정지역 3주택 → +15%p",
+      "inputs": {
+        "cost": 0,
+        "homes": 3,
+        "onlyHome": false,
+        "regulated": true,
+        "sellPrice": 1000000000,
+        "buyPrice": 500000000,
+        "holdYears": 5,
+        "sellDate": "2028-06-01"
+      },
+      "expected": {
+        "ltDeductRate": 0,
+        "ltDeduct": 0,
+        "basicDeduct": 2500000,
+        "taxBase": 497500000,
+        "incomeTax": 247685000,
+        "total": 272453500
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "소득세법 (법률 제22151호, 2026.12.22 공포)",
+        "article": "제104조 제8항 (3주택 이상 100분의 15)",
+        "effective_from": "2027-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "tt_2029_multi2",
+      "effective_date": "2029-01-01",
+      "boundary": "2029년 첫날 · 인하 종료, +20%p 로 복귀",
+      "inputs": {
+        "cost": 0,
+        "homes": 2,
+        "onlyHome": false,
+        "regulated": true,
+        "sellPrice": 1000000000,
+        "buyPrice": 500000000,
+        "holdYears": 5,
+        "sellDate": "2029-01-01"
+      },
+      "expected": {
+        "ltDeductRate": 0,
+        "ltDeduct": 0,
+        "basicDeduct": 2500000,
+        "taxBase": 497500000,
+        "incomeTax": 272560000,
+        "total": 299816000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "소득세법 (법률 제22151호, 2026.12.22 공포)",
+        "article": "제104조 제7항 (한시 인하 종료)",
+        "effective_from": "2027-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "tt_2026_multi2_filed_2027",
+      "effective_date": "2027-01-01",
+      "boundary": "2026.12.31 양도 · 2027.1.1 신고 → 경과규정 +5%p",
+      "inputs": {
+        "cost": 0,
+        "homes": 2,
+        "onlyHome": false,
+        "regulated": true,
+        "sellPrice": 1000000000,
+        "buyPrice": 500000000,
+        "holdYears": 5,
+        "sellDate": "2026-12-31",
+        "filingDate": "2027-01-01"
+      },
+      "expected": {
+        "ltDeductRate": 0,
+        "ltDeduct": 0,
+        "basicDeduct": 2500000,
+        "taxBase": 497500000,
+        "incomeTax": 197935000,
+        "total": 217728500
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "소득세법 (법률 제22151호, 2026.12.22 공포)",
+        "article": "부칙 제14조 제2항",
+        "effective_from": "2027-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "tt_2026_multi3_filed_2026",
+      "effective_date": "2026-12-26",
+      "boundary": "2026.6.1 양도 · 2026년 안에 신고 → 종전 +30%p",
+      "inputs": {
+        "cost": 0,
+        "homes": 3,
+        "onlyHome": false,
+        "regulated": true,
+        "sellPrice": 1000000000,
+        "buyPrice": 500000000,
+        "holdYears": 5,
+        "sellDate": "2026-06-01",
+        "filingDate": "2026-08-31"
+      },
+      "expected": {
+        "ltDeductRate": 0,
+        "ltDeduct": 0,
+        "basicDeduct": 2500000,
+        "taxBase": 497500000,
+        "incomeTax": 322310000,
+        "total": 354541000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "소득세법 (법률 제22151호, 2026.12.22 공포)",
+        "article": "제104조 제7항 (경과규정 미해당)",
+        "effective_from": "2021-06-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "A",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "tt_2027_basic_25m",
+      "effective_date": "2027-02-01",
+      "boundary": "2027년 · 10년 거주 · 20억 1주택 → 기본공제 2,500만원",
+      "inputs": {
+        "cost": 0,
+        "homes": 1,
+        "onlyHome": true,
+        "regulated": false,
+        "sellPrice": 2000000000,
+        "buyPrice": 1000000000,
+        "holdYears": 10,
+        "liveYears": 10,
+        "sellDate": "2027-02-01"
+      },
+      "expected": {
+        "ltDeductRate": 0.8,
+        "ltDeduct": 320000000,
+        "basicDeduct": 25000000,
+        "taxBase": 55000000,
+        "incomeTax": 7440000,
+        "total": 8184000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "소득세법 (법률 제22151호, 2026.12.22 공포)",
+        "article": "제103조 제1항 단서",
+        "effective_from": "2027-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "tt_2027_basic_price_over",
+      "effective_date": "2027-02-01",
+      "boundary": "양도가액 30억 + 1원 → 기본공제 250만원",
+      "inputs": {
+        "cost": 0,
+        "homes": 1,
+        "onlyHome": true,
+        "regulated": false,
+        "sellPrice": 3000000001,
+        "buyPrice": 1000000000,
+        "holdYears": 10,
+        "liveYears": 10,
+        "sellDate": "2027-02-01"
+      },
+      "expected": {
+        "ltDeductRate": 0.8,
+        "ltDeduct": 960000000.6933333,
+        "basicDeduct": 2500000,
+        "taxBase": 237500000.1733333,
+        "incomeTax": 70310000.06586665,
+        "total": 77341000.07245332
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "소득세법 (법률 제22151호, 2026.12.22 공포)",
+        "article": "제103조 제1항 단서 (30억원 이하)",
+        "effective_from": "2027-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "tt_2027_basic_live_9y",
+      "effective_date": "2027-02-01",
+      "boundary": "거주 9년 → 기본공제 250만원",
+      "inputs": {
+        "cost": 0,
+        "homes": 1,
+        "onlyHome": true,
+        "regulated": false,
+        "sellPrice": 2000000000,
+        "buyPrice": 1000000000,
+        "holdYears": 10,
+        "liveYears": 9,
+        "sellDate": "2027-02-01"
+      },
+      "expected": {
+        "ltDeductRate": 0.76,
+        "ltDeduct": 304000000,
+        "basicDeduct": 2500000,
+        "taxBase": 93500000,
+        "incomeTax": 17285000,
+        "total": 19013500
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "소득세법 (법률 제22151호, 2026.12.22 공포)",
+        "article": "제103조 제1항 단서 (10년 이상 거주)",
+        "effective_from": "2027-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "tt_2028_one_home_10_5",
+      "effective_date": "2028-07-01",
+      "boundary": "2028년 1주택 보유10·거주5 → 20%+30%=50%",
+      "inputs": {
+        "cost": 0,
+        "homes": 1,
+        "onlyHome": true,
+        "regulated": false,
+        "sellPrice": 2000000000,
+        "buyPrice": 1000000000,
+        "holdYears": 10,
+        "liveYears": 5,
+        "sellDate": "2028-07-01"
+      },
+      "expected": {
+        "ltDeductRate": 0.5,
+        "ltDeduct": 200000000,
+        "basicDeduct": 2500000,
+        "taxBase": 197500000,
+        "incomeTax": 55110000,
+        "total": 60621000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "소득세법 (법률 제22151호, 2026.12.22 공포)",
+        "article": "제95조 (2028년 적용 공제율)",
+        "effective_from": "2028-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "tt_2028_one_home_10_2",
+      "effective_date": "2028-07-01",
+      "boundary": "2028년 1주택 보유10·거주2 → 20%+12%=32%",
+      "inputs": {
+        "cost": 0,
+        "homes": 1,
+        "onlyHome": true,
+        "regulated": false,
+        "sellPrice": 2000000000,
+        "buyPrice": 1000000000,
+        "holdYears": 10,
+        "liveYears": 2,
+        "sellDate": "2028-07-01"
+      },
+      "expected": {
+        "ltDeductRate": 0.32,
+        "ltDeduct": 128000000,
+        "basicDeduct": 2500000,
+        "taxBase": 269500000,
+        "incomeTax": 82470000,
+        "total": 90717000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "소득세법 (법률 제22151호, 2026.12.22 공포)",
+        "article": "제95조 (거주 2년 이상 3년 미만 12%)",
+        "effective_from": "2028-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "tt_2029_one_home_10_5",
+      "effective_date": "2029-01-01",
+      "boundary": "2029년 1주택 보유10·거주5 → 거주분 40%만",
+      "inputs": {
+        "cost": 0,
+        "homes": 1,
+        "onlyHome": true,
+        "regulated": false,
+        "sellPrice": 2000000000,
+        "buyPrice": 1000000000,
+        "holdYears": 10,
+        "liveYears": 5,
+        "sellDate": "2029-01-01"
+      },
+      "expected": {
+        "ltDeductRate": 0.4,
+        "ltDeduct": 160000000,
+        "basicDeduct": 2500000,
+        "taxBase": 237500000,
+        "incomeTax": 70310000,
+        "total": 77341000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "소득세법 (법률 제22151호, 2026.12.22 공포)",
+        "article": "제95조 (거주기간 연 8%)",
+        "effective_from": "2028-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "tt_2029_one_home_cap",
+      "effective_date": "2029-01-01",
+      "boundary": "2029년 1주택 80% 공제가 한도 10억원에 걸림",
+      "inputs": {
+        "cost": 0,
+        "homes": 1,
+        "onlyHome": true,
+        "regulated": false,
+        "sellPrice": 5000000000,
+        "buyPrice": 1000000000,
+        "holdYears": 15,
+        "liveYears": 15,
+        "sellDate": "2029-01-01"
+      },
+      "expected": {
+        "ltDeductRate": 0.8,
+        "ltDeduct": 1000000000,
+        "basicDeduct": 2500000,
+        "taxBase": 2037500000,
+        "incomeTax": 850935000,
+        "total": 936028500
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "소득세법 (법률 제22151호, 2026.12.22 공포)",
+        "article": "제95조 (공제한도 10억원)",
+        "effective_from": "2028-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "tt_2028_one_home_cap",
+      "effective_date": "2028-12-31",
+      "boundary": "2028년 1주택 공제가 한도 20억원에 걸림",
+      "inputs": {
+        "cost": 0,
+        "homes": 1,
+        "onlyHome": true,
+        "regulated": false,
+        "sellPrice": 6000000000,
+        "buyPrice": 1000000000,
+        "holdYears": 15,
+        "liveYears": 15,
+        "sellDate": "2028-12-31"
+      },
+      "expected": {
+        "ltDeductRate": 0.8,
+        "ltDeduct": 2000000000,
+        "basicDeduct": 2500000,
+        "taxBase": 1997500000,
+        "incomeTax": 832935000,
+        "total": 916228500
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "소득세법 (법률 제22151호, 2026.12.22 공포)",
+        "article": "제95조 (공제한도 20억원)",
+        "effective_from": "2028-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "tt_2028_other_nonresident",
+      "effective_date": "2028-03-01",
+      "boundary": "2028년 비거주 주택 보유 10년 → 10%",
+      "inputs": {
+        "cost": 0,
+        "homes": 2,
+        "onlyHome": false,
+        "regulated": false,
+        "sellPrice": 800000000,
+        "buyPrice": 500000000,
+        "holdYears": 10,
+        "liveYears": 0,
+        "sellDate": "2028-03-01"
+      },
+      "expected": {
+        "ltDeductRate": 0.1,
+        "ltDeduct": 30000000,
+        "basicDeduct": 2500000,
+        "taxBase": 267500000,
+        "incomeTax": 81710000,
+        "total": 89881000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "소득세법 (법률 제22151호, 2026.12.22 공포)",
+        "article": "제95조 (그 외 주택 보유 연 1%)",
+        "effective_from": "2028-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "tt_2029_other_nonresident",
+      "effective_date": "2029-03-01",
+      "boundary": "2029년 비거주 주택 → 공제 0%",
+      "inputs": {
+        "cost": 0,
+        "homes": 2,
+        "onlyHome": false,
+        "regulated": false,
+        "sellPrice": 800000000,
+        "buyPrice": 500000000,
+        "holdYears": 10,
+        "liveYears": 0,
+        "sellDate": "2029-03-01"
+      },
+      "expected": {
+        "ltDeductRate": 0,
+        "ltDeduct": 0,
+        "basicDeduct": 2500000,
+        "taxBase": 297500000,
+        "incomeTax": 93110000,
+        "total": 102421000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "소득세법 (법률 제22151호, 2026.12.22 공포)",
+        "article": "제95조 (그 외 주택 거주기간만)",
+        "effective_from": "2028-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "tt_2029_nonhouse_table1",
+      "effective_date": "2029-03-01",
+      "boundary": "2029년 상가 → 표1(연 2%) 그대로",
+      "inputs": {
+        "cost": 0,
+        "homes": 1,
+        "onlyHome": false,
+        "regulated": false,
+        "sellPrice": 800000000,
+        "buyPrice": 500000000,
+        "holdYears": 10,
+        "assetType": "nonhouse",
+        "sellDate": "2029-03-01"
+      },
+      "expected": {
+        "ltDeductRate": 0.2,
+        "ltDeduct": 60000000,
+        "basicDeduct": 2500000,
+        "taxBase": 237500000,
+        "incomeTax": 70310000,
+        "total": 77341000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "소득세법 (법률 제22151호, 2026.12.22 공포)",
+        "article": "제95조 제2항 표1",
+        "effective_from": "2014-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "A",
+      "verified_at": "2026-12-26"
     }
   ]
 }

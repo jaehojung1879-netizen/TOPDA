@@ -435,7 +435,10 @@ function calcAcquisitionTax(input) {
   const maxTotalRatio = relief.maxTotalRatio || 0.50;
 
   // 미분양 한시감면 적용 가능 여부 (유상취득 + 85㎡↓ + 6억↓)
-  const unsoldEligible = unsold2026 && isPaidTransfer && !areaOver85 && price <= reliefPriceMax;
+  // 감면 기한(validUntil)이 지나면 연장 법률이 확인될 때까지 적용하지 않는다 — 과소 산출 방지.
+  const reliefInForce = !(window.TOPDA_RATES && window.TOPDA_RATES.isRuleApplicable)
+    || !relief.validUntil || window.TOPDA_RATES.isRuleApplicable(relief);
+  const unsoldEligible = unsold2026 && isPaidTransfer && !areaOver85 && price <= reliefPriceMax && reliefInForce;
   // 조례 확인 여부: null이면 미확인 → 법정 25%만 반영하고 "최대 25%p 추가 가능" 안내
   const localExtraKnown = unsold2026LocalExtra != null && unsold2026LocalExtra !== '';
   const localExtraRatio = localExtraKnown
@@ -580,7 +583,8 @@ function calcAcquisitionTax(input) {
     }
     notes.push({ kind: 'info', text: '이 감면은 사업주체로부터 최초로 유상취득하는 수도권 밖 준공 후 미분양 주택(실제 입주 사실 없음·전용 85㎡ 이하·취득가 6억 이하·개인 취득)에만 적용됩니다. 법인·단체 취득은 대상이 아닙니다.', en: 'This relief applies only to a first paid acquisition from the developer of a completed-but-unsold home outside the capital region, never actually occupied, 85 m² or less, priced at KRW 600M or less, acquired by an individual. Corporations and other entities are not eligible.' });
   } else if (unsold2026) {
-    if (!isPaidTransfer) notes.push({ kind: 'skip', text: '미분양 감면 미적용 — 유상거래(매매·분양) 취득이 아닙니다.', en: 'Unsold-unit relief not applied — this is not a paid transfer.' });
+    if (!reliefInForce) notes.push({ kind: 'skip', text: '미분양 감면 미적용 — 현행 감면은 ' + relief.validUntil + '까지 취득한 주택이 대상입니다. 1년 연장 개정안의 본회의 통과·시행이 확인되면 반영합니다. 취득 전 시·군·구 세무과에 확인하세요.', en: 'Unsold-unit relief not applied — the current relief covers acquisitions through ' + relief.validUntil + '. An extension bill is pending; check with the local tax office.' });
+    else if (!isPaidTransfer) notes.push({ kind: 'skip', text: '미분양 감면 미적용 — 유상거래(매매·분양) 취득이 아닙니다.', en: 'Unsold-unit relief not applied — this is not a paid transfer.' });
     else if (areaOver85) notes.push({ kind: 'skip', text: '미분양 감면 미적용 — 전용 85㎡를 초과합니다.', en: 'Unsold-unit relief not applied — the floor area exceeds 85 m².' });
     else notes.push({ kind: 'skip', text: '미분양 감면 미적용 — 취득가액이 6억원을 초과합니다.', en: 'Unsold-unit relief not applied — the acquisition price exceeds KRW 600M.' });
   }
@@ -1402,6 +1406,8 @@ function applyBondDiscountRate(json, opts) {
 // - 누진세율: 8구간 (1,400 / 5,000 / 8,800 / 1.5억 / 3억 / 5억 / 10억 / 그 외)
 // - 단기보유 중과: 1년 미만 70%, 1~2년 60% (주택 기준, 비교과세 단순화)
 // - 다주택 중과: 조정대상지역 2주택 +20%p, 3주택+ +30%p (자동 적용).
+//   * 2027년 양도 +5/+10%p, 2028년 +10/+15%p 한시 완화 — rates.js transferTax.act2026
+// - 2028년 양도분부터 주택은 「장기거주 소득공제」(거주기간 중심·금액 한도)로 바뀐다.
 //   * 중과 대상 주택은 장기보유특별공제도 배제 (소득세법 제95조 제2항)
 //   * 2년 이상 보유 + 양도일 ≤ 2026-05-09 이면 한시 유예로 중과 미적용
 //   * '중과 배제 주택'(장기임대·상속 등)으로 표시하면 중과·장특공 배제 해제
@@ -1435,6 +1441,8 @@ function calcTransferTax(input) {
     giftedFromRelative = false,  // 배우자·직계존비속으로부터 증여받은 부동산인가
     giftReceivedDate = '',       // 증여받은 날
     donorBuyPrice = 0,           // 증여자의 취득가액(이월 적용 대상)
+    // 양도세 신고일 — 2026-05-10~12-31 양도분을 2027년 이후 신고하면 낮은 가산세율이 적용된다.
+    filingDate = '',
   } = input;
   if (!sellPrice || sellPrice <= 0) return null;
 
@@ -1586,6 +1594,14 @@ function calcTransferTax(input) {
     }
   }
 
+  // ── 2026년 개정 소득세법: 양도일로 적용 규정을 고른다 ──
+  //  양도일을 비워 두면 오늘 양도하는 것으로 본다.
+  const A26 = TR.act2026 || {};
+  const nowDate = new Date();
+  const ruleDate = sd || (nowDate.getFullYear() + '-' + String(nowDate.getMonth() + 1).padStart(2, '0')
+    + '-' + String(nowDate.getDate()).padStart(2, '0'));
+  const inPeriod = (p) => ruleDate >= p.from && (!p.to || ruleDate <= p.to);
+
   const waiverBase = inWaiverWindow || graceApplied;
   const surchargeWaived = Boolean(isHousing && regulated && homes >= 2 && sd && waiverBase && holdOk);
 
@@ -1595,7 +1611,18 @@ function calcTransferTax(input) {
 
   // 장기보유특별공제 (단기보유·다주택 중과 대상은 배제)
   let ltDeductRate = 0;
-  if (!shortTermRate && !heavyTax && holdYears >= 3) {
+  //  2028년 이후 양도하는 주택은 장기거주 소득공제(개정 제95조)를 쓴다. 주택 외 자산은 표1 그대로.
+  const ltPhase = isHousing ? (A26.ltDeductPhases || []).find(inPeriod) : null;
+  const stepRate = (years, t) => {
+    if (!t || years < 2) return 0;
+    if (years < 3) return t.under3y || 0;
+    return Math.min(t.max, t.from3y + (Math.floor(years) - 3) * t.perYear);
+  };
+  if (!shortTermRate && !heavyTax && holdYears >= 3 && ltPhase) {
+    const t = (isOneHome && liveYears >= 2) ? ltPhase.oneHome : ltPhase.otherHouse;
+    const h = stepRate(holdYears, t.hold), l = stepRate(liveYears, t.live);
+    ltDeductRate = t.combine === 'sum' ? h + l : Math.max(h, l);
+  } else if (!shortTermRate && !heavyTax && holdYears >= 3) {
     if (isOneHome && sellPrice > 1200000000 && liveYears >= 2) {
       // 표2(1세대1주택·거주 2년 이상): 보유 연 4%(최대 40%) + 거주 연 4%(최대 40%), 합산 최대 80%
       //  ⚠ 거주기간 공제는 2년 이상 3년 미만 구간 8%가 별도로 존재한다.
@@ -1621,11 +1648,17 @@ function calcTransferTax(input) {
       ltDeductRate = Math.min(0.30, y * 0.02);
     }
   }
-  const ltDeduct = taxableGain * ltDeductRate;
+  const ltCap = ltPhase && ltPhase.cap ? ltPhase.cap : Infinity; // 2028년 20억, 2029년 이후 10억
+  const ltDeduct = Math.min(taxableGain * ltDeductRate, ltCap);
+  const ltDeductCapped = taxableGain * ltDeductRate > ltCap;
   const incomeAmount = Math.max(0, taxableGain - ltDeduct);
 
-  // 기본공제 250만원
-  const basicDeduct = Math.min(2500000, incomeAmount);
+  // 기본공제 250만원. 2027년 이후 양도하는 10년 이상 거주 1세대 1주택(30억 이하)은 2,500만원.
+  const LB = A26.longResidenceBasicDeduct;
+  const longBasic = Boolean(LB && ruleDate >= LB.from && isOneHome && holdYears >= 2
+    && liveYears >= LB.minLiveYears && sellPrice <= LB.priceMax);
+  const basicLimit = longBasic ? LB.amount : 2500000;
+  const basicDeduct = Math.min(basicLimit, incomeAmount);
   const taxBase = Math.max(0, incomeAmount - basicDeduct);
 
   // 산출세액 (기본세율)
@@ -1643,10 +1676,22 @@ function calcTransferTax(input) {
 
   // 다주택 중과세율 가산 (기본세율 + 2주택 20%p / 3주택+ 30%p)
   let surchargeRate = 0;
+  const MS = A26.multiHomeSurcharge || {};
+  const TT = MS.transitional;
+  const reliefHoldOk = holdYears >= (MS.minHoldYears || 2);
+  // 경과규정 창(2026-05-10~12-31) 안의 양도인지. 신고일이 2027년 이후여야 낮은 가산율이 적용된다.
+  const inTransitional = Boolean(TT && ruleDate >= TT.transferFrom && ruleDate <= TT.transferTo);
+  let surchargeRelief = null;
   if (heavyTax) {
-    surchargeRate = homes >= 3 ? 0.30 : 0.20;
+    if (reliefHoldOk) {
+      surchargeRelief = (MS.periods || []).find(inPeriod)
+        || (inTransitional && isDate(filingDate) && filingDate >= TT.fileFrom ? TT : null);
+    }
+    surchargeRate = surchargeRelief
+      ? (homes >= 3 ? surchargeRelief.three : surchargeRelief.two)
+      : (homes >= 3 ? 0.30 : 0.20);
     rate += surchargeRate;
-    appliedRateLabel += ' + ' + (surchargeRate * 100) + '%p 중과';
+    appliedRateLabel += ' + ' + Math.round(surchargeRate * 100) + '%p 중과';
   } else if (surchargeWaived && regulated && homes >= 2) {
     appliedRateLabel += graceApplied
       ? ' (중과 유예 경과규정 적용)'
@@ -1679,9 +1724,11 @@ function calcTransferTax(input) {
   if (owners > 1 && shares && !exempted) {
     jointPerOwner = shares.map((share) => {
       const perGain = taxableGain * share;
-      const perLtDeduct = perGain * ltDeductRate;
+      // 주택별 한도는 지분 비율로 나눈다(개정 제95조 제5항).
+      const perLtDeduct = Math.min(perGain * ltDeductRate, ltCap * share);
       const perIncome = Math.max(0, perGain - perLtDeduct);
-      const perBasic = Math.min(2500000, perIncome);
+      // 10년 거주 기본공제는 지분만큼 나눠 보수적으로 잡는다(부부 공동명의는 더 클 수 있다 — 안내 문구).
+      const perBasic = Math.min(longBasic ? Math.max(2500000, basicLimit * share) : 2500000, perIncome);
       const perBase = Math.max(0, perIncome - perBasic);
       let perTax, ratePct, rateLabel;
       if (shortTermRate) {
@@ -1693,7 +1740,7 @@ function calcTransferTax(input) {
         perTax = Math.max(0, perBase * (t.marginalRate + surchargeRate) - t.deduction);
         ratePct = Math.round(t.marginalRate * 100);
         rateLabel = ratePct + '% (누진)';
-        if (surchargeRate > 0) rateLabel += ' + ' + (surchargeRate * 100) + '%p 중과';
+        if (surchargeRate > 0) rateLabel += ' + ' + Math.round(surchargeRate * 100) + '%p 중과';
         else if (surchargeWaived) rateLabel += ' (중과 한시유예 적용 — ' + waiverUntil + '까지)';
       }
       const perLocal = perTax * 0.10;
@@ -1720,7 +1767,45 @@ function calcTransferTax(input) {
   const total = incomeTax + localTax;
   const effective = sellPrice > 0 ? (total / sellPrice * 100) : 0;
 
+  // ── 개정 규정이 결과를 바꾼 지점을 결과 화면에 밝힌다 ──
+  const manWon = (n) => Math.round(n / 10000).toLocaleString('ko-KR') + '만원';
+  let altFiling2027 = null;
+  if (heavyTax && inTransitional && !surchargeRelief && reliefHoldOk) {
+    const alt = calcTransferTax(Object.assign({}, input, { sellDate: ruleDate, filingDate: TT.fileFrom }));
+    altFiling2027 = { total: alt.total, saving: total - alt.total, jointTotal: alt.jointTotal };
+    if (altFiling2027.saving > 0) transferNotes.push({
+      kind: 'warn',
+      text: '2026.5.10~12.31에 양도한 주택은 **2027.1.1 이후 예정신고 또는 확정신고**를 하면 가산세율이 ' + (homes >= 3 ? '30%p → 10%p' : '20%p → 5%p') + '로 낮아집니다(개정 소득세법 부칙 제14조). 같은 조건이면 세액은 약 **' + manWon(alt.total) + '**으로, 위 금액보다 ' + manWon(total - alt.total) + ' 적습니다. 이미 예정신고를 마쳤다면 2027년 5월 확정신고 대상인지 확인하세요. 대상 주택의 세부 범위는 시행령으로 정해집니다.',
+      en: 'For homes transferred between 10 May and 31 Dec 2026, filing the preliminary or final return **on or after 1 Jan 2027** lowers the surcharge from ' + (homes >= 3 ? '30%p to 10%p' : '20%p to 5%p') + '. On the same inputs the tax would be about **' + 'KRW ' + Math.round(alt.total).toLocaleString('en-US') + '** (' + Math.round(total - alt.total).toLocaleString('en-US') + ' less). The exact scope is left to the Enforcement Decree.',
+    });
+  }
+  if (surchargeRelief) {
+    transferNotes.push({
+      kind: 'info',
+      text: '조정대상지역 다주택 가산세율은 2027년 양도분 5%p(3주택 이상 10%p), 2028년 10%p(15%p)로 한시 인하되고 2029년부터 20%p(30%p)로 돌아갑니다. 이 결과는 +' + Math.round(surchargeRate * 100) + '%p로 계산했습니다. 중과 대상이라는 점은 같아 장기보유특별공제는 적용되지 않습니다. 대상 주택의 세부 범위는 시행령으로 정해집니다(소득세법 제104조 제8항).',
+      en: 'The multi-home surcharge is temporarily reduced: +5%p (+10%p for 3+ homes) for 2027 transfers and +10%p (+15%p) for 2028, returning to +20%p (+30%p) from 2029. This result uses +' + Math.round(surchargeRate * 100) + '%p. The long-term holding deduction still does not apply, and the exact scope is left to the Enforcement Decree.',
+    });
+  }
+  if (longBasic && !exempted) {
+    transferNotes.push({
+      kind: 'info',
+      text: '10년 이상 거주한 1세대 1주택(양도가액 30억원 이하)이라 기본공제 2,500만원을 적용했습니다. 특수관계인에게 양도하면 적용되지 않습니다. 공동명의 비교는 이 공제를 지분대로 나눠 계산했으며, 부부 공동명의의 실제 공제액은 더 클 수 있습니다(소득세법 제103조 제1항).',
+      en: 'The KRW 25M basic deduction was applied: a sole home lived in for 10+ years and sold for KRW 3B or less (transfers from 2027). It does not apply to sales to related parties.',
+    });
+  }
+  if (ltPhase && !exempted && !shortTermRate && !heavyTax) {
+    transferNotes.push({
+      kind: 'info',
+      text: (ltPhase.to ? '2028년 양도분은 거주기간 공제(1세대 1주택 연 6%)와 보유기간 공제(연 2%)를 합산합니다.' : '2029년 이후 양도하는 주택은 **거주기간만** 공제율에 반영됩니다(1세대 1주택 연 8%, 그 밖의 주택 연 2%).')
+        + ' 공제액 한도는 ' + (ltPhase.cap / 100000000) + '억원입니다' + (ltDeductCapped ? ' — **이 계산에서는 한도에 걸렸습니다**' : '') + '(개정 소득세법 제95조).',
+      en: (ltPhase.to ? 'For 2028 transfers the deduction combines residence (6%/yr for a sole home) and holding (2%/yr).' : 'From 2029 only years of **actual residence** count toward the deduction (8%/yr for a sole home, 2%/yr for other homes).')
+        + ' The deduction is capped at KRW ' + (ltPhase.cap / 1000000000) + 'B' + (ltDeductCapped ? ' — **the cap applies here**' : '') + '.',
+    });
+  }
+
   return {
+    ruleDate, ltDeductCapped, longBasicApplied: longBasic, altFiling2027,
+    surchargeReduced: Boolean(surchargeRelief),
     exempted, taxableGainRatio, rawGain, taxableGain,
     ltDeductRate, ltDeduct, incomeAmount, basicDeduct, taxBase,
     rate, appliedRateLabel, incomeTax, localTax, total, effective,
@@ -1740,8 +1825,133 @@ function calcTransferTax(input) {
     // 비-한국어 표시용 구조화 필드(계산 로직은 위와 동일, 라벨 조립만 언어별로 분기)
     isShortTerm: !!shortTermRate, shortTermRatePct: shortTermRate ? shortTermRate * 100 : 0,
     marginalRatePct: !shortTermRate ? Math.round((rate - surchargeRate) * 100) : 0,
-    surchargeRatePct: surchargeRate * 100, waiverUntil,
+    surchargeRatePct: Math.round(surchargeRate * 100), waiverUntil,
   };
+}
+
+// ===== DSR 인정소득 (2027년 1월 시행) =====
+//  금융위 2026.8.13: 최근 1년 소득이 원칙. 전년보다 20% 넘게 늘면 최근 2년 평균,
+//  30% 넘게 늘면 최근 3년 평균. 줄었으면 최근 1년 소득. 근로·사업소득을 구분하지 않는다.
+//  recent = 최근 1년, prev = 그 전 해, prev2 = 그 전전 해. 필요한 값이 없으면 needs 로 알린다.
+function calcRecognizedIncome(recent, prev, prev2) {
+  const A = (typeof window !== 'undefined' && window.TOPDA_RATES && window.TOPDA_RATES.dsr
+    && window.TOPDA_RATES.dsr.applicability && window.TOPDA_RATES.dsr.applicability.incomeAveraging) || {};
+  const over2 = A.twoYearOver != null ? A.twoYearOver : 0.20;
+  const over3 = A.threeYearOver != null ? A.threeYearOver : 0.30;
+  if (!(recent > 0) || !(prev > 0)) return { income: recent || 0, years: 1, growth: null, needs: recent > 0 ? 'prev' : null };
+  const growth = recent / prev - 1;
+  // 부동소수점 오차로 정확히 20%·30% 인 소득이 「초과」로 넘어가지 않게 한다.
+  const exceeds = (limit) => recent - prev * (1 + limit) > 1e-6 * prev;
+  if (exceeds(over3)) {
+    if (!(prev2 > 0)) return { income: (recent + prev) / 2, years: 2, growth, needs: 'prev2' };
+    return { income: (recent + prev + prev2) / 3, years: 3, growth, needs: null };
+  }
+  if (exceeds(over2)) return { income: (recent + prev) / 2, years: 2, growth, needs: null };
+  return { income: recent, years: 1, growth, needs: null };
+}
+
+// ===== 매도 시점별 양도세 비교 =====
+//  같은 집을 같은 가격에 판다고 두고, 기준일과 이후 연도(2027~2029)의 세액을 나란히 계산한다.
+//  2027년부터 해마다 규정이 달라져 "언제 파느냐"가 세액을 가른다.
+//  keepLiving: 매도할 때까지 계속 거주하는지. 거주기간이 늘어나는지를 가른다.
+function shiftISOYear(iso, years) {
+  const y = Number(iso.slice(0, 4)) + years;
+  const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  return y + (iso.slice(5) === '02-29' && !leap ? '-02-28' : iso.slice(4));
+}
+function compareTransferYears(input, opts) {
+  const keepLiving = Boolean(opts && opts.keepLiving);
+  const lastYear = (opts && opts.lastYear) || 2029;
+  const base = calcTransferTax(input);
+  if (!base) return [];
+  const pay = (r) => (r.jointTotal != null ? r.jointTotal : r.total);
+  const row = (date, r, extra) => Object.assign({
+    date, total: pay(r), diff: pay(r) - pay(base), exempted: r.exempted,
+    ltDeductRate: r.ltDeductRate, surchargeRatePct: r.surchargeRatePct, basicDeduct: r.basicDeduct,
+    isShortTerm: r.isShortTerm,
+  }, extra);
+  const rows = [row(base.ruleDate, base, { isBase: true })];
+  if (base.altFiling2027 && base.altFiling2027.saving > 0) {
+    const alt = calcTransferTax(Object.assign({}, input, { sellDate: base.ruleDate, filingDate: '2027-01-01' }));
+    rows.push(row(base.ruleDate, alt, { filedLater: true }));
+  }
+  // 취득일·거주일을 날짜로 넣지 않았으면 입력한 연수에 경과 연수를 더한다.
+  const byDates = Boolean(base.holdFromDates);
+  for (let y = Number(base.ruleDate.slice(0, 4)) + 1; y <= lastYear; y += 1) {
+    const n = y - Number(base.ruleDate.slice(0, 4));
+    const next = Object.assign({}, input, {
+      sellDate: shiftISOYear(base.ruleDate, n), filingDate: '',
+      acquireDate: byDates ? input.acquireDate : '',
+      holdYears: (input.holdYears || 0) + n,
+      liveYears: (input.liveYears || 0) + (keepLiving ? n : 0),
+    });
+    if (keepLiving && base.liveFromDates) next.residenceEndDate = shiftISOYear(input.residenceEndDate, n);
+    rows.push(row(next.sellDate, calcTransferTax(next)));
+  }
+  return rows;
+}
+
+// ===== 주택분 종합부동산세 추정 (개인) =====
+//  세율·공제는 rates.js comprehensiveTax 가 연도별로 갖는다. taxYear 를 비우면
+//  다음 과세기준일(6월 1일)이 속한 해로 계산한다 — 오늘 집을 사는 사람이 처음 낼 세금이다.
+//  resides: 과세기준일에 이 집에 거주하는지. 2027년분부터 기본공제가 갈린다.
+//  ⚠ 재산세 중복분 공제·세부담 상한·연령/거주기간 세액공제는 반영하지 않은 개략 추정치.
+function nextComprehensiveTaxYear(today) {
+  const d = today || new Date();
+  const passed = d.getMonth() > 5 || (d.getMonth() === 5 && d.getDate() > 1);
+  return d.getFullYear() + (passed ? 1 : 0);
+}
+function calcComprehensiveTax(input) {
+  const { officialPrice = 0, homes = 1, regulated = false, resides = true } = input || {};
+  const C = (typeof window !== 'undefined' && window.TOPDA_RATES && window.TOPDA_RATES.comprehensiveTax) || {};
+  const taxYear = (input && input.taxYear) || nextComprehensiveTaxYear();
+  const Y = (C.years || []).find((y) => taxYear >= y.from && (!y.to || taxYear <= y.to));
+  if (!Y) return { total: 0, base: 0, threshold: 0, applies: false, taxYear };
+  const oneHome = homes === 1;
+  const rule = oneHome ? Y.oneHome : Y.other;
+  const threshold = rule.liableOver;
+  // 다주택: 이 집 한 채의 공시가격만 알 수 있으므로, 거주하면 거주주택 비율을 1로 본다.
+  const deduct = oneHome
+    ? (resides ? rule.deductResident : rule.deductNonResident)
+    : rule.deductBase + (resides ? rule.deductResidentExtra : 0);
+  if (officialPrice <= threshold) return { total: 0, base: 0, threshold, deduct, applies: false, taxYear };
+  const fairRatio = (homes >= 3 || (!oneHome && regulated)) ? Y.fairRatioHeavy : Y.fairRatio;
+  const base = Math.max(0, officialPrice - deduct) * fairRatio;
+  // 2023년분부터 높은 세율표는 3주택 이상에만 적용된다(조정대상지역 2주택은 일반세율).
+  const heavy = homes >= 3;
+  let main = 0, prev = 0;
+  for (const [upTo, rate] of (heavy ? Y.threePlus : Y.general)) {
+    main += Math.max(0, Math.min(base, upTo) - prev) * rate;
+    prev = upTo;
+    if (base <= upTo) break;
+  }
+  const rural = main * (C.ruralSurtax != null ? C.ruralSurtax : 0.20);
+  return { total: main + rural, base, main, rural, threshold, deduct, fairRatio, applies: true, heavy, taxYear };
+}
+
+// 주택 재산세 추정(본세·도시지역분·지방교육세). 세부담 상한과 지자체 감면은 반영하지 않는다.
+function calcPropertyTax(officialPrice, isOneHome) {
+  if (!officialPrice || officialPrice <= 0) return { total: 0, base: 0, main: 0, urban: 0, edu: 0, fairRatio: 0 };
+  // 공정시장가액비율: 1주택 특례 43~45% 적용 사례가 있으나 보수적으로 표준 60%,
+  // 1주택은 특례 45%를 적용한다(연도별 고시로 변동 — 추정치).
+  const fairRatio = isOneHome ? 0.45 : 0.60;
+  const base = officialPrice * fairRatio;
+  let main;
+  if (isOneHome && officialPrice <= 900000000) {
+    // 1주택 특례세율 (공시가격 9억 이하)
+    if (base <= 60000000) main = base * 0.0005;
+    else if (base <= 150000000) main = 30000 + (base - 60000000) * 0.001;
+    else if (base <= 300000000) main = 120000 + (base - 150000000) * 0.002;
+    else main = 420000 + (base - 300000000) * 0.0035;
+  } else {
+    if (base <= 60000000) main = base * 0.001;
+    else if (base <= 150000000) main = 60000 + (base - 60000000) * 0.0015;
+    else if (base <= 300000000) main = 195000 + (base - 150000000) * 0.0025;
+    else main = 570000 + (base - 300000000) * 0.004;
+  }
+  const urban = base * 0.0014;      // 도시지역분 재산세
+  const edu = main * 0.20;          // 지방교육세
+  return { total: main + urban + edu, base, main, urban, edu, fairRatio };
 }
 
 function calcProgressiveTax(base) {
@@ -1769,6 +1979,31 @@ function calcProgressiveTax(base) {
   if (!root) return;
   const inputs = root.querySelectorAll('input, select');
   const setText = (sel, txt) => { const el = root.querySelector('[data-out="'+sel+'"]'); if (el) el.textContent = txt; };
+  // 매도 시점별 비교 — 세액과 함께 그 해에 달라진 조건(공제율·중과)을 적어 이유를 알 수 있게 한다.
+  const renderYears = (rows) => {
+    const box = root.querySelector('[data-out="yearCompare"]');
+    const list = root.querySelector('[data-out="yearRows"]');
+    if (!box || !list) return;
+    const allZero = rows.every((x) => x.total <= 0);
+    box.hidden = rows.length < 2 || allZero;
+    if (box.hidden) { list.innerHTML = ''; return; }
+    const min = Math.min.apply(null, rows.map((x) => x.total));
+    list.innerHTML = rows.map((x) => {
+      const why = [];
+      if (x.exempted) why.push(isEn ? 'exempt' : '비과세');
+      else {
+        why.push((isEn ? 'holding deduction ' : '장특공 ') + Math.round(x.ltDeductRate * 100) + '%');
+        if (x.surchargeRatePct > 0) why.push((isEn ? 'surcharge +' : '중과 +') + x.surchargeRatePct + '%p');
+        if (x.basicDeduct > 2500000) why.push(isEn ? 'basic deduction ₩25M' : '기본공제 2,500만원');
+      }
+      const when = x.date.replace(/-/g, '.')
+        + (x.filedLater ? (isEn ? ' (filed in 2027)' : ' (2027년에 신고)') : x.isBase ? (isEn ? ' (entered date)' : ' (기준)') : '');
+      const diff = x.isBase || Math.abs(x.diff) < 1 ? '' : (x.diff > 0 ? '+' : '−') + fmt.won(Math.abs(x.diff));
+      return '<li class="tt-year' + (x.total === min ? ' is-min' : '') + '"><span class="tt-year-when">' + when
+        + '<small>' + why.join(' · ') + '</small></span><span class="tt-year-tax">' + fmt.won(x.total)
+        + '<small>' + diff + '</small></span></li>';
+    }).join('');
+  };
   const recalc = () => {
     const sellPrice = fmt.parseWon(root.querySelector('[name="sellPrice"]').value);
     const buyPrice = fmt.parseWon(root.querySelector('[name="buyPrice"]').value);
@@ -1827,7 +2062,7 @@ function calcProgressiveTax(base) {
     root.querySelectorAll('[data-tt-show="carryover"]').forEach((el) => {
       el.style.display = giftedFromRelative ? '' : 'none';
     });
-    const r = calcTransferTax({
+    const ttInput = {
       sellPrice, buyPrice, cost, holdYears, liveYears,
       homes, onlyHome, regulated, acquiredInRegulatedArea, surchargeExempt,
       sellDate, jointOwners, ownerShares,
@@ -1835,7 +2070,8 @@ function calcProgressiveTax(base) {
       contractDate, downPaymentReceived, newRegulatedArea,
       landPermitTarget, landPermitApplyDate,
       giftedFromRelative, giftReceivedDate, donorBuyPrice,
-    });
+    };
+    const r = calcTransferTax(ttInput);
     const exemptBox = root.querySelector('[data-out="exemptBox"]');
     const jointBox = root.querySelector('[data-out="jointBox"]');
     if (!r) {
@@ -1844,8 +2080,10 @@ function calcProgressiveTax(base) {
       setText('effective', (document.documentElement.lang !== 'ko') ? (TT_I18N.effRate.en + ' —') : '실효세율 —');
       if (exemptBox) exemptBox.style.display = 'none';
       if (jointBox) jointBox.style.display = 'none';
+      renderYears([]);
       return;
     }
+    renderYears(compareTransferYears(ttInput, { keepLiving: root.querySelector('[name="keepLiving"]')?.checked }));
     setText('gain', fmt.won(r.rawGain));
     setText('ltDeduct', '−' + fmt.won(r.ltDeduct) + ' (' + (r.ltDeductRate * 100).toFixed(0) + '%)');
     setText('income', fmt.won(r.incomeAmount));
@@ -2009,7 +2247,7 @@ function calcBalanceSettlement(input) {
 //    신규 계약에서 흔히 쓰이는 시장 전환율과는 다르다. 화면에서 두 값을 분리해 보여준다.
 function legalConversionCapPct() {
   const C = (typeof window !== 'undefined' && window.TOPDA_RATES && window.TOPDA_RATES.jeonseConversion) || {};
-  const base = C.baseRatePct != null ? C.baseRatePct : 2.75;
+  const base = C.baseRatePct != null ? C.baseRatePct : 3.25;
   const add = C.addPct != null ? C.addPct : 2.0;
   const hard = C.hardCapPct != null ? C.hardCapPct : 10.0;
   return {
@@ -2156,12 +2394,8 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
 (function () {
   const root = document.querySelector('[data-calc="total-cost-dashboard"]');
   if (!root) return;
-  if (typeof Chart === 'undefined') {
-    const wait = setInterval(() => {
-      if (typeof Chart !== 'undefined') { clearInterval(wait); init(); }
-    }, 100);
-    return;
-  }
+  // 차트는 외부 CDN 이다. 차단된 환경(사내망·광고 차단)에서도 계산은 돌아야 하므로 기다리지 않는다.
+  // CDN 태그가 app.js 앞의 동기 스크립트라서, 여기서 없으면 이후에도 오지 않는다.
   init();
 
   function init() {
@@ -2359,6 +2593,11 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
 
     function renderChart(items) {
       if (!canvas) return;
+      if (typeof Chart === 'undefined') {
+        if (canvas.parentElement) canvas.parentElement.hidden = true;
+        if (chartEmpty) chartEmpty.hidden = true;
+        return;
+      }
       const data = items.filter(x => x.value > 0);
       if (chartEmpty) chartEmpty.hidden = data.length > 0;
       if (!data.length) {
@@ -3185,54 +3424,8 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
     // ── 보유비용 추정: 재산세 (지방세법 제110·111조) ──
     //  과세표준 = 공시가격 × 공정시장가액비율. 1주택 특례세율(공시 9억 이하)은 별도 구간.
     //  도시지역분(과표 × 0.14%)과 지방교육세(재산세 × 20%)를 합산한다.
-    function propertyTaxEstimate(officialPrice, isOneHome) {
-      if (!officialPrice || officialPrice <= 0) return { total: 0, base: 0, main: 0, urban: 0, edu: 0, fairRatio: 0 };
-      // 공정시장가액비율: 1주택 특례 43~45% 적용 사례가 있으나 보수적으로 표준 60%,
-      // 1주택은 특례 45%를 적용한다(연도별 고시로 변동 — 추정치).
-      const fairRatio = isOneHome ? 0.45 : 0.60;
-      const base = officialPrice * fairRatio;
-      let main;
-      if (isOneHome && officialPrice <= 900000000) {
-        // 1주택 특례세율 (공시가격 9억 이하)
-        if (base <= 60000000) main = base * 0.0005;
-        else if (base <= 150000000) main = 30000 + (base - 60000000) * 0.001;
-        else if (base <= 300000000) main = 120000 + (base - 150000000) * 0.002;
-        else main = 420000 + (base - 300000000) * 0.0035;
-      } else {
-        if (base <= 60000000) main = base * 0.001;
-        else if (base <= 150000000) main = 60000 + (base - 60000000) * 0.0015;
-        else if (base <= 300000000) main = 195000 + (base - 150000000) * 0.0025;
-        else main = 570000 + (base - 300000000) * 0.004;
-      }
-      const urban = base * 0.0014;      // 도시지역분 재산세
-      const edu = main * 0.20;          // 지방교육세
-      return { total: main + urban + edu, base, main, urban, edu, fairRatio };
-    }
-
-    // ── 보유비용 추정: 종합부동산세 (종부세법) ──
-    //  공제: 1세대1주택 12억, 그 외 9억. 과세표준 = (공시가격 − 공제) × 공정시장가액비율 60%.
-    //  ⚠ 재산세 중복분 공제·세부담 상한·연령/보유 세액공제는 반영하지 않은 개략 추정치.
-    function comprehensiveTaxEstimate(officialPrice, homes, regulated) {
-      const threshold = homes === 1 ? 1200000000 : 900000000;
-      const over = Math.max(0, (officialPrice || 0) - threshold);
-      if (over <= 0) return { total: 0, base: 0, threshold, applies: false };
-      const base = over * 0.60;
-      // 다주택 중과 대상(3주택 이상 또는 조정지역 2주택)은 상위 구간 세율이 높다.
-      const heavy = homes >= 3 || (homes >= 2 && regulated);
-      const brackets = heavy
-        ? [[300000000, 0.005, 0], [600000000, 0.007, 600000], [1200000000, 0.010, 2400000],
-           [2500000000, 0.020, 14400000], [5000000000, 0.030, 39400000],
-           [9400000000, 0.040, 89400000], [Infinity, 0.050, 183400000]]
-        : [[300000000, 0.005, 0], [600000000, 0.007, 600000], [1200000000, 0.010, 2400000],
-           [2500000000, 0.013, 6000000], [5000000000, 0.015, 11000000],
-           [9400000000, 0.020, 36000000], [Infinity, 0.027, 101800000]];
-      let main = 0;
-      for (const [upTo, rate, ded] of brackets) {
-        if (base <= upTo) { main = Math.max(0, base * rate - ded); break; }
-      }
-      const rural = main * 0.20; // 농어촌특별세 (종부세의 20%)
-      return { total: main + rural, base, main, rural, threshold, applies: true, heavy };
-    }
+    // 산식은 단지 리포트와 함께 쓰도록 최상위 calcPropertyTax 로 옮겼다.
+    const propertyTaxEstimate = (officialPrice, isOneHome) => calcPropertyTax(officialPrice, isOneHome);
 
     // ===== 자금계획 탭 =====
     //  매수 탭의 거래 조건(매매가·대출·등기 입력)을 그대로 재사용하고,
@@ -3307,8 +3500,10 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       const mortgageAnnual = planPay.annualPayment;   // 원금균등은 첫 회차 × 12 가 아니라 연평균
       const creditMonthly = creditLoan > 0 ? creditLoan * (creditRate / 100) / 12 : 0;
       const officialPrice = getN('regStd') || Math.round(price * 0.7);
+      const residesEl = root.querySelector('[name="planResides"]');
+      const planResides = residesEl ? residesEl.checked : true;
       const ptax = nonhouse ? { total: 0 } : propertyTaxEstimate(officialPrice, homes === 1);
-      const ctax = nonhouse ? { total: 0, applies: false } : comprehensiveTaxEstimate(officialPrice, homes, regulated);
+      const ctax = nonhouse ? { total: 0, applies: false } : calcComprehensiveTax({ officialPrice, homes, regulated, resides: planResides });
       const mgmtMonthly = getN('planMgmt');
       const insuranceYear = getN('planInsurance');
       const repairYear = getN('planRepair');
@@ -3373,7 +3568,7 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
         { label: L('주담대 원리금 (연평균)', 'Mortgage payments (annual avg.)'), value: mortgageAnnual, sub: true },
         ...(creditMonthly > 0 ? [{ label: L('신용대출 이자 (연)', 'Credit loan interest (yr)'), value: creditMonthly * 12, sub: true }] : []),
         { label: L('재산세 추정 (도시지역분·지방교육세 포함)', 'Property tax est.'), value: ptax.total, sub: true },
-        { label: L('종합부동산세 추정', 'Comprehensive real-estate tax est.'),
+        { label: L('종합부동산세 추정' + (ctax.taxYear ? ' (' + ctax.taxYear + '년분)' : ''), 'Comprehensive real-estate tax est.' + (ctax.taxYear ? ' (' + ctax.taxYear + ')' : '')),
           value: ctax.applies ? fmt.won(ctax.total) : L('해당 없음 (공시가격 ' + fmt.won(ctax.threshold) + ' 이하)', 'N/A'), sub: true },
         { label: L('관리비 (연)', 'Maintenance fee (yr)'), value: mgmtMonthly * 12, sub: true },
         { label: L('보험료 (연)', 'Insurance (yr)'), value: insuranceYear, sub: true },
@@ -4726,7 +4921,11 @@ function calcInteriorEstimate({ area, grade, items }) {
     if (params.get('source') !== 'apt') return;
     const form = document.querySelector('.calc-form, [data-calc]');
     if (!form || document.querySelector('[data-prefill-banner]')) return;
+    // URL 값은 누구나 바꿔 보낼 수 있다. innerHTML 에 넣기 전에 반드시 이스케이프한다.
+    const safe = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const name = (params.get('complex') || '').slice(0, 40);
+    const backRaw = params.get('back') || '';
+    const back = /^\/(?![\/\\])/.test(backRaw) ? backRaw : '/apt/';   // 같은 사이트 안 경로만 허용
     const price = Number(params.get('price') || 0);
     // price가 sanitizeParams에서 걸러졌으면(범위 밖·비숫자) 아무것도 채워지지 않았으므로
     // 배너를 띄우지 않는다 — 안 채운 값을 채웠다고 말하면 안 된다.
@@ -4742,10 +4941,10 @@ function calcInteriorEstimate({ area, grade, items }) {
     box.className = 'calc-prefill';
     box.setAttribute('data-prefill-banner', '');
     box.innerHTML =
-      '<strong>' + (what || '선택한 단지') + '</strong>의 최근 실거래가 '
+      '<strong>' + safe(what || '선택한 단지') + '</strong>의 최근 실거래가 '
       + '<strong>' + money + '</strong>이 입력되었습니다. '
       + '주택 수·조정대상지역·소득 등 나머지 조건은 직접 확인하고 조정하세요. '
-      + '<a href="' + (params.get('back') || '/apt/') + '">← 단지 페이지로</a>';
+      + '<a href="' + safe(back) + '">← 단지 페이지로</a>';
     form.parentNode.insertBefore(box, form);
     if (window.topdaTrack) {
       window.topdaTrack('calculator_prefill_loaded', {

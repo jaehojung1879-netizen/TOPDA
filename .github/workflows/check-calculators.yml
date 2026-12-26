@@ -20,6 +20,9 @@ on:
       - "site/assets/rates.js"
       - "site/assets/app.js"
       - "site/assets/bond_rate.json"
+      - "site/assets/complex.js"
+      - "site/assets/score.js"
+      - "_meta/build_complex_shards.py"
       - "site/calculators/**"
       - "site/en/calculators/**"
       - "scripts/check_*.mjs"
@@ -95,6 +98,12 @@ jobs:
 
       - name: 종합계산기 parity 테스트
         run: node scripts/check_total_dashboard_parity.mjs
+
+      # 단지 조각은 커밋하지 않으므로 여기서 만들고 대조한다(3초).
+      - name: 단지 리포트·비교·지역 흐름·맞춤 찾기 규칙 대조
+        run: |
+          (cd _meta && python3 build_complex_shards.py)
+          node scripts/check_complex_report.mjs
 
       - name: 방문자용 계산기 문구 검사
         run: node scripts/check_public_copy.mjs

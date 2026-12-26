@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://topda.kr/assets/images/brand/logo.png" />
 <script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
-<link rel="stylesheet" href="../../assets/styles.css?v=33042e9c97" />
+<link rel="stylesheet" href="../../assets/styles.css?v=8dd8d5d3c3" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -339,7 +339,15 @@
         </div>
 
         <h3 class="scn-section-title">D. Holding costs</h3>
-        <p class="scn-note">Property tax and comprehensive real-estate tax are <strong>estimates</strong> from the officially assessed price. Enter it in the Buy tab for better accuracy (otherwise 70% of the purchase price is assumed).</p>
+        <p class="scn-note">Property tax and comprehensive real-estate tax are <strong>estimates</strong> from the officially assessed price. Enter it in the Buy tab for better accuracy (otherwise 70% of the purchase price is assumed). The comprehensive real-estate tax uses the rules for the year of the next assessment date (1 June).</p>
+        <div class="field">
+          <label class="check-item" style="padding:0; cursor:pointer;">
+            <input type="checkbox" name="planResides" checked/>
+            <span class="text">I live in this home on 1 June each year
+              <span class="note">From 2027 the basic deduction depends on residence: KRW 1.4B (resident) or 1.2B (non-resident) for a sole home. For multiple homes, up to KRW 500M is added for the home you live in.</span>
+            </span>
+          </label>
+        </div>
         <div class="field-row">
           <div class="field">
             <label for="td-mgmt">Monthly maintenance fee</label>
@@ -800,8 +808,8 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="../../assets/rates.js?v=cdf69331ce"></script>
-<script src="../../assets/app.js?v=abdf518dca"></script>
+<script src="../../assets/rates.js?v=2374431632"></script>
+<script src="../../assets/app.js?v=ebd0a035aa"></script>
 <script>
 (function () {
   'use strict';

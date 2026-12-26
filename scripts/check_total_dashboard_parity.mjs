@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { pinnedDate } from './lib/pinned_date.mjs';
 
 const appUrl = new URL('../site/assets/app.js', import.meta.url);
 const appSource = fs.readFileSync(appUrl, 'utf8');
@@ -14,11 +15,11 @@ function functionBlock(startNeedle, endNeedle) {
 
 // rates.js를 그대로 로드해 계산기와 같은 기준정보로 검증한다(값이 어긋나면 여기서 잡힌다).
 const ratesSource = fs.readFileSync(new URL('../site/assets/rates.js', import.meta.url), 'utf8');
-const ratesContext = vm.createContext({ window: {} });
+const ratesContext = vm.createContext({ Date: pinnedDate(), window: {} });
 vm.runInContext(ratesSource, ratesContext);
 const RATES = ratesContext.window.TOPDA_RATES;
 
-const context = vm.createContext({ window: { TOPDA_RATES: RATES } });
+const context = vm.createContext({ Date: pinnedDate(), window: { TOPDA_RATES: RATES } });
 
 vm.runInContext(
   [

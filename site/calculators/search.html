@@ -11,7 +11,7 @@
 <link rel="canonical" href="https://topda.kr/calculators/search.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=33042e9c97" />
+<link rel="stylesheet" href="../assets/styles.css?v=8dd8d5d3c3" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <style>
   .finder-intro { color: var(--text-muted); max-width: 720px; line-height: 1.7; }
@@ -37,6 +37,14 @@
   .finder-hint { font-size: 0.76rem; color: var(--text-muted); margin-top: 4px; display: block; }
   .finder-actions { display: flex; gap: 8px; margin-top: 8px; }
   .finder-actions .btn { flex: 1; }
+  .finder-more-filters { border-top: 1px solid var(--border, #e5e7eb); padding-top: 14px; margin-bottom: 14px; }
+  .finder-more-filters summary { font-weight: 700; font-size: 0.92rem; cursor: pointer; }
+  .finder-more-filters[open] summary { margin-bottom: 14px; }
+  .finder-presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 22px 0 0; }
+  .finder-presets[hidden] { display: none; }
+  .finder-presets button { border: 1px solid var(--border-strong, #d1d5db); border-radius: 10px; background: #fff; padding: 10px 14px; font: inherit; font-size: 0.88rem; font-weight: 600; text-align: left; cursor: pointer; }
+  .finder-presets button:hover { border-color: var(--accent, #2563eb); }
+  .finder-presets small { display: block; font-weight: 500; color: var(--text-muted); font-size: 0.78rem; }
   .finder-count { font-weight: 700; margin: 0 0 14px; font-size: 1.05rem; }
   .finder-count .em { color: var(--accent, #2563eb); }
   .finder-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
@@ -77,7 +85,7 @@
   .apt-bars { display: grid; gap: 5px; }
   .apt-bar { display: grid; grid-template-columns: 64px 1fr 34px; align-items: center; gap: 8px; font-size: 0.72rem; color: var(--text-muted); }
   .apt-bar .track { height: 6px; background: var(--surface-2, #f1f5f9); border-radius: 4px; overflow: hidden; }
-  .apt-bar .fill { height: 100%; background: var(--accent, #2563eb); border-radius: 4px; }
+  .apt-bar .fill { display: block; height: 100%; background: var(--accent, #2563eb); border-radius: 4px; }
   .finder-empty { border: 1px dashed var(--border, #d1d5db); border-radius: 14px; padding: 28px; text-align: center; color: var(--text-muted); }
   .finder-relaxed-banner { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; font-size: 0.9rem; }
   .finder-howto-toggle {
@@ -191,8 +199,8 @@
     <a href="../index.html" class="brand"><span class="brand-mark"></span>톺다</a>
     <nav class="nav">
       <a href="../guides.html" data-nav>가이드</a>
-      <a href="../calculators/index.html" data-nav class="active">계산기</a>
-      <a href="../market.html" data-nav>시세정보</a>
+      <a href="../calculators/index.html" data-nav>계산기</a>
+      <a href="../market.html" data-nav class="active">시세정보</a>
       <a href="../checklists/index.html" data-nav>체크리스트</a>
     </nav>
     <button class="nav-toggle" data-nav-toggle aria-label="메뉴 열기">
@@ -216,6 +224,7 @@
     <p class="finder-intro" style="margin: 0;">예산·지역·역 거리·세대수 등 원하는 조건에 가까운 단지를 먼저 보여줍니다. <button type="button" class="finder-howto-toggle" data-finder-howto>정렬 기준 보기 ▾</button></p>
   </div>
 
+  <div class="finder-presets" id="finderPresets" role="group" aria-label="많이 찾는 조건" hidden></div>
   <div class="finder-layout">
     <!-- 조건 패널 -->
     <form class="finder-panel" id="finderForm" autocomplete="off">
@@ -225,17 +234,6 @@
         <label for="f-search">단지명·키워드 검색</label>
         <input id="f-search" name="search" type="search" placeholder="예: 헬리오시티, 래미안" />
         <span class="finder-hint">단지·지역명으로 빠르게 찾기</span>
-      </div>
-
-      <div class="finder-field">
-        <label for="f-sort">정렬</label>
-        <select id="f-sort" name="sort">
-          <option value="score">종합점수 높은 순</option>
-          <option value="price_asc">가격 낮은 순</option>
-          <option value="price_desc">가격 높은 순</option>
-          <option value="recent">최근 거래 순</option>
-          <option value="momentum">상승 모멘텀 순</option>
-        </select>
       </div>
 
       <div class="finder-field">
@@ -250,6 +248,7 @@
         <label for="f-sido">지역 — 시·도</label>
         <select id="f-sido" name="sido"><option value="all">전체</option></select>
       </div>
+
       <div class="finder-field">
         <label for="f-gu">지역 — 시·군·구</label>
         <select id="f-gu" name="gu"><option value="all">전체</option></select>
@@ -267,40 +266,9 @@
       </div>
 
       <div class="finder-field">
-        <label for="f-family">가족 수 (선택 — 평형 참고)</label>
-        <select id="f-family" name="family">
-          <option value="">선택 안 함</option>
-          <option value="1">1~2인</option>
-          <option value="3">3인</option>
-          <option value="4">4인 이상</option>
-        </select>
-      </div>
-
-      <div class="finder-field">
-        <label for="f-age">최대 연식</label>
-        <div class="finder-suffix" data-suffix="년">
-          <input id="f-age" name="max_age_years" type="number" min="0" step="1" inputmode="numeric" placeholder="예: 15" />
-        </div>
-      </div>
-
-      <div class="finder-field">
         <label for="f-subway">역까지 거리 (최대)</label>
         <div class="finder-suffix" data-suffix="m">
           <input id="f-subway" name="subway_distance_max" type="number" min="0" step="50" inputmode="numeric" placeholder="예: 500" />
-        </div>
-      </div>
-
-      <div class="finder-field">
-        <label for="f-elem">초등학교 거리 (최대)</label>
-        <div class="finder-suffix" data-suffix="m">
-          <input id="f-elem" name="elementary_distance_max" type="number" min="0" step="50" inputmode="numeric" placeholder="예: 400" />
-        </div>
-      </div>
-
-      <div class="finder-field">
-        <label for="f-house">최소 세대수</label>
-        <div class="finder-suffix" data-suffix="세대">
-          <input id="f-house" name="min_households" type="number" min="0" step="100" inputmode="numeric" placeholder="예: 1000" />
         </div>
       </div>
 
@@ -318,7 +286,41 @@
             <input id="f-commute" name="commute_max" type="number" min="0" step="5" inputmode="numeric" placeholder="40" />
           </div>
         </div>
-        <span class="finder-hint">업무지구와 최대 통근시간을 고르면 조건 안에 드는 단지만 표시합니다.</span>
+        <span class="finder-hint">수도권만 됩니다. 직선거리로 어림한 시간이라 실제 소요시간과 다릅니다.</span>
+      </div>
+
+      <div class="finder-field">
+        <label for="f-sort">정렬</label>
+        <select id="f-sort" name="sort">
+          <option value="score">종합점수 높은 순</option>
+          <option value="price_asc">가격 낮은 순</option>
+          <option value="price_desc">가격 높은 순</option>
+          <option value="recent">최근 거래 순</option>
+          <option value="momentum">상승 모멘텀 순</option>
+        </select>
+      </div>
+
+      <details class="finder-more-filters" id="finderMoreFilters">
+        <summary>연식·세대수·학교·주차 조건</summary>
+      <div class="finder-field">
+        <label for="f-age">최대 연식</label>
+        <div class="finder-suffix" data-suffix="년">
+          <input id="f-age" name="max_age_years" type="number" min="0" step="1" inputmode="numeric" placeholder="예: 15" />
+        </div>
+      </div>
+
+      <div class="finder-field">
+        <label for="f-house">최소 세대수</label>
+        <div class="finder-suffix" data-suffix="세대">
+          <input id="f-house" name="min_households" type="number" min="0" step="100" inputmode="numeric" placeholder="예: 1000" />
+        </div>
+      </div>
+
+      <div class="finder-field">
+        <label for="f-elem">초등학교 거리 (최대)</label>
+        <div class="finder-suffix" data-suffix="m">
+          <input id="f-elem" name="elementary_distance_max" type="number" min="0" step="50" inputmode="numeric" placeholder="예: 400" />
+        </div>
       </div>
 
       <div class="finder-field">
@@ -335,6 +337,17 @@
         </div>
         <span class="finder-hint">낮을수록 갭(매매−전세)이 큰 상급지 경향입니다.</span>
       </div>
+
+      <div class="finder-field">
+        <label for="f-family">가족 수 (선택 — 평형 참고)</label>
+        <select id="f-family" name="family">
+          <option value="">선택 안 함</option>
+          <option value="1">1~2인</option>
+          <option value="3">3인</option>
+          <option value="4">4인 이상</option>
+        </select>
+      </div>
+      </details>
 
       <div class="finder-actions">
         <button type="submit" class="btn btn-primary">단지 찾기</button>
@@ -361,7 +374,7 @@
         <thead><tr><th>항목</th><th>가중치</th><th>점수 산식(0~100)</th></tr></thead>
         <tbody>
           <tr><td>최근 가격 흐름</td><td>23%</td><td>최근 실거래 <strong>㎡당 가격</strong>의 추세(선형회귀 기울기→연환산)를 65%, <strong>전세가율</strong>(낮을수록 상급지 경향)을 35%로 합산. 연 +20%면 만점, 0%면 50점.</td></tr>
-          <tr><td>역세권</td><td>19%</td><td>가장 가까운 지하철역 도보거리. 300m 이하 100점, 1.5km 이상 0점(선형).</td></tr>
+          <tr><td>역세권</td><td>19%</td><td>가장 가까운 지하철역까지의 직선거리. 300m 이하 100점, 1.5km 이상 0점(선형).</td></tr>
           <tr><td>학군</td><td>19%</td><td>가장 가까운 초등학교 거리. 150m 이하(초품아) 100점, 1.2km 이상 0점(선형).</td></tr>
           <tr><td>실거래 안정</td><td>14%</td><td>최근 실거래가의 변동계수(표준편차÷평균)가 작을수록 가점. 표본 2건 미만은 중립(60점).</td></tr>
           <tr><td>단지규모</td><td>10%</td><td>세대수 2,000 이상 100점, 300 이하 20점(선형).</td></tr>
@@ -378,7 +391,7 @@
     </p>
   </details>
 
-  <p class="finder-sample-note">표시 정보는 참고용 예시이며, 계약 전 실거래가·현장·권리관계를 반드시 직접 확인하세요.</p>
+  <p class="finder-sample-note">거리는 모두 직선거리이고 통근시간은 추정값입니다. 계약 전에는 실거래가와 현장, 권리관계를 직접 확인하세요.</p>
 </main>
 
 <!-- 단지 상세 팝업 -->
@@ -457,9 +470,9 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="../assets/kmap.js?v=20260726"></script>
-<script src="../assets/score.js?v=2396a54a94"></script>
+<script src="../assets/score.js?v=7e71ba20c4"></script>
 <script src="../assets/region.js?v=20260629"></script>
-<script src="../assets/app.js?v=abdf518dca"></script>
+<script src="../assets/app.js?v=ebd0a035aa"></script>
 <script>
 (function () {
   'use strict';
@@ -736,8 +749,8 @@
       + barRow('실거래', r.sub.stability) + barRow('거래활성', r.sub.liquidity)
       + barRow('규모', r.sub.scale) + barRow('연식', r.sub.age);
     var sub = a.subway && a.subway.distance_m != null
-      ? a.subway.distance_m + 'm · ' + esc(a.subway.station || '') + ' (도보 ' + S.walkMin(a.subway.distance_m) + '분' + (a.subway.line ? ', ' + esc(a.subway.line) : '') + ')'
-      : '정보 없음';
+      ? a.subway.distance_m + 'm · ' + esc(a.subway.station || '') + ' (직선거리, 도보 약 ' + S.walkMin(a.subway.distance_m) + '분' + (a.subway.line ? ', ' + esc(a.subway.line) : '') + ')'
+      : a.lat != null ? '1.5km 안에서 못 찾음' : '정보 없음';
     var elem = a.elementary && a.elementary.distance_m != null
       ? a.elementary.distance_m + 'm · ' + esc(a.elementary.name || '')
       : '정보 없음';
@@ -814,7 +827,11 @@
   // 같은 조건이면 다시 그리지 않는다. 텍스트 입력은 input 이벤트로 이미 반영되는데,
   // 포커스가 빠질 때 change 이벤트가 한 번 더 오기 때문에(예산 칸 입력 후 '더보기' 클릭)
   // 그대로 두면 펼쳐둔 목록이 첫 50곳으로 되감긴다. 불필요한 재계산도 함께 줄인다.
-  var lastKey = null;
+  var lastKey = null, withUnknown = false;
+  relaxedEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-unknown]'); if (!b) return;
+    withUnknown = b.dataset.unknown === '1'; lastKey = null; render();
+  });
 
   function render() {
     if (!DATA.length) return;
@@ -824,22 +841,29 @@
     var key = DATA.length + '|' + mode + '|' + (q || '') + '|' + JSON.stringify(f);
     if (key === lastKey) return;
     lastKey = key;
+    syncUrl();
     curHub = f.commute_hub || '';
     var hasFilter = Object.keys(f).length > 0 || !!q;
     if (!hasFilter) {
       relaxedEl.innerHTML = '';
       countEl.textContent = '';
-      showMessage('<div class="finder-empty">왼쪽에서 <strong>키워드 검색이나 조건을 하나 이상</strong> 입력해보세요<br/>조건에 가까운 단지를 종합점수 순으로 보여드립니다</div>');
+      showMessage('<div class="finder-empty"><strong>키워드 검색이나 조건을 하나 이상</strong> 입력해보세요<br/>조건에 가까운 단지를 종합점수 순으로 보여드립니다</div>');
       return;
     }
     // 단지 풀: 검색어가 있으면 우선 좁힌다
     var pool = q ? DATA.filter(function (a) { return matchesSearch(a, q); }) : DATA;
-    var list = S.search(pool, f);
-    list.sort(comparator(mode));
-    relaxedEl.innerHTML = '';
+    var all = S.search(pool, f);
+    all.sort(comparator(mode));
+    // 역 거리나 세대수 자료가 없는 단지는 조건에 맞는지 알 수 없다. 맞는 단지로 세지 않고 따로 알린다.
+    var list = all.filter(function (r) { return !S.unverifiedFilters(r.apt, f).length; });
+    var unknown = all.length - list.length;
+    if (withUnknown || (!list.length && unknown)) list = all;
+    relaxedEl.innerHTML = unknown ? '<p class="finder-hint" style="margin:-8px 0 16px;font-size:0.86rem;">' + (list === all
+      ? '역 거리나 세대수 같은 자료가 없어 조건에 맞는지 확인하지 못한 ' + unknown.toLocaleString() + '곳이 섞여 있습니다.' + (withUnknown ? ' <button type="button" class="finder-howto-toggle" data-unknown="0">빼고 보기</button>' : '')
+      : '자료가 없어 확인하지 못한 ' + unknown.toLocaleString() + '곳은 뺐습니다. <button type="button" class="finder-howto-toggle" data-unknown="1">함께 보기</button>') + '</p>' : '';
     if (list.length) {
       var label = (mode === 'score') ? '점수 높은 순' : (mode === 'price_asc') ? '가격 낮은 순' : (mode === 'price_desc') ? '가격 높은 순' : (mode === 'recent') ? '최근 거래 순' : '상승 모멘텀 순';
-      countEl.innerHTML = '조건에 맞는 단지 <span class="em">' + list.length + '곳</span> · ' + label;
+      countEl.innerHTML = '조건에 맞는 단지 <span class="em">' + list.length.toLocaleString() + '곳</span> / 전체 ' + pool.length.toLocaleString() + '곳 · ' + label;
       showList(list);
     } else {
       // 조건을 1~2개 완화한 근접 추천
@@ -948,7 +972,7 @@
     var pills = [];
     if (a.built_year) pills.push(a.built_year + '년 준공 · ' + (new Date().getFullYear() - a.built_year) + '년차');
     if (a.households) pills.push(a.households.toLocaleString() + '세대');
-    if (a.subway && a.subway.distance_m != null) pills.push('역 도보 ' + S.walkMin(a.subway.distance_m) + '분');
+    if (a.subway && a.subway.distance_m != null) pills.push('역 도보 약 ' + S.walkMin(a.subway.distance_m) + '분');
     document.getElementById('aptModalPills').innerHTML =
       pills.map(function (p) { return '<span class="apt-pill">' + esc(p) + '</span>'; }).join('');
 
@@ -1019,7 +1043,8 @@
       document.getElementById('aptModalCalc').innerHTML =
         '<a href="total-cost-dashboard.html?price=' + (last.price * 10000) + '&apt=' + encodeURIComponent(displayName(a)) + '">' +
         fmt(last.price) + '으로 총 매수비용 계산 →</a>' +
-        '<span class="note">취득세·등기·중개수수료·대출한도를 이 가격으로 계산</span>';
+        '<a href="complex.html?c=' + encodeURIComponent((a.region_key || '') + '|' + a.name) + '">단지 리포트 열기 →</a>' +
+        '<span class="note">리포트에서 면적별 시세 흐름과 필요한 현금, 1년 보유세를 봅니다</span>';
     } else {
       headEl.innerHTML = '';
       var facts0 = [];
@@ -1120,6 +1145,54 @@
     });
   }
 
+  // 많이 찾는 조건. 개수는 지금 데이터로 세므로 0곳인 조건은 보여주지 않는다.
+  var PRESETS = [
+    ['6억 이하 역세권', '역 500m · 500세대 이상', { budget: 6, subway_distance_max: 500, min_households: 500 }],
+    ['강남 40분, 10억 이하', '전용 60~85㎡', { budget: 10, commute_hub: '강남', commute_max: 40, area_type: 'medium-small' }],
+    ['초등학교 가까운 대단지', '학교 300m · 1,000세대 이상', { elementary_distance_max: 300, min_households: 1000 }],
+    ['10년 이내 새 아파트', '전용 60~85㎡ · 15억 이하', { budget: 15, max_age_years: 10, area_type: 'medium-small' }],
+  ];
+  var presetsEl = document.getElementById('finderPresets');
+  function fill(values) { Object.keys(values).forEach(function (k) { form.elements[k].value = values[k]; }); }
+  function paintPresets() {
+    presetsEl.innerHTML = PRESETS.map(function (p, i) {
+      form.reset(); fill(p[2]);
+      var f = readFilters(), n = S.search(DATA, f).filter(function (r) { return !S.unverifiedFilters(r.apt, f).length; }).length;
+      return n ? '<button type="button" data-p="' + i + '">' + p[0] + '<small>' + p[1] + ' · ' + n.toLocaleString() + '곳</small></button>' : '';
+    }).join('');
+    form.reset();
+    presetsEl.hidden = !presetsEl.innerHTML;
+  }
+  presetsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-p]'); if (!b) return;
+    form.reset(); fillGu(); fill(PRESETS[+b.dataset.p][2]); openUsedFilters(); render();
+    countEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  // 조건을 주소에 남겨 새로고침·공유해도 같은 결과가 나오게 한다.
+  // 접어 둔 조건에 값이 들어 있으면 펼쳐서 무엇이 걸려 있는지 보이게 한다.
+  function openUsedFilters() {
+    var box = document.getElementById('finderMoreFilters');
+    if (Array.prototype.some.call(box.querySelectorAll('input, select'), function (el) { return el.value; })) box.open = true;
+  }
+  function syncUrl() {
+    var p = new URLSearchParams();
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (el.name && el.value && el.value !== 'all' && !(el.name === 'sort' && el.value === 'score')) p.set(el.name, el.value);
+    });
+    var s = p.toString();
+    history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
+  }
+  function restore() {
+    var p = new URLSearchParams(location.search);
+    ['sido', 'gu'].concat(Array.prototype.map.call(form.elements, function (el) { return el.name; })).forEach(function (n) {
+      if (!n || !p.has(n) || !form.elements[n]) return;
+      form.elements[n].value = p.get(n);
+      if (form.elements[n].selectedIndex === -1) form.elements[n].selectedIndex = 0;
+      if (n === 'sido') fillGu();
+    });
+  }
+
   // URL ?apt= 딥링크 처리: 실거래가 페이지에서 단지 클릭 → 자동 검색
   function applyUrlParams() {
     var params = new URLSearchParams(location.search);
@@ -1186,6 +1259,7 @@
       if (!a.subway && e.subway && e.subway.station) a.subway = { station: e.subway.station, line: '', distance_m: e.subway.distance_m };
       if (!a.elementary && e.elementary && e.elementary.name) a.elementary = { name: e.elementary.name, distance_m: e.elementary.distance_m, in_zone: false };
     });
+    DATA.forEach(function (a) { if (a.lat != null && !(a.commute && a.id)) a.commute = S.estimateCommute(a.lng, a.lat); });
     // 단지 전세가율이 없으면 지역 전세가율로 폴백 — 상승기대(전세가율 보정)과
     // 전세가율 필터가 전 단지에서 동작하게 한다(단지별 값은 1%뿐이었음). 예시(seed)값은 쓰지 않는다.
     var jr = results[3] || {};
@@ -1210,6 +1284,9 @@
     R.sortSidos(sidos).forEach(function (s) {
       var o = document.createElement('option'); o.value = s; o.textContent = s; sidoSel.appendChild(o);
     });
+    paintPresets();
+    restore();
+    openUsedFilters();
     applyUrlParams();
     render();
   });

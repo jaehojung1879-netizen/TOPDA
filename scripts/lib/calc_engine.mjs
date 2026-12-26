@@ -18,6 +18,7 @@
  */
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { pinnedDate } from './pinned_date.mjs';
 
 const APP_URL = new URL('../../site/assets/app.js', import.meta.url);
 const RATES_URL = new URL('../../site/assets/rates.js', import.meta.url);
@@ -26,8 +27,8 @@ export const appSource = fs.readFileSync(APP_URL, 'utf8');
 export const ratesSource = fs.readFileSync(RATES_URL, 'utf8');
 
 /** rates.js 를 그대로 평가해 TOPDA_RATES 를 얻는다. */
-export function loadRates() {
-  const ctx = vm.createContext({ window: {} });
+export function loadRates(today) {
+  const ctx = vm.createContext({ window: {}, Date: pinnedDate(today) });
   vm.runInContext(ratesSource, ctx);
   const rates = ctx.window.TOPDA_RATES;
   if (!rates) throw new Error('rates.js 에서 window.TOPDA_RATES 를 찾지 못했습니다.');
@@ -111,11 +112,12 @@ function isRegexStart(src, idx) {
  * 반환값은 { 이름: 함수 } 이며, 서로를 호출하는 함수들도 같은 스코프에 있으므로 그대로 동작한다.
  */
 export function loadCalcFunctions(names, opts = {}) {
-  const rates = opts.rates || loadRates();
+  const rates = opts.rates || loadRates(opts.today);
   const ctx = vm.createContext({
     window: { TOPDA_RATES: rates },
     // app.js 의 일부 함수가 참조하는 브라우저 전역의 최소 스텁.
     document: undefined,
+    Date: pinnedDate(opts.today),
     console,
   });
   const chunks = names.map((n) => extractFunction(n));
@@ -158,7 +160,7 @@ export function loadPageFunction(pageRelPath, name, extraNames = [], preludeRege
     void bodyStart;
     return src.slice(start, i + 1);
   });
-  const ctx = vm.createContext({ window: { TOPDA_RATES: loadRates() }, console });
+  const ctx = vm.createContext({ window: { TOPDA_RATES: loadRates() }, Date: pinnedDate(), console });
   vm.runInContext(
     prelude.join('\n') + '\n' + chunks.join('\n\n') + `\nglobalThis.__page = { ${all.join(', ')} };`,
     ctx,

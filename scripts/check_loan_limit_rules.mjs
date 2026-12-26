@@ -19,6 +19,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { pinnedDate } from './lib/pinned_date.mjs';
 
 const appSource = fs.readFileSync(new URL('../site/assets/app.js', import.meta.url), 'utf8');
 function functionBlock(startNeedle, endNeedle) {
@@ -29,11 +30,11 @@ function functionBlock(startNeedle, endNeedle) {
 }
 
 const ratesSource = fs.readFileSync(new URL('../site/assets/rates.js', import.meta.url), 'utf8');
-const ratesContext = vm.createContext({ window: {} });
+const ratesContext = vm.createContext({ Date: pinnedDate(), window: {} });
 vm.runInContext(ratesSource, ratesContext);
 const RATES = ratesContext.window.TOPDA_RATES;
 
-const context = vm.createContext({ window: { TOPDA_RATES: RATES } });
+const context = vm.createContext({ Date: pinnedDate(), window: { TOPDA_RATES: RATES } });
 vm.runInContext(
   [
     functionBlock('function loanRatesCfg()', '\n// 전세대출'),

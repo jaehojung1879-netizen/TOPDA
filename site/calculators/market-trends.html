@@ -3,31 +3,15 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>지역 시세·전세가율 대시보드 — 톺다</title>
+<title>지역 시세 흐름 — 톺다</title>
 <meta name="robots" content="noindex,follow" />
-<meta name="description" content="시·도부터 시·군·구까지 아파트 매매·전세 가격지수와 전세가율을 확인하는 지역 시세 대시보드." />
-<!-- seo:meta -->
+<meta name="description" content="시·군·구별 아파트 매매·전세 가격지수의 1년 변화와 최근 속도, 거래량과 전세가율을 비교합니다." />
 <link rel="icon" href="https://topda.kr/assets/images/brand/logo-32.png" type="image/png" />
 <link rel="canonical" href="https://topda.kr/calculators/market-trends.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=33042e9c97" />
-<style>
-  .mkt-controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 20px; }
-  .mkt-field label { display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px; color:var(--text-muted); }
-  .mkt-field select { padding: 10px 12px; border:1px solid var(--border,#d1d5db); border-radius:10px; font-size:0.95rem; font-family:inherit; background:#fff; min-width: 180px; }
-  .mkt-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:24px; }
-  .mkt-stat { border:1px solid var(--border,#e5e7eb); border-radius:14px; padding:16px; background:#fff; }
-  .mkt-stat .lbl { font-size:0.8rem; color:var(--text-muted); }
-  .mkt-stat .num { font-size:1.5rem; font-weight:800; letter-spacing:-0.02em; margin-top:4px; font-variant-numeric:tabular-nums; }
-  .mkt-stat .delta { font-size:0.8rem; font-weight:700; margin-top:2px; }
-  .mkt-stat .up { color:#dc2626; } .mkt-stat .down { color:#2563eb; } .mkt-stat .flat { color:var(--text-muted); }
-  .mkt-charts { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
-  .mkt-chart { border:1px solid var(--border,#e5e7eb); border-radius:16px; padding:18px; background:#fff; }
-  .mkt-chart h3 { font-size:0.95rem; margin:0 0 12px; }
-  .mkt-chart canvas { width:100% !important; height:240px !important; }
-  @media (max-width: 760px){ .mkt-charts { grid-template-columns:1fr; } }
-</style>
+<link rel="stylesheet" href="../assets/styles.css?v=8dd8d5d3c3" />
+<link rel="stylesheet" href="../assets/complex.css?v=4ff26ae589" />
 </head>
 <body>
 
@@ -36,8 +20,8 @@
     <a href="../index.html" class="brand"><span class="brand-mark"></span>톺다</a>
     <nav class="nav">
       <a href="../guides.html" data-nav>가이드</a>
-      <a href="../calculators/index.html" data-nav class="active">계산기</a>
-      <a href="../market.html" data-nav>시세정보</a>
+      <a href="../calculators/index.html" data-nav>계산기</a>
+      <a href="../market.html" data-nav class="active">시세정보</a>
       <a href="../checklists/index.html" data-nav>체크리스트</a>
     </nav>
     <button class="nav-toggle" data-nav-toggle aria-label="메뉴 열기">
@@ -55,61 +39,49 @@
 </header>
 
 <main class="container">
-  <div class="article-header">
-    <div class="breadcrumb"><a href="../index.html">홈</a> / <a href="../market.html">시세정보</a> / 지역 시세 대시보드</div>
-    <h1>지역 시세·전세가율 대시보드</h1>
-    <div class="meta"><span>시·도와 시·군·구 단위의 아파트 매매·전세 가격지수와 전세가율</span></div>
+  <div class="cx-head">
+    <div class="breadcrumb"><a href="../index.html">홈</a> / <a href="../market.html">시세정보</a> / 지역 시세 흐름</div>
+    <h1>지역 시세 흐름</h1>
+    <p class="cx-lead">어느 지역이 1년 동안 얼마나 올랐고, 최근 석 달은 그보다 빨라졌는지 느려졌는지 봅니다. 가격은 한국부동산원 월간 지수, 거래량은 국토교통부 신고 건수입니다.</p>
+    <dl class="cx-stats" id="mktStats"></dl>
   </div>
-
-  <div class="mkt-controls">
-    <div class="mkt-field">
-      <label for="mkt-sido">시·도</label>
-      <select id="mkt-sido"></select>
+  <div class="cx-chips" id="mktSido" role="group" aria-label="시·도 고르기"></div>
+  <section class="cx-sec" style="border-top:0;padding-top:20px">
+    <h2>1년 변화와 최근 속도</h2>
+    <p class="sub">점 하나가 시·군·구입니다. 점선보다 위에 있으면 최근 3개월이 1년 평균보다 빠르게 움직였다는 뜻입니다. 점을 누르면 아래에 그 지역이 열립니다.</p>
+    <div class="cx-chart" id="mktPace"></div>
+  </section>
+  <section class="cx-sec" id="mktDetail">
+    <h2 id="mktName">지역 자세히 보기</h2>
+    <div class="cx-form" style="max-width:420px;margin:12px 0 18px;grid-template-columns:1fr"><label>지역<select id="mktPick"></select></label></div>
+    <dl class="cx-stats" id="mktCards"></dl>
+    <div class="cx-two" style="margin-top:22px">
+      <div><h3>매매·전세 가격지수</h3><div class="cx-chart" id="mktIndex"></div></div>
+      <div id="mktVolBox"><h3>월별 매매 거래</h3><div class="cx-chart" id="mktVol"></div></div>
     </div>
-    <div class="mkt-field">
-      <label for="mkt-gu">시·군·구</label>
-      <select id="mkt-gu"></select>
-    </div>
-  </div>
-
-  <div class="callout callout-warn" id="mktSampleNote" style="display:none; margin-bottom:16px;">
-    <div class="icon">⚠</div>
-    <div class="body"><strong>현재 표시 데이터는 예시(샘플)입니다.</strong> 한국부동산원 R-ONE 통계 자동 갱신을 준비 중이며, 실제 시세는 다를 수 있습니다.</div>
-  </div>
-
-  <div class="mkt-stats" id="mktStats"></div>
-
-  <div class="mkt-charts">
-    <div class="mkt-chart">
-      <h3>매매·전세 가격지수 추이</h3>
-      <canvas id="chartIndex"></canvas>
-    </div>
-    <div class="mkt-chart">
-      <h3>전세가율 (%)</h3>
-      <canvas id="chartRatio"></canvas>
-    </div>
-  </div>
-
-  <section style="margin-top:40px;">
-  <details class="explain">
-    <summary>지표 읽는 법</summary>
-    <div class="explain-body">
-    <ul class="ref-list">
-      <li><strong>매매·전세 가격지수</strong> — 기준시점=100. 100보다 크면 기준 대비 상승, 추세 기울기로 상승/하락 속도를 봅니다.</li>
-      <li><strong>전세가율</strong> — 전세가 ÷ 매매가 × 100. 높을수록 갭(매매−전세)이 작아 갭투자 부담은 작지만, 역전세·깡통전세 위험도 함께 살펴야 합니다.</li>
+    <p class="cx-note" id="mktNote"></p>
+    <div id="mktTop"></div>
+  </section>
+  <section class="cx-sec">
+    <h2>지역별 순위</h2>
+    <p class="sub">열 이름을 누르면 정렬 기준이 바뀝니다.</p>
+    <div class="cx-table"><table class="data"><thead><tr id="mktHead"></tr></thead><tbody id="mktRows"></tbody></table></div>
+    <button type="button" class="btn btn-secondary cx-more" id="mktAll" hidden></button>
+    <p class="cx-note">지수 칸이 비어 있는 곳은 다른 도시에 같은 이름의 구가 있어(서울 중구와 부산 중구 등) 통계표에서 어느 도시 값인지 가려낼 수 없는 지역입니다.</p>
+  </section>
+  <section class="cx-sec">
+    <h2>지표 읽는 법</h2>
+    <ul class="cx-method">
+      <li><strong>가격지수</strong>는 2026년 6월을 100으로 놓은 값입니다. 지역끼리 지수 높이를 견주는 것은 의미가 없고, 같은 지역의 변화율을 봐야 합니다.</li>
+      <li><strong>전세가율</strong>이 높으면 매매가와 전세가의 차이가 작습니다. 적은 돈으로 살 수 있는 대신 가격이 내리면 보증금을 돌려주기 어려워집니다.</li>
+      <li><strong>거래량</strong>은 해제 신고를 뺀 매매 건수입니다. 신고 기한이 계약 후 30일이라 연한 막대의 달은 더 늘어납니다. 증감은 신고가 끝난 석 달과 그 앞 석 달을 견줍니다.</li>
+      <li>1년보다 긴 흐름(전고점, 하락기)은 아직 자료를 모으지 않아 보여 드리지 않습니다. 이 화면의 숫자는 지나간 변화이며 앞으로의 방향을 뜻하지 않습니다.</li>
     </ul>
-    <div class="callout callout-info" style="margin-top:16px;">
-      <div class="icon">i</div>
-      <div class="body"><strong>전세가율을 지역별 지도로 보고 싶다면?</strong> 실거래 중위가로 계산한 <a href="jeonse-ratio.html">전세가율 지도</a>에서 지역별 순위와 매매·전세 중위가를 함께 확인하세요. (이 대시보드의 전세가율 지수는 한국부동산원 통계표 연동 시 채워집니다.)</div>
-    </div>
-  </div>
-  </details>
-</section>
-
-  <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 32px;">표시 수치는 참고용 예시이며, 투자 판단 전 공식 통계를 확인하세요. 출처: 한국부동산원.</p>
+    <p class="cx-note">출처: 한국부동산원 전국주택가격동향조사(월간, 아파트), 국토교통부 실거래가. 본 자료는 일반 정보 제공용입니다. <a href="jeonse-ratio.html" style="color:var(--accent);text-decoration:underline">전세가율 지도</a></p>
+  </section>
 </main>
 
-<section class="content-comments" data-comments data-comment-type="page" data-comment-key="calculator:market-trends" data-comment-title="지역 시세·전세가율 대시보드" data-comment-page="/calculators/market-trends.html"></section>
+<section class="content-comments" data-comments data-comment-type="page" data-comment-key="calculator:market-trends" data-comment-title="지역 시세 흐름" data-comment-page="/calculators/market-trends.html"></section>
 <script src="../assets/supabase-client.js?v=f3fcb8c375"></script>
 <script src="../assets/comments.js?v=5cf2e12589"></script>
 <footer class="site-footer">
@@ -150,141 +122,106 @@
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="../assets/region.js?v=20260629"></script>
-<script src="../assets/app.js?v=abdf518dca"></script>
+<script src="../assets/rates.js?v=2374431632"></script>
+<script src="../assets/app.js?v=ebd0a035aa"></script>
+<script src="../assets/complex.js?v=4522931e51"></script>
 <script>
 (function () {
   'use strict';
-  var R = window.TopdaRegion;
-  var DATA = null, charts = {};
-  var JR = {};   // 실거래 기반 전세가율 (jeonse_ratio.json) — R-ONE 지수가 빈 지역의 폴백
-  var sidoSel = document.getElementById('mkt-sido');
-  var guSel = document.getElementById('mkt-gu');
-  var statsEl = document.getElementById('mktStats');
+  var C = window.TopdaComplex, $ = function (id) { return document.getElementById(id); };
+  var F, M, ROWS = [], sido = '전체', sort = { k: 'y', d: -1 }, pick = null, all = false, SHOW = 20;
+  var COLS = [['key', '지역'], ['y', '매매 1년'], ['q', '매매 3개월'], ['jy', '전세 1년'], ['jr', '전세가율'], ['m84', '84㎡ 중앙값'], ['vol', '최근 거래'], ['volChange', '거래 증감']];
+  var p1 = function (v) { return v == null ? '—' : C.pct(v); };
+  function card(k, v, s) { return '<div><dt>' + C.esc(k) + '</dt><dd>' + C.esc(v) + (s ? '<small>' + C.esc(s) + '</small>' : '') + '</dd></div>'; }
+  function monthsFrom(m, n) { var y = +m.slice(0, 4), k = +m.slice(5), out = []; for (var i = 0; i < n; i += 1) { out.push(y + '-' + String(k).padStart(2, '0')); k += 1; if (k > 12) { k = 1; y += 1; } } return out; }
+  function shown() { return ROWS.filter(function (r) { return sido === '전체' || r.key.split(' ')[0] === sido; }); }
 
-  function fmtDelta(cur, prev) {
-    if (cur == null || prev == null) return '';
-    var d = cur - prev;
-    var cls = Math.abs(d) < 0.05 ? 'flat' : (d > 0 ? 'up' : 'down');
-    var sign = d > 0 ? '+' : '';
-    return '<span class="delta ' + cls + '">' + sign + d.toFixed(2) + ' (전월 대비)</span>';
-  }
-  function lastVal(s, key) {
-    for (var i = s.length - 1; i >= 0; i--) if (s[i][key] != null) return s[i][key];
-    return null;
-  }
-
-  function renderStats(region, s) {
-    var last = s[s.length - 1] || {}, prev = s[s.length - 2] || last;
-    var si = lastVal(s, 'sale_index'), ji = lastVal(s, 'jeonse_index'), jr = lastVal(s, 'jeonse_ratio');
-    // R-ONE 전세가율이 비면 실거래 중위가 기반(jeonse_ratio.json)으로 폴백
-    var jrCard;
-    if (jr != null) {
-      jrCard = { lbl: '전세가율', num: jr.toFixed(1) + '%', d: fmtDelta(last.jeonse_ratio, prev.jeonse_ratio) };
-    } else if (JR[region.key] != null) {
-      jrCard = { lbl: '전세가율', num: JR[region.key].toFixed(1) + '%',
-                 d: '<span class="delta flat">실거래 3개월 중위가 기준</span>' };
-    } else {
-      jrCard = { lbl: '전세가율', num: '—', d: '<span class="delta flat">집계 예정</span>' };
-    }
-    var cards = [
-      { lbl: '매매가격지수', num: si == null ? '—' : si.toFixed(1), d: fmtDelta(last.sale_index, prev.sale_index) },
-      { lbl: '전세가격지수', num: ji == null ? '—' : ji.toFixed(1), d: fmtDelta(last.jeonse_index, prev.jeonse_index) },
-      jrCard,
-    ];
-    statsEl.innerHTML = cards.map(function (c) {
-      return '<div class="mkt-stat"><div class="lbl">' + c.lbl + '</div><div class="num">' + c.num + '</div>' + c.d + '</div>';
+  function stats() {
+    $('mktStats').innerHTML = ['전국', '수도권', '서울', '경기'].filter(function (k) { return F.wide[k]; }).map(function (k) {
+      var w = F.wide[k]; return card(k + ' 매매 1년', p1(C.indexChange(w.si, 12)), '최근 3개월 ' + p1(C.indexChange(w.si, 3)) + ' · 전세 1년 ' + p1(C.indexChange(w.ji, 12)));
     }).join('');
   }
-
-  function line(id, labels, datasets) {
-    if (!window.Chart) return;   // 차트 라이브러리 로드 실패 시에도 수치 카드는 유지
-    if (charts[id]) charts[id].destroy();
-    charts[id] = new Chart(document.getElementById(id).getContext('2d'), {
-      type: 'line',
-      data: { labels: labels, datasets: datasets },
-      options: { responsive: true, maintainAspectRatio: false, interaction: { intersect: false, mode: 'index' },
-        plugins: { legend: { display: datasets.length > 1, labels: { font: { family: 'Pretendard Variable' } } } },
-        scales: { x: { grid: { display: false } } } },
+  function chips() {
+    var list = ['전체'].concat(window.TopdaRegion.sortSidos(ROWS.map(function (r) { return r.key.split(' ')[0]; }).filter(function (s, i, a) { return a.indexOf(s) === i; })));
+    $('mktSido').innerHTML = list.map(function (s) { return '<button type="button" class="cx-chip" data-s="' + s + '" aria-pressed="' + (s === sido) + '">' + s + '<small>' + (s === '전체' ? ROWS.length : ROWS.filter(function (r) { return r.key.split(' ')[0] === s; }).length) + '</small></button>'; }).join('');
+  }
+  function table() {
+    var rows = shown().sort(function (a, b) {
+      var x = a[sort.k], y = b[sort.k];
+      if (x == null || y == null) return (x == null) - (y == null);
+      return (typeof x === 'string' ? x.localeCompare(y, 'ko') : x - y) * sort.d;
     });
+    $('mktHead').innerHTML = COLS.map(function (c, i) { return '<th' + (i ? ' class="num"' : '') + ' aria-sort="' + (c[0] === sort.k ? (sort.d > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" class="cx-sort" data-k="' + c[0] + '" aria-pressed="' + (c[0] === sort.k) + '">' + c[1] + '</button></th>'; }).join('');
+    $('mktAll').hidden = all || rows.length <= SHOW;
+    $('mktAll').textContent = '전체 ' + rows.length + '곳 보기';
+    if (!all) rows = rows.slice(0, SHOW);
+    $('mktRows').innerHTML = rows.map(function (r) {
+      return '<tr' + (r.key === pick ? ' class="cx-row-on"' : '') + '><td><button type="button" class="cx-pick" data-r="' + C.esc(r.key) + '">' + C.esc(r.key) + '</button></td><td class="num">' + p1(r.y) + '</td><td class="num">' + p1(r.q) + '</td><td class="num">' + p1(r.jy) + '</td><td class="num">' + (r.jr == null ? '—' : r.jr + '%') + '</td><td class="num">' + (r.m84 ? C.man(r.m84) + '원' : '—') + '</td><td class="num">' + (r.vol == null ? '—' : r.vol.toLocaleString() + '건') + '</td><td class="num">' + (r.volChange == null ? '—' : C.pct(r.volChange, 0)) + '</td></tr>';
+    }).join('');
   }
-  // 시·도 정렬: 전국 → 서울 → 경기 → 부산 → 인천 → 대구 → 광주 → 대전 → 울산 → 세종 → 그 외 가나다순
-  function sidoOrder(a, b) {
-    if (a === '전국') return -1; if (b === '전국') return 1;
-    var pa = R.priority(a), pb = R.priority(b);
-    if (pa !== pb) return pa - pb;
-    return String(a).localeCompare(String(b), 'ko');
+  function pace() { C.paceChart($('mktPace'), shown(), pick, function (k) { choose(k, true); }); }
+
+  function options() {
+    var by = {}; ROWS.forEach(function (r) { var s = r.key.split(' ')[0]; (by[s] = by[s] || []).push(r.key); });
+    $('mktPick').innerHTML = '<optgroup label="넓은 지역">' + Object.keys(F.wide).map(function (k) { return '<option value="w:' + k + '">' + k + '</option>'; }).join('') + '</optgroup>'
+      + window.TopdaRegion.sortSidos(Object.keys(by)).map(function (s) { return '<optgroup label="' + s + '">' + by[s].sort(function (a, b) { return a.localeCompare(b, 'ko'); }).map(function (k) { return '<option value="' + k + '">' + k + '</option>'; }).join('') + '</optgroup>'; }).join('')
+      + '<optgroup label="그 밖의 지역(가격지수만)">' + Object.keys(F.others).map(function (k) { return '<option value="w:' + k + '">' + k + '</option>'; }).join('') + '</optgroup>';
+  }
+  function choose(k, scroll) {
+    pick = k; $('mktPick').value = k;
+    if (scroll) { history.replaceState(null, '', '?r=' + encodeURIComponent(k)); }
+    detail(); table(); pace();
+    if (scroll) $('mktDetail').scrollIntoView({ behavior: 'smooth' });
+  }
+  function detail() {
+    var wide = pick.indexOf('w:') === 0, name = wide ? pick.slice(2) : pick, r = wide ? null : ROWS.filter(function (x) { return x.key === pick; })[0];
+    var s = wide ? F.wide[name] || F.others[name] : r.raw, settled = C.settledMonths(F.months, M.latest_date), idx = s.si;
+    // 25개 구를 모두 모으는 서울만 구별 거래를 더해 시 전체 거래량으로 쓴다.
+    var vol = r ? r.raw : name !== '서울' ? null : ROWS.filter(function (x) { return x.key.indexOf('서울 ') === 0; }).reduce(function (a, x) { return { v: a.v.map(function (n, i) { return n + x.raw.v[i]; }), x: a.x + x.raw.x }; }, { v: F.months.map(function () { return 0; }), x: 0 });
+    $('mktName').textContent = name;
+    var cards = idx ? card('매매 1년', p1(C.indexChange(s.si, 12)), '최근 3개월 ' + p1(C.indexChange(s.si, 3))) + card('전세 1년', p1(C.indexChange(s.ji, 12)), '최근 3개월 ' + p1(C.indexChange(s.ji, 3))) : '';
+    if (r) {
+      if (r.jr != null) cards += card('전세가율', r.jr + '%', '한국부동산원 통계');
+      if (r.m84) cards += card('84㎡ 중앙값', C.man(r.m84) + '원', '최근 3개월 거래 ' + r.raw.c84.toLocaleString() + '건');
+      if (r.vol != null) cards += card('최근 거래', r.vol.toLocaleString() + '건', F.months[settled - 3].slice(5) + '~' + F.months[settled - 1].slice(5) + '월' + (r.volChange == null ? '' : ' · 앞 석 달보다 ' + C.pct(r.volChange, 0)));
+    }
+    $('mktCards').innerHTML = cards;
+    if (idx) C.lineChart($('mktIndex'), monthsFrom(s.im, idx.length), [{ name: '매매', color: '#dc2626', values: s.si }, { name: '전세', color: '#2563eb', values: s.ji }], function (v) { return v.toFixed(1); });
+    else $('mktIndex').innerHTML = '<div class="cx-empty">같은 이름의 구가 다른 도시에도 있어 통계표에서 이 지역 값을 가려낼 수 없습니다.</div>';
+    $('mktVolBox').hidden = !vol;
+    if (vol) C.barChart($('mktVol'), F.months, vol.v, settled);
+    $('mktNote').textContent = vol ? '연한 막대는 신고 기한이 끝나지 않은 달입니다. 최근 12개월 해제 신고는 ' + vol.x.toLocaleString() + '건으로 거래량에서 뺐습니다.' : '넓은 지역과 실거래를 모으지 않는 도시는 가격지수만 제공합니다.';
+    $('mktTop').innerHTML = '';
+    if (!r) return;
+    var mine = pick;
+    C.loadRegion(pick).then(function (d) {
+      if (mine !== pick) return;
+      $('mktTop').innerHTML = '<h3 style="font-size:1rem;margin:22px 0 10px">거래가 많은 단지</h3><div class="cx-table"><table class="data"><thead><tr><th>단지</th><th class="num">대표 시세</th><th class="num">12개월 거래</th></tr></thead><tbody>' + d.complexes.slice(0, 8).filter(function (c) { return c.t.length; }).map(function (c) {
+        var g = C.mainGroup(C.groupByArea(c.t));
+        return '<tr><td><a href="' + C.reportUrl(C.idOf(d.rk, c), g.key) + '">' + C.esc(C.nameOf(c)) + '</a><br><small>' + C.esc(c.d) + ' · 전용 ' + g.label + '</small></td><td class="num">' + C.man(g.price) + '원</td><td class="num">' + c.t.length + '건</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    }).catch(function () {});
   }
 
-  function fillGu() {
-    var sido = sidoSel.value;
-    var inSido = DATA.regions.filter(function (r) { return r.sido === sido; });
-    // 시도 대표(전체) 먼저, 그다음 구 가나다순
-    inSido.sort(function (a, b) {
-      var aTop = a.key === sido, bTop = b.key === sido;
-      if (aTop !== bTop) return aTop ? -1 : 1;
-      return String(a.name).localeCompare(String(b.name), 'ko');
-    });
-    guSel.innerHTML = inSido.map(function (r) { return '<option value="' + r.key + '">' + r.name + '</option>'; }).join('');
-  }
+  $('mktSido').addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (b) { sido = b.dataset.s; chips(); pace(); table(); } });
+  $('mktHead').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; sort = { k: b.dataset.k, d: sort.k === b.dataset.k ? -sort.d : b.dataset.k === 'key' ? 1 : -1 }; table(); var n = $('mktHead').querySelector('[data-k="' + sort.k + '"]'); if (n) n.focus(); });
+  $('mktRows').addEventListener('click', function (e) { var b = e.target.closest('[data-r]'); if (b) choose(b.dataset.r, true); });
+  $('mktAll').addEventListener('click', function () { all = true; table(); });
+  $('mktPick').addEventListener('change', function () { choose($('mktPick').value, false); history.replaceState(null, '', '?r=' + encodeURIComponent(pick)); });
 
-  function render() {
-    var region = DATA.regions.find(function (r) { return r.key === guSel.value; })
-      || DATA.regions.find(function (r) { return r.sido === sidoSel.value; }) || DATA.regions[0];
-    var s = region.series, labels = s.map(function (x) { return x.month; });
-    document.querySelectorAll('.mkt-chart h3')[0].textContent = region.key + ' · 매매·전세 가격지수';
-    renderStats(region, s);
-    line('chartIndex', labels, [
-      { label: '매매', data: s.map(function (x) { return x.sale_index; }), borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,0.08)', fill: true, tension: 0.3, pointRadius: 2 },
-      { label: '전세', data: s.map(function (x) { return x.jeonse_index; }), borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.06)', fill: true, tension: 0.3, pointRadius: 2 },
-    ]);
-    line('chartRatio', labels, [
-      { label: '전세가율', data: s.map(function (x) { return x.jeonse_ratio; }), borderColor: '#059669', backgroundColor: 'rgba(5,150,105,0.10)', fill: true, tension: 0.3, pointRadius: 2, spanGaps: true },
-    ]);
-  }
-
-  // 실거래 기반 전세가율(폴백) — 실패해도 대시보드는 정상 동작
-  fetch('../assets/jeonse_ratio.json?t=' + Date.now(), { cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) {
-      if (j && j.seed) return;   // 예시(seed)값은 실데이터처럼 표시하지 않는다
-      ((j && j.regions) || []).forEach(function (r) {
-        if (r && r.key && r.jeonse_ratio != null) JR[r.key] = r.jeonse_ratio;
-      });
-      if (DATA) render();   // market.json이 먼저 로드됐다면 갱신
-    })
-    .catch(function () {});
-
-  fetch('../assets/market.json?t=' + Date.now(), { cache: 'no-store' })
-    .then(function (r) { if (!r.ok) throw new Error('load'); return r.json(); })
-    .then(function (j) {
-      DATA = j;
-      // _meta 에 '샘플'/'예시'라 명시되어 있거나 disclaimer 가 '예시' 포함이면 워닝 노출
-      var meta = (j && j._meta) || {};
-      var sampleStr = (meta.note || '') + ' ' + (meta.disclaimer || '');
-      if (/샘플|예시|sample/i.test(sampleStr)) {
-        var note = document.getElementById('mktSampleNote');
-        if (note) note.style.display = '';
-      }
-      var sidos = [];
-      j.regions.forEach(function (r) { if (sidos.indexOf(r.sido) < 0) sidos.push(r.sido); });
-      sidos.sort(sidoOrder);
-      sidoSel.innerHTML = sidos.map(function (s) { return '<option value="' + s + '">' + s + '</option>'; }).join('');
-      sidoSel.addEventListener('change', function () { fillGu(); render(); });
-      guSel.addEventListener('change', render);
-      fillGu();
-      render();
-    })
-    .catch(function (e) {
-      // 렌더 중 예외(차트 등)가 '데이터 로드 실패'로 위장되지 않게 구분 표시
-      if (DATA) {
-        try { renderStats(DATA.regions[0], DATA.regions[0].series); } catch (e2) {}
-        console.error('market-trends render error:', e);
-        return;
-      }
-      statsEl.innerHTML = '<div class="mkt-stat">데이터를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</div>';
-    });
+  Promise.all([C.manifest(), C.loadFlow()]).then(function (r) {
+    M = r[0]; F = r[1];
+    ROWS = F.regions.map(function (x) { return C.flowRow(x, F.months, M.latest_date); });
+    var want = new URLSearchParams(location.search).get('r') || '';
+    var ok = ROWS.some(function (x) { return x.key === want; }) || (want.indexOf('w:') === 0 && (F.wide[want.slice(2)] || F.others[want.slice(2)]));
+    stats(); chips(); options();
+    choose(ok ? want : 'w:서울', false);
+    C.onResize(function () { pace(); detail(); });
+  }).catch(function (e) {
+    if (window.console) console.error(e);
+    $('mktStats').innerHTML = '<div>자료를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>';
+  });
 })();
 </script>
 </body>

@@ -206,6 +206,34 @@
     return fails;
   }
 
+  // 입력한 조건 가운데 이 단지에는 자료가 없어 맞는지 확인할 수 없는 것.
+  // failedFilters 는 자료가 없으면 통과시키므로, 이 목록이 비어 있어야 '조건에 맞는 단지'다.
+  function unverifiedFilters(apt, f) {
+    const no = [];
+    if (f.max_age_years && !apt.built_year) no.push('max_age_years');
+    if (f.subway_distance_max && !(apt.subway && apt.subway.distance_m != null)) no.push('subway_distance_max');
+    if (f.elementary_distance_max && !(apt.elementary && apt.elementary.distance_m != null)) no.push('elementary_distance_max');
+    if (f.min_households && !apt.households) no.push('min_households');
+    if (f.commute_hub && f.commute_max && !(apt.commute && apt.commute[f.commute_hub] != null)) no.push('commute');
+    if (f.parking_min && apt.parking_per_household == null) no.push('parking_min');
+    if (f.jeonse_ratio_max && apt.jeonse_ratio == null) no.push('jeonse_ratio_max');
+    return no;
+  }
+
+  // 업무지구까지 통근시간 추정(분). 직선거리를 시속 26km로 환산하고 8분을 더한다.
+  // 수도권 밖은 null. _meta/collect_apartments.py 의 estimate_commute 와 같은 식이다.
+  const HUBS = { '강남': [127.0276, 37.4979], '판교': [127.1112, 37.3947], '여의도': [126.9244, 37.5215], '광화문': [126.9769, 37.5707] };
+  function estimateCommute(lng, lat) {
+    if (!(lat >= 36.8 && lat <= 38.3 && lng >= 126.3 && lng <= 127.6)) return null;
+    const rad = Math.PI / 180, out = {};
+    Object.keys(HUBS).forEach((h) => {
+      const [hx, hy] = HUBS[h];
+      const a = Math.sin((hy - lat) * rad / 2) ** 2 + Math.cos(lat * rad) * Math.cos(hy * rad) * Math.sin((hx - lng) * rad / 2) ** 2;
+      out[h] = Math.round(8 + 2 * 6371 * Math.asin(Math.sqrt(a)) / 26 * 60);
+    });
+    return out;
+  }
+
   // ── 필터 통과 여부 (입력한 조건만 검사) ──
   function passesFilters(apt, f, y) {
     return failedFilters(apt, f, y).length === 0;
@@ -220,7 +248,8 @@
 
     const sub = {
       appreciation: scoreAppreciation(apt),
-      subway: apt.subway ? scoreSubway(apt.subway.distance_m) : null,
+      // 좌표가 있는데 역이 없으면 1.5km 안에서 찾지 못한 것이다(수집 반경). 산식대로 0점.
+      subway: apt.subway ? scoreSubway(apt.subway.distance_m) : apt.lat != null ? 0 : null,
       school: apt.elementary ? scoreSchool(apt.elementary.distance_m) : null,
       stability: scoreStability(apt.price_history),
       scale: scoreScale(apt.households),
@@ -248,8 +277,8 @@
     // 각 이유에 구조화 데이터(d)를 함께 담아, 다국어 페이지가 한국어 문자열(t) 대신
     // key+파라미터로 현지어 문구를 조립할 수 있게 한다(한국어 출력은 t 그대로 사용 → 불변).
     const reasons = [];
-    if (sub.subway != null && apt.subway.distance_m <= 600)
-      reasons.push({ t: `🚇 ${apt.subway.station} 도보 ${walkMin(apt.subway.distance_m)}분`, s: sub.subway,
+    if (sub.subway != null && apt.subway && apt.subway.distance_m <= 600)
+      reasons.push({ t: `🚇 ${apt.subway.station} 도보 약 ${walkMin(apt.subway.distance_m)}분`, s: sub.subway,
         d: { key: 'subway', station: apt.subway.station, min: walkMin(apt.subway.distance_m) } });
     if (sub.school != null && apt.elementary.distance_m <= 600)
       reasons.push({ t: `🎒 ${apt.elementary.name} ${apt.elementary.distance_m}m${apt.elementary.in_zone ? ' 배정' : ''}`, s: sub.school,
@@ -329,7 +358,7 @@
     WEIGHTS, AREA_BANDS, FILTER_LABELS, bandOf, walkMin,
     scoreSubway, scoreSchool, scoreScale, scoreAge, scoreStability, scoreAppreciation, scoreMomentum,
     scoreLiquidity, scoreFit, maxWithinBudget,
-    candidateUnits, representativeUnit, failedFilters, passesFilters,
+    candidateUnits, representativeUnit, failedFilters, unverifiedFilters, passesFilters, estimateCommute,
     evaluate, search, nearMatches, formatEok,
   };
 });

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { pinnedDate } from './lib/pinned_date.mjs';
 
 const appSource = fs.readFileSync(new URL('../site/assets/app.js', import.meta.url), 'utf8');
 const coreStart = appSource.indexOf('function calcTransferTax(input)');
@@ -8,7 +9,7 @@ const coreEnd = appSource.indexOf('\n(function () {', coreStart);
 
 assert.ok(coreStart >= 0 && coreEnd > coreStart, '양도소득세 공통 계산 함수를 찾을 수 없습니다.');
 
-const context = vm.createContext({
+const context = vm.createContext({ Date: pinnedDate(),
   window: {
     TOPDA_RATES: {
       transferTax: {

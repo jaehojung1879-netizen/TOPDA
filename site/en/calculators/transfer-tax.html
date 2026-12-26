@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
-<link rel="stylesheet" href="../../assets/styles.css?v=33042e9c97" />
+<link rel="stylesheet" href="../../assets/styles.css?v=8dd8d5d3c3" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://topda.kr/en/index.html"},{"@type":"ListItem","position":2,"name":"Calculators","item":"https://topda.kr/en/calculators/index.html"},{"@type":"ListItem","position":3,"name":"Capital Gains Tax Calculator","item":"https://topda.kr/en/calculators/transfer-tax.html"}]}
 </script>
@@ -96,7 +96,7 @@
         <input type="checkbox" name="regulated"/><span class="text">In a regulated area (at time of sale)<span class="note">Used to determine multi-home surcharge eligibility.</span></span>
       </label></div>
       <div class="field"><label class="check-item" style="padding:0; cursor:pointer;">
-        <input type="checkbox" name="multiSurcharge"/><span class="text">Apply multi-home surcharge<span class="note">+20%p for 2 homes, +30%p for 3+ homes in a regulated area.</span></span>
+        <input type="checkbox" name="surchargeExempt"/><span class="text">Exempt from the multi-home surcharge<span class="note">Tick only if the home is excluded (e.g. registered long-term rental, certain inherited homes). Otherwise the surcharge for 2+ homes in a regulated area is applied automatically: +20/30%p, reduced to +5/10%p for 2027 and +10/15%p for 2028 transfers.</span></span>
       </label></div>
     </div>
     <div class="calc-result">
@@ -107,11 +107,17 @@
         <div class="row"><span class="key">Capital gain</span><span class="val" data-out="gain">KRW 0</span></div>
         <div class="row sub"><span class="key">− Long-term holding deduction</span><span class="val" data-out="ltDeduct">KRW 0</span></div>
         <div class="row sub"><span class="key">= Taxable gain amount</span><span class="val" data-out="income">KRW 0</span></div>
-        <div class="row sub"><span class="key">− Basic deduction (KRW 2.5M)</span><span class="val" data-out="basicDeduct">KRW 0</span></div>
+        <div class="row sub"><span class="key">− Basic deduction</span><span class="val" data-out="basicDeduct">KRW 0</span></div>
         <div class="row"><span class="key">Tax base</span><span class="val" data-out="taxBase">KRW 0</span></div>
         <div class="row sub"><span class="key">Applied rate</span><span class="val" data-out="rate">—</span></div>
         <div class="row"><span class="key">Capital gains tax</span><span class="val" data-out="incomeTax">KRW 0</span></div>
         <div class="row sub"><span class="key">Local income tax (10%)</span><span class="val" data-out="localTax">KRW 0</span></div>
+      </div>
+      <div class="tt-years" data-out="yearCompare" hidden>
+        <h4>Tax by year of sale</h4>
+        <label class="check-item"><input type="checkbox" name="keepLiving"/><span class="text">I will keep living here until the sale</span></label>
+        <ul data-out="yearRows"></ul>
+        <p class="tt-years-note">Assumes the same price, costs and number of homes, sold on the same date each year. Holding taxes are not included. Rules follow the Income Tax Act amendment promulgated on 22 Dec 2026; the Enforcement Decree is still pending.</p>
       </div>
       <div class="callout callout-success" data-out="exemptBox" style="display:none; margin-top:20px; margin-bottom:0;">
         <div class="icon">✓</div><div class="body" data-out="exemptMsg"></div>
@@ -164,7 +170,7 @@
     </p>
   </div>
 </footer>
-<script src="../../assets/rates.js?v=cdf69331ce"></script>
-<script src="../../assets/app.js?v=abdf518dca"></script>
+<script src="../../assets/rates.js?v=2374431632"></script>
+<script src="../../assets/app.js?v=ebd0a035aa"></script>
 </body>
 </html>

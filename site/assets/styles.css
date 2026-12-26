@@ -539,6 +539,18 @@ table.data td.num { font-variant-numeric: tabular-nums; text-align: right; }
 .calc-classify-group:nth-child(2) { border-left: 3px solid #3b82f6; }
 .calc-classify-group:nth-child(3) { border-left: 3px solid #f59e0b; }
 
+/* 양도세 — 매도 시점별 비교 */
+.tt-years { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border); }
+.tt-years h4 { margin: 0 0 8px; font-size: 1rem; }
+.tt-years .check-item { padding: 0; cursor: pointer; }
+.tt-years ul { list-style: none; margin: 12px 0 0; padding: 0; }
+.tt-year { display: flex; justify-content: space-between; gap: 12px; padding: 10px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.tt-year:last-child { border-bottom: 0; }
+.tt-year.is-min { background: var(--surface-2); border-radius: 8px; font-weight: 700; }
+.tt-year small { display: block; margin-top: 2px; font-size: 0.82rem; font-weight: 400; color: var(--text-muted); }
+.tt-year-tax { text-align: right; white-space: nowrap; }
+.tt-years .tt-years-note { margin: 10px 0 0; font-size: 0.85rem; color: var(--text-muted); }
+
 .applied-rule {
   margin: 0; padding: 9px 11px; border-radius: var(--radius-sm);
   background: var(--bg-subtle, rgba(0, 0, 0, 0.03));

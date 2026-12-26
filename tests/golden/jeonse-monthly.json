@@ -4,19 +4,19 @@
   "description": "전월세 전환 — 주택임대차보호법 제7조의2 및 시행령 제9조. 법정 상한은 min(연 10%, 한국은행 기준금리 + 2%p).",
   "cases": [
     {
-      "case_id": "jm_legal_cap_base_300",
-      "effective_date": "2026-11-24",
-      "boundary": "기준금리 3.00% → 상한 5.00% (10% 하드캡에 걸리지 않는 구간)",
+      "case_id": "jm_legal_cap_base_325",
+      "effective_date": "2026-12-26",
+      "boundary": "기준금리 3.25% → 상한 5.25% (10% 하드캡에 걸리지 않는 구간)",
       "inputs": {
         "mode": "toMonthly",
         "deposit": 300000000,
         "monthly": 0,
         "baseDeposit": 50000000,
         "rate": 5,
-        "bokBaseRatePct": 3
+        "bokBaseRatePct": 3.25
       },
       "expected": {
-        "legalCapPct": 5,
+        "legalCapPct": 5.25,
         "convertibleDeposit": 250000000,
         "calcMonthly": 1041666.6666666666
       },
@@ -32,8 +32,8 @@
         "independent_reference_formula"
       ],
       "confidence": "A",
-      "verified_at": "2026-11-24",
-      "note": "bokBaseRatePct 는 reference 전용 입력이다. production 은 rates.js 의 jeonseConversion.baseRatePct 를 읽으므로, 두 값이 어긋나면 이 케이스가 실패한다 — 기준금리 갱신 누락 탐지 장치. 한국은행 2026-10-22 통화정책방향: https://www.bok.or.kr/portal/bbs/P0000559/view.do?menuNo=200690&nttId=11065823"
+      "verified_at": "2026-12-26",
+      "note": "bokBaseRatePct 는 reference 전용 입력이다. production 은 rates.js 의 jeonseConversion.baseRatePct 를 읽으므로, 두 값이 어긋나면 이 케이스가 실패한다 — 기준금리 갱신 누락 탐지 장치. 한국은행 2026-11-26 통화정책방향: https://www.bok.or.kr/portal/bbs/B0000169/view.do?menuNo=200059&nttId=11067131"
     },
     {
       "case_id": "jm_deposit_to_monthly",
@@ -45,7 +45,7 @@
         "monthly": 0,
         "baseDeposit": 100000000,
         "rate": 6,
-        "bokBaseRatePct": 3
+        "bokBaseRatePct": 3.25
       },
       "expected": {
         "convertibleDeposit": 400000000,
@@ -76,7 +76,7 @@
         "monthly": 2000000,
         "baseDeposit": 0,
         "rate": 6,
-        "bokBaseRatePct": 3
+        "bokBaseRatePct": 3.25
       },
       "expected": {
         "convertibleDeposit": 400000000,

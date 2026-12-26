@@ -41,6 +41,7 @@ NOINDEX_GLOBS = (
     "/feedback.html", "/*/feedback.html",                      # 수정 요청(게시판으로 통합됨)
     "/find.html",                                              # 내부 통합 검색 결과
     "/calculators/search.html", "/*/calculators/search.html",  # 내부 단지 검색 결과
+    "/calculators/complex.html", "/calculators/compare.html",  # 단지를 골라야 내용이 생기는 조회 화면
     "/admin/*",                                                # 운영자 전용
     "/404.html", "/*/404.html",                                # 오류 페이지
     "/naverad*.html",                                          # 검색엔진 소유확인 파일
@@ -77,7 +78,7 @@ NOINDEX_GLOBS = (
     # **색인돼 있었고 AdSense 까지 붙어 있었다.** 방문자에게 숫자가 가짜라고 알리는 페이지에
     # 광고를 싣는 상태라, '가치 없는 콘텐츠' 판정의 직접적인 근거가 된다.
     #
-    #   /calculators/market-trends.html   R-ONE 통계 자동 갱신 준비 중
+    #   /calculators/market-trends.html   실데이터로 바뀜(2026-12). 재심사 결과를 보고 색인 여부 결정
     #   /calculators/jeonse-ratio.html    전월세 실거래 API 승인 대기
     #   /calculators/commercial-rent.html RONE_COMM_TABLES 연동 대기
     #

@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://topda.kr/assets/images/brand/logo.png" />
 <script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
-<link rel="stylesheet" href="assets/styles.css?v=33042e9c97" />
+<link rel="stylesheet" href="assets/styles.css?v=8dd8d5d3c3" />
 <style>
   .market-hero { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 8px 0 28px; }
   .market-hero-card {
@@ -41,6 +41,7 @@
   .market-asof .em { color: var(--text); font-weight: 700; }
   @media (min-width: 640px) { .market-hero-body h2 { font-size: 1.6rem; } }
 </style>
+<link rel="stylesheet" href="assets/complex.css?v=4ff26ae589" />
 </head>
 <body>
 
@@ -75,6 +76,15 @@
     <p class="market-asof" id="marketAsof">데이터 기준일 확인 중…</p>
   </div>
 
+  <section style="margin: 20px 0 24px;">
+    <h2 style="font-size:1.15rem; margin-bottom:10px;">단지 하나를 자세히</h2>
+    <div class="cx-search">
+      <input id="cxQ" type="search" placeholder="단지명이나 동 이름 (예: 헬리오시티, 광교)" aria-label="단지 검색" autocomplete="off" />
+      <ul class="cx-sg" id="cxSg" role="listbox" aria-label="검색 결과" hidden></ul>
+    </div>
+    <p class="cx-note">시세 흐름, 취득세와 대출 한도까지 넣은 필요 현금, 1년 보유세를 한 화면에서 봅니다.</p>
+  </section>
+
   <!-- 맞춤찾기를 시세정보의 메인으로 -->
   <section class="market-hero">
     <a class="market-hero-card" href="calculators/search.html">
@@ -97,6 +107,14 @@
       <h2>거래·시세 더 보기</h2>
     </div>
     <div class="hub-grid">
+      <a class="hub-tool" href="calculators/compare.html">
+        <div class="hub-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M5.5 13h2M16.5 9h2M16.5 13h2"/></svg></div>
+        <div class="hub-tool-body">
+          <h3>단지 비교</h3>
+          <p>후보 네 곳까지 시세·입지·필요 현금·보유세를 나란히</p>
+          <span class="hub-tool-link">비교하기 →</span>
+        </div>
+      </a>
       <a class="hub-tool" href="calculators/transactions.html">
         <div class="hub-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
         <div class="hub-tool-body">
@@ -108,8 +126,8 @@
       <a class="hub-tool" href="calculators/market-trends.html">
         <div class="hub-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></div>
         <div class="hub-tool-body">
-          <h3>지역 시세 대시보드</h3>
-          <p>시·도→시·군·구 매매·전세 가격지수</p>
+          <h3>지역 시세 흐름</h3>
+          <p>79개 시·군·구의 1년 변화와 최근 속도, 거래량</p>
           <span class="hub-tool-link">보기 →</span>
         </div>
       </a>
@@ -171,8 +189,11 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=abdf518dca"></script>
+<script src="assets/rates.js?v=2374431632"></script>
+<script src="assets/app.js?v=ebd0a035aa"></script>
+<script src="assets/complex.js?v=4522931e51"></script>
 <script>
+TopdaComplex.attachSearch(document.getElementById('cxQ'), document.getElementById('cxSg'), function (it) { location.href = 'calculators/' + TopdaComplex.reportUrl(it.id); });
 (function () {
   // 이 화면이 쓰는 값은 최신 거래일 하나와 총 건수 하나뿐이다. 그런데 예전에는 그것을
   // 얻으려고 전국 실거래 원장(transactions.json — 원본 56MB·gzip 7.0MB, 거래 297,890건)과

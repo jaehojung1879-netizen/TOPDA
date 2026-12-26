@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://topda.kr/assets/images/brand/logo.png" />
 <script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=33042e9c97" />
+<link rel="stylesheet" href="../assets/styles.css?v=8dd8d5d3c3" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -120,6 +120,22 @@
         <span class="eok-hint" id="income-eok"></span>
         <span class="hint">근로소득·사업소득 합계 기준. 월급 × 12 + 상여.</span>
       </div>
+      <details class="explain" id="income-avg">
+        <summary>최근 소득이 20% 넘게 늘었다면 (2027년 1월부터)</summary>
+        <div class="explain-body">
+          <p>2027년 1월부터 은행은 소득이 갑자기 늘어난 사람의 연소득을 평균으로 봅니다. 전년보다 <strong>20% 초과</strong> 늘었으면 최근 2년 평균, <strong>30% 초과</strong>면 최근 3년 평균입니다. 줄었다면 최근 1년 소득을 씁니다. 지난 소득을 넣으면 인정소득으로 다시 계산합니다.</p>
+          <div class="field">
+            <label for="income-prev">직전 해 소득 (만원)</label>
+            <div class="input-suffix" data-suffix="만원"><input type="number" id="income-prev" inputmode="numeric" min="0" step="100" value=""/></div>
+          </div>
+          <div class="field">
+            <label for="income-prev2">그 전 해 소득 (만원)</label>
+            <div class="input-suffix" data-suffix="만원"><input type="number" id="income-prev2" inputmode="numeric" min="0" step="100" value=""/></div>
+          </div>
+          <p id="income-avg-out" class="scn-note" aria-live="polite">직전 해 소득을 넣으면 인정소득을 보여줍니다.</p>
+          <p class="hint">출처: 금융위원회 「부동산 시장 안정을 위한 금융 종합대책」(2026.8.13). 신청일과 실행일 중 어느 날을 기준으로 적용하는지는 은행에 확인하세요.</p>
+        </div>
+      </details>
 
       <h3 style="font-size:0.85rem;font-weight:700;color:var(--text-muted);letter-spacing:0.04em;text-transform:uppercase;margin:24px 0 12px;">신규 대출</h3>
 
@@ -200,7 +216,7 @@
         <div class="row"><span class="key">신용대출 연환산 (원금÷5년 + 이자)</span><span class="val" id="credit-annual">—</span></div>
         <div class="row"><span class="key">기타 대출 연환산 합계</span><span class="val" id="other-annual">—</span></div>
         <div class="row" style="border-top:1px solid var(--border);margin-top:8px;padding-top:14px;font-weight:700;"><span class="key">총 연원리금</span><span class="val" id="total-annual">—</span></div>
-        <div class="row"><span class="key">연소득</span><span class="val" id="income-out">—</span></div>
+        <div class="row"><span class="key" id="income-out-label">연소득</span><span class="val" id="income-out">—</span></div>
       </div>
 
       <div class="breakdown" style="margin-top:14px;">
@@ -276,7 +292,7 @@
   <h3>입력 예시</h3>
 <ul><li>연소득 6,000만원에 1금융권 DSR 40%를 적용하면 연간 원리금 상환액이 2,400만원을 넘지 못합니다. 기존 대출 상환액이 있으면 그만큼 신규 여력이 줄어듭니다.</li><li>신용대출 5,000만원은 실제 만기와 무관하게 5년으로 나눠 연 1,000만원의 원금 상환이 있는 것으로 계산됩니다.</li></ul>
   <h3>결과가 달라지는 경우</h3>
-<ul><li>스트레스 DSR이 적용되면 실제 금리보다 높은 금리로 계산돼 한도가 줄어듭니다.</li><li>은행이 소득을 인정하는 방식(재직 기간·소득 증빙 종류)에 따라 연소득 인정액이 달라집니다.</li><li>DSR 산정 제외 대상은 정책에 따라 바뀝니다.</li></ul>
+<ul><li>스트레스 DSR이 적용되면 실제 금리보다 높은 금리로 계산돼 한도가 줄어듭니다.</li><li>은행이 소득을 인정하는 방식에 따라 연소득 인정액이 달라집니다. 2027년 1월부터는 전년보다 소득이 20% 넘게 늘면 최근 2년 평균, 30% 넘게 늘면 최근 3년 평균을 씁니다.</li><li>DSR 산정 제외 대상은 정책에 따라 바뀝니다.</li></ul>
   <h3>계산 순서</h3>
 <ol><li>연소득 입력 — 세전 연소득을 넣습니다. DSR 비율의 분모가 됩니다.</li><li>기존 대출 상환액 입력 — 이미 갚고 있는 대출의 연간 원리금 상환액을 넣습니다.</li><li>신규 대출 조건 입력 — 받으려는 대출의 금액·금리·기간·상환 방식을 넣습니다.</li><li>DSR 비율과 한도 확인 — 산출된 비율을 1금융권 40%·2금융권 50% 기준과 비교합니다.</li></ol>
 <script type="application/ld+json">
@@ -372,7 +388,7 @@
   <h3>함께 보기</h3>
 <ul><li><a href="loan-limit.html">대출 한도 계산기 — LTV까지 함께</a></li><li><a href="../posts/dsr-explain.html">DSR 완벽 정리</a></li><li><a href="../posts/stress-dsr.html">스트레스 DSR</a></li></ul>
   <h3>근거와 기준일</h3>
-<div class="def-list"><div class="row"><span class="k">주요 근거</span><span class="v">금융위원회·금융감독원 가계대출 관리방안 (DSR)</span></div><div class="row"><span class="k">적용 기준일</span><span class="v">2026-08-02 — 이 날짜의 법령·고시·요율을 기준으로 세율표를 대조했습니다. 이후 개정분은 반영되지 않았을 수 있습니다.</span></div></div>
+<div class="def-list"><div class="row"><span class="k">주요 근거</span><span class="v">금융위원회·금융감독원 가계대출 관리방안 (DSR)</span></div><div class="row"><span class="k">적용 기준일</span><span class="v">2026-08-02 — 이 날짜의 법령·고시·요율을 기준으로 세율표를 대조했습니다. 2026-12-26에 DSR 소득 산정기준 변경 내용을 추가로 대조했습니다. 이후 개정분은 반영되지 않았을 수 있습니다.</span></div></div>
 </section>
 <!-- calc:meta:end -->
 
@@ -418,8 +434,8 @@
     </p>
   </div>
 </footer>
-<script src="../assets/rates.js?v=cdf69331ce"></script>
-<script src="../assets/app.js?v=abdf518dca"></script>
+<script src="../assets/rates.js?v=2374431632"></script>
+<script src="../assets/app.js?v=ebd0a035aa"></script>
 <script>
 (function(){
   const fmt = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 });
@@ -598,7 +614,18 @@
   }
 
   function recalc() {
-    const income = (+$('income').value || 0) * 10000;
+    const enteredIncome = (+$('income').value || 0) * 10000;
+    const rec = calcRecognizedIncome(enteredIncome, (+$('income-prev').value || 0) * 10000, (+$('income-prev2').value || 0) * 10000);
+    const income = rec.income;
+    if (rec.growth == null) {
+      $('income-avg-out').textContent = '직전 해 소득을 넣으면 인정소득을 보여줍니다.';
+    } else {
+      const g = (rec.growth * 100).toFixed(1);
+      $('income-avg-out').innerHTML = '전년 대비 ' + (rec.growth >= 0 ? '+' : '') + g + '% → '
+        + (rec.years === 1 ? '최근 1년 소득' : '최근 ' + rec.years + '년 평균') + ' <strong>'
+        + fmt.format(Math.round(income / 10000)) + '만원</strong>을 연소득으로 봅니다.'
+        + (rec.needs === 'prev2' ? ' 30%를 넘게 늘어 3년 평균 대상입니다. <strong>그 전 해 소득도 넣어 주세요.</strong> 지금은 2년 평균으로 계산했습니다.' : '');
+    }
     const P = (+$('new-principal').value || 0) * 10000;
     const annualRate = (+$('new-rate').value || 0) / 100;
     const rMonthly = annualRate / 12;
@@ -634,6 +661,7 @@
     $('credit-annual').textContent = fmt.format(Math.round(creditAnnual)) + '원';
     $('other-annual').textContent = fmt.format(Math.round(otherAnnual)) + '원';
     $('total-annual').textContent = fmt.format(Math.round(totalAnnual)) + '원';
+    $('income-out-label').textContent = rec.years > 1 ? '인정소득 (' + rec.years + '년 평균)' : '연소득';
     $('income-out').textContent = fmt.format(Math.round(income)) + '원';
     $('limit-40').textContent = fmt.format(Math.round(income * 0.4)) + '원';
     $('limit-50').textContent = fmt.format(Math.round(income * 0.5)) + '원';

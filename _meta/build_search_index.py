@@ -23,7 +23,7 @@ SECTIONS = [
 ]
 
 # 시세정보로 분류할 계산기(맞춤찾기·실거래가·지역시세)
-MARKET_TOOLS = {"search.html", "transactions.html", "market-trends.html"}
+MARKET_TOOLS = {"search.html", "transactions.html", "market-trends.html", "complex.html", "compare.html"}
 
 # 루트/허브 단독 페이지
 HUBS = [
