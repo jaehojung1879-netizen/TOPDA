@@ -27,6 +27,13 @@ on:
       - "_meta/collect_rents.py"
       - "_meta/collect_jeonse_ratio.py"
       - "scripts/check_rents.py"
+      - "_meta/lib_pdata.py"
+      - "_meta/collect_apartments.py"
+      - "_meta/collect_building_ledger.py"
+      - "_meta/collect_households.py"
+      - "_meta/collect_transactions.py"
+      - "_meta/test_*.py"
+      - "site/assets/xlsx.js"
       - "site/calculators/**"
       - "site/en/calculators/**"
       - "scripts/check_*.mjs"
@@ -114,6 +121,9 @@ jobs:
           (cd _meta && python3 build_tx_shards.py)
           node scripts/check_tx_shards.mjs
           python3 scripts/check_rents.py
+
+      - name: 전세 보증금 안전 점검·보증기관별 전세대출 한도
+        run: node scripts/check_deposit_safety.mjs
 
       - name: 방문자용 계산기 문구 검사
         run: node scripts/check_public_copy.mjs

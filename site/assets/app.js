@@ -2340,6 +2340,94 @@ function calcJeonseMonthly(input) {
   recalc();
 })();
 
+// ===== 전세 보증금 안전 점검 (HUG 전세보증금반환보증 기준) =====
+//  type: apt · officetel · villa(연립·다세대) · house(단독·다가구). 금액은 모두 원.
+//  price = 시세, official = 공시가격(오피스텔은 기준시가), senior = 등기부 근저당 등,
+//  seniorDeposits = 다가구에서 나보다 앞선 세입자들의 보증금 합계.
+//  주택가격은 HUG 적용 순서를 따른다: 아파트·오피스텔은 시세 → 공시가격, 그 밖은 공시가격 → 시세.
+function calcDepositSafety(input) {
+  const G = (typeof window !== 'undefined' && window.TOPDA_RATES && window.TOPDA_RATES.depositGuarantee) || null;
+  const n = (v) => (isFinite(v) && v > 0 ? +v : 0);
+  const deposit = n(input.deposit), monthly = n(input.monthly), price = n(input.price), official = n(input.official);
+  if (!G || !deposit || !(price || official)) return null;
+  const type = input.type || 'apt', house = type === 'house';
+  const senior = n(input.senior), ahead = house ? n(input.seniorDeposits) : 0;
+  const day = input.date || new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+
+  const byOfficial = official ? { key: 'official', value: official * G.officialPct / 100 } : null;
+  const byMarket = price ? { key: 'market', value: price } : null;
+  const order = (type === 'apt' || type === 'officetel' ? [byMarket, byOfficial] : [byOfficial, byMarket]).filter(Boolean);
+  const judge = (b) => {
+    const limit = Math.max(0, Math.round(b.value * G.ratioPct / 100 - senior - ahead));
+    return Object.assign({}, b, { limit, limitOk: deposit <= limit,
+      seniorOk: senior <= b.value * G.seniorMaxPct / 100,
+      houseOk: !house || senior + ahead <= b.value * G.houseSeniorMaxPct / 100 });
+  };
+  const bases = order.map(judge), base = bases[0];
+
+  const conv = G.conversionRates.find((r) => r.from <= day) || G.conversionRates[G.conversionRates.length - 1];
+  const converted = Math.round(deposit + (monthly ? monthly * 12 / (conv.ratePct / 100) : 0));
+  const depositCap = input.metro ? G.depositCapMetro : G.depositCapOther;
+  const capOk = converted <= depositCap;
+  const pass = capOk && base.limitOk && base.seniorOk && base.houseOk;
+
+  // 팔린 값에서 나보다 앞선 몫을 빼고 남는 돈. 경매 비용과 세금 체납은 넣지 않는다.
+  const home = price || base.value, first = senior + ahead;
+  const drops = [0, 10, 20, 30].map((d) => {
+    const back = Math.max(0, Math.min(deposit, home * (1 - d / 100) - first));
+    return { drop: d, sale: home * (1 - d / 100), back, loss: deposit - back };
+  });
+
+  const band = G.feeRates.find((f) => deposit <= f.upTo), rates = band[type === 'apt' ? 'apt' : 'other'];
+  const years = n(input.years) || 2;
+  return {
+    type, day, deposit, converted, convRate: conv.ratePct, depositCap, capOk, bases, base, pass,
+    ahead: first, home, needPct: (deposit + first) / home * 100, drops,
+    over: Math.max(0, deposit - base.limit),
+    fee: { years, min: deposit * rates[0] / 100 * years, max: deposit * rates[2] / 100 * years, minPct: rates[0], maxPct: rates[2] },
+  };
+}
+
+(function () {
+  const root = document.querySelector('[data-calc="deposit-safety"]');
+  if (!root) return;
+  const el = (n) => root.querySelector('[name="' + n + '"]');
+  const won = (n) => fmt.parseWon(el(n).value);
+  const out = (k) => root.querySelector('[data-out="' + k + '"]');
+  const set = (k, t) => { const e = out(k); if (e) e.textContent = t; };
+  const row = (ok, k, v) => '<li class="ds-row ' + (ok ? 'ok' : 'no') + '"><span class="ds-mark">' + (ok ? '충족' : '초과') + '</span><span><b>' + k + '</b><small>' + v + '</small></span></li>';
+  const kr = (n) => (Math.round(n) < 1e4 ? fmt.won(Math.round(n)) : (fmt.eokMan(Math.round(n)) || '').replace('약 ', '').replace(/ 원$/, '원'));
+  const recalc = () => {
+    const type = root.querySelector('[name="type"]:checked').value;
+    const metro = root.querySelector('[name="area"]:checked').value === 'metro';
+    root.querySelectorAll('[data-only]').forEach((e) => { e.hidden = e.dataset.only.split(' ').indexOf(type) < 0; });
+    const r = calcDepositSafety({ type, metro, deposit: won('deposit'), monthly: won('monthly'), price: won('price'),
+      official: won('official'), senior: won('senior'), seniorDeposits: won('seniorDeposits') });
+    out('body').hidden = !r;
+    if (!r) { set('need', '입력 필요'); set('needSub', '보증금과, 집값이나 공시가격 가운데 하나를 넣으면 계산합니다'); return; }
+    const b = r.base, by = b.key === 'market' ? '시세' : '공시가격 × 140%';
+    set('need', '집값의 ' + r.needPct.toFixed(0) + '%');
+    set('needSub', r.needPct > 100
+      ? '보증금과 앞선 빚이 집값보다 많습니다. 지금 값에 팔려도 보증금을 다 돌려받지 못합니다.'
+      : '집이 이 비율, ' + kr(r.deposit + r.ahead) + '보다 싸게 팔리면 보증금을 다 돌려받지 못합니다.');
+    set('verdict', r.pass ? '입력한 값은 HUG 보증 기준 안에 있습니다' : '입력한 값은 HUG 보증 기준을 넘습니다');
+    out('verdict').className = 'ds-verdict ' + (r.pass ? 'ok' : 'no');
+    let h = row(b.limitOk, '보증금 ' + kr(r.deposit), '한도 ' + kr(b.limit) + ' = 주택가격 ' + kr(b.value) + '(' + by + ') × 90%' + (r.ahead ? ' − 앞선 권리 ' + kr(r.ahead) : ''));
+    h += row(r.capOk, metro ? '수도권 7억원 이하' : '수도권 밖 5억원 이하', r.converted > r.deposit ? '월세를 ' + r.convRate + '%로 환산하면 ' + kr(r.converted) : '보증금 ' + kr(r.deposit));
+    h += row(b.seniorOk, '근저당 등이 주택가격의 60% 이내', kr(won('senior')) + ' / ' + kr(b.value * 0.6));
+    if (type === 'house') h += row(b.houseOk, '앞선 권리 합계가 주택가격의 80% 이내', kr(r.ahead) + ' / ' + kr(b.value * 0.8));
+    out('checks').innerHTML = h;
+    const o = r.bases[1];
+    set('advice', (!b.limitOk && b.limit > 0 ? '보증금을 ' + kr(Math.ceil(r.over / 1e4) * 1e4) + ' 낮추면 한도 안에 들어옵니다. ' : '')
+      + (o ? (o.key === 'official' ? '심사에 쓸 시세가 없으면 공시가격으로 보며, 이때' : '공시가격 대신 시세로 보면') + ' 한도는 ' + kr(o.limit) + '입니다.' : ''));
+    out('drops').innerHTML = r.drops.map((d) => '<tr><td>' + (d.drop ? d.drop + '% 하락' : '지금 값') + '</td><td class="num">' + kr(d.back) + '</td><td class="num' + (d.loss > 0 ? ' ds-loss' : '') + '">' + (d.loss > 0 ? kr(d.loss) : '없음') + '</td></tr>').join('');
+    set('fee', r.pass ? kr(Math.round(r.fee.min / 1000) * 1000) + ' ~ ' + kr(Math.round(r.fee.max / 1000) * 1000) : '기준을 넘어 계산하지 않음');
+    set('feeSub', r.pass ? '2년 기준, 연 ' + r.fee.minPct + '~' + r.fee.maxPct + '%. 부채비율에 따라 달라지고, 소득·가구 요건에 맞으면 40~60% 할인됩니다.' : '');
+  };
+  root.querySelectorAll('input').forEach((e) => { e.addEventListener('input', recalc); e.addEventListener('change', recalc); });
+  recalc();
+})();
+
 // ===== Housing Subscription Score (청약가점) =====
 function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAccountYears = 0 }) {
   const S = (typeof window !== 'undefined' && window.TOPDA_RATES && window.TOPDA_RATES.subscription) || {};
@@ -5213,8 +5301,14 @@ function calcInteriorEstimate({ area, grade, items }) {
     ],
     'jeonse-monthly': [
       ['loan-limit', '전세대출 한도', '보증기관별 비교', { loanKind: () => 'jeonse', deposit: 'deposit' }],
+      ['deposit-safety', '보증금 안전 점검', '보증보험 기준에 드는지', { deposit: 'deposit' }],
       ['brokerage-fee', '중개보수', '전세 보증금 기준', { type: () => 'jeonse', price: 'deposit' }],
       ['../checklists/lease-contract', '전세계약 체크리스트', '대항력·확정일자·보증보험', {}],
+    ],
+    'deposit-safety': [
+      ['loan-limit', '전세대출 한도', '보증기관별 비교', { loanKind: () => 'jeonse', deposit: 'deposit' }],
+      ['jeonse-monthly', '월세 ↔ 전세 전환', '보증금을 낮추면 월세가 얼마', { deposit: 'deposit' }],
+      ['../checklists/lease-contract', '전세계약 체크리스트', '등기부·대항력·확정일자', {}],
     ],
     'housing-subscription': [
       ['loan-limit', '대출 한도', 'LTV·가격대별 한도·DSR', {}],
@@ -5775,7 +5869,13 @@ function calcJeonseLoanByAgency(deposit, opts) {
   const income = opts.income || 0;            // 부부합산 연소득(원)
   const credit = opts.creditLoan || 0;        // 타행 신용대출 잔액(원)
   return R.map((a) => {
-    const ratio = opts.youth && a.ratioYouth ? a.ratioYouth : a.ratio;
+    // 우대(청년·신혼)에 소득 요건이 있는 기관은 소득을 넘으면 일반 기준으로 본다.
+    const youth = opts.youth && !(a.youthIncomeCap && income > a.youthIncomeCap);
+    const ratio = youth && a.ratioYouth ? a.ratioYouth : a.ratio;
+    let maxAmount = (youth ? (opts.metro ? a.maxAmountYouth : a.maxAmountYouthOther) : (opts.metro ? null : a.maxAmountOther)) || a.maxAmount;
+    const oneHomeCap = opts.oneHome ? (opts.metro ? a.oneHomeCapMetro : a.oneHomeCapOther) : null;
+    const oneHomeBinds = !!oneHomeCap && oneHomeCap < maxAmount;
+    if (oneHomeBinds) maxAmount = oneHomeCap;
     const depositCap = opts.metro ? a.depositCapMetro : a.depositCapOther;
     const incomeCap = opts.youth && a.incomeCapYouth ? a.incomeCapYouth : a.incomeCap;
     const depositOk = deposit <= depositCap;
@@ -5784,7 +5884,7 @@ function calcJeonseLoanByAgency(deposit, opts) {
     // 산식별 후보 한도
     const cands = [];
     cands.push({ k: 'byRatio', v: deposit * (ratio / 100), label: '보증금×' + ratio + '%' });
-    cands.push({ k: 'cap', v: a.maxAmount, label: '기관 최대 ' + Math.round(a.maxAmount / 100000000) + '억' });
+    cands.push({ k: 'cap', v: maxAmount, label: (oneHomeBinds ? '1주택자 최대 ' : '기관 최대 ') + Math.round(maxAmount / 10000000) / 10 + '억' });
     // 소득기준 산식이 정의된 기관(HF)만 추가 후보
     let incomeBased = null;
     if (a.incomeMultiple && income > 0) {
@@ -5802,7 +5902,7 @@ function calcJeonseLoanByAgency(deposit, opts) {
     if (depositOk && incomeOk && minCand.v <= 0) reasons.push('산식 결과가 0 이하');
 
     return {
-      key: a.key, name: a.name, ratioApplied: ratio, maxAmount: a.maxAmount,
+      key: a.key, name: a.name, ratioApplied: ratio, maxAmount,
       depositCap, incomeCap, depositOk, incomeOk, eligible, limit,
       bindingLabel: eligible ? minCand.label : '',   // 가장 작은(=결정요인) 산식
       incomeBased,                                    // HF 소득기준 한도(참고용)
@@ -6024,7 +6124,8 @@ function calcJeonseLoanByAgency(deposit, opts) {
     const creditEl = root.querySelector('[name="jCredit"]');
     const creditLoan = creditEl ? fmt.parseWon(creditEl.value) : 0;
     const agencySel = root.querySelector('[name="jAgency"]:checked')?.value || 'all';
-    let list = calcJeonseLoanByAgency(deposit, { metro, youth, income, creditLoan });
+    const oneHome = root.querySelector('[name="jOneHome"]')?.checked || false;
+    let list = calcJeonseLoanByAgency(deposit, { metro, youth, income, creditLoan, oneHome });
     // 보증기관을 먼저 선택했으면 해당 기관만 표시(전체 비교는 그대로 3곳)
     if (agencySel !== 'all') list = list.filter((a) => a.key === agencySel);
     const box = root.querySelector('[data-out="agencyList"]');

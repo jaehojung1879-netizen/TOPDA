@@ -61,7 +61,8 @@
       'transfer-tax': { date: '2026-12-26', what: '2027~2029년 양도분 개정 소득세법' },
       'total-cost-dashboard': { date: '2026-12-26', what: '종합부동산세·양도소득세 개정' },
       'jeonse-monthly': { date: '2026-12-26', what: '한국은행 기준금리 3.25%' },
-      'loan-limit': { date: '2026-12-26', what: '지방 스트레스 DSR 연장·1주택자 전세보증 변경' },
+      'loan-limit': { date: '2026-12-26', what: '지방 스트레스 DSR 연장·1주택자 전세보증 변경·HUG 전세대출 한도' },
+      'deposit-safety': { date: '2026-12-26', what: 'HUG 전세보증금반환보증 기준 전체' },
       'dsr': { date: '2026-12-26', what: 'DSR 소득 산정기준 변경' },
       'acquisition-tax': { date: '2026-12-26', what: '미분양 감면 종료일' },
     },
@@ -114,6 +115,7 @@
       'transfer-tax': '소득세법 제55·95·97조의2·103·104조, 개정법 법률 제22151호(2026.12.22 공포)',
       'auction-bid': '민사집행법, 지방세법 제11·15조 (낙찰가 기준 취득세 공통 산정)',
       'jeonse-monthly': '주택임대차보호법 제7조의2, 같은 법 시행령 제9조 (전월세전환율 상한)',
+      'deposit-safety': '주택도시보증공사(HUG) 전세보증금반환보증 상품안내 — 보증한도·보증조건·주택가격 산정기준·보증료율',
       'housing-subscription': '주택공급에 관한 규칙 제28조 및 [별표1] (청약가점제)',
       'registration-cost': '인지세법 제3조, 등기사항증명서 등 수수료규칙 제5조의2, 주택도시기금 국민주택채권, 대한법무사협회 보수표·보수기준(2024.9.12 시행)',
       'total-cost-dashboard': '지방세법·소득세법·상속세및증여세법, 금융위 DSR·RTI 가이드',
@@ -660,18 +662,25 @@
       jeonseAgencies: [
         { key: 'HF', name: '주택금융공사(HF)', ratio: 80, ratioYouth: 90, maxAmount: 400000000,
           depositCapMetro: 700000000, depositCapOther: 500000000, fee: '연 0.04~0.18%',
+          oneHomeCapMetro: 200000000,   // 1주택자 — 2025-09-08 시행(9·7 대책), 수도권·규제지역
           incomeCap: null, incomeCapYouth: null,   // 소득 자격 제한 없음 (한도만 소득 연동)
           incomeMultiple: 4.5,        // 상환능력별 한도 근사(연소득×4.5). 실제는 인정소득−부채상환예상액+우대
           creditDeductRatio: 0.25,    // 타행 신용대출 잔액의 25%를 차감
           source: 'https://www.hf.go.kr/ko/sub02/sub02_01_02.do',
           note: 'min(보증금×80%, 4억, 상환능력별 한도). 소득 자격 제한 없음 — 소득은 상환능력별 한도 산정에만 반영. 수도권·규제 1주택자 2억 한도. 상환능력별 한도는 근사치 — HF 예상보증금액 조회로 확인.' },
+        // HUG 상품안내 「전세안심대출보증」 보증한도(2026-12-26 대조): 수도권 4억·그 외 3.2억,
+        // 신혼·청년가구는 90%·수도권 4.5억·그 외 3.6억, 1주택자는 지역과 무관하게 2억.
         { key: 'HUG', name: '주택도시보증공사(HUG)', ratio: 80, ratioYouth: 90, maxAmount: 400000000,
-          depositCapMetro: 700000000, depositCapOther: 500000000, fee: '연 0.111~0.211%',
+          maxAmountOther: 320000000, maxAmountYouth: 450000000, maxAmountYouthOther: 360000000,
+          youthIncomeCap: 60000000,   // 신혼부부 연소득 6천만원(청년가구는 5천만원) 초과면 우대 없음
+          oneHomeCapMetro: 200000000, oneHomeCapOther: 200000000,
+          depositCapMetro: 700000000, depositCapOther: 500000000, fee: '연 0.097~0.211%',
           incomeCap: null, incomeCapYouth: null,   // 소득 자격 제한 없음
           incomeMultiple: null, creditDeductRatio: 0,
           source: 'https://www.khug.or.kr/hug/web/ig/dl/igdl000001.jsp',
-          note: 'min(보증금×80%, 4억). 소득 자격 제한 없음. 대출+반환보증 일괄(전세금안심대출).' },
+          note: 'min(보증금×80%, 수도권 4억·그 외 3.2억). 신혼·청년가구는 90%, 4.5억·3.6억(연소득 6천만·5천만원 이하). 전세금 반환보증이 함께 묶이는 상품.' },
         { key: 'SGI', name: 'SGI서울보증', ratio: 80, ratioYouth: 80, maxAmount: 500000000,
+          oneHomeCapMetro: 200000000,
           depositCapMetro: Infinity, depositCapOther: Infinity, fee: '연 0.183~0.208%',
           incomeCap: null, incomeCapYouth: null,
           incomeMultiple: null, creditDeductRatio: 0,
@@ -1109,6 +1118,37 @@
       source: '주택임대차보호법 제7조의2, 같은 법 시행령 제9조 / 한국은행 기준금리',
     },
 
+    // ── 전세보증금 반환보증 (HUG) — 보증금 안전 점검 consumed ──
+    //  주택가격 × 90% − 선순위채권 등이 보증한도이고, 보증금 전액이 그 안에 들어와야 한다.
+    //  흔히 말하는 "공시가격 126%"는 규정의 숫자가 아니라 공시가격 140% × 90% 다. 아파트는
+    //  KB·부동산테크 시세가 먼저라 시세가 있으면 공시가격을 쓰지 않는다.
+    depositGuarantee: {
+      ratioPct: 90,             // 주택가격 대비 (보증금 + 선순위채권)
+      seniorMaxPct: 60,         // 선순위채권 / 주택가격
+      houseSeniorMaxPct: 80,    // 단독·다가구: 선순위채권 + 다른 세입자 선순위 보증금
+      officialPct: 140,         // 공시가격(오피스텔은 기준시가)에 곱하는 비율
+      depositCapMetro: 700000000,
+      depositCapOther: 500000000,
+      // 월세가 있으면 보증금 상한을 볼 때 환산 보증금(보증금 + 월세×12÷전환율)을 쓴다.
+      conversionRates: [
+        { from: '2027-01-01', ratePct: 6.7 },
+        { from: '2026-07-01', ratePct: 6.5 },
+      ],
+      // 보증금 구간별 연 보증료율(%) — [부채비율 70% 이하, 80% 이하, 80% 초과]
+      feeRates: [
+        { upTo: 100000000, apt: [0.097, 0.117, 0.137], other: [0.111, 0.142, 0.172] },
+        { upTo: 200000000, apt: [0.102, 0.124, 0.146], other: [0.117, 0.151, 0.184] },
+        { upTo: 500000000, apt: [0.107, 0.131, 0.154], other: [0.124, 0.161, 0.197] },
+        { upTo: Infinity, apt: [0.113, 0.138, 0.164], other: [0.132, 0.172, 0.211] },
+      ],
+      effectiveFrom: '2026-07-01',
+      status: RULE_STATUS.CURRENT,
+      reviewedAt: '2026-12-26',
+      jurisdiction: 'KR',
+      confidence: 'verified',
+      source: '주택도시보증공사 전세보증금반환보증 상품안내 https://www.khug.or.kr/hug/web/ig/dr/igdr000001.jsp',
+    },
+
     // ── 청약가점제 (주택공급에 관한 규칙 [별표1]) consumed ──
     subscription: {
       maxScore: 84,
@@ -1128,6 +1168,7 @@
 
     // 변경 이력
     changelog: [
+      { date: '2026-12-26', note: 'HUG 전세보증금 반환보증 기준 신설(보증금 안전 점검). HUG 전세대출 한도를 지역·우대·1주택으로 나눔 — 수도권 밖 4억→3.2억.' },
       { date: '2026-12-26', note: '2026년 개정 소득세법(제22151호)·종합부동산세법(제22153호) 반영: 양도일별 다주택 가산세율(2027년 5·10%p, 2028년 10·15%p), 장기거주 소득공제, 10년 거주 기본공제, 2027년분 종부세. 종부세 추정에서 조정대상지역 2주택에 3주택 세율을 적용하던 오류 수정.' },
       { date: '2026-12-26', note: '한국은행 기준금리 3.00→3.25%(2026-11-26) 반영 — 전월세전환율 법정 상한 5.00→5.25%. 지방 주담대 스트레스 DSR 2단계 2027-06-30까지 연장. 2027년 1월 시행 DSR 인정소득·1주택 전세대출 보증 기준 추가.' },
       { date: '2026-11-24', note: '한국은행 2026-10-22 통화정책방향(기준금리 3.00% 유지) 반영. 전월세전환율 법정 상한 5.00%. 다른 규정 검토일은 변경하지 않음. https://www.bok.or.kr/portal/bbs/P0000559/view.do?menuNo=200690&nttId=11065823' },

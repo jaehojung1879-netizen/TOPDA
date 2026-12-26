@@ -15,6 +15,7 @@ const groups = [
       'balance-settlement.html',
       'brokerage-fee.html',
       'commercial-rent.html',
+      'deposit-safety.html',
       'dsr.html',
       'housing-subscription.html',
       'interior-estimate.html',

@@ -106,7 +106,7 @@ ${alts}
 <link rel="alternate" hreflang="x-default" href="https://topda.kr/calculators/${calc}.html" />
 <script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../../assets/styles.css?v=6e4f1bd057" />
+<link rel="stylesheet" href="../../assets/styles.css?v=eb6652471e" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"${UI[lang].home}","item":"https://topda.kr/${lang}/index.html"},{"@type":"ListItem","position":2,"name":"${UI[lang].calc}","item":"https://topda.kr/${lang}/calculators/index.html"},{"@type":"ListItem","position":3,"name":"${t.title}","item":"${canon}"}]}
 </script>
@@ -140,8 +140,8 @@ function chrome(lang, bodyMain) {
 </header>
 ${bodyMain}
 <footer class="site-footer"><div class="container"><p class="disclaimer">&copy; TOPDA. ${u.disc}</p></div></footer>
-<script src="../../assets/rates.js?v=2374431632"></script>
-<script src="../../assets/app.js?v=6c0f58e06f"></script>
+<script src="../../assets/rates.js?v=5afb07640c"></script>
+<script src="../../assets/app.js?v=65fb4d0a25"></script>
 </body>
 </html>
 `;
@@ -444,7 +444,7 @@ ${alts}
 <link rel="alternate" hreflang="x-default" href="https://topda.kr/calculators/index.html" />
 <script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../../assets/styles.css?v=6e4f1bd057" />
+<link rel="stylesheet" href="../../assets/styles.css?v=eb6652471e" />
 </head>`;
 }
 function indexBody(lang, calcList) {

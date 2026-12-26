@@ -11,7 +11,7 @@
 <link rel="canonical" href="https://topda.kr/calculators/loan-limit.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=6e4f1bd057" />
+<link rel="stylesheet" href="../assets/styles.css?v=eb6652471e" />
 <style>
   .loan-tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
   .loan-tabs label { flex: 1; min-width: 140px; }
@@ -256,7 +256,13 @@
         <label class="check-item" style="padding:0; cursor:pointer;">
           <input type="checkbox" name="youth"/>
           <span class="text">청년·신혼부부
-            <span class="note">HF·HUG는 보증비율이 80% → 90%로 완화됩니다.</span>
+            <span class="note">HF·HUG는 보증금의 80%가 아니라 90%까지 봅니다. HUG는 연소득 6,000만원(청년가구 5,000만원) 이하일 때만입니다.</span>
+          </span>
+        </label>
+        <label class="check-item" style="padding:0; margin-top:10px; cursor:pointer;">
+          <input type="checkbox" name="jOneHome"/>
+          <span class="text">부부합산 1주택자
+            <span class="note">수도권에서는 세 기관 모두 2억원까지입니다. HUG는 다른 지역도 2억원입니다.</span>
           </span>
         </label>
       </div>
@@ -273,7 +279,7 @@
       <div class="agency-list" data-out="agencyList" style="margin-top:16px;"></div>
       <div class="callout callout-warn" style="margin-top:16px; margin-bottom:0;">
         <div class="icon">⚠</div>
-        <div class="body">기관·상품·신용도에 따라 실제 한도와 자격은 달라집니다. HF는 수도권·규제지역 1주택자 2억 제한, 공시가 126% 초과 제한 등 별도 요건이 있으니 은행·보증기관에 반드시 확인하세요.</div>
+        <div class="body">기관·상품·신용도에 따라 실제 한도와 자격은 달라집니다. 수도권 밖에서 1주택자의 HF·SGI 한도는 확인하지 못해 일반 한도로 보여 줍니다. HUG는 보증금이 주택가격의 90%를 넘으면 나오지 않으니 <a href="deposit-safety.html">보증금 안전 점검</a>을 먼저 해 보세요.</div>
       </div>
       <div class="callout callout-warn" style="margin-top:12px; margin-bottom:0;">
         <div class="icon">!</div>
@@ -320,7 +326,7 @@
         <thead><tr><th>보증기관</th><th>보증비율</th><th>최대한도</th><th>대상 보증금</th><th>소득 자격</th><th>상환능력별(소득) 한도</th><th>특징</th></tr></thead>
         <tbody>
           <tr><td><a href="https://www.hf.go.kr/ko/sub02/sub02_01_02.do" target="_blank" rel="noopener">주택금융공사(HF)</a></td><td>80%(청년·신혼 90%)</td><td>4억 원</td><td>수도권 7억 / 그외 5억</td><td>제한 없음<br/><span style="color:var(--text-muted);">(한도만 소득 연동)</span></td><td>연간 인정소득 − 부채상환예상액 + 우대<br/><span style="color:var(--text-muted);">(계산기는 연소득×4.5로 근사)</span></td><td>금리·보증료 저렴, 1주택 수도권 2억 제한</td></tr>
-          <tr><td><a href="https://www.khug.or.kr/hug/web/ig/dl/igdl000001.jsp" target="_blank" rel="noopener">주택도시보증공사(HUG)</a></td><td>80%(우대 90%)</td><td>4억 원</td><td>수도권 7억 / 그외 5억</td><td>제한 없음</td><td>별도 소득 산식 없음(자격요건만)</td><td>대출+반환보증 일괄(전세금안심대출)</td></tr>
+          <tr><td><a href="https://www.khug.or.kr/hug/web/ig/dl/igdl000001.jsp" target="_blank" rel="noopener">주택도시보증공사(HUG)</a></td><td>80%(우대 90%)</td><td>수도권 4억 / 그외 3.2억 (우대 4.5억 / 3.6억)</td><td>수도권 7억 / 그외 5억</td><td>제한 없음</td><td>별도 소득 산식 없음(자격요건만)</td><td>대출+반환보증 일괄(전세금안심대출)</td></tr>
           <tr><td><a href="https://www.sgic.co.kr" target="_blank" rel="noopener">SGI서울보증</a></td><td>80%</td><td>5억 원</td><td>상한 관대</td><td>제한 없음</td><td>—</td><td>고액 전세 가능, 심사 빠른 편</td></tr>
         </tbody>
       </table>
@@ -514,7 +520,7 @@
   <h3>함께 보기</h3>
 <ul><li><a href="dsr.html">DSR 한도 계산기</a></li><li><a href="loan-compare.html">원리금균등 vs 원금균등 비교</a></li><li><a href="../posts/dsr-explain.html">DSR 완벽 정리</a></li><li><a href="../posts/ltv-explain.html">LTV 완벽 정리</a></li><li><a href="../posts/stress-dsr.html">스트레스 DSR — 가산금리가 한도를 줄이는 방식</a></li></ul>
   <h3>근거와 기준일</h3>
-<div class="def-list"><div class="row"><span class="k">주요 근거</span><span class="v">금융위 「가계부채 관리 강화 방안」(2025.6.27)·「대출수요 관리 방안」(2025.10.15, 10.16 시행)·「2026년도 가계부채 관리방안」(2026.4.1)·스트레스 DSR 3단계</span></div><div class="row"><span class="k">적용 기준일</span><span class="v">2026-08-02 — 이 날짜의 법령·고시·요율을 기준으로 세율표를 대조했습니다. 2026-12-26에 지방 스트레스 DSR 연장·1주택자 전세보증 변경 내용을 추가로 대조했습니다. 이후 개정분은 반영되지 않았을 수 있습니다.</span></div></div>
+<div class="def-list"><div class="row"><span class="k">주요 근거</span><span class="v">금융위 「가계부채 관리 강화 방안」(2025.6.27)·「대출수요 관리 방안」(2025.10.15, 10.16 시행)·「2026년도 가계부채 관리방안」(2026.4.1)·스트레스 DSR 3단계</span></div><div class="row"><span class="k">적용 기준일</span><span class="v">2026-08-02 — 이 날짜의 법령·고시·요율을 기준으로 세율표를 대조했습니다. 2026-12-26에 지방 스트레스 DSR 연장·1주택자 전세보증 변경·HUG 전세대출 한도 내용을 추가로 대조했습니다. 이후 개정분은 반영되지 않았을 수 있습니다.</span></div></div>
 </section>
 <!-- calc:meta:end -->
 
@@ -561,7 +567,7 @@
   </div>
 </footer>
 
-<script src="../assets/rates.js?v=2374431632"></script>
-<script src="../assets/app.js?v=6c0f58e06f"></script>
+<script src="../assets/rates.js?v=5afb07640c"></script>
+<script src="../assets/app.js?v=65fb4d0a25"></script>
 </body>
 </html>
