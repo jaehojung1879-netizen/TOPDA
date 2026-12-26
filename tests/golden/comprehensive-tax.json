@@ -1,0 +1,352 @@
+{
+  "calculator": "comprehensive-tax",
+  "engine": "calcComprehensiveTax",
+  "description": "주택분 종합부동산세(개인, 농어촌특별세 포함) — 재산세 공제·세부담 상한·세액공제를 뺀 추정치. reference 는 누진공제 방식, production 은 구간 적산 방식이다. 2028년 다주택 공정시장가액비율 80%는 시행령 확정 전이라 golden 에 넣지 않는다.",
+  "cases": [
+    {
+      "case_id": "ct_2026_one_12",
+      "effective_date": "2026-06-01",
+      "boundary": "2026년분 1주택 공시 12억 → 비과세",
+      "inputs": {
+        "officialPrice": 1200000000,
+        "homes": 1,
+        "taxYear": 2026
+      },
+      "expected": {
+        "applies": false,
+        "total": 0
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "종합부동산세법",
+        "article": "제7조·제8조·제9조",
+        "effective_from": "2023-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "A",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "ct_2026_one_20",
+      "effective_date": "2026-06-01",
+      "boundary": "2026년분 1주택 공시 20억",
+      "inputs": {
+        "officialPrice": 2000000000,
+        "homes": 1,
+        "taxYear": 2026
+      },
+      "expected": {
+        "applies": true,
+        "total": 3312000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "종합부동산세법",
+        "article": "제7조·제8조·제9조",
+        "effective_from": "2023-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "A",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "ct_2026_two_regulated",
+      "effective_date": "2026-06-01",
+      "boundary": "2026년분 조정지역 2주택 공시 35억 → 일반세율(중과표 아님)",
+      "inputs": {
+        "officialPrice": 3500000000,
+        "homes": 2,
+        "regulated": true,
+        "taxYear": 2026
+      },
+      "expected": {
+        "applies": true,
+        "total": 17136000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "종합부동산세법",
+        "article": "제7조·제8조·제9조",
+        "effective_from": "2023-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "A",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "ct_2026_three",
+      "effective_date": "2026-06-01",
+      "boundary": "2026년분 3주택 공시 35억 → 3주택 이상 세율표",
+      "inputs": {
+        "officialPrice": 3500000000,
+        "homes": 3,
+        "taxYear": 2026
+      },
+      "expected": {
+        "applies": true,
+        "total": 20160000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "종합부동산세법",
+        "article": "제7조·제8조·제9조",
+        "effective_from": "2023-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "A",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "ct_2027_one_14",
+      "effective_date": "2027-06-01",
+      "boundary": "2027년분 1주택 공시 14억 → 납세의무 없음(비거주여도)",
+      "inputs": {
+        "officialPrice": 1400000000,
+        "homes": 1,
+        "resides": false,
+        "taxYear": 2027
+      },
+      "expected": {
+        "applies": false,
+        "total": 0
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "종합부동산세법 (법률 제22153호, 2026.12.22 공포)",
+        "article": "제7조·제8조·제9조",
+        "effective_from": "2027-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "ct_2027_one_nonresident_edge",
+      "effective_date": "2027-06-01",
+      "boundary": "2027년분 비거주 1주택 공시 14억 + 1원 → 12억 공제로 과세",
+      "inputs": {
+        "officialPrice": 1400000001,
+        "homes": 1,
+        "resides": false,
+        "taxYear": 2027
+      },
+      "expected": {
+        "applies": true,
+        "total": 840000.0042
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "종합부동산세법 (법률 제22153호, 2026.12.22 공포)",
+        "article": "제7조·제8조·제9조",
+        "effective_from": "2027-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "ct_2027_one_resident_20",
+      "effective_date": "2027-06-01",
+      "boundary": "2027년분 실거주 1주택 공시 20억",
+      "inputs": {
+        "officialPrice": 2000000000,
+        "homes": 1,
+        "resides": true,
+        "taxYear": 2027
+      },
+      "expected": {
+        "applies": true,
+        "total": 2808000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "종합부동산세법 (법률 제22153호, 2026.12.22 공포)",
+        "article": "제7조·제8조·제9조",
+        "effective_from": "2027-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "ct_2027_one_nonresident_20",
+      "effective_date": "2027-06-01",
+      "boundary": "2027년분 비거주 1주택 공시 20억",
+      "inputs": {
+        "officialPrice": 2000000000,
+        "homes": 1,
+        "resides": false,
+        "taxYear": 2027
+      },
+      "expected": {
+        "applies": true,
+        "total": 3984000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "종합부동산세법 (법률 제22153호, 2026.12.22 공포)",
+        "article": "제7조·제8조·제9조",
+        "effective_from": "2027-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "ct_2027_two_35",
+      "effective_date": "2027-06-01",
+      "boundary": "2027년분 2주택 공시 35억",
+      "inputs": {
+        "officialPrice": 3500000000,
+        "homes": 2,
+        "resides": true,
+        "taxYear": 2027
+      },
+      "expected": {
+        "applies": true,
+        "total": 24840000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "종합부동산세법 (법률 제22153호, 2026.12.22 공포)",
+        "article": "제7조·제8조·제9조",
+        "effective_from": "2027-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "ct_2027_three_35",
+      "effective_date": "2027-06-01",
+      "boundary": "2027년분 3주택 공시 35억(비거주)",
+      "inputs": {
+        "officialPrice": 3500000000,
+        "homes": 3,
+        "resides": false,
+        "taxYear": 2027
+      },
+      "expected": {
+        "applies": true,
+        "total": 36960000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "종합부동산세법 (법률 제22153호, 2026.12.22 공포)",
+        "article": "제7조·제8조·제9조",
+        "effective_from": "2027-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "ct_2027_top",
+      "effective_date": "2027-06-01",
+      "boundary": "2027년분 1주택 공시 200억 → 최고구간",
+      "inputs": {
+        "officialPrice": 20000000000,
+        "homes": 1,
+        "resides": true,
+        "taxYear": 2027
+      },
+      "expected": {
+        "applies": true,
+        "total": 391680000.00000006
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "종합부동산세법 (법률 제22153호, 2026.12.22 공포)",
+        "article": "제7조·제8조·제9조",
+        "effective_from": "2027-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    },
+    {
+      "case_id": "ct_2028_one_40",
+      "effective_date": "2028-06-01",
+      "boundary": "2028년분 1주택 공시 40억 → 단일 세율표",
+      "inputs": {
+        "officialPrice": 4000000000,
+        "homes": 1,
+        "resides": true,
+        "taxYear": 2028
+      },
+      "expected": {
+        "applies": true,
+        "total": 28560000
+      },
+      "tolerance": 1,
+      "source": {
+        "type": "LAW",
+        "title": "종합부동산세법 (법률 제22153호, 2026.12.22 공포)",
+        "article": "제7조·제8조·제9조",
+        "effective_from": "2027-01-01",
+        "effective_to": null
+      },
+      "verification_method": [
+        "independent_reference_formula",
+        "boundary_probe"
+      ],
+      "confidence": "B",
+      "verified_at": "2026-12-26"
+    }
+  ]
+}

@@ -96,6 +96,43 @@ export function ltDeductRateTable2(holdWholeYears, liveWholeYears) {
   return Math.min(0.80, hold + live);
 }
 
+/* ─────────────────────────────────────────────────────────────────────────
+ * 2026년 개정 소득세법 (법률 제22151호, 2026-12-22 공포) — 양도 연도별 규정
+ * 근거: 법제처 제정·개정이유 차·카·타목, 국회예산정책처 2026.12.8 [표 2]
+ *  production 은 「구간 시작값 + 연 가산」 산식을 쓰므로 여기서는 조문 별표처럼 표로 적는다.
+ * ───────────────────────────────────────────────────────────────────────── */
+//                       0  1  2     3     4     5     6     7     8     9     10    11    12    13    14    15
+const ONE_LIVE_2028  = [0, 0, 0.12, 0.18, 0.24, 0.30, 0.36, 0.42, 0.48, 0.54, 0.60];
+const ONE_HOLD_2028  = [0, 0, 0,    0.06, 0.08, 0.10, 0.12, 0.14, 0.16, 0.18, 0.20];
+const ONE_LIVE_2029  = [0, 0, 0.16, 0.24, 0.32, 0.40, 0.48, 0.56, 0.64, 0.72, 0.80];
+const OTHER_LIVE     = [0, 0, 0.04, 0.06, 0.08, 0.10, 0.12, 0.14, 0.16, 0.18, 0.20, 0.22, 0.24, 0.26, 0.28, 0.30];
+const OTHER_HOLD_2028 = [0, 0, 0,   0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15];
+const pick = (table, years) => table[Math.min(Math.floor(years), table.length - 1)];
+
+/** 개정 제95조 — 2028년 이후 양도 주택의 공제율과 금액 한도 */
+export function ltDeduct2028Plus(saleYear, { oneHomeTable, holdYears, liveYears }) {
+  if (holdYears < 3) return { rate: 0, cap: Infinity };
+  if (saleYear === 2028) {
+    return {
+      cap: 2000000000,
+      rate: oneHomeTable
+        ? pick(ONE_LIVE_2028, liveYears) + pick(ONE_HOLD_2028, holdYears)
+        : Math.max(pick(OTHER_LIVE, liveYears), pick(OTHER_HOLD_2028, holdYears)),
+    };
+  }
+  return { cap: 1000000000, rate: pick(oneHomeTable ? ONE_LIVE_2029 : OTHER_LIVE, liveYears) };
+}
+
+/** 개정 제104조 제8항 및 부칙 제14조 — 다주택 가산세율(%p → 소수) */
+export function multiHomeSurcharge(homes, sellDate, filingDate) {
+  const y = Number(sellDate.slice(0, 4));
+  const three = homes >= 3;
+  if (y === 2027) return three ? 0.10 : 0.05;
+  if (y === 2028) return three ? 0.15 : 0.10;
+  if (y === 2026 && sellDate >= '2026-05-10' && filingDate && filingDate >= '2027-01-01') return three ? 0.10 : 0.05;
+  return three ? 0.30 : 0.20;
+}
+
 /**
  * 양도소득세 총액(지방소득세 포함)의 독립 산정.
  *
@@ -113,6 +150,8 @@ export function referenceTransferTax({
   regulated = false,
   assetType = 'house',
   surchargeWaived = false, // 다주택 중과 한시 유예 적용 여부
+  sellDate = '2026-08-17', // 양도 연도별 규정 선택
+  filingDate = '',
 }) {
   const isHouse = assetType !== 'nonhouse';
   const rawGain = Math.max(0, sellPrice - buyPrice - cost);
@@ -139,7 +178,8 @@ export function referenceTransferTax({
   // ── 조정대상지역 다주택 중과 (제104조⑦) ──
   //   중과 대상은 장기보유특별공제가 배제된다 (제95조② 단서).
   const heavy = isHouse && !shortTermRate && regulated && homes >= 2 && !surchargeWaived;
-  const surcharge = heavy ? (homes >= 3 ? 0.30 : 0.20) : 0;
+  const surcharge = heavy ? multiHomeSurcharge(homes, sellDate, filingDate) : 0;
+  const saleYear = Number(sellDate.slice(0, 4));
 
   // ── 장기보유특별공제 (제95조②) ──
   let ltRate = 0;
@@ -148,11 +188,18 @@ export function referenceTransferTax({
       ? ltDeductRateTable2(holdYears, liveYears)
       : ltDeductRateTable1(holdYears);
   }
-  const ltDeduct = taxableGain * ltRate;
+  let ltCap = Infinity;
+  if (isHouse && saleYear >= 2028 && !shortTermRate && !heavy) {
+    const p = ltDeduct2028Plus(saleYear, { oneHomeTable: oneHome && liveYears >= 2, holdYears, liveYears });
+    ltRate = p.rate; ltCap = p.cap;
+  }
+  const ltDeduct = Math.min(taxableGain * ltRate, ltCap);
   const incomeAmount = Math.max(0, taxableGain - ltDeduct);
 
   // ── 기본공제 250만원 (제103조①) ──
-  const basicDeduct = Math.min(2500000, incomeAmount);
+  //   2027년 이후 양도 · 10년 이상 거주 · 30억원 이하 1세대 1주택은 2,500만원 (개정 제103조①단서)
+  const basicLimit = oneHome && saleYear >= 2027 && liveYears >= 10 && sellPrice <= 3000000000 ? 25000000 : 2500000;
+  const basicDeduct = Math.min(basicLimit, incomeAmount);
   const taxBase = Math.max(0, incomeAmount - basicDeduct);
 
   // ── 산출세액 ──

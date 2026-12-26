@@ -21,6 +21,8 @@ const { fns, rates } = loadCalcFunctions([
   'calcRti', 'calcJeonseMonthly', 'legalConversionCapPct', 'calcSubscriptionScore',
   'calcStampDuty', 'loanRatesCfg', 'RATES_DSR', 'loanRegionConfig', 'suggestLtvPercent',
   'loanPriorRules', 'suggestStressAdd', 'dsrAnnualFactor', 'calcMortgageLimit',
+  'shiftISOYear', 'compareTransferYears', 'nextComprehensiveTaxYear', 'calcComprehensiveTax',
+  'calcRecognizedIncome',
 ]);
 
 const R = makeRunner('[Invariant] 수학적·경제적 불변조건');
@@ -456,6 +458,65 @@ R.check('LTV 는 0~100% 범위 안에 있다', () => {
       if (!(v >= 0 && v <= 100)) throw new Error(`${region}.${own} = ${v}`);
     }
   }
+});
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * 2027년 시행 규정 — 매도 시점 비교 · 종부세 · DSR 인정소득
+ * ───────────────────────────────────────────────────────────────────────── */
+
+const eq = (got, want, label) => { if (got !== want) throw new Error(`${label}: ${got} ≠ ${want}`); };
+
+R.check('매도 시점 비교의 각 행은 그 날짜로 직접 계산한 세액과 같다', () => {
+  const input = { sellPrice: 2e9, buyPrice: 1e9, cost: 0, holdYears: 10, liveYears: 2, homes: 1, onlyHome: true, sellDate: '2026-12-01' };
+  const rows = fns.compareTransferYears(input, { keepLiving: false });
+  eq(rows.map((r) => r.date.slice(0, 4)).join(), '2026,2027,2028,2029', '연도');
+  rows.forEach((r, n) => eq(r.total, fns.calcTransferTax({ ...input, sellDate: r.date, holdYears: 10 + n }).total, r.date));
+  // 거주하지 않는 1주택자는 2028·2029년으로 갈수록 세금이 는다.
+  if (!(rows[1].total < rows[2].total && rows[2].total < rows[3].total)) throw new Error('거주 2년 고정인데 세액이 늘지 않음');
+  const living = fns.compareTransferYears(input, { keepLiving: true });
+  if (!(living[3].total < rows[3].total)) throw new Error('계속 거주해도 2029년 세액이 줄지 않음');
+});
+
+R.check('날짜로 입력한 보유·거주기간도 매도 시점에 맞춰 늘어난다', () => {
+  const input = { sellPrice: 2e9, buyPrice: 1e9, cost: 0, holdYears: 0, liveYears: 0, homes: 1, onlyHome: true,
+    acquireDate: '2016-12-01', residenceStartDate: '2020-12-01', residenceEndDate: '2026-12-01', sellDate: '2026-12-01' };
+  const rows = fns.compareTransferYears(input, { keepLiving: true });
+  eq(rows[0].ltDeductRate.toFixed(2), '0.64', '2026 보유10·거주6');
+  eq(rows[3].ltDeductRate.toFixed(2), '0.72', '2029 거주9');
+});
+
+R.check('2026.5.10~12.31 다주택 양도는 2027년 신고 행이 따로 나온다', () => {
+  const input = { sellPrice: 1e9, buyPrice: 5e8, cost: 0, holdYears: 5, homes: 2, regulated: true };
+  const later = (d) => fns.compareTransferYears({ ...input, sellDate: d }).filter((r) => r.filedLater);
+  eq(later('2026-05-10').length, 1, '5.10'); eq(later('2026-12-31').length, 1, '12.31');
+  eq(later('2027-01-01').length, 0, '2027.1.1');
+  eq(later('2026-12-01')[0].surchargeRatePct, 5, '가산율');
+});
+
+R.check('2월 29일에 파는 집은 평년에 2월 28일로 옮긴다', () => {
+  eq(fns.shiftISOYear('2028-02-29', 1), '2029-02-28', '평년'); eq(fns.shiftISOYear('2026-12-31', 1), '2027-12-31', '일반');
+});
+
+R.check('종부세는 공시가격이 오를수록 줄지 않고, 비거주가 거주보다 적지 않다', () => {
+  for (const taxYear of [2026, 2027, 2028]) for (const homes of [1, 2, 3]) {
+    const f = (resides) => (p) => fns.calcComprehensiveTax({ officialPrice: p, homes, resides, taxYear }).total;
+    const xs = [0, 9e8, 12e8, 14e8, 14e8 + 1, 2e9, 3e9, 5e9, 1e10, 3e10];
+    monotone(`${taxYear}/${homes} 거주`, xs, f(true)); monotone(`${taxYear}/${homes} 비거주`, xs, f(false));
+    xs.forEach((p) => { if (f(false)(p) < f(true)(p)) throw new Error(`${taxYear}/${homes}/${p}: 비거주가 더 적음`); });
+  }
+});
+
+R.check('종부세 연도는 다음 6월 1일이 속한 해다', () => {
+  eq(fns.nextComprehensiveTaxYear(new Date(2026, 4, 31)), 2026, '5.31'); eq(fns.nextComprehensiveTaxYear(new Date(2026, 5, 1)), 2026, '6.1');
+  eq(fns.nextComprehensiveTaxYear(new Date(2026, 5, 2)), 2027, '6.2');
+});
+
+R.check('DSR 인정소득 — 20%·30% 경계는 「초과」부터 평균을 쓴다', () => {
+  const f = (a, b, c) => fns.calcRecognizedIncome(a, b, c);
+  eq(f(7200, 6000, 5000).income, 7200, '정확히 20%'); eq(f(7800, 6000, 5000).years, 2, '정확히 30%');
+  eq(f(7500, 6000, 0).income, 6750, '25%'); eq(f(9000, 6000, 5400).income, 6800, '50%');
+  eq(f(9000, 6000, 0).needs, 'prev2', '3년치 필요'); eq(f(5000, 6000, 7000).income, 5000, '감소');
+  eq(f(5000, 0, 0).income, 5000, '직전 소득 없음'); eq(f(0, 0, 0).income, 0, '0원');
 });
 
 R.finish();

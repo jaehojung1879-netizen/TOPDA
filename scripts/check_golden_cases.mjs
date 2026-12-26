@@ -18,13 +18,14 @@ import { fileURLToPath } from 'node:url';
 import { loadCalcFunctions, makeRunner } from './lib/calc_engine.mjs';
 import * as acqRef from './reference/acquisition_tax_reference.mjs';
 import * as ttRef from './reference/transfer_tax_reference.mjs';
+import { referenceComprehensiveTax } from './reference/comprehensive_tax_reference.mjs';
 import * as loanRef from './reference/loan_reference.mjs';
 import * as miscRef from './reference/misc_reference.mjs';
 
 const GOLDEN_DIR = fileURLToPath(new URL('../tests/golden', import.meta.url));
 
 const { fns } = loadCalcFunctions([
-  'calcAcquisitionTax', 'calcTransferTax', 'calcProgressiveTax', 'calcBrokerageFee',
+  'calcAcquisitionTax', 'calcTransferTax', 'calcProgressiveTax', 'nextComprehensiveTaxYear', 'calcComprehensiveTax', 'calcBrokerageFee',
   'calcRti', 'calcJeonseMonthly', 'legalConversionCapPct', 'calcSubscriptionScore',
   'calcStampDuty', 'loanRatesCfg', 'RATES_DSR', 'loanRegionConfig', 'suggestLtvPercent',
   'loanPriorRules', 'suggestStressAdd', 'dsrAnnualFactor', 'calcMortgageLimit',
@@ -38,6 +39,10 @@ function near(actual, expected, tol, label) {
     throw new Error(`${label}: ${actual} ≠ ${expected} (허용오차 ${tol})`);
   }
 }
+
+// 허용오차(tolerance)는 원 단위 금액용이다. 세율·퍼센트에 그대로 쓰면 5.00% 와 5.25% 가
+// 「1 이내」라서 같다고 통과한다 — 2026-11-26 기준금리 인상 누락을 실제로 그렇게 놓쳤다.
+const toleranceFor = (key, tol) => (/(Rate|Pct)$/.test(key) ? 1e-9 : tol);
 
 /* ── 계산기별 어댑터 ────────────────────────────────────────────────────────
  * production(actual) 과 reference(expected 재계산) 를 각각 어떻게 부르는지만 정의한다.
@@ -139,6 +144,11 @@ const ADAPTERS = {
     },
   },
 
+  'comprehensive-tax': {
+    production: (inputs) => fns.calcComprehensiveTax(inputs),
+    reference: (inputs) => referenceComprehensiveTax(inputs),
+  },
+
   'stamp-duty': {
     production: (inputs) => ({ stampDuty: fns.calcStampDuty(inputs.price) }),
     reference: (inputs) => ({ stampDuty: miscRef.referenceStampDuty(inputs.price) }),
@@ -211,7 +221,7 @@ for (const file of files) {
       const ref = adapter.reference(c.inputs);
       for (const [key, want] of Object.entries(c.expected)) {
         if (ref[key] === undefined) continue; // reference 가 다루지 않는 필드는 production 만 검증
-        if (typeof want === 'number') near(ref[key], want, key === 'baseRate' || key.endsWith('Rate') ? 1e-9 : tol, `reference.${key}`);
+        if (typeof want === 'number') near(ref[key], want, toleranceFor(key, tol), `reference.${key}`);
         else if (ref[key] !== want) throw new Error(`reference.${key}: ${ref[key]} ≠ ${want}`);
       }
     });
@@ -221,7 +231,7 @@ for (const file of files) {
       const got = adapter.production(c.inputs);
       if (!got) throw new Error('production 함수가 결과를 돌려주지 않았습니다.');
       for (const [key, want] of Object.entries(c.expected)) {
-        if (typeof want === 'number') near(got[key], want, key === 'baseRate' || key.endsWith('Rate') ? 1e-9 : tol, `production.${key}`);
+        if (typeof want === 'number') near(got[key], want, toleranceFor(key, tol), `production.${key}`);
         else if (got[key] !== want) throw new Error(`production.${key}: ${got[key]} ≠ ${want}`);
       }
     });

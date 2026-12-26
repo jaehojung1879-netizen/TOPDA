@@ -14,6 +14,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { pinnedDate } from './lib/pinned_date.mjs';
 
 const appSource = fs.readFileSync(new URL('../site/assets/app.js', import.meta.url), 'utf8');
 const calculatorSources = fs.readFileSync(
@@ -30,11 +31,11 @@ function functionBlock(startNeedle, endNeedle) {
 }
 
 const ratesSource = fs.readFileSync(new URL('../site/assets/rates.js', import.meta.url), 'utf8');
-const ratesContext = vm.createContext({ window: {} });
+const ratesContext = vm.createContext({ window: {}, Date: pinnedDate() });
 vm.runInContext(ratesSource, ratesContext);
 const RATES = ratesContext.window.TOPDA_RATES;
 
-const context = vm.createContext({ window: { TOPDA_RATES: RATES }, Date });
+const context = vm.createContext({ window: { TOPDA_RATES: RATES }, Date: pinnedDate() });
 vm.runInContext(
   [
     functionBlock('// 인지세 (인지세법 제3조) — 계약금액 구간별 정액', '\n// ===== Transfer Tax'),

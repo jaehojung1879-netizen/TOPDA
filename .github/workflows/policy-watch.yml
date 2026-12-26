@@ -2,7 +2,8 @@ name: Housing and tax policy watch
 
 # 대출·부동산 법령 및 정책 페이지 변경 감지 — 매주 월요일 10:00 KST.
 # 기존 일일 갱신·대시보드(평일 07:00 KST)와 겹치지 않는다.
-# 변경 감지 시 GitHub Issue 를 생성하고, 콘텐츠 자동 반영은 하지 않는다(오판 방지, 수동 검토).
+# rates.js 의 만료·시행 임박 규정과 한국은행 기준금리 불일치도 함께 점검한다.
+# 열린 policy-watch 이슈가 있으면 그 이슈를 갱신하고, 없을 때만 새로 만든다. 콘텐츠 자동 반영은 하지 않는다(오판 방지, 수동 검토).
 on:
   schedule:
     - cron: "0 1 * * 1"
@@ -30,6 +31,8 @@ jobs:
 
       - name: Snapshot & diff official policy pages
         id: watch
+        env:
+          POLICY_REPORT: /tmp/policy-report.md
         run: node scripts/policy_watch.mjs
 
       - name: Commit updated snapshots
@@ -43,15 +46,21 @@ jobs:
             git push
           fi
 
-      - name: Open issue on detected change
-        if: steps.watch.outputs.changed != '0' && steps.watch.outputs.changed != ''
+      - name: Create or update the tracking issue
+        if: steps.watch.outputs.changed != '0' || steps.watch.outputs.alerts != '0'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          WATCH_BODY: ${{ steps.watch.outputs.body }}
+          CHANGED: ${{ steps.watch.outputs.changed }}
+          ALERT_KEY: ${{ steps.watch.outputs.alert_key }}
         run: |
-          gh label create policy-watch --color b60205 --description "부동산·세제 정책 페이지 변경 감지" 2>/dev/null || true
-          printf '%s' "$WATCH_BODY" | sed 's/%0A/\n/g' > /tmp/body.md
-          gh issue create \
-            --title "부동산·세제 정책 페이지 변경 감지 ($(date -u +%Y-%m-%d))" \
-            --label policy-watch \
-            --body-file /tmp/body.md
+          gh label create policy-watch --color b60205 --description "부동산·세제 규정 점검" 2>/dev/null || true
+          number=$(gh issue list --label policy-watch --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -z "$number" ]; then
+            gh issue create --title "부동산·세제 규정 점검" --label policy-watch --body-file /tmp/policy-report.md
+            exit 0
+          fi
+          # 새 소식이 있을 때만 댓글로 알린다. 본문은 항상 최신 상태로 덮어쓴다.
+          if [ "$CHANGED" != "0" ] || ! gh issue view "$number" --json body --jq .body | grep -q "alert-key:$ALERT_KEY"; then
+            gh issue comment "$number" --body-file /tmp/policy-report.md
+          fi
+          gh issue edit "$number" --title "부동산·세제 규정 점검" --body-file /tmp/policy-report.md

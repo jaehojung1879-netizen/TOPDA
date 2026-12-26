@@ -82,7 +82,13 @@ def parse_rates():
         for k, v in re.findall(r"'([^']+)':\s*'((?:[^'\\]|\\.)*)'", m.group(1)):
             sources[k] = v.replace("\\'", "'")
 
-    return last_reviewed, sources
+    partial = {}
+    m = re.search(r"partialReviews:\s*\{(.*?)\n    \},", src, re.S)
+    if m:
+        for k, d, w in re.findall(r"'([^']+)':\s*\{\s*date:\s*'([^']+)',\s*what:\s*'([^']+)'", m.group(1)):
+            partial[k] = (d, w)
+
+    return last_reviewed, sources, partial
 
 
 # ───────────────────────────────────────── 렌더링
@@ -139,7 +145,7 @@ def howto_html(howto):
 
 
 def render(slug, meta, last_reviewed, source, has_disclaimer=False,
-           allow_faq=True):
+           allow_faq=True, partial=None):
     """블록 HTML. 값이 없는 항목은 아예 출력하지 않는다."""
     parts = []
 
@@ -171,9 +177,10 @@ def render(slug, meta, last_reviewed, source, has_disclaimer=False,
         basis.append(f"<div class=\"row\"><span class=\"k\">주요 근거</span>"
                      f"<span class=\"v\">{esc(source)}</span></div>")
     if last_reviewed:
+        extra = (f" {partial[0]}에 {partial[1]} 내용을 추가로 대조했습니다." if partial else "")
         basis.append(f"<div class=\"row\"><span class=\"k\">적용 기준일</span>"
                      f"<span class=\"v\">{esc(last_reviewed)} — 이 날짜의 법령·고시·요율을 기준으로 "
-                     f"세율표를 대조했습니다. 이후 개정분은 반영되지 않았을 수 있습니다.</span></div>")
+                     f"세율표를 대조했습니다.{esc(extra)} 이후 개정분은 반영되지 않았을 수 있습니다.</span></div>")
     if basis:
         parts.append("<h3>근거와 기준일</h3>\n"
                      f'<div class="def-list">{"".join(basis)}</div>')
@@ -206,7 +213,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    last_reviewed, sources = parse_rates()
+    last_reviewed, sources, partial = parse_rates()
     if not last_reviewed:
         print("[warn] rates.js 에서 lastReviewed 를 찾지 못했습니다 — 적용 기준일을 표시하지 않습니다")
     with open(META_JSON, encoding="utf-8") as f:
@@ -233,7 +240,7 @@ def main():
             dup_faq.append(base)
         block = render(slug, meta, last_reviewed,
                        sources.get(slug) or sources.get("default"), has_disclaimer,
-                       allow_faq=not hand_faq)
+                       allow_faq=not hand_faq, partial=partial.get(slug))
         new = inject(raw, block)
         if new is None:
             print(f"[warn] {base}: </main> 을 찾지 못해 건너뜀")

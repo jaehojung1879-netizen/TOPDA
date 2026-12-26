@@ -3,22 +3,25 @@
 // 각 대상 페이지를 받아 텍스트를 정규화·해시하여 이전 스냅샷과 비교한다.
 // 변경 감지 시 콘솔/GITHUB_OUTPUT 로 알리고 스냅샷을 갱신한다(자동 덮어쓰기 금지 — 콘텐츠는 사람이 반영).
 // 네트워크 차단·오류에 관대: 실패한 대상은 'unreachable' 로 기록하고 계속 진행.
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { ruleReport } from './check_rule_expiry.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SNAP_DIR = join(ROOT, '_meta', 'policy-snapshots');
 const SNAP = join(SNAP_DIR, 'snapshots.json');
 
 // 감지 대상. label 은 이슈 본문/리포트에 사용.
+//  landing: 기관 첫 화면이라 배너·공지만 바뀌어도 해시가 달라진다. 스냅샷은 남기되
+//  이것만으로 이슈를 만들지 않는다(2026년 8~12월 이슈 8건 중 6건이 여기서 나온 오탐이었다).
 const TARGETS = [
-  { id: 'sgi', label: 'SGI 서울보증 (외국인 전세 관련)', url: 'https://www.sgic.co.kr/' },
-  { id: 'hug', label: 'HUG 주택도시보증공사', url: 'https://www.khug.or.kr/' },
-  { id: 'hf', label: 'HF 한국주택금융공사', url: 'https://www.hf.go.kr/' },
-  { id: 'molit', label: '국토교통부 (외국인 부동산 정책)', url: 'https://www.molit.go.kr/' },
-  { id: 'kb', label: 'KB국민은행 (외국인 전세대출)', url: 'https://obank.kbstar.com/' },
+  { id: 'sgi', landing: true, label: 'SGI 서울보증 (외국인 전세 관련)', url: 'https://www.sgic.co.kr/' },
+  { id: 'hug', landing: true, label: 'HUG 주택도시보증공사', url: 'https://www.khug.or.kr/' },
+  { id: 'hf', landing: true, label: 'HF 한국주택금융공사', url: 'https://www.hf.go.kr/' },
+  { id: 'molit', landing: true, label: '국토교통부 (외국인 부동산 정책)', url: 'https://www.molit.go.kr/' },
+  { id: 'kb', landing: true, label: 'KB국민은행 (외국인 전세대출)', url: 'https://obank.kbstar.com/' },
   { id: 'income-decree', label: '소득세법 시행령 개정문', url: 'https://www.law.go.kr/lsRvsDocListP.do?lsId=003956' },
   { id: 'local-decree', label: '지방세법 시행령 개정문', url: 'https://www.law.go.kr/lsRvsDocListP.do?lsId=005077' },
   { id: 'holding-decree', label: '종합부동산세법 시행령 개정문', url: 'https://www.law.go.kr/lsRvsDocListP.do?lsId=009968' },
@@ -71,22 +74,28 @@ for (const t of TARGETS) {
 
 writeFileSync(SNAP, JSON.stringify(next, null, 2) + '\n');
 
-let md = `## 부동산·세제 정책 페이지 변경 감지 (${now.slice(0, 10)})\n\n`;
-if (changed.length) {
-  md += '**변경 감지** — 아래 페이지에서 콘텐츠 변화가 감지되었습니다. 공식 내용을 확인 후 수동 반영하세요(자동 덮어쓰기 안 함):\n\n';
-  for (const t of changed) md += `- [${t.label}](${t.url})\n`;
-} else md += '변경 없음.\n';
+const material = changed.filter((t) => !t.landing);
+const landing = changed.filter((t) => t.landing);
+const { alerts, note } = await ruleReport();
+// 같은 알림을 매주 새로 달지 않도록, 알림 구성이 바뀌었는지 비교할 지문을 본문에 남긴다.
+const alertKey = hash(alerts.map((a) => a.key).sort().join('|'));
+
+let md = `## 부동산·세제 규정 점검 (${now.slice(0, 10)})\n\n`;
+md += '### rates.js 에서 손볼 곳\n\n';
+md += alerts.length ? alerts.map((a) => `- ${a.text}`).join('\n') + '\n' : '없음.\n';
+if (note) md += `\n_${note}_\n`;
+md += '\n### 공식 페이지 변경\n\n';
+md += material.length
+  ? '공식 내용을 확인한 뒤 직접 반영하세요(자동 반영하지 않음).\n\n' + material.map((t) => `- [${t.label}](${t.url})`).join('\n') + '\n'
+  : '없음.\n';
+if (landing.length) md += `\n_첫 화면만 바뀜(참고): ${landing.map((t) => t.label).join(', ')}_\n`;
 if (unreachable.length) md += `\n_확인 불가(네트워크/차단): ${unreachable.join(', ')}_\n`;
+md += `\n<!-- alert-key:${alertKey} -->\n`;
 console.log(md);
 
+if (process.env.POLICY_REPORT) writeFileSync(process.env.POLICY_REPORT, md);
 if (process.env.GITHUB_OUTPUT) {
-  const fs = await import('node:fs');
-  fs.appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed.length}\n`);
-  const body = md.replace(/\n/g, '%0A');
-  fs.appendFileSync(process.env.GITHUB_OUTPUT, `body=${body}\n`);
+  appendFileSync(process.env.GITHUB_OUTPUT, `changed=${material.length}\nalerts=${alerts.length}\nalert_key=${alertKey}\n`);
 }
-if (process.env.GITHUB_STEP_SUMMARY) {
-  const fs = await import('node:fs');
-  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
-}
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
 process.exit(0);

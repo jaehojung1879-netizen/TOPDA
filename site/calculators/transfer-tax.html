@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://topda.kr/assets/images/brand/logo.png" />
 <script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=33042e9c97" />
+<link rel="stylesheet" href="../assets/styles.css?v=8dd8d5d3c3" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -228,7 +228,7 @@
         <label class="check-item" style="padding: 0; cursor: pointer;">
           <input type="checkbox" name="regulated"/>
           <span class="text">조정대상지역에 위치 (양도 시점)
-            <span class="note">2주택 이상이면 조정대상지역 양도 시 중과세율(+20~30%p)과 장기보유특별공제 배제가 자동 적용됩니다.</span>
+            <span class="note">2주택 이상이면 조정대상지역 양도 시 중과세율(+20~30%p, 2027년 양도분은 +5~10%p, 2028년은 +10~15%p)과 장기보유특별공제 배제가 자동 적용됩니다.</span>
           </span>
         </label>
       </div>
@@ -325,7 +325,7 @@
         <div class="row"><span class="key">양도차익</span><span class="val" data-out="gain">0원</span></div>
         <div class="row sub"><span class="key">– 장기보유특별공제</span><span class="val" data-out="ltDeduct">0원</span></div>
         <div class="row sub"><span class="key">= 양도소득금액</span><span class="val" data-out="income">0원</span></div>
-        <div class="row sub"><span class="key">– 기본공제 (250만원)</span><span class="val" data-out="basicDeduct">0원</span></div>
+        <div class="row sub"><span class="key">– 기본공제</span><span class="val" data-out="basicDeduct">0원</span></div>
         <div class="row"><span class="key">과세표준</span><span class="val" data-out="taxBase">0원</span></div>
         <div class="row sub"><span class="key">적용 세율</span><span class="val" data-out="rate">—</span></div>
         <div class="row"><span class="key">산출 양도소득세</span><span class="val" data-out="incomeTax">0원</span></div>
@@ -334,6 +334,13 @@
       </div>
 
       <p class="applied-rule" data-out="periodNote" hidden></p>
+
+      <div class="tt-years" data-out="yearCompare" hidden>
+        <h4>언제 파느냐에 따른 세액</h4>
+        <label class="check-item"><input type="checkbox" name="keepLiving"/><span class="text">팔 때까지 이 집에 계속 거주한다</span></label>
+        <ul data-out="yearRows"></ul>
+        <p class="tt-years-note">매도가·필요경비·주택 수가 그대로라고 두고 해마다 같은 날 팔 때의 세액입니다. 공동명의는 합산액입니다. 보유하는 동안 내는 재산세·종합부동산세는 빠져 있습니다.</p>
+      </div>
 
       <div class="callout callout-warn" data-out="carryoverBox" style="display: none; margin-top: 20px; margin-bottom: 0;">
         <div class="icon">!</div>
@@ -362,7 +369,7 @@
         <div class="icon">i</div>
         <div class="body">
           본 계산은 일반 주거용 주택 양도 기준입니다. 분양권·조합원입주권·상가·토지·재개발입주권은 별도 계산이 필요합니다.
-          공동명의·증여재산 합산·이월과세는 반영되지 않습니다.
+          상속·이혼 등 개별 특례와 조세특례제한법 감면은 반영되지 않습니다.
         </div>
       </div>
     </div>
@@ -417,8 +424,34 @@
 </section>
 
   <section style="margin-top: 48px;">
+  <details class="explain" open>
+    <summary>2027~2029년 양도 시기별로 달라지는 규정</summary>
+    <div class="explain-body">
+    <p>2026년 12월 22일 공포된 개정 소득세법에 따라 양도하는 해마다 적용 규정이 다릅니다. 계산기는 양도일을 기준으로 해당 연도 규정을 자동으로 고릅니다. 양도일을 비워 두면 오늘 파는 것으로 계산합니다.</p>
+    <div class="table-wrap">
+      <table class="data cmp">
+        <thead><tr><th>양도 시기</th><th>조정대상지역 다주택 가산세율</th><th>1세대 1주택 공제 (12억 초과분)</th><th>그 밖의 주택 공제</th></tr></thead>
+        <tbody>
+          <tr><td>2026년</td><td>2주택 20%p<br/>3주택 이상 30%p</td><td>보유 연 4% + 거주 연 4%<br/>최대 80%</td><td>보유 연 2%<br/>최대 30%</td></tr>
+          <tr><td>2027년</td><td>5%p<br/>10%p</td><td>2026년과 같음</td><td>2026년과 같음</td></tr>
+          <tr><td>2028년</td><td>10%p<br/>15%p</td><td>보유 연 2% + 거주 연 6%<br/>최대 80%, 한도 20억원</td><td>거주 연 2%(최대 30%)와 보유 연 1%(최대 15%) 중 큰 쪽</td></tr>
+          <tr><td>2029년 이후</td><td>20%p<br/>30%p</td><td>거주 연 8%만<br/>최대 80%, 한도 10억원</td><td>거주 연 2%만<br/>최대 30%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="ref-list">
+      <li><strong>2026년 5월 10일~12월 31일에 이미 판 다주택자</strong>: 2027년 1월 1일 이후 예정신고나 확정신고를 하면 2027년 가산세율(5%p·10%p)이 적용됩니다.</li>
+      <li><strong>기본공제 2,500만원</strong>: 2027년 이후 양도하는 1세대 1주택으로 10년 이상 거주했고 양도가액이 30억원 이하일 때. 특수관계인에게 팔면 제외됩니다.</li>
+      <li><strong>아직 정해지지 않은 것</strong>: 가산세율 인하 대상 주택의 세부 범위는 시행령에 맡겨져 있고, 2026년 12월 26일 현재 시행령 개정안은 확인되지 않습니다. 계약 전에 세무서나 세무사에게 확인하세요.</li>
+    </ul>
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;">출처: 소득세법 일부개정법률(법률 제22151호) 제95조·제103조·제104조 및 부칙 제14조 · <a href="https://www.law.go.kr/lsRvsRsnListP.do?lsId=001565" rel="noopener" target="_blank">법제처 제정·개정이유</a> · <a href="https://www.nabo.go.kr/board/file/down.do?fid=33319791" rel="noopener" target="_blank">국회예산정책처 2026년 개정세법 심의 결과</a></p>
+  </div>
+  </details>
+</section>
+
+  <section style="margin-top: 48px;">
   <details class="explain">
-    <summary>장기보유특별공제율</summary>
+    <summary>장기보유특별공제율 (2027년 12월 31일 양도분까지)</summary>
     <div class="explain-body">
     <div class="hub-grid">
       <div class="hub-tool" style="cursor: default;">
@@ -427,7 +460,7 @@
         </div>
         <div class="hub-tool-body">
           <h3>일반 (1세대1주택 외)</h3>
-          <p>보유 3년부터 매년 2%씩 가산. <strong>최대 15년 보유 → 30%</strong>. 2년 미만은 적용 불가.</p>
+          <p>보유 3년부터 매년 2%씩 가산. <strong>최대 15년 보유 → 30%</strong>. 3년 미만은 적용되지 않습니다.</p>
         </div>
       </div>
       <div class="hub-tool" style="cursor: default;">
@@ -436,7 +469,7 @@
         </div>
         <div class="hub-tool-body">
           <h3>1세대1주택 고가주택 (12억 초과)</h3>
-          <p>보유 3년~ <strong>매년 4%</strong> + 거주 3년~ <strong>매년 4%</strong>. 보유 10년 + 거주 10년 = <strong>최대 80%</strong>. 거주 미충족 시 일반 공제율 적용.</p>
+          <p>보유 3년~ <strong>매년 4%</strong> + 거주 2년 8%, 3년부터 <strong>매년 4%</strong>. 보유 10년 + 거주 10년 = <strong>최대 80%</strong>. 거주 미충족 시 일반 공제율 적용.</p>
         </div>
       </div>
     </div>
@@ -491,10 +524,10 @@
     <div class="explain-body">
     <div class="def-list">
       <div class="row"><div class="k">자본적 지출은 영수증</div><div class="v">샷시·발코니확장·시스템에어컨·보일러 교체 등은 필요경비 인정. 세금계산서·계좌이체내역을 보관해야 공제됩니다.</div></div>
-      <div class="row"><div class="k">잔금일 = 양도일</div><div class="v">등기 이전이 아니라 ‘잔금 청산일’이 양도일. 12월 양도와 1월 양도는 과세연도가 달라져 세부담이 갈립니다.</div></div>
-      <div class="row"><div class="k">기본공제 250만원</div><div class="v">1년 1회 한정. 같은 해에 여러 자산을 팔면 한 번만 적용됩니다. 분산 양도 검토.</div></div>
+      <div class="row"><div class="k">양도일은 빠른 날</div><div class="v">잔금 청산일과 등기 접수일 중 빠른 날이 양도일입니다. 12월 양도와 1월 양도는 과세연도가 달라져 세부담이 갈립니다.</div></div>
+      <div class="row"><div class="k">기본공제 250만원</div><div class="v">1년에 한 번만 적용됩니다. 같은 해에 두 건을 팔 계획이면 해를 나눌 때 공제를 한 번 더 받습니다. 2027년부터 10년 이상 거주한 30억원 이하 1세대 1주택은 2,500만원입니다.</div></div>
       <div class="row"><div class="k">공동명의 절세</div><div class="v">부부 공동명의면 각각 누진세율 구간이 분리돼 세부담이 크게 줄어드는 경우가 많습니다.</div></div>
-      <div class="row"><div class="k">거주 요건 채우기</div><div class="v">고가주택(12억 초과) 1세대1주택은 거주기간이 장특공제율을 좌우. 보유 10년 + 거주 10년 = 80% 공제.</div></div>
+      <div class="row"><div class="k">거주 요건 채우기</div><div class="v">고가주택(12억 초과) 1세대1주택은 거주기간이 공제율을 좌우합니다. 2029년 이후 양도분은 거주기간만 인정되어 보유 10년·거주 2년이면 공제율이 48%에서 16%로 내려갑니다.</div></div>
       <div class="row"><div class="k">일시적 2주택 2년 또는 3년</div><div class="v">2026-10-01 시행 소득세법 시행령 제155조 기준, 신규 취득 당시 두 주택이 모두 조정대상지역인 일정 경우 2년, 그 외 3년. 계약·계약금 지급 경과규정과 다른 비과세 요건을 별도로 확인하세요.</div></div>
       <div class="row"><div class="k">분양권·입주권 주의</div><div class="v">2021.1.1 이후 취득 분양권은 ‘주택 수’에 포함. 다주택 중과 판정에 들어가니 매도 순서 전략 필요.</div></div>
     </div>
@@ -556,7 +589,7 @@
     <div class="icon">⚠</div>
     <div class="body">
       <strong>면책</strong>
-      본 계산기는 일반 주택 양도 기준의 단순 산식입니다. 상속·증여·이월과세·이혼분할·재개발입주권·감면주택 등 특수 케이스는 반영되지 않으며,
+      본 계산기는 일반 주택 양도 기준의 단순 산식입니다. 상속·이혼분할·재개발입주권·감면주택 등 특수 케이스는 반영되지 않으며,
       법령·세율은 시점에 따라 변경됩니다. 실제 신고 전 세무사·홈택스 모의계산을 함께 활용하세요.
     </div>
   </div>
@@ -569,11 +602,11 @@
   <h3>준비할 값</h3>
 <ul><li>양도가액과 취득가액, 필요경비(취득세·중개보수·자본적 지출 등 증빙 가능한 금액)</li><li>보유 기간과 거주 기간</li><li>양도일(예정일), 본 양도를 포함한 주택 수, 공동명의 여부</li><li>증여받은 주택이면 증여받은 날과 증여자의 취득가액</li></ul>
   <h3>계산 기준</h3>
-<ul><li>양도차익 = 양도가액 − 취득가액 − 필요경비.</li><li>장기보유특별공제 = 양도차익 × 보유·거주 기간별 공제율. 1주택은 보유와 거주를 나눠 계산합니다.</li><li>과세표준 = 양도차익 − 장기보유특별공제 − 기본공제. 여기에 보유기간·주택 수별 세율을 적용합니다.</li><li>1주택 비과세는 고가주택 기준을 넘는 부분만 과세합니다.</li><li>가정: 1세대 판정, 거주 요건 충족, 필요경비 증빙 가능 여부는 입력값을 그대로 신뢰합니다.</li></ul>
+<ul><li>양도차익 = 양도가액 − 취득가액 − 필요경비.</li><li>장기보유특별공제 = 양도차익 × 보유·거주 기간별 공제율. 2028년 이후 양도하는 주택은 거주기간 중심으로 바뀌고 금액 한도가 생깁니다. 1주택은 보유와 거주를 나눠 계산합니다.</li><li>과세표준 = 양도차익 − 장기보유특별공제 − 기본공제. 여기에 보유기간·주택 수별 세율을 적용합니다.</li><li>1주택 비과세는 고가주택 기준을 넘는 부분만 과세합니다.</li><li>가정: 1세대 판정, 거주 요건 충족, 필요경비 증빙 가능 여부는 입력값을 그대로 신뢰합니다.</li></ul>
   <h3>입력 예시</h3>
-<ul><li>취득가액 5억·양도가액 8억·필요경비 3천만원이면 양도차익은 2억 7천만원이고, 여기서 장기보유특별공제와 기본공제를 뺀 금액이 과세표준이 됩니다.</li><li>1세대 1주택이면서 12억 이하라면 비과세이고, 12억을 넘으면 초과분에 해당하는 양도차익에만 과세합니다.</li><li>보유 10년·거주 10년인 1세대 1주택은 장기보유특별공제가 최대 구간까지 적용됩니다.</li></ul>
+<ul><li>취득가액 5억·양도가액 8억·필요경비 3천만원이면 양도차익은 2억 7천만원이고, 여기서 장기보유특별공제와 기본공제를 뺀 금액이 과세표준이 됩니다.</li><li>1세대 1주택이면서 12억 이하라면 비과세이고, 12억을 넘으면 초과분에 해당하는 양도차익에만 과세합니다.</li><li>보유 10년·거주 2년인 1세대 1주택(12억 초과)의 공제율은 2027년까지 48%, 2028년 32%, 2029년부터 16%입니다. 거주 10년이면 세 시기 모두 80%입니다.</li></ul>
   <h3>결과가 달라지는 경우</h3>
-<ul><li>1세대 1주택 판정 — 세대원 보유 주택, 일시적 2주택 특례 적용 여부에 따라 결과가 완전히 달라집니다.</li><li>조정대상지역 지정 시점과 취득 시점의 관계에 따라 거주 요건이 달라집니다.</li><li>다주택 중과 적용 여부와 경과규정(계약일·계약금 지급일·토지거래허가 신청일).</li><li>지방소득세는 별도로 부과됩니다.</li></ul>
+<ul><li>1세대 1주택 판정 — 세대원 보유 주택, 일시적 2주택 특례 적용 여부에 따라 결과가 완전히 달라집니다.</li><li>조정대상지역 지정 시점과 취득 시점의 관계에 따라 거주 요건이 달라집니다.</li><li>다주택 중과 적용 여부와 경과규정(계약일·계약금 지급일·토지거래허가 신청일).</li><li>지방소득세는 별도로 부과됩니다.</li><li>양도하는 해 — 조정대상지역 다주택 가산세율은 2027년 5·10%p, 2028년 10·15%p로 낮아졌다가 2029년 20·30%p로 돌아갑니다.</li></ul>
   <h3>계산 순서</h3>
 <ol><li>양도가액·취득가액·필요경비 입력 — 취득세·중개보수·자본적 지출 등 증빙 가능한 금액만 필요경비에 넣습니다.</li><li>보유·거주 기간 입력 — 장기보유특별공제율이 이 두 기간으로 갈립니다.</li><li>양도일과 주택 수 입력 — 양도 예정일, 본 양도를 포함한 주택 수, 공동명의 여부를 넣습니다.</li><li>증여 취득이면 증여 정보 입력 — 증여받은 주택이면 증여받은 날과 증여자의 취득가액을 넣습니다.</li><li>세액과 적용 공제 확인 — 과세표준·세율과 함께 어떤 공제가 적용됐는지 확인합니다.</li></ol>
 <script type="application/ld+json">
@@ -632,6 +665,10 @@
       <summary>필요경비에는 무엇을 넣을 수 있나요?</summary>
       <div class="explain-body"><p>취득 당시의 취득세와 중개보수, 자본적 지출(가치를 높이거나 수명을 늘린 공사)이 대표적입니다. 도배·장판 같은 수익적 지출은 인정되지 않으며, 모두 증빙이 있어야 합니다.</p></div>
     </details>
+    <details class="explain">
+      <summary>2026년에 이미 판 다주택자도 낮아진 중과세율을 적용받나요?</summary>
+      <div class="explain-body"><p>2026년 5월 10일부터 12월 31일 사이에 양도한 주택은 2027년 1월 1일 이후 예정신고 또는 확정신고를 하면 5%p(3주택 이상 10%p) 가산세율이 적용됩니다. 대상 주택의 세부 범위는 시행령에서 정하므로 신고 전에 세무서나 세무사에게 확인하세요.</p></div>
+    </details>
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -668,6 +705,14 @@
         "@type": "Answer",
         "text": "취득 당시의 취득세와 중개보수, 자본적 지출(가치를 높이거나 수명을 늘린 공사)이 대표적입니다. 도배·장판 같은 수익적 지출은 인정되지 않으며, 모두 증빙이 있어야 합니다."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "2026년에 이미 판 다주택자도 낮아진 중과세율을 적용받나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "2026년 5월 10일부터 12월 31일 사이에 양도한 주택은 2027년 1월 1일 이후 예정신고 또는 확정신고를 하면 5%p(3주택 이상 10%p) 가산세율이 적용됩니다. 대상 주택의 세부 범위는 시행령에서 정하므로 신고 전에 세무서나 세무사에게 확인하세요."
+      }
     }
   ]
 }
@@ -675,7 +720,7 @@
   <h3>함께 보기</h3>
 <ul><li><a href="../posts/transfer-tax-guide.html">양도세 가이드</a></li><li><a href="../posts/tax-roadmap.html">세금 로드맵</a></li><li><a href="acquisition-tax.html">취득세 계산기</a></li></ul>
   <h3>근거와 기준일</h3>
-<div class="def-list"><div class="row"><span class="k">주요 근거</span><span class="v">소득세법 제55·95·97조의2·제104조 (양도소득세)</span></div><div class="row"><span class="k">적용 기준일</span><span class="v">2026-08-02 — 이 날짜의 법령·고시·요율을 기준으로 세율표를 대조했습니다. 이후 개정분은 반영되지 않았을 수 있습니다.</span></div></div>
+<div class="def-list"><div class="row"><span class="k">주요 근거</span><span class="v">소득세법 제55·95·97조의2·103·104조, 개정법 법률 제22151호(2026.12.22 공포)</span></div><div class="row"><span class="k">적용 기준일</span><span class="v">2026-08-02 — 이 날짜의 법령·고시·요율을 기준으로 세율표를 대조했습니다. 2026-12-26에 2027~2029년 양도분 개정 소득세법 내용을 추가로 대조했습니다. 이후 개정분은 반영되지 않았을 수 있습니다.</span></div></div>
 </section>
 <!-- calc:meta:end -->
 
@@ -721,7 +766,7 @@
     </p>
   </div>
 </footer>
-<script src="../assets/rates.js?v=cdf69331ce"></script>
-<script src="../assets/app.js?v=abdf518dca"></script>
+<script src="../assets/rates.js?v=4bfe645e65"></script>
+<script src="../assets/app.js?v=41e0922429"></script>
 </body>
 </html>
