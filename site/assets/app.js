@@ -231,7 +231,10 @@ const LANGS_PUBLISHED = true;
       : '<strong>외국인 안내</strong> 외국인은 주택담보·전세자금 대출과 보증 상품 이용에 제약이 있습니다. 비자·거소증·소득증빙에 따라 취급 여부가 달라지며, 정책대출·청약은 일반적으로 제한됩니다. 계산 결과는 국적과 무관하게 동일하니, 실제 이용 가능 여부는 ' + (LANGS_PUBLISHED ? '<a href="' + loanHref + '">외국인 대출 안내</a>에서' : '금융회사에') + ' 확인하세요.') +
     '</div>';
   const firstSection = main.querySelector('.article-header, section, .container, .container-narrow');
-  if (firstSection && firstSection.parentElement === main) main.insertBefore(box, firstSection.nextSibling);
+  // 한국어 화면은 대부분 해당이 없으므로 입력·결과 아래에 둔다. 번역판은 그대로 맨 위.
+  const calc = en ? null : main.querySelector('.calc-layout');
+  if (calc) calc.insertAdjacentElement('afterend', box);
+  else if (firstSection && firstSection.parentElement === main) main.insertBefore(box, firstSection.nextSibling);
   else main.insertBefore(box, main.firstChild);
 })();
 
@@ -4683,103 +4686,10 @@ function calcInteriorEstimate({ area, grade, items }) {
   } catch (e) { /* 보강 실패는 페이지 동작에 영향 없음 */ }
 })();
 
-// ===== 계산기 '다음 단계' 흐름 자동 주입 =====
-// 정적으로 블록을 넣지 않은 계산기 페이지에도 관련 도구·체크리스트로 이어지는
-// 행동 흐름을 일괄 제공한다(전환성 강화). 한국어 계산기 페이지에만 적용.
-(function () {
-  try {
-    if (!location.pathname.includes('/calculators/')) return;
-    if (location.pathname.includes('/en/')) return;
-    if (document.querySelector('.next-actions')) return; // 이미 존재하면 건너뜀
-    const file = (location.pathname.split('/').pop() || '').toLowerCase();
-
-    const MAP = {
-      'acquisition-tax.html': [
-        ['total-cost-dashboard.html', '종합', '종합 비용 계산기', '취득세 포함 총 매수 비용을 한눈에'],
-        ['dsr.html', '대출', 'DSR 한도 점검', '소득 대비 대출 한도 확인'],
-        ['../checklists/sale-balance-day.html', '점검', '잔금일 체크리스트', '등기·정산 누락 방지'],
-      ],
-      'transfer-tax.html': [
-        ['total-cost-dashboard.html', '종합', '종합 비용 계산기', '매도 시나리오로 전체 비교'],
-        ['brokerage-fee.html', '비용', '중개수수료 계산', '매도 시 부담 비용 확인'],
-        ['acquisition-tax.html', '세금', '취득세 계산', '갈아타기 시 매수 비용까지'],
-      ],
-      'brokerage-fee.html': [
-        ['acquisition-tax.html', '세금', '취득세 계산', '매수 시 총 세금 확인'],
-        ['../checklists/sale-balance-day.html', '점검', '잔금일 체크리스트', '수수료 지급 시점 점검'],
-        ['total-cost-dashboard.html', '종합', '종합 비용 계산기', '전체 거래비용 비교'],
-      ],
-      'balance-settlement.html': [
-        ['../checklists/sale-balance-day.html', '점검', '잔금일 체크리스트', '정산 항목 빠짐없이'],
-        ['acquisition-tax.html', '세금', '취득세 계산', '잔금일 납부 세액 확인'],
-        ['total-cost-dashboard.html', '종합', '종합 비용 계산기', '총 비용으로 마무리'],
-      ],
-      'loan-compare.html': [
-        ['dsr.html', '대출', 'DSR 한도 점검', '상환액이 한도 내인지 확인'],
-        ['total-cost-dashboard.html', '종합', '종합 비용 계산기', '대출 포함 총비용 비교'],
-        ['acquisition-tax.html', '세금', '취득세 계산', '매수 부대비용 확인'],
-      ],
-      'jeonse-monthly.html': [
-        ['brokerage-fee.html', '비용', '중개수수료 계산', '전·월세 중개보수 확인'],
-        ['../checklists/lease-contract.html', '점검', '전세계약 체크리스트', '보증금 지키는 3종 세트'],
-        ['dsr.html', '대출', 'DSR 한도 점검', '전세자금 한도 가늠'],
-      ],
-      'housing-subscription.html': [
-        ['dsr.html', '대출', 'DSR 한도 점검', '당첨 후 자금 계획'],
-        ['acquisition-tax.html', '세금', '취득세 계산', '분양가 기준 취득세'],
-        ['total-cost-dashboard.html', '종합', '종합 비용 계산기', '입주까지 총비용'],
-      ],
-      'interior-estimate.html': [
-        ['../checklists/interior-contract.html', '점검', '인테리어 계약 체크리스트', '견적·표준계약·하자'],
-        ['total-cost-dashboard.html', '종합', '종합 비용 계산기', '리모델링 포함 자금 계획'],
-        ['balance-settlement.html', '정산', '잔금일 정산 계산', '입주 전 정산 점검'],
-      ],
-      'auction-bid.html': [
-        ['acquisition-tax.html', '세금', '취득세 계산', '낙찰 후 취득세 확인'],
-        ['dsr.html', '대출', 'DSR 한도 점검', '경락잔금대출 가늠'],
-        ['total-cost-dashboard.html', '종합', '종합 비용 계산기', '총 부담액 종합 점검'],
-      ],
-      'search.html': [
-        ['acquisition-tax.html', '세금', '취득세 계산', '마음에 든 단지 매수 시 세금'],
-        ['total-cost-dashboard.html', '종합', '종합 비용 계산기', '매수 총비용 계산'],
-        ['loan-limit.html', '대출', '대출 한도 시뮬레이터', '실제 받을 수 있는 한도'],
-      ],
-      'loan-limit.html': [
-        ['dsr.html', '대출', 'DSR 한도 계산', 'DSR만 따로 점검'],
-        ['acquisition-tax.html', '세금', '취득세 계산', '매수 부대비용 확인'],
-        ['total-cost-dashboard.html', '종합', '종합 비용 계산기', '대출 포함 총비용'],
-      ],
-    };
-
-    const items = MAP[file];
-    if (!items) return;
-
-    const sec = document.createElement('section');
-    sec.className = 'next-actions';
-    sec.innerHTML = '<div class="next-actions-head">계산 후 다음 단계</div>' +
-      '<div class="next-actions-grid">' +
-      items.map(([href, step, title, desc]) =>
-        `<a class="next-action" href="${href}">` +
-        `<span class="na-step">${step}</span>` +
-        `<span class="na-title">${title}</span>` +
-        `<span class="na-desc">${desc}</span>` +
-        `<span class="na-go">바로가기 →</span></a>`
-      ).join('') +
-      '</div>';
-
-    const anchor = document.querySelector('.calc-layout');
-    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(sec, anchor.nextSibling);
-    else {
-      const main = document.querySelector('main');
-      if (main) main.appendChild(sec);
-    }
-  } catch (e) { /* noop */ }
-})();
-
 // ===== 관리자 편집 도구 조건부 로더 =====
 // 일반 방문자에게는 admin.js를 아예 내려받지 않게 한다.
 // 활성 조건: (1) 이전에 로그인해 둔 경우, (2) URL에 ?admin/#admin,
-//           (3) 우하단 코너의 숨은 진입 버튼 클릭 (크롬 단축키 충돌 회피)
+//           (3) 푸터 끝의 숨은 진입 버튼 클릭 (크롬 단축키 충돌 회피)
 (function () {
   try {
     function assetBase() {
@@ -4799,21 +4709,22 @@ function calcInteriorEstimate({ area, grade, items }) {
     if (authed || /[?#]admin\b/.test(location.href)) {
       loadAdmin();
     } else {
-      // 숨은 진입 버튼: 우하단 코너의 작은 점. 평소엔 흐릿, 마우스 오버 시 또렷.
+      // 숨은 진입 버튼: 푸터 저작권 줄 끝의 작은 점. 평소엔 흐릿, 마우스 오버 시 또렷.
       const hint = document.createElement('button');
       hint.id = 'topda-enter';
       hint.type = 'button';
       hint.setAttribute('aria-label', '관리자 진입');
       hint.title = '관리자 편집';
       hint.tabIndex = -1;
-      hint.style.cssText = 'position:fixed;right:10px;bottom:10px;width:26px;height:26px;padding:0;z-index:99998;'
-        + 'display:flex;align-items:center;justify-content:center;border-radius:50%;'
-        + 'background:#0f172a;border:0;cursor:pointer;opacity:0.22;transition:opacity .15s,transform .15s;';
+      // 화면에 떠 있으면 모든 방문자의 본문과 표를 가린다. 푸터 맨 끝에 흐름대로 둔다.
+      hint.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;margin-left:6px;'
+        + 'vertical-align:middle;border-radius:50%;background:transparent;border:0;cursor:pointer;opacity:0.35;transition:opacity .15s;';
       hint.innerHTML = '<span style="display:block;width:11px;height:11px;border-radius:50%;border:2px solid #fff"></span>';
-      hint.addEventListener('mouseenter', function () { hint.style.opacity = '0.85'; hint.style.transform = 'scale(1.1)'; });
-      hint.addEventListener('mouseleave', function () { hint.style.opacity = '0.22'; hint.style.transform = 'none'; });
+      hint.addEventListener('mouseenter', function () { hint.style.opacity = '0.85'; });
+      hint.addEventListener('mouseleave', function () { hint.style.opacity = '0.35'; });
       hint.addEventListener('click', function () { hint.remove(); loadAdmin(); });
-      (document.body || document.documentElement).appendChild(hint);
+      const foot = document.querySelector('.site-footer .disclaimer, .site-footer .container');
+      if (foot) foot.appendChild(hint);
     }
   } catch (e) { /* noop */ }
 })();
@@ -4980,13 +4891,18 @@ function calcInteriorEstimate({ area, grade, items }) {
 
       const urlHasAny = fields.some((el) => params.has(nameOf(el)));
       const touched = new Set();
-      if (urlHasAny) {
+      // 다른 계산기에서 넘어온 경우(carry)에는 지난 입력을 살려 두고 넘어온 값만 덮는다.
+      const carried = params.get('carry') === '1';
+      if (urlHasAny && !carried) {
         fields.forEach((el) => { const n = nameOf(el); if (params.has(n)) { applyValue(el, params.get(n)); touched.add(el); } });
       } else {
         let saved = null;
         try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { saved = null; }
         if (saved && typeof saved === 'object') {
           fields.forEach((el) => { const n = nameOf(el); if (n in saved) { applyValue(el, saved[n]); touched.add(el); } });
+        }
+        if (urlHasAny) {
+          fields.forEach((el) => { const n = nameOf(el); if (params.has(n)) { applyValue(el, params.get(n)); touched.add(el); } });
         }
       }
       // 라디오 선택지 값이 바뀐 뒤(예: 지역 구분 세분화) 저장된 옛 값은 어느 라디오와도
@@ -5026,6 +4942,19 @@ function calcInteriorEstimate({ area, grade, items }) {
       form.addEventListener('change', save);
     });
 
+    if (params.get('carry') === '1') {
+      const box = document.querySelector('.calc-layout');
+      if (box) {
+        const note = document.createElement('div');
+        note.className = 'calc-prefill';
+        note.textContent = '앞 계산기에 넣은 값을 가져왔습니다. ' + (/loan-limit/.test(location.pathname) && params.has('price')
+          ? '은행은 매매가가 아니라 KB시세 등으로 한도를 정하니, 시세가 다르면 주택가격을 고치세요.' : '나머지 조건을 확인하세요.');
+        box.parentNode.insertBefore(note, box);
+      }
+      // 새로고침하면 고친 값이 되돌아가지 않게 주소를 비운다(값은 이 브라우저에 저장된다).
+      try { history.replaceState(null, '', location.pathname); } catch (e) { /* 파일로 연 경우 */ }
+    }
+
     // 2) 결과 영역마다 공유/인쇄 툴바 주입
     document.querySelectorAll('.calc-result').forEach((result) => {
       if (result.querySelector('[data-calc-share]')) return;
@@ -5052,6 +4981,7 @@ function calcInteriorEstimate({ area, grade, items }) {
     });
 
     wireNextStepPrefill();
+    wireResultBar();
     wirePrint();
   }
 
@@ -5073,22 +5003,161 @@ function calcInteriorEstimate({ area, grade, items }) {
     return location.origin + location.pathname + '?' + serializeParams(scope).toString();
   }
 
-  // 계산기 간 연동: '다음 단계' 링크에 현재 입력값을 실어 보내 대상 계산기를 프리필한다.
-  // (대상은 #27 URL 복원 로직으로 자기 필드명과 일치하는 값만 적용 — 나머지는 무시)
+  // ===== 이어서 계산하기 =====
+  //  같은 집값을 계산기마다 다시 넣지 않게, 다음 계산기로 필요한 값만 넘긴다.
+  //  ⚠ 소득·기존 대출은 넘기지 않는다. 주소에 실려 방문 기록과 접속 통계에 남기 때문이다.
+  //  map: { 받는 쪽 필드: 보내는 쪽 필드 이름 또는 값을 돌려주는 함수(g) }
+  const outNum = (key) => { const el = document.querySelector('[data-out="' + key + '"]'); const m = el && /^([\d,]+)원$/.exec(el.textContent.trim()); return m ? m[1].replace(/,/g, '') : ''; };
+  const man = (v) => (Number(v) > 0 ? String(Math.round(Number(v) / 1e4)) : '');
+  const won = (v) => (Number(v) > 0 ? String(Number(v) * 1e4) : '');
+  const HOUSE = { price: 'price', homes: 'homes', regulated: 'regulated' };
+  const NEXT = {
+    'acquisition-tax': [
+      ['registration-cost', '등기·법무사 비용', '채권·인지세·법무사 보수까지', Object.assign({ area85: 'areaOver85', first: 'firstHome' }, HOUSE)],
+      ['loan-limit', '대출 한도', 'LTV·가격대별 한도·DSR', { price: 'price' }],
+      ['total-cost-dashboard', '종합 계산', '세금·대출·부대비용 한 번에', Object.assign({ areaOver85: 'areaOver85', firstHome: 'firstHome' }, HOUSE)],
+    ],
+    'registration-cost': [
+      ['loan-limit', '대출 한도', 'LTV·가격대별 한도·DSR', { price: 'price' }],
+      ['brokerage-fee', '중개보수', '매매 상한요율로', { price: 'price', type: () => 'sale' }],
+      ['total-cost-dashboard', '종합 계산', '세금·대출·부대비용 한 번에', Object.assign({ areaOver85: 'area85', firstHome: 'first' }, HOUSE)],
+    ],
+    'brokerage-fee': [
+      ['acquisition-tax', '취득세', '매매가 그대로', { price: (g) => (g('type') === 'sale' ? g('price') : '') }],
+      ['jeonse-monthly', '월세 ↔ 전세 전환', '보증금을 월세로 바꾸면', { deposit: (g) => (g('type') === 'jeonse' ? g('price') : '') }],
+      ['total-cost-dashboard', '종합 계산', '세금·대출·부대비용 한 번에', { price: (g) => (g('type') === 'sale' ? g('price') : '') }],
+    ],
+    'loan-limit': [
+      ['loan-compare', '상환 방식 비교', '한도만큼 빌리면 매달 얼마', { principal: (g) => (g('loanKind') === 'jeonse' ? '' : man(outNum('mLimit'))), rate: 'rate', years: 'termYears' }],
+      ['acquisition-tax', '취득세', '집값 그대로', { price: 'price' }],
+      ['total-cost-dashboard', '종합 계산', '이 대출액으로 필요한 현금', { price: 'price', loan: () => outNum('mLimit'), rate: 'rate', term: 'termYears', loanRegion: 'region' }],
+    ],
+    'loan-compare': [
+      ['loan-limit', '대출 한도', '실제로 이만큼 나오는지', { rate: 'rate', termYears: 'years' }],
+      ['total-cost-dashboard', '종합 계산', '세금·부대비용까지', { loan: (g) => won(g('principal')), rate: 'rate', term: 'years' }],
+    ],
+    'transfer-tax': [
+      ['brokerage-fee', '중개보수', '파는 가격 그대로', { price: 'sellPrice', type: () => 'sale' }],
+      ['total-cost-dashboard', '갈아탈 집 비용', '새로 살 집의 세금·대출', {}],
+      ['balance-settlement', '잔금일 정산', '관리비·장수금 일할', {}],
+    ],
+    'balance-settlement': [
+      ['../checklists/sale-balance-day', '잔금일 체크리스트', '당일 확인할 순서', {}],
+      ['../checklists/dday-scheduler', '일정표', '잔금·등기·전입신고 날짜', {}],
+      ['registration-cost', '등기·법무사 비용', '채권·인지세·법무사 보수', {}],
+    ],
+    'jeonse-monthly': [
+      ['loan-limit', '전세대출 한도', '보증기관별 비교', { loanKind: () => 'jeonse', deposit: 'deposit' }],
+      ['brokerage-fee', '중개보수', '전세 보증금 기준', { type: () => 'jeonse', price: 'deposit' }],
+      ['../checklists/lease-contract', '전세계약 체크리스트', '대항력·확정일자·보증보험', {}],
+    ],
+    'housing-subscription': [
+      ['loan-limit', '대출 한도', 'LTV·가격대별 한도·DSR', {}],
+      ['acquisition-tax', '취득세', '분양받은 신축주택 기준', { acqType: () => 'presale' }],
+    ],
+    'auction-bid': [
+      ['registration-cost', '등기·법무사 비용', '낙찰가 기준', { price: 'bid', homes: 'homes', regulated: 'regulated' }],
+      ['../categories/auction', '경매·공매 안내', '권리분석·명도 순서', {}],
+    ],
+    'interior-estimate': [
+      ['../checklists/interior-contract', '인테리어 계약 체크리스트', '견적·표준계약·하자', {}],
+      ['total-cost-dashboard', '종합 계산', '집값·세금까지 한 번에', {}],
+      ['balance-settlement', '잔금일 정산', '입주 전 관리비·장수금', {}],
+    ],
+    'rti-calculator': [
+      ['loan-limit', '대출 한도', '주택담보대출 기준', {}],
+      ['jeonse-monthly', '월세 ↔ 전세 전환', '임대료 조건 비교', {}],
+    ],
+    search: [
+      ['total-cost-dashboard', '종합 계산', '고른 단지의 총비용', {}],
+      ['loan-limit', '대출 한도', '실제 받을 수 있는 금액', {}],
+      ['acquisition-tax', '취득세', '집값별 세금', {}],
+    ],
+    // 아래 둘은 화면에 상자가 이미 있어 넘길 값만 정한다.
+    dsr: [
+      ['total-cost-dashboard', '', '', { loan: (g) => won(g('new-principal')), rate: 'new-rate', term: 'new-years' }],
+      ['loan-compare', '', '', { principal: 'new-principal', rate: 'new-rate', years: 'new-years' }],
+    ],
+    'total-cost-dashboard': [
+      ['acquisition-tax', '', '', Object.assign({ areaOver85: 'areaOver85', firstHome: 'firstHome' }, HOUSE)],
+      ['dsr', '', '', { 'new-principal': (g) => man(g('loan')), 'new-rate': 'rate', 'new-years': 'term' }],
+    ],
+  };
   function wireNextStepPrefill() {
-    const scope = document.querySelector('[data-calc]') || document.querySelector('.calc-layout');
-    if (!scope) return;
-    document.addEventListener('click', (e) => {
-      const a = e.target.closest && e.target.closest('a.next-action, a[data-prefill]');
-      if (!a) return;
-      const href = a.getAttribute('href') || '';
-      const base = href.split('?')[0];
-      if (!/\.html$/.test(base)) return;       // 계산기 페이지 링크만
-      if (href.includes('?')) return;          // 이미 파라미터가 있으면 건드리지 않음
-      if (href.includes('/checklists/')) return;
-      const qs = serializeParams(scope).toString();
-      if (qs) a.setAttribute('href', base + '?' + qs);
+    const slug = location.pathname.split('/').pop().replace('.html', '');
+    const list = isEn || !lang.startsWith('ko') ? null : NEXT[slug];
+    const layout = document.querySelector('.calc-layout') || document.querySelector('.finder-layout') || document.querySelector('[data-calc]');
+    if (!list || !layout) return;
+    const get = (name) => {
+      const els = Array.from(layout.querySelectorAll('[name="' + name + '"], #' + esc(name)));
+      if (!els.length) return '';
+      if (els[0].type === 'radio') { const on = els.find((e) => e.checked); return on ? on.value : ''; }
+      if (els[0].type === 'checkbox') return els[0].checked && !els[0].disabled ? '1' : '0';
+      const v = els[0].value.trim();
+      return els[0].dataset.format === 'won' ? v.replace(/[^\d]/g, '') : v;
+    };
+    const urlFor = (href, map) => {
+      const p = new URLSearchParams();
+      Object.keys(map).forEach((k) => { const v = typeof map[k] === 'function' ? map[k](get) : get(map[k]); if (v !== '' && v != null) p.set(k, v); });
+      if (!p.toString()) return href;
+      p.set('carry', '1');
+      return href + '?' + p.toString();
+    };
+    let box = document.querySelector('.next-actions');
+    if (!box) {
+      box = document.createElement('section');
+      box.className = 'next-actions';
+      box.innerHTML = '<div class="next-actions-head">이어서 계산하기</div><div class="next-actions-grid">' + list.map((n) =>
+        '<a class="next-action" href="' + n[0] + '.html"><span class="na-title">' + n[1] + '</span><span class="na-desc">' + n[2] + '</span></a>').join('') + '</div>';
+      layout.insertAdjacentElement('afterend', box);
+    }
+    box.addEventListener('click', (e) => {
+      const a = e.target.closest('a.next-action'); if (!a) return;
+      const base = a.getAttribute('href').split('?')[0], hit = list.find((n) => n[0] + '.html' === base);
+      if (hit) a.setAttribute('href', urlFor(base, hit[3]));
     }, true);
+  }
+
+  // ===== 모바일 결과 막대 =====
+  //  한 단으로 쌓이는 화면에서는 결과가 입력보다 한참 아래에 있다(양도세·종합계산은 3화면 이상).
+  //  결과가 화면 아래에 있는 동안 금액을 바닥에 보여 주고, 누르면 결과로 내려간다.
+  function wireResultBar() {
+    const results = Array.from(document.querySelectorAll('.calc-result'));
+    if (!results.length) return;
+    const bar = document.createElement('button');
+    bar.type = 'button'; bar.className = 'calc-bar'; bar.hidden = true;
+    bar.innerHTML = '<span class="calc-bar-k"></span><strong class="calc-bar-v"></strong><span class="calc-bar-go">' + (isEn ? 'Details' : '자세히') + '</span>';
+    document.body.appendChild(bar);
+    const small = window.matchMedia('(max-width: 767px)');
+    const seen = (el) => el && el.getClientRects().length > 0;
+    let target = null, queued = false;
+    function paint() {
+      queued = false;
+      target = results.find(seen) || null;
+      const v = target && Array.from(target.querySelectorAll('[data-bar], .total')).find(seen);
+      const text = v ? v.textContent.replace(/\s+/g, ' ').trim() : '';
+      const empty = !text || text === '—' || /^0원/.test(text);
+      const below = v && v.getBoundingClientRect().top > window.innerHeight - 24;
+      bar.hidden = !small.matches || empty || !below;
+      if (bar.hidden) return;
+      const h = target.querySelector('h3');
+      bar.firstChild.textContent = h ? h.textContent.trim() : '';
+      bar.children[1].textContent = text;
+      bar.classList.toggle('is-text', text.length > 18); // 금액이 아니라 문장인 결과(상환 방식 비교)
+    }
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+    bar.addEventListener('click', () => {
+      if (!target) return;
+      const head = document.querySelector('.site-header');
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - (head ? head.offsetHeight : 0) - 12,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (window.topdaTrack) window.topdaTrack('result_bar_click', { page: location.pathname });
+    });
+    const mo = new MutationObserver(queue);
+    results.forEach((r) => mo.observe(r, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'hidden', 'class'] }));
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    queue();
   }
 
   // ===== 인쇄 / PDF: 입력+결과를 한 장짜리 전문 보고서로 출력 =====

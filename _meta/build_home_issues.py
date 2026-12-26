@@ -90,21 +90,23 @@ def render(issues):
         cards.append(
             '      <article class="issue-card">\n'
             f'        <h3>{esc(it["title"])}</h3>\n'
+            f'        <p class="issue-changed">{esc(it["changed"])}</p>\n'
+            '        <details class="issue-more"><summary>자세히 보기</summary>\n'
             '        <dl class="issue-fields">\n'
-            f'          <dt>무엇이 바뀌었나</dt><dd>{esc(it["changed"])}</dd>\n'
             f'          <dt>영향을 받는 사람</dt><dd>{esc(it["affected"])}</dd>\n'
             f'          <dt>톺다에 반영한 내용</dt><dd>{esc(it["reflected"])}</dd>\n'
             '        </dl>\n'
-            + (f'        {links}\n' if links else "")
-            + '        <p class="issue-meta">'
+            '        <p class="issue-meta">'
             f'공식 원문: <a href="{esc(it["source_url"])}" target="_blank" rel="noopener">{esc(it["source"])}</a>'
             f' · 검토일 {esc(it["reviewed"])}</p>\n'
-            '      </article>\n')
+            '        </details>\n'
+            + (f'        {links}\n' if links else "")
+            + '      </article>\n')
     return (
         # 홈의 다른 섹션과 같은 .block-head 를 쓴다(2026-08 편집 개편).
         # 제목을 '핵심 이슈'에서 '최근 확인이 필요한 제도 변경'으로 바꿨다 —
         # 무엇을 담는 칸인지 제목만 보고 알 수 있어야 한다.
-        '<section class="section home-issue" style="padding-top: 0;">\n'
+        '<section class="section home-issue">\n'
         '  <div class="container">\n'
         '    <div class="block-head">\n'
         '      <h2>최근 확인이 필요한 제도 변경</h2>\n'
