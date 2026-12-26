@@ -322,9 +322,25 @@ def main():
         cur = tally.get(sig)
         tally[sig] = (cur[0] + 1, cur[1]) if cur else (1, rec)
     fresh = {k: max(v.values(), key=lambda c: c[0])[1] for k, v in votes.items()}
+    # 같은 시·군·구에 이름이 같은 단지가 여러 동에 있으면 동마다 따로 남긴다('지역키|단지명|법정동').
+    # 대표 지번 하나로 접으면 나머지 동의 단지는 세대수를 조회할 방법이 없다(2026-12-26 343곳).
+    dongs, by_votes = {}, {}
+    for d in all_deals:
+        dongs.setdefault((d["region_key"], d["apt"]), set()).add(d["region"][len(d["region_key"]):].strip())
+    for key, tally in votes.items():
+        rk, _, apt = key.partition("|")
+        if len(dongs.get((rk, apt), ())) < 2:
+            continue
+        for sig, (n, rec) in tally.items():
+            dong = next((x for x in dongs[(rk, apt)] if x and sig.startswith(f"{rk} {x} ")), None)
+            if dong and n > by_votes.get(f"{key}|{dong}", (0,))[0]:
+                by_votes[f"{key}|{dong}"] = (n, rec)
+    fresh_dong = {k: v[1] for k, v in by_votes.items()}
     # 증분 갱신이라 이번 실행에서 다시 받은 (지역,월) 쌍의 거래만 _jibun을 갖는다. 기존
     # 파일을 덮어쓰면 이번에 안 건드린 단지의 주소를 잃으므로 병합한다(이번 값 우선).
-    prev = (L.load_json(COMPLEX_ADDR_JSON, default=None) or {}).get("map") or {}
+    prev_all = L.load_json(COMPLEX_ADDR_JSON, default=None) or {}
+    prev = prev_all.get("map") or {}
+    by_dong = {**(prev_all.get("by_dong") or {}), **fresh_dong}
     addr_map = dict(prev)
     addr_map.update(fresh)
     keyed = sum(1 for v in addr_map.values() if isinstance(v, dict) and v.get("umd"))
@@ -340,6 +356,7 @@ def main():
                       "keyed": keyed},
             "as_of": today.strftime("%Y-%m-%d"),
             "map": addr_map,
+            "by_dong": by_dong,
         })
     print(f"[지번] 이번 실행 {len(fresh):,}개 · 누적 {len(addr_map):,}개 단지 주소"
           f"(건축물대장 조회키 보유 {keyed:,}개) → {os.path.basename(COMPLEX_ADDR_JSON)}")

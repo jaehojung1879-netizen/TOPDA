@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://topda.kr/assets/images/brand/logo.png" />
 <script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="assets/styles.css?v=622c24619d" />
+<link rel="stylesheet" href="assets/styles.css?v=6e4f1bd057" />
 <style>
   .market-hero { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 8px 0 28px; }
   .market-hero-card {
@@ -76,35 +76,24 @@
     <p class="market-asof" id="marketAsof">데이터 기준일 확인 중…</p>
   </div>
 
-  <section style="margin: 20px 0 24px;">
-    <h2 style="font-size:1.15rem; margin-bottom:10px;">단지 하나를 자세히</h2>
+  <section class="mk-start">
     <div class="cx-search">
       <input id="cxQ" type="search" placeholder="단지명이나 동 이름 (예: 헬리오시티, 광교)" aria-label="단지 검색" autocomplete="off" />
       <ul class="cx-sg" id="cxSg" role="listbox" aria-label="검색 결과" hidden></ul>
     </div>
-    <p class="cx-note">시세 흐름, 취득세와 대출 한도까지 넣은 필요 현금, 1년 보유세, 전세로 살 때와의 손익분기를 한 화면에서 봅니다.</p>
+    <a class="btn btn-primary" href="calculators/search.html">예산·입지 조건으로 찾기</a>
   </section>
 
-  <!-- 맞춤찾기를 시세정보의 메인으로 -->
-  <section class="market-hero">
-    <a class="market-hero-card" href="calculators/search.html">
-      <div class="market-hero-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
-        </svg>
-      </div>
-      <div class="market-hero-body">
-        <h2>맞춤 내집 찾기</h2>
-        <p>가진 현금이나 예산, 지역, 역 거리를 넣으면 맞는 단지를 점수 순으로 표시</p>
-        <span class="market-hero-cta">조건 입력하고 찾기 →</span>
-      </div>
-    </a>
+  <section id="mkNow" hidden style="margin-bottom: 34px;">
+    <div class="mk-head"><h2>지금 시세</h2><a href="calculators/market-trends.html">79개 지역 모두 보기 →</a></div>
+    <dl class="mk-kpis" id="mkKpis"></dl>
+    <div class="mk-tables" id="mkTables"></div>
+    <p class="cx-note" id="mkNote"></p>
   </section>
 
   <section class="hub-section">
     <div class="hub-section-head">
-      <span class="hub-section-tag">데이터 도구</span>
-      <h2>거래·시세 더 보기</h2>
+      <h2>자료별로 보기</h2>
     </div>
     <div class="hub-grid">
       <a class="hub-tool" href="calculators/compare.html">
@@ -190,9 +179,27 @@
 </footer>
 
 <script src="assets/rates.js?v=2374431632"></script>
-<script src="assets/app.js?v=740ac3bafe"></script>
+<script src="assets/app.js?v=6c0f58e06f"></script>
 <script src="assets/complex.js?v=a76e612a92"></script>
 <script>
+// 지금 시세: 한국부동산원 월간 지수와 국토교통부 신고 건수. 지역 시세 흐름과 같은 자료·같은 식(C.indexChange).
+TopdaComplex.loadFlow().then(function (d) {
+  var C = TopdaComplex, p1 = function (v) { return C.pct(v, 1); }, $ = function (id) { return document.getElementById(id); };
+  var y = function (x) { return C.indexChange(x.si, 12); }, q = function (x) { return C.indexChange(x.si, 3); };
+  $('mkKpis').innerHTML = ['전국', '수도권', '서울', '경기'].filter(function (k) { return d.wide[k]; }).map(function (k) {
+    var x = d.wide[k];
+    return '<div><dt>' + k + ' 매매 1년</dt><dd>' + p1(y(x)) + '</dd><small>최근 3개월 ' + p1(q(x)) + '</small><small>전세 1년 ' + p1(C.indexChange(x.ji, 12)) + '</small></div>';
+  }).join('');
+  var list = d.regions.filter(function (r) { return q(r) != null; }).sort(function (a, b) { return q(b) - q(a); });
+  var table = function (title, rows) {
+    return '<div><h3>' + title + '</h3><table><thead><tr><th scope="col">지역</th><th scope="col">3개월</th><th scope="col">1년</th><th scope="col">84㎡ 중앙값</th></tr></thead><tbody>' + rows.map(function (r) {
+      return '<tr><td><a href="calculators/market-trends.html?r=' + encodeURIComponent(r.k) + '">' + C.esc(r.k) + '</a></td><td><b>' + p1(q(r)) + '</b></td><td>' + p1(y(r)) + '</td><td>' + (r.m84 ? C.shortMan(r.m84) : '거래 적음') + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  };
+  $('mkTables').innerHTML = table('최근 3개월 많이 오른 지역', list.slice(0, 5)) + table('최근 3개월 많이 내린 지역', list.filter(function (r) { return q(r) < 0; }).slice(-5).reverse());
+  $('mkNote').textContent = '한국부동산원 전국주택가격동향조사 아파트 지수 ' + d.index_as_of.replace('-', '년 ') + '월 기준. 84㎡ 중앙값은 최근 3개월 신고 거래 기준입니다.';
+  $('mkNow').hidden = false;
+}).catch(function () {});
 TopdaComplex.attachSearch(document.getElementById('cxQ'), document.getElementById('cxSg'), function (it) { location.href = 'calculators/' + TopdaComplex.reportUrl(it.id); });
 (function () {
   // 이 화면이 쓰는 값은 최신 거래일 하나와 총 건수 하나뿐이다. 그런데 예전에는 그것을
