@@ -131,7 +131,7 @@
 <script src="../assets/region.js?v=20260629"></script>
 <script src="../assets/rates.js?v=2374431632"></script>
 <script src="../assets/app.js?v=361f331e6f"></script>
-<script src="../assets/complex.js?v=1e2237063b"></script>
+<script src="../assets/complex.js?v=5322af5fa5"></script>
 <script>
 (function () {
   'use strict';
@@ -202,7 +202,7 @@
     $('mktName').textContent = name;
     var cards = idx ? card('매매 1년', p1(C.indexChange(s.si, 12)), '최근 3개월 ' + p1(C.indexChange(s.si, 3))) + card('전세 1년', p1(C.indexChange(s.ji, 12)), '최근 3개월 ' + p1(C.indexChange(s.ji, 3))) : '';
     if (r) {
-      if (r.jr != null) cards += card('전세가율', r.jr + '%', '한국부동산원 통계');
+      if (r.jr != null) cards += card('전세가율', r.jr + '%', r.raw.je ? '한국부동산원 통계' : '전월세 실거래');
       if (r.m84) cards += card('84㎡ 중앙값', C.man(r.m84) + '원', '최근 3개월 거래 ' + r.raw.c84.toLocaleString() + '건');
       if (r.vol != null) cards += card('최근 거래', r.vol.toLocaleString() + '건', F.months[settled - 3].slice(5) + '~' + F.months[settled - 1].slice(5) + '월' + (r.volChange == null ? '' : ' · 앞 석 달보다 ' + C.pct(r.volChange, 0)));
     }

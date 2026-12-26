@@ -11,9 +11,6 @@
 <link rel="canonical" href="https://topda.kr/calculators/transactions.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="" />
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="" />
 <link rel="stylesheet" href="../assets/styles.css?v=8dd8d5d3c3" />
 <style>
   .tx-controls { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:20px; }
@@ -21,6 +18,8 @@
   .tx-field select, .tx-field input { padding:10px 12px; border:1px solid var(--border,#d1d5db); border-radius:10px; font-size:0.95rem; font-family:inherit; background:#fff; min-width:150px; width:100%; box-sizing:border-box; }
   .tx-link { color:var(--accent,#2563eb); text-decoration:none; font-weight:600; }
   .tx-link:hover { text-decoration:underline; }
+  button.tx-link { background:none; border:0; padding:0; font:inherit; font-weight:600; color:var(--accent,#2563eb); cursor:pointer; text-align:left; }
+  .tx-dong { display:block; font-size:0.76rem; color:var(--text-muted); font-weight:400; }
   .tx-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:20px; }
   .tx-stat { border:1px solid var(--border,#e5e7eb); border-radius:14px; padding:14px 16px; background:#fff; }
   .tx-stat .lbl { font-size:0.78rem; color:var(--text-muted); }
@@ -31,11 +30,29 @@
   table.tx { width:100%; border-collapse:collapse; font-size:0.9rem; }
   table.tx th, table.tx td { padding:11px 12px; border-bottom:1px solid var(--border,#eee); text-align:left; white-space:nowrap; }
   table.tx th { background:var(--surface-2,#f8fafc); font-size:0.82rem; color:var(--text-muted); position:sticky; top:0; }
+  table.tx th.num { text-align:right; }
   table.tx td.num { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
   .tx-wrap { max-height:520px; overflow:auto; border:1px solid var(--border,#e5e7eb); border-radius:14px; }
   table.tx tbody tr { cursor: pointer; transition: background 0.12s; }
   table.tx tbody tr:hover { background: var(--accent-soft, #eff6ff); }
-  @media (max-width:600px){ table.tx .hide-sm { display:none; } }
+  @media (max-width:600px){
+    table.tx .hide-sm { display:none; }
+    /* 거래금액까지 한 화면에 들어오게 한다 */
+    #txViewList table.tx { font-size:0.84rem; table-layout:fixed; }
+    #txViewList table.tx th:nth-child(1) { width:73px; }
+    #txViewList table.tx th:nth-child(3) { width:56px; }
+    #txViewList table.tx th:nth-child(4) { width:112px; }
+    #txViewList .tx-py { display:block; color:var(--text-muted); font-size:0.76rem; }
+    #txViewList .tx-badge { display:table; margin:3px 0 0; }
+    #txViewList table.tx th, #txViewList table.tx td { padding:10px 5px; }
+    #txViewList table.tx th:first-child, #txViewList table.tx td:first-child { padding-left:10px; }
+    #txViewList table.tx th:last-child, #txViewList table.tx td.num { padding-right:10px; }
+    #txViewList table.tx td:nth-child(2) { white-space:normal; word-break:keep-all; overflow-wrap:anywhere; }
+    #txViewList .tx-ago, #txViewList .tx-yy { display:none; }
+    .tx-controls { display:grid; grid-template-columns:1fr 1fr; }
+    .tx-controls .tx-field:first-child { grid-column:1 / -1; }
+    .tx-field select, .tx-field input { min-width:0; }
+  }
 
   /* ── 단지 상세 모달 ───────────────────────────────────────────────
      구조: 헤더(스티키) → 대표가 헤드라인 → 가격 레인지 → 단지 팩트 →
@@ -175,6 +192,7 @@
   .tx-dot.hot { background: #dc2626; }   /* 10건+ */
   .tx-dot.warm { background: #f59e0b; }  /* 5-9건 */
   .tx-dot.cool { background: #2563eb; }  /* 1-4건 */
+  .tx-map-box { position:relative; }
   .tx-legend {
     position: absolute; bottom: 14px; right: 14px; z-index: 500;
     background: #fff; border: 1px solid var(--border,#e5e7eb); border-radius: 10px;
@@ -267,14 +285,16 @@
   </div>
 
   <div id="txViewMap" style="position:relative;">
+    <div class="tx-map-box">
     <div id="txMap" role="region" aria-label="실거래가 지도"></div>
     <div class="tx-legend" aria-hidden="true">
       <div class="row"><span class="dot" style="background:#dc2626;"></span>10건+ 활발</div>
       <div class="row"><span class="dot" style="background:#f59e0b;"></span>5~9건 보통</div>
       <div class="row"><span class="dot" style="background:#2563eb;"></span>1~4건 일부</div>
     </div>
+    </div>
     <p style="color:var(--text-muted); font-size:0.82rem; margin-top:10px;" id="txMapCount">— 단지 표시 중</p>
-    <p style="color:var(--text-muted); font-size:0.78rem; margin-top:4px;">좌표 정보가 있는 단지만 지도에 표시됩니다. 마커를 클릭하면 단지 상세를 볼 수 있습니다.</p>
+    <p style="color:var(--text-muted); font-size:0.78rem; margin-top:4px;">좌표 정보가 있는 단지만 지도에 표시됩니다. 숫자는 그 자리에 모인 단지 수입니다. 확대해서 단지를 누르면 상세가 열립니다.</p>
   </div>
 
   <!-- 이 화면은 표를 자바스크립트로 그린다. 정적 HTML 만 보면 라벨과 빈 표뿐이라,
@@ -408,16 +428,15 @@
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
 <script src="../assets/region.js?v=20260629"></script>
 <script src="../assets/app.js?v=361f331e6f"></script>
+<script src="../assets/complex.js?v=5322af5fa5"></script>
 <script>
 (function () {
   'use strict';
-  var R = window.TopdaRegion;
-  var DATA = [], APARTMENTS = {}, modalChart = null;
+  var R = window.TopdaRegion, C = window.TopdaComplex;
+  // DATA 의 거래마다 apt(단지: id·이름·지역·좌표·세대수)를 공유한다.
+  var DATA = [], modalChart = null;
   var searchEl = document.getElementById('tx-search');
   var sidoSel = document.getElementById('tx-sido');
   var guSel = document.getElementById('tx-gu');
@@ -443,7 +462,17 @@
     var t; return function () { clearTimeout(t); var a = arguments, c = this; t = setTimeout(function () { fn.apply(c, a); }, ms); };
   }
   function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function won(m) { var e = m / 10000; return (Number.isInteger(e) ? e : e.toFixed(1)) + '억'; }
+  // 신고된 금액 그대로 적는다. 반올림하면 13억 6,500만원이 13.7억이 된다.
+  function won(m) { return C.man(m) + '원'; }
+  var scripts = {};
+  function loadScript(src) {
+    return scripts[src] || (scripts[src] = new Promise(function (ok, no) {
+      var el = document.createElement('script');
+      el.src = src; el.crossOrigin = 'anonymous'; el.onload = ok;
+      el.onerror = function () { delete scripts[src]; no(new Error(src)); };
+      document.head.appendChild(el);
+    }));
+  }
   function areaBand(m2) { return m2 <= 60 ? 'small' : m2 <= 85 ? 'ms' : m2 <= 102 ? 'mid' : 'large'; }
   function daysSince(dateStr) {
     if (!dateStr) return null;
@@ -491,9 +520,9 @@
     return (Number.isInteger(r) ? r : r.toFixed(1)) + '억';
   }
 
-  function sidoOf(d) { return R.normSido(d.sido || (d.region_key || '').split(' ')[0] || (d.region || '').split(' ')[0]); }
+  function sidoOf(d) { return R.normSido(d.apt.region_key.split(' ')[0]); }
   function sigunguOf(d) {
-    var k = d.region_key || '';
+    var k = d.apt.region_key;
     var parts = k.split(' ');
     return parts.length >= 2 ? parts.slice(1).join(' ') : '';
   }
@@ -539,16 +568,10 @@
       if (gu && gu !== 'all' && sigunguOf(d) !== gu) return false;
       if (area !== 'all' && areaBand(d.area_m2) !== area) return false;
       if (cutoff && d.date < cutoff) return false;
-      if (q) {
-        var hay = (d.apt + ' ' + (d.region || '') + ' ' + (d.region_key || '')).toLowerCase();
-        if (hay.indexOf(q) < 0) return false;
-      }
+      if (q && d.apt.hay.indexOf(q) < 0) return false;
       return true;
     });
   }
-
-  // 단지 식별은 '지역+단지명' 복합키 — 동명 단지(예: 강동/종로 '아남1')가 충돌하지 않게 한다.
-  function aptKey(regionKey, name) { return (regionKey || '') + '|' + name; }
 
   var listWrapEl = document.getElementById('txListWrap');
   var searchHintEl = document.getElementById('txSearchHint');
@@ -576,25 +599,26 @@
     var top = list.slice(0, 500);   // 표시량 200 → 500 (검색 대상 확대)
     body.innerHTML = top.map(function (d) {
       var when = ago(daysSince(d.date));
-      var aptName = escapeHtml(d.apt);
-      return '<tr class="' + (d.canceled ? 'is-cancel' : '') + '" data-apt="' + aptName + '" data-region="' + escapeHtml(d.region_key || '') + '">' +
-        '<td>' + d.date + ' <span style="color:var(--text-muted); font-size:0.78rem;">(' + when + ')</span>' +
+      var aptName = escapeHtml(d.apt.name);
+      return '<tr class="' + (d.canceled ? 'is-cancel' : '') + '" data-apt="' + escapeHtml(d.apt.id) + '">' +
+        '<td><span class="tx-yy">20</span>' + d.date.slice(2) + ' <span class="tx-ago" style="color:var(--text-muted); font-size:0.78rem;">(' + when + ')</span>' +
           (d.canceled ? '<span class="tx-badge cancel">해제</span>' : '') + '</td>' +
-        '<td><span class="tx-link">' + aptName + '</span></td>' +
-        '<td>' + d.area_m2 + '㎡(' + d.pyeong + ')</td>' +
+        '<td><button type="button" class="tx-link">' + aptName + '</button><small class="tx-dong">' + escapeHtml(d.apt.region.split(' ').slice(1).join(' ')) + '</small></td>' +
+        '<td>' + d.area_m2 + '㎡<span class="tx-py">(' + d.pyeong + '평)</span></td>' +
         '<td class="num">' + won(d.price) + '</td>' +
         '<td class="hide-sm">' + d.floor + '층</td>' +
-        '<td class="hide-sm">' + (d.build_year || '—') + '</td></tr>';
+        '<td class="hide-sm">' + (d.apt.built_year || '—') + '</td></tr>';
     }).join('');
     countEl.textContent = list.length.toLocaleString() + '건 중 ' + top.length.toLocaleString() + '건 표시';
   }
 
   // ── 단지 상세 모달 ─────────────────────────────────────
-  function openModal(aptName, regionKey) {
+  var openId = null;
+  function openModal(id) {
     // 정렬 키를 (날짜, 층)으로 맞춘다 — 같은 날 여러 건이 신고된 단지에서 단지 페이지·
     // 파인더와 같은 거래를 '최근 실거래'로 가리키게 하기 위해서다(세 화면이 서로 다른
     // 최근가를 말하면 안 된다).
-    var all = DATA.filter(function (d) { return d.apt === aptName && (!regionKey || (d.region_key || '') === regionKey); })
+    var all = DATA.filter(function (d) { return d.apt.id === id; })
       .sort(function (a, b) {
         if (a.date !== b.date) return a.date < b.date ? -1 : 1;
         return (a.floor || 0) - (b.floor || 0);
@@ -606,17 +630,16 @@
     var deals = all.filter(function (d) { return !d.canceled; });
     var hasValid = deals.length > 0;
     var base = hasValid ? deals : all;
-    var first = base[0], last = base[base.length - 1];
-    // 좌표·역·학교 등은 같은 지역의 동명 단지만 매칭(복합키). 못 찾으면 비워둔다(잘못된 역 표시 방지).
-    var apt = APARTMENTS[aptKey(regionKey || last.region_key, aptName)] || {};
+    var last = base[base.length - 1];
+    var apt = last.apt, aptName = apt.name;
     document.getElementById('txModalTitle').textContent = aptName;
-    document.getElementById('txModalSub').textContent = (last.region || first.region || apt.region || '');
+    document.getElementById('txModalSub').textContent = apt.region;
 
     var prices = base.map(function (d) { return d.price; });
     var avg = Math.round(prices.reduce(function (a, b) { return a + b; }, 0) / prices.length);
     var hi = Math.max.apply(null, prices);
     var lo = Math.min.apply(null, prices);
-    var built = last.build_year || apt.built_year;
+    var built = apt.built_year;
     var maxFloor = base.reduce(function (m, d) { return Math.max(m, d.floor || 0); }, 0);
 
     // 헤더 pill — 단지 정체성(준공·세대수·평형 수)을 이름 바로 밑에서 한눈에
@@ -668,8 +691,7 @@
     if (apt.households) facts.push({ k: '세대수', v: apt.households.toLocaleString() + '세대' });
     if (maxFloor) facts.push({ k: '거래 최고층', v: maxFloor + '층' });
     if (apt.subway && apt.subway.station) {
-      facts.push({ k: '가까운 역', v: escapeHtml(apt.subway.station) +
-        (apt.subway.line ? ' <small>' + escapeHtml(apt.subway.line) + '</small>' : '') + ' ' + apt.subway.distance_m + 'm' });
+      facts.push({ k: '가까운 역', v: escapeHtml(apt.subway.station) + ' ' + apt.subway.distance_m + 'm' });
     }
     if (apt.elementary && apt.elementary.name) {
       facts.push({ k: '초등학교', v: escapeHtml(apt.elementary.name) + ' ' + apt.elementary.distance_m + 'm' });
@@ -685,7 +707,7 @@
       '&apt=' + encodeURIComponent(aptName);
     document.getElementById('txModalCalc').innerHTML =
       '<a href="' + calcUrl + '">' + won(last.price) + '으로 총 매수비용 계산 →</a>' +
-      '<a href="complex.html?c=' + encodeURIComponent((regionKey || last.region_key || '') + '|' + aptName) + '">단지 리포트 열기 →</a>' +
+      '<a href="complex.html?c=' + encodeURIComponent(id) + '">단지 리포트 열기 →</a>' +
       '<span class="note">취득세·등기·중개수수료·대출한도를 이 가격으로 계산</span>';
 
     // 추이 차트 — 평형(전용면적)별로 나눠 본다. 59㎡와 114㎡를 한 평균선에 섞으면 오해되므로
@@ -740,6 +762,7 @@
     bands.forEach(function (b, i) { b.color = PAL[i % PAL.length]; });
 
     var ctx = document.getElementById('txModalChart').getContext('2d');
+    var opened = openId = id;
     var chipsEl = document.getElementById('txAreaChips');
     var selectedBand = 'all';
 
@@ -747,6 +770,11 @@
       return fullMonths.map(function (mo) { return b.monthly[mo] ? Math.round(b.monthly[mo].sum / b.monthly[mo].n / 10000 * 10) / 10 : null; });
     }
     function renderChart() {
+      if (!window.Chart) {
+        loadScript('https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js').then(function () { if (openId === opened) renderChart(); })
+          .catch(function () { document.getElementById('txChartHint').textContent = '그래프를 불러오지 못했습니다. 아래 표에서 거래를 볼 수 있습니다.'; });
+        return;
+      }
       var shown = (selectedBand === 'all') ? bands : bands.filter(function (b) { return String(b.key) === String(selectedBand); });
       var datasets = shown.map(function (b) {
         return { label: b.label, data: bandSeries(b), borderColor: b.color,
@@ -844,7 +872,7 @@
   }
   body.addEventListener('click', function (e) {
     var tr = e.target.closest('tr[data-apt]'); if (!tr) return;
-    openModal(tr.dataset.apt, tr.dataset.region);
+    openModal(tr.dataset.apt);
   });
   document.querySelectorAll('[data-tx-close]').forEach(function (b) { b.addEventListener('click', closeModal); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
@@ -859,20 +887,20 @@
   function dotRadius(n) {
     return Math.min(16, 6 + Math.sqrt(n) * 2);   // 6 ~ 16px
   }
-  function popHtml(name, apt, agg) {
-    return '<div class="pop-name">' + escapeHtml(name) + '</div>' +
-      '<div class="pop-region">' + escapeHtml((apt && apt.region) || agg.region_key || '') + '</div>' +
+  function popHtml(agg) {
+    return '<div class="pop-name">' + escapeHtml(agg.apt.name) + '</div>' +
+      '<div class="pop-region">' + escapeHtml(agg.apt.region) + '</div>' +
       '<div class="pop-stat">최근 거래 <strong>' + won(agg.price) + '</strong> · ' + agg.latest + '</div>' +
       '<div class="pop-stat">거래 ' + agg.count + '건 (조건 내)</div>' +
-      '<div class="pop-link" data-apt="' + escapeHtml(name) + '" data-region="' + escapeHtml(agg.region_key || '') + '">단지 상세 보기 →</div>';
+      '<div class="pop-link" data-apt="' + escapeHtml(agg.apt.id) + '">단지 상세 보기 →</div>';
   }
-  // 현재 필터 조건 → 단지별 거래 집계 (지역+단지명 복합키로 동명 단지 분리)
+  // 현재 필터 조건 → 단지별 거래 집계
   function aggregateByApt() {
     var byApt = {};
     filtered().forEach(function (d) {
       if (d.canceled) return;   // 해제 신고분은 거래 활성도(마커 크기·색)에 넣지 않는다
-      var k = aptKey(d.region_key, d.apt);
-      if (!byApt[k]) byApt[k] = { count: 0, latest: '', price: 0, name: d.apt, region_key: d.region_key || '' };
+      var k = d.apt.id;
+      if (!byApt[k]) byApt[k] = { count: 0, latest: '', price: 0, apt: d.apt };
       byApt[k].count += 1;
       if (d.date > byApt[k].latest) { byApt[k].latest = d.date; byApt[k].price = d.price; }
     });
@@ -918,11 +946,14 @@
     s.onerror = function () { fail('SDK 스크립트 로딩 실패'); };
     document.head.appendChild(s);
   }
+  // 단지가 수천 곳이라 색·크기가 같은 표식은 이미지 하나를 함께 쓴다.
+  var circles = {};
   function circleImage(color, r) {
+    if (circles[color + r]) return circles[color + r];
     var d = r * 2;
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + d + '" height="' + d + '">' +
       '<circle cx="' + r + '" cy="' + r + '" r="' + (r - 1) + '" fill="' + color + '" stroke="#fff" stroke-width="2"/></svg>';
-    return new kakao.maps.MarkerImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
+    return circles[color + r] = new kakao.maps.MarkerImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
       new kakao.maps.Size(d, d), { offset: new kakao.maps.Point(r, r) });
   }
   function ensureKakaoMap() {
@@ -943,17 +974,17 @@
     kClusterer.clear();
     var markers = [], bounds = new kakao.maps.LatLngBounds(), placed = 0, missing = 0;
     Object.keys(byApt).forEach(function (k) {
-      var apt = APARTMENTS[k];
-      if (!apt || !apt.lat || !apt.lng) { missing += 1; return; }
+      var apt = byApt[k].apt;
+      if (!apt.lat || !apt.lng) { missing += 1; return; }
       var agg = byApt[k];
       var pos = new kakao.maps.LatLng(apt.lat, apt.lng);
-      var marker = new kakao.maps.Marker({ position: pos, image: circleImage(dotColor(agg.count), Math.round(dotRadius(agg.count))), title: agg.name });
-      (function (nm, ap, ag) {
+      var marker = new kakao.maps.Marker({ position: pos, image: circleImage(dotColor(agg.count), Math.round(dotRadius(agg.count))), title: agg.apt.name });
+      (function (ag) {
         kakao.maps.event.addListener(marker, 'click', function () {
-          kInfo.setContent('<div class="tx-pop">' + popHtml(nm, ap, ag) + '</div>');
+          kInfo.setContent('<div class="tx-pop">' + popHtml(ag) + '</div>');
           kInfo.open(kmap, marker);
         });
-      })(agg.name, apt, agg);
+      })(agg);
       markers.push(marker);
       bounds.extend(pos);
       placed += 1;
@@ -977,20 +1008,32 @@
     map.addLayer(markerLayer);
     mapInit = true;
   }
+  // Kakao 를 쓰는 운영에서는 받지 않는다.
+  function loadLeaflet() {
+    ['leaflet@1.9.4/dist/leaflet.css', 'leaflet.markercluster@1.5.3/dist/MarkerCluster.css', 'leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css'].forEach(function (f) {
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://unpkg.com/' + f; document.head.appendChild(l);
+    });
+    return loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js').then(function () { return loadScript('https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js'); });
+  }
+  var leafletReady = null;
   function renderLeafletMap() {
+    if (!leafletReady) leafletReady = loadLeaflet().catch(function () {});
+    leafletReady.then(drawLeafletMap);
+  }
+  function drawLeafletMap() {
     ensureLeaflet();
     if (!mapInit) { mapCountEl.textContent = '지도를 불러오지 못했습니다.'; return; }
     var byApt = aggregateByApt();
     markerLayer.clearLayers();
     var bounds = [], placed = 0, missing = 0;
     Object.keys(byApt).forEach(function (k) {
-      var apt = APARTMENTS[k];
-      if (!apt || !apt.lat || !apt.lng) { missing += 1; return; }
+      var apt = byApt[k].apt;
+      if (!apt.lat || !apt.lng) { missing += 1; return; }
       var agg = byApt[k];
       var marker = L.circleMarker([apt.lat, apt.lng], {
         radius: dotRadius(agg.count), color: '#fff', weight: 2, fillColor: dotColor(agg.count), fillOpacity: 0.85,
       });
-      marker.bindPopup(popHtml(agg.name, apt, agg));
+      marker.bindPopup(popHtml(agg));
       markerLayer.addLayer(marker);
       bounds.push([apt.lat, apt.lng]);
       placed += 1;
@@ -1015,7 +1058,7 @@
     var link = e.target.closest && e.target.closest('.pop-link');
     if (link && link.dataset.apt) {
       e.preventDefault();
-      openModal(link.dataset.apt, link.dataset.region);
+      openModal(link.dataset.apt);
     }
   });
 
@@ -1059,7 +1102,7 @@
    * 페이지에서. 그런데 사용자가 실제로 보는 것은 시·군·구 하나다.
    *
    * 그래서 시·도 단위 조각(_meta/build_tx_shards.py)을 읽는다. 기본값 서울 기준
-   * 7.0MB → 1.5MB 이고, 파일명에 내용 해시가 붙어 재방문에는 재검증조차 필요 없다.
+   * 7.0MB → 0.4MB 이고(단지 좌표 포함), 파일명에 내용 해시가 붙어 재방문에는 재검증조차 필요 없다.
    * 'all' 을 고르면 오늘과 같은 양을 받지만 그것은 사용자의 명시적 선택이다.
    *
    * 폴백: manifest 나 조각을 못 읽으면 원장을 그대로 읽어 예전 동작으로 되돌아간다.
@@ -1087,7 +1130,7 @@
   // 현재 선택에 필요한 시·도 목록. '전체'면 전부.
   function neededSidos() {
     var v = sidoSel.value;
-    if (!v || v === 'all') return MANIFEST.sido.map(function (s) { return s.name; });
+    if (!v || v === 'all') return MANIFEST.shards.map(function (s) { return s.name; });
     return [v];
   }
 
@@ -1095,15 +1138,27 @@
     if (SHARDS[name]) return Promise.resolve();
     if (PENDING[name]) return PENDING[name];
     var entry = null;
-    for (var i = 0; i < MANIFEST.sido.length; i++) {
-      if (MANIFEST.sido[i].name === name) { entry = MANIFEST.sido[i]; break; }
+    for (var i = 0; i < MANIFEST.shards.length; i++) {
+      if (MANIFEST.shards[i].name === name) { entry = MANIFEST.shards[i]; break; }
     }
     if (!entry) return Promise.resolve();
     PENDING[name] = getJson('../assets/tx/' + entry.file)
-      .then(function (j) { SHARDS[name] = j.deals || []; })
+      .then(function (j) { SHARDS[name] = C.unpackDeals(j); })
       .catch(function () { return loadLedger(); })   // 조각 실패 → 원장 폴백
       .then(function () { delete PENDING[name]; });
     return PENDING[name];
+  }
+
+  // 원장에는 좌표가 없어 좌표가 있는 일부 단지만 지도에 나온다. 표와 상세는 그대로 쓸 수 있다.
+  function fromLedger(deals, list) {
+    var known = {}, apts = {};
+    list.forEach(function (a) { known[(a.region_key || a.region) + '|' + a.name] = a; });
+    return deals.map(function (d) {
+      var id = d.region_key + '|' + d.apt, a = apts[id], k = known[id] || {};
+      if (!a) a = apts[id] = { id: id, name: d.apt, region_key: d.region_key, region: d.region || d.region_key, built_year: d.build_year, households: k.households,
+        lat: k.lat, lng: k.lng, subway: k.subway, elementary: k.elementary, hay: (d.apt + ' ' + (d.region || d.region_key)).toLowerCase() };
+      return { apt: a, date: d.date, area_m2: d.area_m2, pyeong: d.pyeong, price: d.price, floor: d.floor, canceled: d.canceled };
+    });
   }
 
   // 원장 폴백. 한 번 읽으면 전국 데이터를 다 갖게 되므로 이후 조각 요청은 필요 없다.
@@ -1111,9 +1166,9 @@
   function loadLedger() {
     if (LEDGER_MODE) return Promise.resolve();
     if (ledgerPromise) return ledgerPromise;
-    ledgerPromise = getJson('../assets/transactions.json')
-      .then(function (tx) {
-        DATA = tx.deals || [];
+    ledgerPromise = Promise.all([getJson('../assets/transactions.json'), getJson('../assets/apartments.json').catch(function () { return {}; })])
+      .then(function (r) {
+        DATA = fromLedger(r[0].deals || [], r[1].apartments || []);
         LEDGER_MODE = true;
         REGIONS = regionsFromDeals(DATA);
         computeWindow(DATA);
@@ -1166,21 +1221,15 @@
     });
   }
 
-  Promise.all([
-    // manifest 는 1KB 남짓이라 매번 재검증해도 사실상 공짜다(조각은 해시 URL 이라 영구 캐시).
-    getJson('../assets/tx/manifest.json').catch(function () { return null; }),
-    getJson('../assets/apartments.json').catch(function () { return { apartments: [] }; }),
-  ]).then(function (results) {
-    MANIFEST = results[0];
-    (results[1].apartments || []).forEach(function (a) {
-      APARTMENTS[aptKey(a.region_key || a.region, a.name)] = a;
-    });
-    if (MANIFEST && MANIFEST.sido && MANIFEST.sido.length) {
+  // manifest 는 1KB 남짓이라 매번 재검증해도 사실상 공짜다(조각은 해시 URL 이라 영구 캐시).
+  getJson('../assets/tx/manifest.json').catch(function () { return null; }).then(function (m) {
+    MANIFEST = m;
+    if (MANIFEST && MANIFEST.shards && MANIFEST.shards.length) {
       // 집계 기간은 manifest 값(전체 데이터 기준)을 쓴다. 시·도 조각으로 다시 계산하면
       // "최근 12개월"이 시·도에 따라 11개월로 흔들린다.
       var w = MANIFEST.window || {};
       if (w.months) WINDOW = { months: w.months, from: w.from, to: w.to, label: '최근 ' + w.months + '개월' };
-      MANIFEST.sido.forEach(function (s) { REGIONS[s.name] = { sigungu: s.sigungu || [] }; });
+      MANIFEST.shards.forEach(function (s) { REGIONS[s.name] = { sigungu: s.sigungu || [] }; });
       return start();
     }
     return loadLedger().then(start);   // manifest 없음 → 예전 동작

@@ -31,6 +31,7 @@
 | `collect_portal_households.py` | Kakao Local·Daum Web 공식 검색 API + `complex_addr.json` 지번 | 공공데이터에서도 비어 있는 단지의 대표명·세대수 최종 보조조회. 주소를 우선 identity로 쓰되 같은 지번의 다른 단지는 이름 계열로 분리한다. 정확 지번 또는 서로 다른 허용 포털 2곳이 같은 값을 줄 때만 자동 반영하고, 충돌·애매한 값은 `data/portal_household_candidates.json`에만 남긴다. HTML 페이지 직접 스크래핑은 하지 않는다 |
 | `build_apt_pages.py` | 위 JSON 3종(키 불필요) | `site/apt/*.html` 지역별 정적 단지 페이지(네이버·구글 SEO) + `site/sitemap.xml` |
 | `collect_market.py` | R-ONE | `market.json`(지역별 매매·전세 지수·전세가율) |
+| `collect_rents.py` | 국토부 전월세(활용신청 15126474 필요) | `data/rent/{지역}.json`(신규 전세 6개월, 월세 중앙값) |
 | `collect_news.py` | 구글 뉴스 RSS(키 불필요) | `news.json`(홈 "이번 주 핵심 이슈" + "섹터별 부동산 뉴스") |
 | `collect_bond_rate.py` | 주택도시기금 포털 페이지 파싱(키 불필요·**공식 API 아님**) | `bond_rate.json`(제1종국민주택채권 당일 고객부담률) — 등기비용·종합계산기 할인율 입력란 자동 채움 |
 | `collect_official_price.py` | 건축HUB 건축물대장 주택가격(`getBrHsprcInfo`) + `complex_addr.json` 조회키 | `official_price.json`(단지별 공동주택가격 = 아파트의 시가표준액) — 종합계산기·취득세 계산기의 '단지 검색으로 공시가격 넣기' 위젯. 매일 자동 실행(`refresh-official-price.yml`), 거래가 많은 단지부터 채운다(아래 6번) |

@@ -112,7 +112,7 @@
 <script src="../assets/kmap.js?v=8ea8089138"></script>
 <script src="../assets/rates.js?v=2374431632"></script>
 <script src="../assets/app.js?v=361f331e6f"></script>
-<script src="../assets/complex.js?v=1e2237063b"></script>
+<script src="../assets/complex.js?v=5322af5fa5"></script>
 <script>
 (function () {
   'use strict';
@@ -211,7 +211,12 @@
     out += kv('12개월 최저가', C.man(g.lo) + '원', g.n > 1 ? '대표 시세는 ' + C.pct((g.price / g.lo - 1) * 100) : '');
     out += m ? kv('최근 3개월', C.pct(m.change), '이전 거래 중앙값과 비교 · ' + m.recent + '건 대 ' + m.before + '건') : kv('최근 3개월', '비교 불가', '앞뒤 기간에 거래가 3건씩 필요');
     C.facts({ rec: S.rec, group: g, pos: S.pos, gu: S.gu }).rows.forEach(function (f) { out += kv(f.k, f.v, f.s); });
-    if (S.flow && S.flow.jr != null) out += kv(S.gu + ' 전세가율', S.flow.jr + '%', '이 단지가 아니라 지역 값' + (S.man.jeonse_estimated ? ' · 한국부동산원 통계' : ''));
+    var j = C.jeonseFor(S.rec, g.key, g.price);
+    if (j) {
+      out += kv('전세 시세', C.man(j.price) + '원', (j.used === 1 ? C.ymd(j.last) + ' 1건' : '최근 ' + j.used + '건 중앙값 · ' + C.ymd(j.first) + '~' + C.ymd(j.last).slice(5)) + ' · 갱신 계약 제외');
+      out += kv('전세가율', j.ratio.toFixed(1) + '%', (j.gap >= 0 ? '매매와 ' + C.man(j.gap) + '원 차이' : '전세가 매매보다 ' + C.man(-j.gap) + '원 높음') + (S.reg.regulated ? ' · 허가구역이라 전세를 끼고 사기 어려움' : ''));
+    } else if (S.man.rents) out += kv('전세 시세', '자료 없음', '최근 6개월 신규 전세 신고가 없음');
+    if (S.flow && S.flow.jr != null) out += kv(S.gu + ' 전세가율', S.flow.jr + '%', '이 단지가 아니라 지역 값' + (S.flow.je ? ' · 한국부동산원 통계' : ' · 전월세 실거래'));
     return out;
   }
   function monthTable() {

@@ -113,7 +113,7 @@
 
 <script src="../assets/rates.js?v=2374431632"></script>
 <script src="../assets/app.js?v=361f331e6f"></script>
-<script src="../assets/complex.js?v=1e2237063b"></script>
+<script src="../assets/complex.js?v=5322af5fa5"></script>
 <script>
 (function () {
   'use strict';
@@ -196,6 +196,7 @@
       + row('㎡당 시세', each(function (x) { return { t: Math.round(x.g.unit).toLocaleString() + '만원', v: Math.round(x.g.unit) }; }), '최저', -1)
       + row('12개월 범위', each(function (x) { return { t: C.man(x.g.lo) + ' ~ ' + C.man(x.g.hi), s: x.g.n + '건 거래' }; }))
       + row('최근 3개월', each(function (x) { var m = C.momentum(x.g.deals, latest); return m ? { t: C.pct(m.change), s: '이전 거래 중앙값과 비교' } : { t: '비교 불가', s: '앞뒤 3건씩 필요' }; }))
+      + (items.some(function (x) { return (x.rec.j || []).length; }) ? row('전세 시세', each(function (x) { var j = C.jeonseFor(x.rec, x.g.key, x.g.price); return j ? { t: C.man(j.price) + '원', s: '전세가율 ' + j.ratio.toFixed(1) + '% · ' + (j.used < 3 ? j.used + '건뿐' : '최근 3건') } : { t: '자료 없음' }; })) : '')
       + row('지역 안 위치', each(function (x) { return x.pos ? { t: '상위 ' + x.pos.topPct + '%', s: x.rk.split(' ').slice(1).join(' ') + ' ' + x.pos.total + '개 중 ' + x.pos.rank + '번째' } : none; }))
       + group('단지와 입지')
       + row('준공', each(function (x) { return x.rec.by ? { t: x.rec.by + '년', v: x.rec.by } : none; }), '최신', 1)

@@ -48,12 +48,14 @@ const UI_ONLY = new Set([
   'openAptModal', 'closeAptModal', 'aptKey', 'aptKeyOf', 'findApt', 'displayName', 'guOf',
   'sidoOf', 'sidoOrder', 'sigunguOf', 'toDeal', 'latestDealOf', 'monthlyOf', 'daysSince',
   'computeWindow', 'countMsg', 'barRow', 'bandSeries', 'axisWon', 'dotColor', 'dotRadius',
-  'floorBand', 'areaBand', 'circleImage', 'popHtml', 'ensureLeaflet', 'ensureKakaoMap',
+  'floorBand', 'areaBand', 'circleImage', 'popHtml', 'ensureLeaflet', 'loadLeaflet', 'drawLeafletMap', 'loadScript', 'fromLedger', 'ensureKakaoMap',
   'ensureLoaded', 'loadKakaoSdk', 'loadLedger', 'loadShard', 'neededSidos', 'regionsFromDeals',
   'aggregateByApt', 'start', 'fail', 'fmtDelta', 'lastVal', 'applyUrlParams', 'readFilters',
   'matchesSearch', 'enrichFromIndex', 'enrichWithDeals', 'hasSearchContext', 'pushCommonFacts',
   'sync', 'setEok', 'eokManFromWon', 'addOtherLoanRow', 'updateOtherLoanRow', 'exportICS',
   'renderTimeline',
+  // 맞춤 찾기의 현금 조건 입력·저장·표시. 계산은 complex.js 의 affordable·maxPrice 가 한다.
+  'readBuy', 'keepBuy', 'clearForm', 'restoreBuy', 'paintReach',
   // 영문 검색 페이지의 표기 변환·칩 조립 — 계산이 아니다.
   'hubName', 'romanize', 'romanizeWord', 'romanizeSyl', 'unitLabel', 'reasonChip', 'showFinderMap',
 ]);

@@ -30,7 +30,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150   # 스텝 타임아웃 합계 + 포털 보조조회(14분) + 커밋·셋업 여유
     # ⚠ 이 합계는 반드시 job timeout보다 작아야 한다(설계 원칙 3). 스텝을 늘릴 때 같이 올릴 것.
-    # ※ 전월세 API 미승인 동안 전세가율 스텝은 선확인 후 수 초 만에 끝나므로 실제 소요는 훨씬 짧다.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -84,14 +83,26 @@ jobs:
       - name: Commit finder_index.json
         run: bash _meta/git_commit_push.sh "파인더 인덱스 갱신 ($(date -u +%Y-%m-%d))" site/assets/finder_index.json
 
-      # 2) 전세가율 (매매·전세 실거래 중위가) — 전세가율 지도용. 평소 ~9분.
-      - name: Collect jeonse ratio (매매·전세 실거래 중위가)
+      # 2) 전월세 실거래. data.go.kr 활용신청(15126474, 자동승인) 전에는 403 을 확인하고
+      # 몇 초 만에 끝난다. 지역 단위로 저장하므로 예산 안에서 끊겨도 진행분이 남는다.
+      - name: Collect rents (국토부 전월세 실거래)
         working-directory: _meta
-        timeout-minutes: 17
+        timeout-minutes: 15
         env:
-          TIME_BUDGET_MIN: "15"
+          TIME_BUDGET_MIN: "13"
           DATA_GO_APT_PRICE: ${{ secrets.DATA_GO_APT_PRICE }}
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python collect_rents.py
+        continue-on-error: true
+
+      - name: Commit rents
+        run: bash _meta/git_commit_push.sh "전월세 실거래 갱신 ($(date -u +%Y-%m-%d))" data/rent
+
+      # 2-b) 지역 전세가율. API 를 부르지 않고 위 자료와 매매 원장으로 계산한다.
+      - name: Build jeonse ratio
+        working-directory: _meta
+        timeout-minutes: 4
+        env:
           KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
         run: python collect_jeonse_ratio.py
         continue-on-error: true
