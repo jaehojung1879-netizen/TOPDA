@@ -31,6 +31,7 @@ ACTIVE_MAP = {
     "calculators/": "calc",
     "market.html": "market", "calculators/search.html": "market",
     "calculators/transactions.html": "market", "calculators/market-trends.html": "market",
+    "calculators/complex.html": "market", "calculators/compare.html": "market",
     "checklists/": "check",
 }
 
@@ -145,10 +146,10 @@ def prefix_for(rel):
 def active_for(rel):
     if rel.startswith("en/"):
         return ""
+    if rel in ACTIVE_MAP:   # 폴더 규칙(calculators/)보다 정확한 경로가 먼저다
+        return ACTIVE_MAP[rel]
     for k, v in ACTIVE_MAP.items():
         if k.endswith("/") and rel.startswith(k):
-            return v
-        if rel == k:
             return v
     if rel == "calculators/index.html":
         return "calc"

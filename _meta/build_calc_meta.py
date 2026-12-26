@@ -37,7 +37,7 @@ END = "<!-- calc:meta:end -->"
 
 SKIP = {"index.html"}
 # 도구 성격이 달라 이 블록을 넣지 않는 페이지(내부 검색 결과·데이터 조회 화면).
-SKIP_SLUGS = {"search", "transactions", "market-trends", "jeonse-ratio"}
+SKIP_SLUGS = {"search", "transactions", "market-trends", "jeonse-ratio", "complex", "compare"}
 
 
 def esc(s):

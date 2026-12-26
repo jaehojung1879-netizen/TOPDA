@@ -191,8 +191,8 @@
     <a href="../index.html" class="brand"><span class="brand-mark"></span>톺다</a>
     <nav class="nav">
       <a href="../guides.html" data-nav>가이드</a>
-      <a href="../calculators/index.html" data-nav class="active">계산기</a>
-      <a href="../market.html" data-nav>시세정보</a>
+      <a href="../calculators/index.html" data-nav>계산기</a>
+      <a href="../market.html" data-nav class="active">시세정보</a>
       <a href="../checklists/index.html" data-nav>체크리스트</a>
     </nav>
     <button class="nav-toggle" data-nav-toggle aria-label="메뉴 열기">
@@ -412,7 +412,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
 <script src="../assets/region.js?v=20260629"></script>
-<script src="../assets/app.js?v=41e0922429"></script>
+<script src="../assets/app.js?v=ebd0a035aa"></script>
 <script>
 (function () {
   'use strict';
@@ -685,6 +685,7 @@
       '&apt=' + encodeURIComponent(aptName);
     document.getElementById('txModalCalc').innerHTML =
       '<a href="' + calcUrl + '">' + won(last.price) + '으로 총 매수비용 계산 →</a>' +
+      '<a href="complex.html?c=' + encodeURIComponent((regionKey || last.region_key || '') + '|' + aptName) + '">단지 리포트 열기 →</a>' +
       '<span class="note">취득세·등기·중개수수료·대출한도를 이 가격으로 계산</span>';
 
     // 추이 차트 — 평형(전용면적)별로 나눠 본다. 59㎡와 114㎡를 한 평균선에 섞으면 오해되므로

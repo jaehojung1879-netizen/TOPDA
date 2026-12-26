@@ -1929,6 +1929,31 @@ function calcComprehensiveTax(input) {
   return { total: main + rural, base, main, rural, threshold, deduct, fairRatio, applies: true, heavy, taxYear };
 }
 
+// 주택 재산세 추정(본세·도시지역분·지방교육세). 세부담 상한과 지자체 감면은 반영하지 않는다.
+function calcPropertyTax(officialPrice, isOneHome) {
+  if (!officialPrice || officialPrice <= 0) return { total: 0, base: 0, main: 0, urban: 0, edu: 0, fairRatio: 0 };
+  // 공정시장가액비율: 1주택 특례 43~45% 적용 사례가 있으나 보수적으로 표준 60%,
+  // 1주택은 특례 45%를 적용한다(연도별 고시로 변동 — 추정치).
+  const fairRatio = isOneHome ? 0.45 : 0.60;
+  const base = officialPrice * fairRatio;
+  let main;
+  if (isOneHome && officialPrice <= 900000000) {
+    // 1주택 특례세율 (공시가격 9억 이하)
+    if (base <= 60000000) main = base * 0.0005;
+    else if (base <= 150000000) main = 30000 + (base - 60000000) * 0.001;
+    else if (base <= 300000000) main = 120000 + (base - 150000000) * 0.002;
+    else main = 420000 + (base - 300000000) * 0.0035;
+  } else {
+    if (base <= 60000000) main = base * 0.001;
+    else if (base <= 150000000) main = 60000 + (base - 60000000) * 0.0015;
+    else if (base <= 300000000) main = 195000 + (base - 150000000) * 0.0025;
+    else main = 570000 + (base - 300000000) * 0.004;
+  }
+  const urban = base * 0.0014;      // 도시지역분 재산세
+  const edu = main * 0.20;          // 지방교육세
+  return { total: main + urban + edu, base, main, urban, edu, fairRatio };
+}
+
 function calcProgressiveTax(base) {
   // 현행 기본세율 8구간 — 소득세법 제55조 제1항 (2023-01-01 시행 개정 이후 변동 없음).
   //  ⚠ 세율표를 여기서 고치면 tests/golden/transfer-tax.json 의 근거 조문·시행일도 함께 갱신할 것.
@@ -3399,29 +3424,8 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
     // ── 보유비용 추정: 재산세 (지방세법 제110·111조) ──
     //  과세표준 = 공시가격 × 공정시장가액비율. 1주택 특례세율(공시 9억 이하)은 별도 구간.
     //  도시지역분(과표 × 0.14%)과 지방교육세(재산세 × 20%)를 합산한다.
-    function propertyTaxEstimate(officialPrice, isOneHome) {
-      if (!officialPrice || officialPrice <= 0) return { total: 0, base: 0, main: 0, urban: 0, edu: 0, fairRatio: 0 };
-      // 공정시장가액비율: 1주택 특례 43~45% 적용 사례가 있으나 보수적으로 표준 60%,
-      // 1주택은 특례 45%를 적용한다(연도별 고시로 변동 — 추정치).
-      const fairRatio = isOneHome ? 0.45 : 0.60;
-      const base = officialPrice * fairRatio;
-      let main;
-      if (isOneHome && officialPrice <= 900000000) {
-        // 1주택 특례세율 (공시가격 9억 이하)
-        if (base <= 60000000) main = base * 0.0005;
-        else if (base <= 150000000) main = 30000 + (base - 60000000) * 0.001;
-        else if (base <= 300000000) main = 120000 + (base - 150000000) * 0.002;
-        else main = 420000 + (base - 300000000) * 0.0035;
-      } else {
-        if (base <= 60000000) main = base * 0.001;
-        else if (base <= 150000000) main = 60000 + (base - 60000000) * 0.0015;
-        else if (base <= 300000000) main = 195000 + (base - 150000000) * 0.0025;
-        else main = 570000 + (base - 300000000) * 0.004;
-      }
-      const urban = base * 0.0014;      // 도시지역분 재산세
-      const edu = main * 0.20;          // 지방교육세
-      return { total: main + urban + edu, base, main, urban, edu, fairRatio };
-    }
+    // 산식은 단지 리포트와 함께 쓰도록 최상위 calcPropertyTax 로 옮겼다.
+    const propertyTaxEstimate = (officialPrice, isOneHome) => calcPropertyTax(officialPrice, isOneHome);
 
     // ===== 자금계획 탭 =====
     //  매수 탭의 거래 조건(매매가·대출·등기 입력)을 그대로 재사용하고,
@@ -4917,7 +4921,11 @@ function calcInteriorEstimate({ area, grade, items }) {
     if (params.get('source') !== 'apt') return;
     const form = document.querySelector('.calc-form, [data-calc]');
     if (!form || document.querySelector('[data-prefill-banner]')) return;
+    // URL 값은 누구나 바꿔 보낼 수 있다. innerHTML 에 넣기 전에 반드시 이스케이프한다.
+    const safe = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const name = (params.get('complex') || '').slice(0, 40);
+    const backRaw = params.get('back') || '';
+    const back = /^\/(?![\/\\])/.test(backRaw) ? backRaw : '/apt/';   // 같은 사이트 안 경로만 허용
     const price = Number(params.get('price') || 0);
     // price가 sanitizeParams에서 걸러졌으면(범위 밖·비숫자) 아무것도 채워지지 않았으므로
     // 배너를 띄우지 않는다 — 안 채운 값을 채웠다고 말하면 안 된다.
@@ -4933,10 +4941,10 @@ function calcInteriorEstimate({ area, grade, items }) {
     box.className = 'calc-prefill';
     box.setAttribute('data-prefill-banner', '');
     box.innerHTML =
-      '<strong>' + (what || '선택한 단지') + '</strong>의 최근 실거래가 '
+      '<strong>' + safe(what || '선택한 단지') + '</strong>의 최근 실거래가 '
       + '<strong>' + money + '</strong>이 입력되었습니다. '
       + '주택 수·조정대상지역·소득 등 나머지 조건은 직접 확인하고 조정하세요. '
-      + '<a href="' + (params.get('back') || '/apt/') + '">← 단지 페이지로</a>';
+      + '<a href="' + safe(back) + '">← 단지 페이지로</a>';
     form.parentNode.insertBefore(box, form);
     if (window.topdaTrack) {
       window.topdaTrack('calculator_prefill_loaded', {

@@ -265,12 +265,12 @@ def region_page(rk, rows, as_of, ms=None, canonical=None, complex_urls=None):
         anchor = esc(r["name"])
         hh = f'{r["households"]:,}세대' if r["households"] else '<span class="muted">—</span>'
         built = r["built"] or '<span class="muted">—</span>'
-        q = urllib.parse.quote(r["name"])
-        # 단지 페이지가 있으면 그쪽으로(실거래 상세 + 계산기 동선), 없으면 기존 맞춤검색으로.
-        deep = complex_urls.get(r["name"]) or f"/calculators/search.html?apt={q}"
+        # 단지 리포트(시세 흐름·필요한 현금·보유세)로 보낸다. 식별자는 '지역|단지명'이다.
+        q = urllib.parse.quote(f'{rk}|{r["name"]}', safe="")
+        deep = complex_urls.get(r["name"]) or f"/calculators/complex.html?c={q}"
         return (
             f'<tr id="{anchor}"><td class="name">{esc(r.get("display_name") or r["name"])} '
-            f'<a class="deep" href="{esc(deep)}">상세→</a></td>'
+            f'<a class="deep" href="{esc(deep)}">리포트→</a></td>'
             f'<td>{built}</td><td>{hh}</td>'
             f'<td>{esc(r["last_date"])} · {r["last_pyeong"]}평 · <strong>{fmt_price(r["last_price"])}</strong></td>'
             f'<td>{trend_html(r)}</td><td>{r["n"]}건</td></tr>'

@@ -60,6 +60,21 @@ const UI_ONLY = new Set([
 
 // 계산식을 페이지에 들고 있어도 되는 예외 — 왜 공통 엔진으로 못 옮겼는지 근거를 남긴다.
 const ALLOWED_INLINE_CALC = {
+  // 아래 네 화면의 함수는 HTML 조립과 화면 전환용이다. 비용은 complex.js 의 costs() 가 app.js
+  // 공통 함수를 불러 계산하고, check_complex_report.mjs 가 그 결과를 대조한다.
+  'search.html': { fns: ['fill', 'paintPresets', 'openUsedFilters', 'syncUrl', 'restore'], reason: '조건 채우기·주소 동기화' },
+  'complex.html': {
+    fns: ['paintBar', 'go', 'fail', 'chips', 'render', 'sec', 'basis', 'hero', 'kv', 'summary', 'monthTable', 'costHtml', 'num', 'readForm', 'line', 'paintCost', 'q', 'positionHtml', 'similarHtml', 'paintDeals', 'infoHtml', 'paintMap', 'start'],
+    reason: '화면 조립. 계산은 complex.js·app.js',
+  },
+  'compare.html': {
+    fns: ['num', 'msg', 'parse', 'wanted', 'url', 'sync', 'build', 'load', 'best', 'row', 'group', 'render'],
+    reason: '화면 조립. 계산은 complex.js·app.js',
+  },
+  'market-trends.html': {
+    fns: ['card', 'monthsFrom', 'shown', 'stats', 'chips', 'table', 'pace', 'options', 'choose', 'detail'],
+    reason: '화면 조립. 계산은 complex.js·app.js',
+  },
   'dsr.html': {
     fns: ['pmtAnnuity', 'pmtPrincipalFirst', 'otherLoanSpec', 'otherLoansTotal', 'recalc', 'assumedYears'],
     reason: 'pmtAnnuity·pmtPrincipalFirst 는 "월 상환액 표시"용이며 DSR 산입액 자체는 app.js 의 '

@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+/**
+ * 단지 리포트·비교·지역 흐름·맞춤 찾기가 같은 규칙을 쓰는지 확인한다.
+ *   python3 _meta/build_complex_shards.py && node scripts/check_complex_report.mjs
+ * 데이터 조각은 커밋하지 않으므로 먼저 만들어야 한다.
+ */
+import { readFileSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import vm from 'node:vm';
+
+const A = join(dirname(fileURLToPath(import.meta.url)), '..', 'site', 'assets');
+const require = createRequire(import.meta.url);
+const C = require(join(A, 'complex.js'));
+const S = require(join(A, 'score.js'));
+const json = (f) => JSON.parse(readFileSync(join(A, f), 'utf8'));
+let bad = 0, n = 0;
+const ok = (cond, msg) => { n += 1; if (!cond) { bad += 1; if (bad <= 25) console.error('✗ ' + msg); } };
+
+// 계산 엔진: app.js 최상위 함수만 떼어 실행한다.
+const app = readFileSync(join(A, 'app.js'), 'utf8');
+const ctx = { console, window: {}, Math, Number, Object, Array, String, isFinite, parseFloat, parseInt };
+vm.createContext(ctx);
+vm.runInContext(readFileSync(join(A, 'rates.js'), 'utf8'), ctx);
+const RATES = ctx.window.TOPDA_RATES;
+ctx.TOPDA_RATES = RATES;
+const consts = [...app.matchAll(/^(?:const|let|var) [A-Za-z_$][\w$]* = [^\n]*;$/gm)].map((m) => m[0]).filter((l) => !/document|window\.(?!TOPDA)|location|localStorage/.test(l));
+const fns = [...app.matchAll(/^function [\s\S]*?^}/gm)].map((m) => m[0]);
+vm.runInContext(consts.join('\n').replace(/^(const|let) /gm, 'var ') + '\n' + fns.join('\n'), ctx);
+const E = ctx;
+
+// 1) 조각과 색인
+const man = json('cx/manifest.json'), index = json('cx/' + man.index), flow = json('cx/' + man.flow);
+ok(Object.keys(man.files).length >= 70, '지역이 너무 적다');
+ok(readdirSync(join(A, 'cx')).length === Object.keys(man.files).length + 3, 'cx/ 에 남은 파일이 있다');
+const REG = {}; for (const [rk, f] of Object.entries(man.files)) REG[rk] = json('cx/' + f);
+let samePrice = 0, resolved = 0;
+for (const row of index.rows) {
+  const rk = index.regions[row[0]], id = rk + '|' + row[1] + (row[9] ? '|' + row[3] : '');
+  const rec = C.find(REG[rk].complexes, C.parseId(id));
+  if (!rec || rec.d !== row[3]) { ok(false, '색인으로 단지를 못 찾음 ' + id); continue; }
+  resolved += 1;
+  const g = C.mainGroup(C.groupByArea(rec.t));
+  if (g && g.key === row[6] && g.price === row[7]) samePrice += 1; else ok(false, `대표 시세 불일치 ${id}: 색인 ${row[6]}㎡ ${row[7]} / 화면 ${g && g.key}㎡ ${g && g.price}`);
+}
+ok(resolved === index.rows.length && samePrice === resolved, '색인 전체 일치');
+
+// 2) 규제지역
+const reg = (rk, d) => C.regulation(rk, d, RATES);
+ok(reg('서울 노원구', '상계동').regulated, '서울은 전역 규제지역');
+ok(reg('경기 성남시 분당구', '정자동').regulated, '분당구');
+ok(reg('경기 화성시', '오산동').regulated && !reg('경기 화성시', '병점동').regulated, '화성은 동탄구만');
+ok(!reg('경기 용인시 처인구', '역북동').regulated && !reg('부산 해운대구', '우동').regulated && !reg('인천 연수구', '송도동').regulated, '비규제');
+for (const rk of RATES.regulatedAreas.regions) ok(man.files[rk], '규제지역 이름이 자료에 없음 ' + rk);
+
+// 3) 비용은 계산기와 같은 함수에서 나온다
+for (const price of [1e8, 3.99e8, 6e8, 9e8, 15e8, 15.01e8, 25e8, 28.7e8, 60e8]) for (const area of [59, 84.9, 85.1]) for (const who of Object.keys(C.BUYERS)) for (const rk of ['서울 송파구', '부산 해운대구']) {
+  const c = C.costs({ price, area, official: price * 0.69, regulation: reg(rk, '가락동'), who, income: 1.2e8, existingMonthly: 0, rate: 4, term: 30, bondDiscountPct: 10 }, E);
+  const t = `${rk} ${price / 1e8}억 ${area} ${who}`;
+  ok([c.acq.total, c.broker.total, c.regi.totalMin, c.cash, c.monthly, c.holding].every((v) => Number.isFinite(v) && v >= 0), '값 이상 ' + t);
+  ok(Math.abs(c.cash - (price - c.limit + c.extra)) < 1, '현금 = 가격 − 대출 + 부대비용 ' + t);
+  ok(c.limit <= price * 0.8 + 1, '대출이 80%를 넘음 ' + t);
+}
+const base = { price: 10e8, area: 84.9, official: 7e8, regulation: reg('부산 해운대구', '우동'), who: 'none', income: 0, existingMonthly: 0, rate: 4, term: 30, bondDiscountPct: 10 };
+ok(C.costs({ ...base, official: null }, E).holding == null, '공시가격이 없으면 보유세를 만들지 않는다');
+ok(C.costs({ ...base, income: 5e7 }, E).limit < C.costs(base, E).limit, '소득을 넣으면 DSR 한도가 걸린다');
+
+// 4) 경계: 거래 0·1건, 이스케이프
+ok(C.groupByArea([]).length === 0 && !C.mainGroup([]), '거래 0건');
+const one = C.mainGroup(C.groupByArea([[261201, 84.9, 50000, 3]]));
+ok(one.price === 50000 && one.used === 1, '거래 1건');
+ok(C.esc('<img src=x onerror="a">\'').search(/[<>"']/) < 0, 'HTML 이스케이프');
+ok(C.parseId('abc') === null && C.parseId('') === null && C.parseId(null) === null, '잘못된 식별자');
+
+// 5) 지역 흐름
+ok(flow.months.length === 12 && flow.regions.length === Object.keys(man.files).length, '흐름 지역 수');
+ok(C.settledMonths(['2026-10', '2026-11', '2026-12'], '2026-12-24') === 1, '신고 기한이 끝난 달만 센다');
+ok(C.settledMonths(['2026-10', '2026-11'], '2026-12-30') === 2, '11월은 12월 30일에 끝난다');
+ok(Math.abs(C.indexChange([100, 101, 102], 2) - 2) < 1e-9 && C.indexChange([100], 12) === null, '지수 변화');
+for (const g of ['중구', '강서구', '남구', '서구', '동구', '북구']) ok(!flow.others[g] && !flow.regions.some((r) => r.k.endsWith(' ' + g) && r.si), '도시를 가릴 수 없는 지수를 붙였다 ' + g);
+for (const r of flow.regions) { const f = C.flowRow(r, flow.months, man.latest_date); ok([f.y, f.q, f.jy].every((v) => v == null || Math.abs(v) < 60), '지수 변화가 비정상 ' + r.k); }
+
+// 6) 맞춤 찾기: 자료가 없는 단지를 맞는 단지로 세지 않는다
+const f = { subway_distance_max: 500, commute_hub: '강남', commute_max: 40, min_households: 500 };
+ok(S.unverifiedFilters({}, f).length === 3, '자료 없음은 미확인');
+ok(S.unverifiedFilters({ subway: { distance_m: 0 }, commute: { 강남: 0 }, households: 1 }, f).length === 0, '0은 자료 없음이 아니다');
+ok(S.evaluate({ lat: 37, units: [] }, {}).sub.subway === 0 && S.evaluate({ units: [] }, {}).sub.subway === null, '반경 안에 역이 없으면 0점, 좌표가 없으면 제외');
+let cm = 0, diff = 0;
+for (const a of json('apartments.json').apartments) if (a.commute && !a.id && a.lat != null) { const e = S.estimateCommute(a.lng, a.lat); cm += 1; if (!e || Object.keys(e).some((k) => e[k] !== a.commute[k])) diff += 1; }
+ok(cm > 500 && diff / cm < 0.02, `통근 추정식이 수집기와 다르다 (${diff}/${cm})`);
+
+console.log(`${bad ? '실패' : '통과'}: ${n - bad}/${n} · 단지 ${index.rows.length.toLocaleString()}개 대표 시세 대조 · 통근 추정 ${cm - diff}/${cm} 일치`);
+process.exit(bad ? 1 : 0);

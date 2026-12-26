@@ -33,6 +33,9 @@
   }
   .find-chip:hover { border-color: var(--accent); color: var(--accent); }
   .find-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .find-apt { margin: 0 0 22px; }
+  .find-apt h2 { font-size: 1.02rem; margin: 0 0 10px; }
+  .find-apt .find-results { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
   .find-count { font-size: 0.85rem; color: var(--text-muted); margin: 0 0 14px; }
   .find-results { display: grid; gap: 10px; }
   .find-item {
@@ -83,6 +86,8 @@
   <div class="find-box">
     <input id="findInput" type="search" placeholder="무엇이든 검색하세요 (예: 취득세, 전세 보증금, DSR, 헬리오시티)" autocomplete="off" aria-label="통합 검색" autofocus />
   </div>
+
+  <div id="findApt"></div>
 
   <div class="find-chips" role="tablist">
     <button class="find-chip active" data-type="all">전체</button>
@@ -136,7 +141,9 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=41e0922429"></script>
+<script src="assets/rates.js?v=2374431632"></script>
+<script src="assets/app.js?v=ebd0a035aa"></script>
+<script src="assets/complex.js?v=4522931e51"></script>
 <script>
 (function () {
   'use strict';
@@ -169,6 +176,23 @@
     return 0;
   }
 
+  // 단지명은 글·도구 색인에 없으므로 단지 색인에서 따로 찾아 위에 보여준다.
+  var aptEl = document.getElementById('findApt'), aptHits = 0, aptSeq = 0;
+  function renderApt() {
+    var C = window.TopdaComplex, q = (input.value || '').trim(), my = ++aptSeq;
+    if (q.length < 2) { aptEl.innerHTML = ''; aptHits = 0; return; }
+    C.loadIndex().then(function (idx) {
+      if (my !== aptSeq) return;
+      var hits = C.searchIndex(idx, q, 6);
+      aptHits = hits.length;
+      aptEl.innerHTML = hits.length ? '<section class="find-apt"><h2>아파트 단지</h2><div class="find-results">' + hits.map(function (h) {
+        return '<a class="find-item" href="calculators/' + C.reportUrl(h.id) + '"><h3>' + hl(h.name, q) + '</h3><p>' + esc(h.place) +
+          (h.price ? ' · 전용 ' + h.area + '㎡ ' + C.man(h.price) + '원' : '') + ' · 12개월 거래 ' + h.n + '건</p></a>';
+      }).join('') + '</div></section>' : '';
+      if (hits.length) emptyEl.style.display = 'none';
+    }).catch(function () { if (my === aptSeq) aptEl.innerHTML = ''; });
+  }
+
   function render() {
     var q = (input.value || '').trim().toLowerCase();
     var list = DATA
@@ -194,7 +218,7 @@
         '</a>';
     }).join('');
     countEl.textContent = list.length + '개' + (curType !== 'all' ? ' · ' + curType : '') + (rawQ ? ' · "' + rawQ + '"' : '');
-    emptyEl.style.display = list.length ? 'none' : '';
+    emptyEl.style.display = list.length || aptHits ? 'none' : '';
   }
 
   chips.forEach(function (chip) {
@@ -204,7 +228,7 @@
       render();
     });
   });
-  input.addEventListener('input', debounce(render, 120));
+  input.addEventListener('input', debounce(function () { aptHits = 0; render(); renderApt(); }, 120));
 
   fetch('assets/search-index.json?v=20260629', { cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : { items: [] }; })
@@ -215,6 +239,7 @@
       var q = params.get('q');
       if (q) input.value = q;
       render();
+      renderApt();
       input.focus();
     })
     .catch(function () {
