@@ -2095,8 +2095,9 @@ table.ref-table tr:last-child th, table.ref-table tr:last-child td {
 }
 @media (max-width: 720px) {
   .dday-event-row {
-    grid-template-columns: 1fr 1fr 32px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px;
   }
+  .dday-event-row input, .dday-event-row select { width: 100%; min-width: 0; }
   .dday-event-row .de-title { grid-column: 1 / 3; }
   .dday-event-row .de-del { grid-column: 3 / 4; grid-row: 1; }
   .dday-event-row .de-date { grid-column: 1 / 2; }

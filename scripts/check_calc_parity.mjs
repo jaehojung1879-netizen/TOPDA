@@ -66,7 +66,7 @@ const ALLOWED_INLINE_CALC = {
   // 공통 함수를 불러 계산하고, check_complex_report.mjs 가 그 결과를 대조한다.
   'search.html': { fns: ['fill', 'paintPresets', 'openUsedFilters', 'syncUrl', 'restore', 'showView', 'mapPoints', 'fitMap', 'groupPoints', 'mean', 'mergeNear', 'paintMap', 'paintModal'], reason: '조건 채우기·주소 동기화·지도 표시(평균은 이름표 위치)' },
   'complex.html': {
-    fns: ['paintBar', 'go', 'fail', 'chips', 'render', 'sec', 'basis', 'hero', 'kv', 'summary', 'monthTable', 'costHtml', 'num', 'readForm', 'line', 'paintCost', 'q', 'positionHtml', 'similarHtml', 'paintDeals', 'infoHtml', 'paintMap', 'start'],
+    fns: ['paintBar', 'go', 'fail', 'chips', 'render', 'sec', 'basis', 'hero', 'kv', 'summary', 'monthTable', 'costHtml', 'num', 'readForm', 'line', 'paintCost', 'q', 'positionHtml', 'similarHtml', 'paintDeals', 'infoHtml', 'paintMap', 'start', 'firstDeposit', 'rentHtml', 'sellDate', 'paintRent'],
     reason: '화면 조립. 계산은 complex.js·app.js',
   },
   'compare.html': {

@@ -10,8 +10,8 @@
 <link rel="canonical" href="https://topda.kr/calculators/complex.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=8dd8d5d3c3" />
-<link rel="stylesheet" href="../assets/complex.css?v=4ff26ae589" />
+<link rel="stylesheet" href="../assets/styles.css?v=9c06f6d645" />
+<link rel="stylesheet" href="../assets/complex.css?v=8c1e82df30" />
 </head>
 <body>
 
@@ -61,6 +61,7 @@
       <li><strong>지역 안 위치</strong>는 12개월 거래가 3건 이상인 단지만 놓고, 단지마다 거래가 가장 많은 면적의 ㎡당 시세로 비교합니다.</li>
       <li><strong>역·학교 거리</strong>는 단지 대표 좌표에서 잰 직선거리입니다. 실제 걷는 거리는 더 깁니다. 역은 1.5km 안에서만 찾습니다. 통근 시간은 거리로 추정한 값입니다.</li>
       <li><strong>드는 돈</strong>은 톺다 계산기와 같은 산식을 씁니다. 취득세·중개보수 상한·등기비용, LTV·가격대별 한도·스트레스 DSR, 공시가격 기준 재산세와 종합부동산세를 반영합니다.</li>
+      <li><strong>전세와 비교</strong>의 손익분기 상승률은 예측이 아닙니다. 집값이 해마다 그만큼 올라야 두 선택의 결과가 같아진다는 뜻입니다.</li>
       <li>주거 환경 점수나 투자 점수는 매기지 않습니다. 근거를 하나하나 보여 드릴 수 있는 숫자만 싣습니다.</li>
     </ul>
     <p class="cx-note">출처: 국토교통부 실거래가 공개시스템, 건축물대장(공동주택가격), K-apt 공동주택관리정보시스템, 한국부동산원, 카카오 로컬. 세금 근거: 지방세법, 지방세법 시행령, 종합부동산세법, 주택도시기금법 시행령.</p>
@@ -112,7 +113,7 @@
 <script src="../assets/kmap.js?v=8ea8089138"></script>
 <script src="../assets/rates.js?v=2374431632"></script>
 <script src="../assets/app.js?v=361f331e6f"></script>
-<script src="../assets/complex.js?v=5322af5fa5"></script>
+<script src="../assets/complex.js?v=cd9363f48a"></script>
 <script>
 (function () {
   'use strict';
@@ -181,6 +182,7 @@
     html += sec('시세 흐름', '전용 ' + g.label + ' 매매 ' + g.n + '건. 점 하나가 거래 한 건입니다.',
       '<div class="cx-legend"><span><i class="dot" style="background:' + C.INK.line + ';opacity:.35"></i>거래</span><span><i class="ln" style="background:' + C.INK.line + '"></i>월 중앙값</span></div><div class="cx-chart" id="cxTrend"></div>' + monthTable());
     html += sec('실제로 드는 돈', '전용 ' + g.label + '를 살 때 필요한 현금과 매년 나가는 보유세입니다. 조건은 이 브라우저에만 저장되고 전송되지 않습니다.', costHtml());
+    html += sec('전세로 살 때와 비교', '같은 집에 전세로 살 때보다 사는 쪽이 유리하려면 집값이 해마다 얼마나 올라야 하는지 계산합니다.', rentHtml());
     html += sec('면적별 시세', '누르면 화면 전체가 그 면적으로 바뀝니다.', '<div class="cx-areas">' + S.groups.map(function (x) {
       return '<button type="button" class="cx-area" data-area="' + x.key + '" aria-pressed="' + (x === g) + '"><b>전용 ' + x.label + '</b> <span class="m">' + x.pyeong + '평</span><div class="p">' + C.man(x.price) + '원</div><div class="m">' + basis(x) + '</div>' + C.spark(C.monthly(x.deals, S.months)) + '</button>';
     }).join('') + '</div>');
@@ -246,7 +248,7 @@
   function paintCost() {
     var f = readForm(), off = C.officialFor(S.rec, S.g.key), out = $('cxCost');
     var c = C.costs(Object.assign({ price: f.price * 1e4, area: S.g.area, official: off && off.value, regulation: S.reg, bondDiscountPct: bond && bond.rate }, f.buyer), E);
-    if (!c) { out.innerHTML = '<div class="cx-empty">매매가를 넣으면 계산합니다.</div>'; return; }
+    if (!c) { out.innerHTML = '<div class="cx-empty">매매가를 넣으면 계산합니다.</div>'; S.cost = null; paintRent(); return; }
     var why = { ltv: 'LTV ' + c.ltvPercent + '%', priceCap: '가격대별 한도', dsr: '스트레스 DSR 40%' }[c.binding] || '';
     var html = '<div class="cx-price-basis">필요한 현금</div><div class="cx-cash">' + C.won(c.cash) + '</div>'
       + '<dl class="cx-lines">' + line('매매가', C.won(c.price))
@@ -264,7 +266,55 @@
       + '<div class="cx-links"><a href="total-cost-dashboard.html?' + q({ price: c.price, homes: C.BUYERS[c.who].homes, regulated: S.reg.regulated ? 1 : 0, areaOver85: S.g.area > 85 ? 1 : 0, firstHome: c.who === 'first' ? 1 : 0, tempTwoHome: c.who === 'replace' ? 1 : 0, loan: c.limit, loanRegion: S.reg.loanRegion, regStd: off ? off.value : '', source: 'apt', complex: C.nameOf(S.rec), area_m2: S.g.area, back: '/calculators/' + C.reportUrl(S.id, S.g.key) }) + '">세부 조건까지 계산</a>'
       + '<a href="transfer-tax.html?' + q({ buyPrice: c.price, sellPrice: c.price, regulated: S.reg.regulated ? 1 : 0 }) + '">나중에 팔 때 양도세</a></div>';
     out.innerHTML = html;
+    S.cost = c; S.off = off; S.buyer = f.buyer; paintRent();
     $('cxTeaser').innerHTML = C.BUYERS[c.who].label + ' 기준으로 살 때 필요한 현금<br><b>' + C.won(c.cash) + '</b> <span class="cx-price-basis">(대출 ' + (c.limit ? C.won(c.limit) : '없음') + ', 부대비용 ' + C.won(c.extra) + ')</span><br><a href="#cxForm">내 조건으로 바꾸기</a>';
+  }
+  // ── 전세로 살 때와 비교 ──
+  var YEARS = [2, 4, 6, 10, 15, 20];
+  /** 처음 채워 둘 전세금(만원)과 그 근거 */
+  function firstDeposit() {
+    var j = C.jeonseFor(S.rec, S.g.key, S.g.price);
+    if (j) return { v: j.price, from: '이 단지 최근 전세 ' + j.used + '건으로 채웠습니다.' };
+    if (S.flow && S.flow.jr != null) return { v: Math.round(S.g.price * S.flow.jr / 1e4) * 100, from: S.gu + ' 전세가율 ' + S.flow.jr + '%로 추정했습니다. 이 단지의 실제 전세 시세로 바꾸면 더 정확합니다.' };
+    return { v: 0, from: '이 지역은 추정할 자료가 없습니다. 전세 시세를 직접 넣어 주세요.' };
+  }
+  function rentHtml() {
+    S.dep = firstDeposit();
+    return '<div class="cx-cost"><form class="cx-form" id="cxRent" autocomplete="off">'
+      + '<label class="wide">전세보증금 (만원)<input name="deposit" inputmode="numeric" placeholder="예: 50,000" value="' + (S.dep.v ? S.dep.v.toLocaleString() : '') + '"></label>'
+      + '<label>사는 기간<select name="years">' + YEARS.map(function (y) { return '<option value="' + y + '"' + (y === (S.years || 10) ? ' selected' : '') + '>' + y + '년</option>'; }).join('') + '</select></label>'
+      + '<label>저축 금리 (세전 %)<input name="save" inputmode="decimal" value="' + (S.save == null ? 3 : S.save) + '"></label>'
+      + '<p class="cx-note wide" id="cxDepNote"></p></form><div id="cxRentOut" aria-live="polite"></div></div>';
+  }
+  function sellDate(years) {
+    var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+    return (d.getFullYear() + years) + '-' + p(d.getMonth() + 1) + '-' + p(Math.min(28, d.getDate()));
+  }
+  function paintRent() {
+    var out = $('cxRentOut'), f = $('cxRent'), c = S.cost; if (!out) return;
+    var dep = num(f.deposit.value), years = S.years = +f.years.value;
+    S.save = Math.min(20, num(f.save.value));
+    $('cxDepNote').textContent = dep === S.dep.v ? S.dep.from : '';
+    if (!c || !dep) { out.innerHTML = '<div class="cx-empty">' + (c ? '전세보증금을' : '매매가를') + ' 넣으면 비교합니다.</div>'; return; }
+    if (c.who === 'keep1' || c.who === 'multi') { out.innerHTML = '<div class="cx-empty">이 비교는 살 집을 하나만 고르는 경우에 맞춘 계산입니다. 위에서 지금 내 상황을 무주택, 생애최초, 기존 집 처분 가운데 하나로 바꾸면 나옵니다.</div>'; return; }
+    var std = S.off ? S.off.value : c.price * 0.7, hold = c.holding != null ? c.holding : E.calcPropertyTax(std, true).total + E.calcComprehensiveTax({ officialPrice: std, homes: 1, regulated: S.reg.regulated }).total;
+    var o = { buy: c, deposit: dep * 1e4, leaseFee: E.calcBrokerageFee({ price: dep * 1e4, type: 'jeonse' }).total, save: S.save * 0.846, rate: S.buyer.rate, holding: hold, regulated: S.reg.regulated, sellDate: sellDate };
+    var rows = YEARS.map(function (y) { return { y: y, be: C.breakEven(o, y, E), flat: C.rentGap(o, 0, y, E).gap }; }), me = rows.filter(function (r) { return r.y === years; })[0];
+    var rate = function (b) { return b == null ? '계산 범위 밖' : C.pct(b); };
+    var side = function (v) { return Math.abs(v) < 5e5 ? '거의 같음' : (v > 0 ? '매수 +' : '전세 +') + C.won(Math.round(Math.abs(v) / 1e6) * 1e6); };
+    var need = o.deposit + o.leaseFee - c.cash, yr = S.flow && S.flow.si ? C.indexChange(S.flow.si, 12) : null;
+    out.innerHTML = '<div class="cx-price-basis">' + years + '년 살 때 손익분기 집값 상승률</div><div class="cx-cash">' + (me.be == null ? '계산 범위 밖' : '연 ' + C.pct(me.be)) + '</div>'
+      + '<p class="cx-note">' + (me.be == null ? '해마다 20% 내리거나 30% 오르는 범위 안에서는 두 경우가 같아지지 않습니다.' : '집값이 해마다 이보다 더 오르면 사는 쪽이, 덜 오르면 전세가 유리합니다.')
+      + (yr == null ? '' : ' 지난 1년 ' + C.esc(S.gu) + ' 매매지수는 ' + C.pct(yr) + '였습니다. 앞으로도 그렇다는 뜻은 아닙니다.') + '</p>'
+      + '<div class="cx-table"><table class="data"><thead><tr><th></th><th class="num">사기</th><th class="num">전세</th></tr></thead><tbody>'
+      + '<tr><th scope="row">처음 넣는 돈</th><td class="num">' + C.won(c.cash) + '</td><td class="num">' + C.won(Math.min(c.cash, o.deposit + o.leaseFee)) + '</td></tr>'
+      + '<tr><th scope="row">빌리는 돈</th><td class="num">' + (c.limit ? C.won(c.limit) : '없음') + '</td><td class="num">' + (need > 0 ? C.won(need) : '없음') + '</td></tr>'
+      + '<tr><th scope="row">첫해 매달 나가는 돈</th><td class="num">' + C.won(c.monthly + hold / 12) + '</td><td class="num">' + (need > 0 ? C.won(need * o.rate / 1200) : '없음') + '</td></tr></tbody></table></div>'
+      + (need > 0 ? '<p class="cx-note">전세도 현금이 모자라 ' + C.won(need) + '을 전세대출로 빌린다고 봤습니다. 그만큼 대출이 나오는지는 <a href="loan-limit.html">대출 한도 시뮬레이터</a>에서 확인하세요.</p>' : '')
+      + '<div class="cx-table" style="margin-top:14px"><table class="data"><thead><tr><th>기간</th><th class="num">손익분기</th><th class="num">집값이 그대로면</th></tr></thead><tbody>' + rows.map(function (r) {
+        return '<tr' + (r === me ? ' class="cx-row-on"' : '') + '><td>' + r.y + '년</td><td class="num">' + (r.be == null ? '' : '연 ') + rate(r.be) + '</td><td class="num">' + side(r.flat) + '</td></tr>';
+      }).join('') + '</tbody></table></div>'
+      + '<p class="cx-note">두 경우 모두 같은 현금으로 시작해 매달 같은 돈을 쓰고, 덜 드는 쪽은 차액으로 대출을 갚거나 저축한다고 봤습니다. 사는 쪽에는 취득세, 중개보수, 등기비용, 대출 이자, 보유세, 팔 때 중개보수와 양도세(그 집에 계속 산 1주택 기준)를 넣었습니다. 전세금은 2년마다 집값이 오른 만큼 오르고, 전세대출 금리는 위의 대출 금리와 같다고 봤습니다. 보유세는 첫해 금액으로 고정했습니다' + (c.holding == null ? '(공시가격이 없어 매매가의 70%로 추정)' : '') + '. 이자에는 세금 15.4%를 뗐고, 금융소득이 연 2,000만원을 넘을 때의 종합과세는 넣지 않았습니다. 수선비, 이사비, 전세보증보험료는 뺐고 전세금을 돌려받지 못할 위험은 숫자에 들어 있지 않습니다.</p>';
   }
   function q(o) { return Object.keys(o).filter(function (k) { return o[k] !== '' && o[k] != null; }).map(function (k) { return k + '=' + encodeURIComponent(o[k]); }).join('&'); }
 
@@ -345,8 +395,7 @@
       if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); }); else done(false);
     }
   });
-  body.addEventListener('input', function (e) { if (e.target.closest('#cxForm')) paintCost(); });
-  body.addEventListener('change', function (e) { if (e.target.closest('#cxForm')) paintCost(); });
+  ['input', 'change'].forEach(function (ev) { body.addEventListener(ev, function (e) { if (e.target.closest('#cxForm')) paintCost(); else if (e.target.closest('#cxRent')) paintRent(); }); });
   body.addEventListener('submit', function (e) { e.preventDefault(); });
   C.onResize(function () { if (S && S.g) { C.trendChart($('cxTrend'), S.g, S.months); if ($('cxDist')) C.distChart($('cxDist'), S.units, S.g.unit); } });
 

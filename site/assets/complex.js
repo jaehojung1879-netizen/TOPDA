@@ -243,6 +243,42 @@
     };
   }
 
+  // ── 전세로 살 때와 비교 ───────────────────────────────
+  /**
+   * 같은 집을 사서 사는 경우와 전세로 사는 경우, years 년 뒤 남는 돈의 차이(사기 − 전세, 원).
+   *
+   * 두 경우 모두 처음에 같은 현금(costs().cash)을 쥐고 매달 같은 돈을 쓴다고 놓는다. 전세 쪽은 보증금과
+   * 중개보수를 내고 남은 돈을 저축하고, 모자라면 전세대출을 받는다. 매달 덜 나가는 만큼 대출을 갚거나 저축한다.
+   *   buy   costs() 결과                   deposit  전세보증금(원)
+   *   save  세후 저축 금리(연 %)            rate     주택담보·전세대출 금리(연 %), term 상환 기간(년)
+   *   holding 1년 보유세(원)               sellDate(years) → 'YYYY-MM-DD'
+   * 집값은 해마다 growth(%)씩 오르고 보증금은 2년마다 집값이 오른 만큼 다시 맞춘다. 보유세는 첫해 값으로 둔다.
+   * 산 사람은 그 집에 계속 산 1주택자로 보고 양도세를 매긴다.
+   */
+  function rentGap(o, growth, years, E) {
+    var buy = o.buy, i = o.rate / 1200, s = o.save / 1200, g = 1 + growth / 100, pay = buy.monthly;
+    var debt = buy.limit, dep = o.deposit, acct = buy.cash - dep - o.leaseFee;
+    for (var m = 1; m <= years * 12; m += 1) {
+      var paid = 0;
+      if (debt > 0) { var due = debt * (1 + i); paid = Math.min(pay, due); debt = due - paid; if (debt < 1) debt = 0; }
+      acct = acct * (1 + (acct < 0 ? i : s)) + paid + o.holding / 12;
+      if (m % 24 === 0) { var next = o.deposit * Math.pow(g, m / 12); acct -= next - dep; dep = next; }
+    }
+    var sell = buy.price * Math.pow(g, years), fee = E.calcBrokerageFee({ price: sell, type: 'sale' }).total;
+    var tax = E.calcTransferTax({
+      sellPrice: sell, buyPrice: buy.price, cost: buy.extra + fee, holdYears: years, liveYears: years, homes: 1, onlyHome: true,
+      regulated: o.regulated, acquiredInRegulatedArea: o.regulated, sellDate: o.sellDate(years),
+    }).total;
+    return { gap: sell - fee - tax - debt - (acct + dep), sell: sell, tax: tax, fee: fee, debt: debt };
+  }
+  /** 사는 것과 전세가 같아지는 집값 상승률(연 %). −20~30% 안에 없으면 null. */
+  function breakEven(o, years, E) {
+    var lo = -20, hi = 30;
+    if (rentGap(o, lo, years, E).gap > 0 || rentGap(o, hi, years, E).gap < 0) return null;
+    while (hi - lo > 0.005) { var mid = (lo + hi) / 2; if (rentGap(o, mid, years, E).gap < 0) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
+
   // ── 가진 현금으로 찾기 ────────────────────────────────
   /**
    * 필요한 현금이 buy.cash(원) 이하인 평형만 남긴 단지 목록. 평형마다 buy: {cash, limit, monthly}를 붙인다.
@@ -691,7 +727,7 @@
     regulation: regulation, officialFor: officialFor, jeonseFor: jeonseFor, regionUnits: regionUnits, position: position, similar: similar,
     indexChange: indexChange, cycle: cycle, settledMonths: settledMonths, flowRow: flowRow,
     lineChart: lineChart, barChart: barChart, paceChart: paceChart,
-    costs: costs, affordable: affordable, maxPrice: maxPrice, facts: facts, searchIndex: searchIndex, attachSearch: attachSearch,
+    costs: costs, rentGap: rentGap, breakEven: breakEven, affordable: affordable, maxPrice: maxPrice, facts: facts, searchIndex: searchIndex, attachSearch: attachSearch,
     manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadHistory: loadHistory, loadFinder: loadFinder, unpackFinder: unpackFinder, unpackDeals: unpackDeals, loadBond: loadBond,
     basket: basket, toggleBasket: toggleBasket, setBasket: function (b) { writeStore(BASKET, b); },
     buyer: buyer, saveBuyer: function (b) { writeStore(BUYER, b); },
