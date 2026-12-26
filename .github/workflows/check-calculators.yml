@@ -31,6 +31,7 @@ on:
       - "_meta/collect_rents.py"
       - "_meta/collect_jeonse_ratio.py"
       - "scripts/check_rents.py"
+      - "scripts/check_lease_finder.mjs"
       - "_meta/lib_pdata.py"
       - "_meta/collect_apartments.py"
       - "_meta/collect_building_ledger.py"
@@ -49,6 +50,7 @@ on:
       - "site/assets/images/brand/**"
       - "site/assets/styles.css"
       - "_meta/collect_bond_rate.py"
+      - "_meta/market_health.py"
       - "_meta/build_official_price_units.py"
       - "_meta/build_logo_sizes.py"
       - ".github/workflows/check-calculators.yml"
@@ -126,6 +128,7 @@ jobs:
           (cd _meta && python3 build_tx_shards.py)
           node scripts/check_tx_shards.mjs
           python3 scripts/check_rents.py
+          node scripts/check_lease_finder.mjs
 
       - name: 전세 보증금 안전 점검·보증기관별 전세대출 한도
         run: node scripts/check_deposit_safety.mjs
@@ -138,7 +141,7 @@ jobs:
       # 호별 공시가격 분포를 벗어난 값이 배포되지 않게 막는다.
       - name: 평형별 추정 시가표준액 테스트
         working-directory: _meta
-        run: python3 -m unittest test_build_official_price_units test_household_sources test_collect_building_ledger test_collect_households -v
+        run: python3 -m unittest test_build_official_price_units test_household_sources test_collect_building_ledger test_collect_households test_market_health -v
 
       # 로고 원본(688KB)이 바뀌었는데 파생본을 안 만들면 모든 페이지가 다시 원본을
       # 받게 된다 — 2026-08-02 실측에서 계산기 화면의 가장 느린 리소스였다.

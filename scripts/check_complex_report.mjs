@@ -33,7 +33,7 @@ const E = ctx;
 // 1) 조각과 색인
 const man = json('cx/manifest.json'), index = json('cx/' + man.index), flow = json('cx/' + man.flow);
 ok(Object.keys(man.files).length >= 70, '지역이 너무 적다');
-ok(readdirSync(join(A, 'cx')).length === Object.keys(man.files).length + 4 + (man.history ? 1 : 0), 'cx/ 에 남은 파일이 있다');
+ok(readdirSync(join(A, 'cx')).length === Object.keys(man.files).length + 4 + (man.history ? 1 : 0) + (man.lease ? 1 : 0), 'cx/ 에 남은 파일이 있다');
 const REG = {}; for (const [rk, f] of Object.entries(man.files)) REG[rk] = json('cx/' + f);
 let samePrice = 0, resolved = 0;
 for (const row of index.rows) {

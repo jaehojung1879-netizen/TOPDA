@@ -5868,6 +5868,7 @@ function calcJeonseLoanByAgency(deposit, opts) {
   if (!deposit || deposit <= 0) return [];
   const income = opts.income || 0;            // 부부합산 연소득(원)
   const credit = opts.creditLoan || 0;        // 타행 신용대출 잔액(원)
+  const rate = opts.rate || 0;                // 대출 금리(연 %). 주면 이자가 소득의 일정 비율을 넘지 않게 본다
   return R.map((a) => {
     // 우대(청년·신혼)에 소득 요건이 있는 기관은 소득을 넘으면 일반 기준으로 본다.
     const youth = opts.youth && !(a.youthIncomeCap && income > a.youthIncomeCap);
@@ -5891,6 +5892,9 @@ function calcJeonseLoanByAgency(deposit, opts) {
       incomeBased = Math.max(0, income * a.incomeMultiple - credit * (a.creditDeductRatio || 0));
       cands.push({ k: 'income', v: incomeBased, label: '상환능력별(소득×' + a.incomeMultiple + '·근사)' +
         (credit ? ' − 신용대출×' + Math.round((a.creditDeductRatio || 0) * 100) + '%' : '') });
+    }
+    if (a.interestIncomePct && income > 0 && rate > 0) {
+      cands.push({ k: 'interest', v: income * a.interestIncomePct / rate, label: '연 이자가 소득의 ' + a.interestIncomePct + '%(금리 ' + rate + '%)' });
     }
     const minCand = cands.reduce((m, c) => (c.v < m.v ? c : m), cands[0]);
     const eligible = depositOk && incomeOk && minCand.v > 0;
@@ -6123,9 +6127,10 @@ function calcJeonseLoanByAgency(deposit, opts) {
     const income = incomeEl ? fmt.parseWon(incomeEl.value) : 0;
     const creditEl = root.querySelector('[name="jCredit"]');
     const creditLoan = creditEl ? fmt.parseWon(creditEl.value) : 0;
+    const rate = parseFloat(root.querySelector('[name="jRate"]')?.value) || 0;
     const agencySel = root.querySelector('[name="jAgency"]:checked')?.value || 'all';
     const oneHome = root.querySelector('[name="jOneHome"]')?.checked || false;
-    let list = calcJeonseLoanByAgency(deposit, { metro, youth, income, creditLoan, oneHome });
+    let list = calcJeonseLoanByAgency(deposit, { metro, youth, income, creditLoan, oneHome, rate });
     // 보증기관을 먼저 선택했으면 해당 기관만 표시(전체 비교는 그대로 3곳)
     if (agencySel !== 'all') list = list.filter((a) => a.key === agencySel);
     const box = root.querySelector('[data-out="agencyList"]');
