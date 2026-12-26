@@ -48,7 +48,7 @@ const UI_ONLY = new Set([
   'openAptModal', 'closeAptModal', 'aptKey', 'aptKeyOf', 'findApt', 'displayName', 'guOf',
   'sidoOf', 'sidoOrder', 'sigunguOf', 'toDeal', 'latestDealOf', 'monthlyOf', 'daysSince',
   'computeWindow', 'countMsg', 'barRow', 'bandSeries', 'axisWon', 'dotColor', 'dotRadius',
-  'floorBand', 'areaBand', 'circleImage', 'popHtml', 'ensureLeaflet', 'ensureKakaoMap',
+  'floorBand', 'areaBand', 'circleImage', 'popHtml', 'ensureLeaflet', 'loadLeaflet', 'drawLeafletMap', 'loadScript', 'fromLedger', 'ensureKakaoMap',
   'ensureLoaded', 'loadKakaoSdk', 'loadLedger', 'loadShard', 'neededSidos', 'regionsFromDeals',
   'aggregateByApt', 'start', 'fail', 'fmtDelta', 'lastVal', 'applyUrlParams', 'readFilters',
   'matchesSearch', 'enrichFromIndex', 'enrichWithDeals', 'hasSearchContext', 'pushCommonFacts',
