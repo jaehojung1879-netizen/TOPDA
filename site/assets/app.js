@@ -5125,6 +5125,11 @@ function calcInteriorEstimate({ area, grade, items }) {
   function setup() {
     const params = sanitizeParams(new URLSearchParams(location.search));
     prefillBanner(params);
+    let handed = null;
+    try {
+      const h = JSON.parse(sessionStorage.getItem('topda:handoff') || 'null');
+      if (h && h.url === location.href && h.values && typeof h.values === 'object') handed = h.values;
+    } catch (e) { handed = null; }
 
     // 1) 폼 단위 저장/복원 (URL > localStorage)
     const forms = document.querySelectorAll('.calc-form, [data-calc]');
@@ -5156,6 +5161,8 @@ function calcInteriorEstimate({ area, grade, items }) {
           fields.forEach((el) => { const n = nameOf(el); if (params.has(n)) { applyValue(el, params.get(n)); touched.add(el); } });
         }
       }
+      // 소득처럼 주소에 싣지 않는 값은 앞 화면이 이 탭에만 남긴 것을 쓴다(complex.js handoff).
+      if (handed) fields.forEach((el) => { const n = nameOf(el); if (n in handed) { applyValue(el, handed[n]); touched.add(el); } });
       // 라디오 선택지 값이 바뀐 뒤(예: 지역 구분 세분화) 저장된 옛 값은 어느 라디오와도
       // 맞지 않아 그룹 전체가 선택 해제된 채 남는다. 그러면 화면상 아무것도 안 골라진
       // 상태가 되고 계산은 코드 기본값으로 조용히 넘어간다. 매칭이 하나도 없으면

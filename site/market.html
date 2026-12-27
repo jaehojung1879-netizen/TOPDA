@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>시세정보 — 톺다</title>
+<title>단지·시세 — 톺다</title>
 <meta name="robots" content="noindex,follow" />
 <meta name="description" content="맞춤 내집 찾기 · 실거래가 · 지역 시세를 한 곳에서" />
 <!-- seo:meta -->
@@ -12,13 +12,13 @@
 <link rel="canonical" href="https://topda.kr/market.html" />
 <link rel="alternate" type="application/rss+xml" title="톺다 RSS" href="https://topda.kr/feed.xml" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="시세정보 — 톺다" />
+<meta property="og:title" content="단지·시세 — 톺다" />
 <meta property="og:description" content="맞춤 내집 찾기 · 실거래가 · 지역 시세를 한 곳에서" />
 <meta property="og:url" content="https://topda.kr/market.html" />
 <meta property="og:image" content="https://topda.kr/assets/images/brand/logo.png" />
 <script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="assets/styles.css?v=eb6652471e" />
+<link rel="stylesheet" href="assets/styles.css?v=debb59a079" />
 <style>
   .market-hero { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 8px 0 28px; }
   .market-hero-card {
@@ -49,9 +49,9 @@
   <div class="container row">
     <a href="index.html" class="brand"><span class="brand-mark"></span>톺다</a>
     <nav class="nav">
-      <a href="guides.html" data-nav>가이드</a>
       <a href="calculators/index.html" data-nav>계산기</a>
-      <a href="market.html" data-nav class="active">시세정보</a>
+      <a href="market.html" data-nav class="active">단지·시세</a>
+      <a href="guides.html" data-nav>가이드</a>
       <a href="checklists/index.html" data-nav>체크리스트</a>
     </nav>
     <button class="nav-toggle" data-nav-toggle aria-label="메뉴 열기">
@@ -59,9 +59,9 @@
     </button>
   </div>
   <div class="mobile-menu" data-mobile-menu>
-    <a href="guides.html">가이드</a>
     <a href="calculators/index.html">계산기</a>
-    <a href="market.html">시세정보</a>
+    <a href="market.html">단지·시세</a>
+    <a href="guides.html">가이드</a>
     <a href="checklists/index.html">체크리스트</a>
     <a href="board.html">게시판</a>
     <a href="about.html">안내</a>
@@ -70,8 +70,8 @@
 
 <main class="container">
   <div class="article-header" style="margin-bottom: 4px;">
-    <div class="breadcrumb"><a href="index.html">홈</a> / 시세정보</div>
-    <h1 style="margin-bottom: 4px;">시세정보</h1>
+    <div class="breadcrumb"><a href="index.html">홈</a> / 단지·시세</div>
+    <h1 style="margin-bottom: 4px;">단지·시세</h1>
     <div class="meta"><span>지역별 시세 · 단지 실거래 · 맞춤 추천을 한 곳에서</span></div>
     <p class="market-asof" id="marketAsof">데이터 기준일 확인 중…</p>
   </div>
@@ -151,7 +151,7 @@
         <h4>도구</h4>
         <ul>
           <li><a href="calculators/index.html">계산기</a></li>
-          <li><a href="market.html">시세정보</a></li>
+          <li><a href="market.html">단지·시세</a></li>
           <li><a href="apt/">지역별 아파트 실거래</a></li>
           <li><a href="checklists/index.html">체크리스트</a></li>
         </ul>
@@ -179,17 +179,14 @@
 </footer>
 
 <script src="assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="assets/app.js?v=553d6c7400"></script>
-<script src="assets/complex.js?v=8400274e84"></script>
+<script src="assets/app.js?v=7c4f5afc6c"></script>
+<script src="assets/complex.js?v=7003fbc2b2"></script>
 <script>
 // 지금 시세: 한국부동산원 월간 지수와 국토교통부 신고 건수. 지역 시세 흐름과 같은 자료·같은 식(C.indexChange).
 TopdaComplex.loadFlow().then(function (d) {
   var C = TopdaComplex, p1 = function (v) { return C.pct(v, 1); }, $ = function (id) { return document.getElementById(id); };
   var y = function (x) { return C.indexChange(x.si, 12); }, q = function (x) { return C.indexChange(x.si, 3); };
-  $('mkKpis').innerHTML = ['전국', '수도권', '서울', '경기'].filter(function (k) { return d.wide[k]; }).map(function (k) {
-    var x = d.wide[k];
-    return '<div><dt>' + k + ' 매매 1년</dt><dd>' + p1(y(x)) + '</dd><small>최근 3개월 ' + p1(q(x)) + '</small><small>전세 1년 ' + p1(C.indexChange(x.ji, 12)) + '</small></div>';
-  }).join('');
+  $('mkKpis').innerHTML = C.kpis(d);
   var list = d.regions.filter(function (r) { return q(r) != null; }).sort(function (a, b) { return q(b) - q(a); });
   var table = function (title, rows) {
     return '<div><h3>' + title + '</h3><table><thead><tr><th scope="col">지역</th><th scope="col">3개월</th><th scope="col">1년</th><th scope="col">84㎡ 중앙값</th></tr></thead><tbody>' + rows.map(function (r) {

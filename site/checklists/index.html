@@ -23,7 +23,7 @@
 <meta name="twitter:image" content="https://topda.kr/assets/images/brand/logo.png" />
 <script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=eb6652471e" />
+<link rel="stylesheet" href="../assets/styles.css?v=debb59a079" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -51,9 +51,9 @@
   <div class="container row">
     <a href="../index.html" class="brand"><span class="brand-mark"></span>톺다</a>
     <nav class="nav">
-      <a href="../guides.html" data-nav>가이드</a>
       <a href="../calculators/index.html" data-nav>계산기</a>
-      <a href="../market.html" data-nav>시세정보</a>
+      <a href="../market.html" data-nav>단지·시세</a>
+      <a href="../guides.html" data-nav>가이드</a>
       <a href="../checklists/index.html" data-nav class="active">체크리스트</a>
     </nav>
     <button class="nav-toggle" data-nav-toggle aria-label="메뉴 열기">
@@ -61,9 +61,9 @@
     </button>
   </div>
   <div class="mobile-menu" data-mobile-menu>
-    <a href="../guides.html">가이드</a>
     <a href="../calculators/index.html">계산기</a>
-    <a href="../market.html">시세정보</a>
+    <a href="../market.html">단지·시세</a>
+    <a href="../guides.html">가이드</a>
     <a href="../checklists/index.html">체크리스트</a>
     <a href="../board.html">게시판</a>
     <a href="../about.html">안내</a>
@@ -78,32 +78,7 @@
   </div>
 
   <section class="hub-section">
-    <div class="hub-section-head">
-      <span class="hub-section-tag">일정 도구</span>
-      <h2>D-Day 거래 스케줄러</h2>
-      <p>계약·중도금·잔금 일정과 금액을 입력하면 달력 위에 자금 흐름이 시각화됩니다. ICS 파일로 캘린더에 바로 등록할 수 있습니다.</p>
-    </div>
-    <div class="hub-grid">
-      <a class="hub-card hub-card-tall" href="dday-scheduler.html">
-        <div class="head">
-          <div style="flex:1">
-            <h3>D-Day 거래 스케줄러</h3>
-            <p class="desc">매매·전세 거래의 단계별 일정과 금액을 한 화면에. 달력·타임라인·ICS 내보내기 지원.</p>
-          </div>
-          <div class="pct">→</div>
-        </div>
-        <div class="bar-track"><div class="bar" style="width:35%"></div></div>
-        <div class="stats">상세 입력 + 달력 시각화</div>
-      </a>
-    </div>
-  </section>
-
-  <section class="hub-section">
-    <div class="hub-section-head">
-      <span class="hub-section-tag">매매</span>
-      <h2>매매 거래</h2>
-      <p>아파트·주택을 살 때 잔금일에 정산·확인할 항목을 단계별로 점검합니다.</p>
-    </div>
+    <div class="hub-section-head"><h2>할 일 점검</h2></div>
     <div class="hub-grid">
       <a class="hub-card hub-card-tall" href="sale-balance-day.html" data-cl-hub-card="sale-balance-day">
         <div class="head">
@@ -116,16 +91,6 @@
         <div class="bar-track"><div class="bar" data-cl-hub-bar></div></div>
         <div class="stats" data-cl-hub-stats>시작 전</div>
       </a>
-    </div>
-  </section>
-
-  <section class="hub-section">
-    <div class="hub-section-head">
-      <span class="hub-section-tag">전세 · 월세</span>
-      <h2>임대차 계약</h2>
-      <p>대항력·우선변제권·보증보험은 각각 발생 시점이 다릅니다. 잔금일까지 세 가지를 함께 갖추는 순서를 점검합니다.</p>
-    </div>
-    <div class="hub-grid">
       <a class="hub-card hub-card-tall" href="lease-contract.html" data-cl-hub-card="lease-contract">
         <div class="head">
           <div style="flex:1">
@@ -137,16 +102,6 @@
         <div class="bar-track"><div class="bar" data-cl-hub-bar></div></div>
         <div class="stats" data-cl-hub-stats>시작 전</div>
       </a>
-    </div>
-  </section>
-
-  <section class="hub-section">
-    <div class="hub-section-head">
-      <span class="hub-section-tag">이사 · 인테리어</span>
-      <h2>이사·인테리어</h2>
-      <p>이사 당일과 인테리어 계약 단계에서 챙길 항목을 한곳에 모았습니다.</p>
-    </div>
-    <div class="hub-grid">
       <a class="hub-card hub-card-tall" href="moving-day.html" data-cl-hub-card="moving-day">
         <div class="head">
           <div style="flex:1">
@@ -168,6 +123,21 @@
         </div>
         <div class="bar-track"><div class="bar" data-cl-hub-bar></div></div>
         <div class="stats" data-cl-hub-stats>시작 전</div>
+      </a>
+    </div>
+  </section>
+
+  <section class="hub-section">
+    <div class="hub-section-head"><h2>날짜 맞추기</h2></div>
+    <div class="hub-grid">
+      <a class="hub-card hub-card-tall" href="dday-scheduler.html">
+        <div class="head">
+          <div style="flex:1">
+            <h3>거래 일정표</h3>
+            <p class="desc">계약일과 잔금일을 넣으면 날짜별 할 일과 오갈 돈을 달력으로 만듭니다. 엑셀과 휴대폰 달력으로 내보낼 수 있습니다.</p>
+          </div>
+          <div class="pct">→</div>
+        </div>
       </a>
     </div>
   </section>
@@ -292,7 +262,7 @@
         <h4>도구</h4>
         <ul>
           <li><a href="../calculators/index.html">계산기</a></li>
-          <li><a href="../market.html">시세정보</a></li>
+          <li><a href="../market.html">단지·시세</a></li>
           <li><a href="../apt/">지역별 아파트 실거래</a></li>
           <li><a href="../checklists/index.html">체크리스트</a></li>
         </ul>
@@ -319,6 +289,6 @@
   </div>
 </footer>
 
-<script src="../assets/app.js?v=553d6c7400"></script>
+<script src="../assets/app.js?v=7c4f5afc6c"></script>
 </body>
 </html>

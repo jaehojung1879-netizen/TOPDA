@@ -23,7 +23,7 @@
 <meta name="twitter:image" content="https://topda.kr/assets/images/brand/logo.png" />
 <script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=eb6652471e" />
+<link rel="stylesheet" href="../assets/styles.css?v=debb59a079" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -51,9 +51,9 @@
   <div class="container row">
     <a href="../index.html" class="brand"><span class="brand-mark"></span>톺다</a>
     <nav class="nav">
-      <a href="../guides.html" data-nav>가이드</a>
       <a href="../calculators/index.html" data-nav class="active">계산기</a>
-      <a href="../market.html" data-nav>시세정보</a>
+      <a href="../market.html" data-nav>단지·시세</a>
+      <a href="../guides.html" data-nav>가이드</a>
       <a href="../checklists/index.html" data-nav>체크리스트</a>
     </nav>
     <button class="nav-toggle" data-nav-toggle aria-label="메뉴 열기">
@@ -61,280 +61,69 @@
     </button>
   </div>
   <div class="mobile-menu" data-mobile-menu>
-    <a href="../guides.html">가이드</a>
     <a href="../calculators/index.html">계산기</a>
-    <a href="../market.html">시세정보</a>
+    <a href="../market.html">단지·시세</a>
+    <a href="../guides.html">가이드</a>
     <a href="../checklists/index.html">체크리스트</a>
     <a href="../board.html">게시판</a>
     <a href="../about.html">안내</a>
   </div>
 </header>
 
-<main class="container">
+<main class="container calc-hub">
   <div class="article-header">
     <div class="breadcrumb"><a href="../index.html">홈</a> / 계산기</div>
     <h1>계산기</h1>
-    <div class="meta">
-      <span>거래·세금·대출·전월세 비용을 직접 계산해 보세요.</span>
-    </div>
+    <div class="meta"><span>지금 하려는 일을 고르세요. 넣은 값은 서버로 보내지 않고 브라우저 안에서만 계산합니다.</span></div>
+    <nav class="ch-jump" aria-label="상황별 바로가기"><a href="#buy">집을 살 때</a><a href="#loan">대출을 받을 때</a><a href="#lease">전세·월세로 살 때</a><a href="#sell">팔거나 세놓을 때</a><a href="#etc">고치거나 경매로 살 때</a></nav>
   </div>
 
-  <section class="hub-section">
-    <div class="hub-section-head">
-      <span class="hub-section-tag">종합</span>
-      <h2>거래 전체 비용</h2>
-    </div>
-    <div class="hub-grid">
-      <a class="hub-tool" href="total-cost-dashboard.html">
-        <div class="hub-tool-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9"/>
-            <path d="M12 3v9l6 3"/>
-          </svg>
-        </div>
-        <div class="hub-tool-body">
-          <h3>종합 계산기</h3>
-          <p>매수·자금계획·매도·전세·상속·증여를 한 화면에서</p>
-          <span class="hub-tool-link">계산하기 →</span>
-        </div>
-      </a>
-    </div>
-    <p style="color:var(--text-muted); font-size:0.88rem; margin-top:12px;">
-      맞춤 내집 찾기 · 실거래가 조회 · 지역 시세 대시보드는 → <a href="../market.html" style="color:var(--accent); font-weight:600;">시세정보 페이지</a>에서 보실 수 있습니다
-    </p>
-  </section>
-
-  <section class="hub-section">
-    <div class="hub-section-head">
-      <span class="hub-section-tag">매매 · 세금</span>
-      <h2>매매 시 부담하는 세금</h2>
-    </div>
-    <div class="hub-grid">
-      <a class="hub-tool" href="acquisition-tax.html">
-        <div class="hub-tool-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="4" y="3" width="16" height="18" rx="2"/>
-            <path d="M8 8l8 8M9 9.5a1 1 0 102 0 1 1 0 00-2 0M14 15.5a1 1 0 102 0 1 1 0 00-2 0"/>
-          </svg>
-        </div>
-        <div class="hub-tool-body">
-          <h3>취득세 계산기</h3>
-          <p>주택수·조정·면적 반영 총액</p>
-          <span class="hub-tool-link">계산하기 →</span>
-        </div>
-      </a>
-      <a class="hub-tool" href="transfer-tax.html">
-        <div class="hub-tool-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 12h14M13 8l4 4-4 4"/>
-            <path d="M21 5v14"/>
-          </svg>
-        </div>
-        <div class="hub-tool-body">
-          <h3>양도소득세 계산기</h3>
-          <p>1세대1주택·장특공·다주택 중과</p>
-          <span class="hub-tool-link">계산하기 →</span>
-        </div>
-      </a>
-      <a class="hub-tool" href="brokerage-fee.html">
-        <div class="hub-tool-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9"/>
-            <path d="M12 7v10M15 9.5h-4a1.5 1.5 0 100 3h2a1.5 1.5 0 110 3H9"/>
-          </svg>
-        </div>
-        <div class="hub-tool-body">
-          <h3>중개수수료 계산기</h3>
-          <p>거래금액별 상한요율·부가세 포함</p>
-          <span class="hub-tool-link">계산하기 →</span>
-        </div>
-      </a>
-      <a class="hub-tool" href="balance-settlement.html">
-        <div class="hub-tool-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="4" y="5" width="16" height="15" rx="2"/>
-            <path d="M4 10h16M9 3v4M15 3v4"/>
-            <path d="M8 14h8M8 17h5"/>
-          </svg>
-        </div>
-        <div class="hub-tool-body">
-          <h3>잔금일 정산 계산기</h3>
-          <p>관리비·선수·장수금 일할</p>
-          <span class="hub-tool-link">계산하기 →</span>
-        </div>
-      </a>
-      <a class="hub-tool" href="registration-cost.html">
-        <div class="hub-tool-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M7 3h7l5 5v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/>
-            <path d="M13 3v6h6M9 13h6M9 17h4"/>
-          </svg>
-        </div>
-        <div class="hub-tool-body">
-          <h3>등기·법무사 비용 계산기</h3>
-          <p>인지세·채권·법무사 보수</p>
-          <span class="hub-tool-link">계산하기 →</span>
-        </div>
-      </a>
+  <section class="ch-sec" id="buy">
+    <h2>집을 살 때</h2>
+    <div class="ch-list">
+      <a class="ch-item" href="total-cost-dashboard.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg></span><span class="ch-text"><strong>종합 계산기</strong><span>세금, 대출, 부대비용을 한 번에. 집을 사는 데 필요한 현금이 나옵니다</span></span></a>
+      <a class="ch-item" href="acquisition-tax.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l8 8M9 9.5a1 1 0 102 0 1 1 0 00-2 0M14 15.5a1 1 0 102 0 1 1 0 00-2 0"/></svg></span><span class="ch-text"><strong>취득세 계산기</strong><span>주택 수, 지역, 면적, 감면까지 반영한 취득세</span></span></a>
+      <a class="ch-item" href="registration-cost.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M13 3v6h6M9 13h6M9 17h4"/></svg></span><span class="ch-text"><strong>등기·법무사 비용 계산기</strong><span>국민주택채권, 인지세, 법무사 보수</span></span></a>
+      <a class="ch-item" href="brokerage-fee.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5h-4a1.5 1.5 0 100 3h2a1.5 1.5 0 110 3H9"/></svg></span><span class="ch-text"><strong>중개수수료 계산기</strong><span>매매·전세·월세 거래금액별 법정 상한</span></span></a>
+      <a class="ch-item" href="balance-settlement.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M8 14h8M8 17h5"/></svg></span><span class="ch-text"><strong>잔금일 정산 계산기</strong><span>관리비와 장기수선충당금을 날짜로 나눠 정산</span></span></a>
+      <a class="ch-item" href="housing-subscription.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></span><span class="ch-text"><strong>청약가점 계산기</strong><span>무주택 기간, 부양가족, 통장으로 84점 만점</span></span></a>
     </div>
   </section>
 
-  <section class="hub-section">
-    <div class="hub-section-head">
-      <span class="hub-section-tag">대출 · 금융</span>
-      <h2>대출 한도·상환 시뮬레이션</h2>
-    </div>
-    <div class="hub-grid">
-      <a class="hub-tool" href="loan-limit.html">
-        <div class="hub-tool-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
-          </svg>
-        </div>
-        <div class="hub-tool-body">
-          <h3>대출 한도 시뮬레이터</h3>
-          <p>주담대·전세대출 실수령 한도</p>
-          <span class="hub-tool-link">계산하기 →</span>
-        </div>
-      </a>
-      <a class="hub-tool" href="dsr.html">
-        <div class="hub-tool-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 20V8m6 12V4m6 16v-8m6 8V12"/>
-          </svg>
-        </div>
-        <div class="hub-tool-body">
-          <h3>DSR 한도 계산기</h3>
-          <p>1금융 40%·2금융 50%</p>
-          <span class="hub-tool-link">계산하기 →</span>
-        </div>
-      </a>
-      <a class="hub-tool" href="loan-compare.html">
-        <div class="hub-tool-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 18V6m18 12V6"/>
-            <path d="M3 18l18-12"/>
-          </svg>
-        </div>
-        <div class="hub-tool-body">
-          <h3>원리금균등 vs 원금균등</h3>
-          <p>월상환·총이자 비교</p>
-          <span class="hub-tool-link">계산하기 →</span>
-        </div>
-      </a>
-      <a class="hub-tool" href="rti-calculator.html">
-        <div class="hub-tool-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 21h18"/><path d="M6 21V8l6-4 6 4v13"/><path d="M9 21v-5h6v5"/>
-          </svg>
-        </div>
-        <div class="hub-tool-body">
-          <h3>임대업 RTI 계산기</h3>
-          <p>임대수입 대비 이자비용</p>
-          <span class="hub-tool-link">계산하기 →</span>
-        </div>
-      </a>
+  <section class="ch-sec" id="loan">
+    <h2>대출을 받을 때</h2>
+    <div class="ch-list">
+      <a class="ch-item" href="loan-limit.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></span><span class="ch-text"><strong>대출 한도 계산기</strong><span>집값과 소득으로 실제 빌릴 수 있는 금액. 전세대출도 됩니다</span></span></a>
+      <a class="ch-item" href="dsr.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V8m6 12V4m6 16v-8m6 8V12"/></svg></span><span class="ch-text"><strong>DSR 계산기</strong><span>지금 있는 대출까지 합쳐 소득의 몇 %를 갚는지</span></span></a>
+      <a class="ch-item" href="loan-compare.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V6m18 12V6"/><path d="M3 18l18-12"/></svg></span><span class="ch-text"><strong>원리금균등 vs 원금균등</strong><span>상환 방식에 따른 월 상환액과 총이자</span></span></a>
     </div>
   </section>
 
-  <section class="hub-section">
-    <div class="hub-section-head">
-      <span class="hub-section-tag">인테리어</span>
-      <h2>인테리어 견적</h2>
-    </div>
-    <div class="hub-grid">
-      <a class="hub-tool" href="interior-estimate.html">
-        <div class="hub-tool-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 11l9-7 9 7"/>
-            <path d="M5 10v10h14V10"/>
-            <path d="M10 20v-5h4v5"/>
-            <path d="M8 6l-1 2M16 6l1 2"/>
-          </svg>
-        </div>
-        <div class="hub-tool-body">
-          <h3>인테리어 견적 계산기</h3>
-          <p>15개 항목·평형·자재 등급</p>
-          <span class="hub-tool-link">계산하기 →</span>
-        </div>
-      </a>
+  <section class="ch-sec" id="lease">
+    <h2>전세·월세로 살 때</h2>
+    <div class="ch-list">
+      <a class="ch-item" href="deposit-safety.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg></span><span class="ch-text"><strong>전세 보증금 안전 점검</strong><span>집값이 내려도 돌려받는지, 보증보험 기준에 드는지</span></span></a>
+      <a class="ch-item" href="jeonse-monthly.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13M7 7l3-3M7 7l3 3"/><path d="M17 17H4M17 17l-3 3M17 17l-3-3"/></svg></span><span class="ch-text"><strong>월세 ↔ 전세 전환 계산기</strong><span>보증금을 월세로, 월세를 보증금으로</span></span></a>
     </div>
   </section>
 
-  <section class="hub-section">
-    <div class="hub-section-head">
-      <span class="hub-section-tag">경매</span>
-      <h2>경매·공매 도구</h2>
-    </div>
-    <div class="hub-grid">
-      <a class="hub-tool" href="auction-bid.html">
-        <div class="hub-tool-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 14l8-8M3 16l5 5M14 5l5 5M9 18l9-9"/>
-          </svg>
-        </div>
-        <div class="hub-tool-body">
-          <h3>경매 입찰가 시뮬레이터</h3>
-          <p>총 부담액·마진 자동 평가</p>
-          <span class="hub-tool-link">계산하기 →</span>
-        </div>
-      </a>
+  <section class="ch-sec" id="sell">
+    <h2>팔거나 세놓을 때</h2>
+    <div class="ch-list">
+      <a class="ch-item" href="transfer-tax.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h14M13 8l4 4-4 4"/><path d="M21 5v14"/></svg></span><span class="ch-text"><strong>양도소득세 계산기</strong><span>1주택 비과세, 장기보유공제, 다주택 중과</span></span></a>
+      <a class="ch-item" href="rti-calculator.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M6 21V8l6-4 6 4v13"/><path d="M9 21v-5h6v5"/></svg></span><span class="ch-text"><strong>임대업 RTI 계산기</strong><span>임대료로 대출 이자를 감당하는지</span></span></a>
     </div>
   </section>
 
-  <section class="hub-section">
-    <div class="hub-section-head">
-      <span class="hub-section-tag">전세 · 월세 · 청약</span>
-      <h2>전월세·청약 도구</h2>
-    </div>
-    <div class="hub-grid">
-      <a class="hub-tool" href="deposit-safety.html">
-        <div class="hub-tool-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/>
-          </svg>
-        </div>
-        <div class="hub-tool-body">
-          <h3>전세 보증금 안전 점검</h3>
-          <p>집값 대비 보증금·보증보험 기준</p>
-          <span class="hub-tool-link">계산하기 →</span>
-        </div>
-      </a>
-      <a class="hub-tool" href="jeonse-monthly.html">
-        <div class="hub-tool-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M7 7h13M7 7l3-3M7 7l3 3"/>
-            <path d="M17 17H4M17 17l-3 3M17 17l-3-3"/>
-          </svg>
-        </div>
-        <div class="hub-tool-body">
-          <h3>월세 ↔ 전세 전환</h3>
-          <p>전월세전환율로 양방향 환산</p>
-          <span class="hub-tool-link">계산하기 →</span>
-        </div>
-      </a>
-      <a class="hub-tool" href="housing-subscription.html">
-        <div class="hub-tool-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>
-          </svg>
-        </div>
-        <div class="hub-tool-body">
-          <h3>청약가점 계산기</h3>
-          <p>무주택·부양·통장 84점</p>
-          <span class="hub-tool-link">계산하기 →</span>
-        </div>
-      </a>
+  <section class="ch-sec" id="etc">
+    <h2>고치거나 경매로 살 때</h2>
+    <div class="ch-list">
+      <a class="ch-item" href="interior-estimate.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M8 6l-1 2M16 6l1 2"/></svg></span><span class="ch-text"><strong>인테리어 견적 계산기</strong><span>평형과 자재 등급별 15개 공정 비용</span></span></a>
+      <a class="ch-item" href="auction-bid.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14l8-8M3 16l5 5M14 5l5 5M9 18l9-9"/></svg></span><span class="ch-text"><strong>경매 입찰가 계산기</strong><span>낙찰 뒤 드는 돈까지 넣은 입찰가</span></span></a>
     </div>
   </section>
 
-  <div class="callout callout-info" style="margin-top: 32px;">
-    <div class="icon">i</div>
-    <div class="body">
-      <strong>모든 계산은 브라우저 안에서 처리됩니다.</strong>
-      입력값은 서버로 전송·저장되지 않습니다. 결과는 일반 정보 제공용이며, 실제 신고·실행은 전문가 자문을 받아주세요.
-    </div>
-  </div>
+  <p class="ch-note">아파트 시세를 보거나 살 단지를 찾는다면 <a href="../market.html">단지·시세</a>로 가세요. 계산 결과는 일반 정보 제공용입니다. 실제 신고와 계약은 전문가에게 확인하세요.</p>
 </main>
 
 <footer class="site-footer">
@@ -348,7 +137,7 @@
         <h4>도구</h4>
         <ul>
           <li><a href="../calculators/index.html">계산기</a></li>
-          <li><a href="../market.html">시세정보</a></li>
+          <li><a href="../market.html">단지·시세</a></li>
           <li><a href="../apt/">지역별 아파트 실거래</a></li>
           <li><a href="../checklists/index.html">체크리스트</a></li>
         </ul>
@@ -375,6 +164,6 @@
   </div>
 </footer>
 <script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=553d6c7400"></script>
+<script src="../assets/app.js?v=7c4f5afc6c"></script>
 </body>
 </html>

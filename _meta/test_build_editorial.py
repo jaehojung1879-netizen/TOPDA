@@ -32,8 +32,8 @@ class EditorialTests(unittest.TestCase):
         self.assertEqual(home_block.count('<a class="editorial-story"'), 1)
         self.assertEqual(home_block.count('class="editorial-weekly-brief"'), 1)
         self.assertIn('새로 나온 포스트', home_block)
-        # 홈 순서: 상황별 도구 → 새 포스트 → 시세정보 → 제도 변경 (2026-12 홈 개편)
-        order = [first[0].index(k) for k in ('id="situations"', 'editorial:home:start', '<!-- ===== 시세정보 =====', 'home:issues:start')]
+        # 홈 순서: 바로 쓰는 계산기 → 계산기 → 단지·시세 → 계약부터 입주까지 → 새 포스트 → 제도 변경 (2026-12-27 홈 개편)
+        order = [first[0].index(k) for k in ('id="homeCalc"', 'id="calculators"', 'id="market"', 'id="steps"', 'editorial:home:start', 'home:issues:start')]
         self.assertEqual(order, sorted(order))
 
     def test_publication_not_modification_order(self):

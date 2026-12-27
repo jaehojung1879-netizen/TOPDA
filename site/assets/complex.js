@@ -633,6 +633,11 @@
       rate: b.rate >= 0 && b.rate <= 20 ? +b.rate : 4, term: b.term >= 1 && b.term <= 50 ? +b.term : 30 };
   }
 
+  /** 계산기로 넘어갈 때 주소에 싣지 않는 값(소득·기존 대출)을 이 탭에만 남긴다. 받는 쪽은 app.js setup() */
+  function handoff(url, values) {
+    try { sessionStorage.setItem('topda:handoff', JSON.stringify({ url: url, values: values })); } catch (e) { /* 저장 불가 환경 */ }
+  }
+
   // ── 차트(SVG) ─────────────────────────────────────────
   var INK = { line: '#2563eb', muted: '#6b7280', grid: '#e8e8ec', soft: '#c7d7fb' };
   function ticks(lo, hi, n) {
@@ -822,6 +827,14 @@
     el.addEventListener('pointerleave', function () { tipFor(box).hidden = true; });
     el.addEventListener('click', function () { if (near) onPick(near.r.key); });
   }
+  /** 전국·수도권·서울·경기의 1년 변화 네 칸(홈과 단지·시세 화면이 같이 쓴다). d: loadFlow() */
+  function kpis(d) {
+    var p1 = function (v) { return pct(v, 1); };
+    return ['전국', '수도권', '서울', '경기'].filter(function (k) { return d.wide[k]; }).map(function (k) {
+      var x = d.wide[k];
+      return '<div><dt>' + k + ' 매매 1년</dt><dd>' + p1(indexChange(x.si, 12)) + '</dd><small>최근 3개월 ' + p1(indexChange(x.si, 3)) + '</small><small>전세 1년 ' + p1(indexChange(x.ji, 12)) + '</small></div>';
+    }).join('');
+  }
   /** 폭이 바뀔 때만 다시 그린다 */
   function onResize(fn) {
     var w = window.innerWidth, t;
@@ -843,7 +856,7 @@
     costs: costs, rentGap: rentGap, breakEven: breakEven, affordable: affordable, maxPrice: maxPrice,
     RENTERS: RENTERS, loadLease: loadLease, leaseApts: leaseApts, leaseCosts: leaseCosts, leaseable: leaseable, maxDeposit: maxDeposit, facts: facts, searchIndex: searchIndex, attachSearch: attachSearch,
     manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadHistory: loadHistory, loadFinder: loadFinder, unpackFinder: unpackFinder, toApt: toApt, scoreRows: scoreRows, unpackDeals: unpackDeals, loadBond: loadBond,
-    basket: basket, toggleBasket: toggleBasket, setBasket: function (b) { writeStore(BASKET, b); },
+    kpis: kpis, handoff: handoff, basket: basket, toggleBasket: toggleBasket, setBasket: function (b) { writeStore(BASKET, b); },
     buyer: buyer, saveBuyer: function (b) { writeStore(BUYER, b); },
     spark: spark, trendChart: trendChart, distChart: distChart, showTip: showTip, tipFor: tipFor, ticks: ticks, onResize: onResize,
   };
