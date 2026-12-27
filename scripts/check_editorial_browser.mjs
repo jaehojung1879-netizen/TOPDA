@@ -111,7 +111,16 @@ try {
     const text = await page.locator(`#hqPane${i} .home-reach-out`).innerText();
     assert(/\d/.test(text) && !/NaN|undefined|Infinity/.test(text), `Home calculator tab ${i}: ${text}`);
   }
+  await page.locator('#hqTab2').click();
+  const rate = page.locator('#hqPane2 [name=rate]');
+  await rate.fill('3.75');
+  assert(await page.locator('#hqPane2 .hq-example').isHidden());
+  await rate.fill('-1');
+  assert(await page.locator('#hqPane2 .home-reach-go').isHidden(), 'Invalid rate must hide stale link');
+  await rate.fill('0');
+  assert(await page.locator('#hqPane2 .home-reach-go').isVisible(), 'Explicit zero interest is valid');
   await page.locator('#hqTab1').click();
+  assert(await page.locator('#hqPane1 .hq-example').isVisible(), 'Editing another tab must preserve example status');
   await page.locator('#hqPane1 [name=price]').fill('9.5');
   await page.locator('#hqPane1 [name=income]').fill('7000');
   const handedLoan = new URL(await page.locator('#hqPane1 .home-reach-go').getAttribute('href'), origin).searchParams.get('loan');
