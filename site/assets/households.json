@@ -6064,7 +6064,7 @@
       "name_evidence": "http://place.map.kakao.com/11101430"
     },
     "인천 남동구|구월룩소르주상복합아파트": {
-      "households": 1,
+      "households": 56,
       "built_year": 2015,
       "addr": "인천 남동구 구월동 1129-8",
       "lat": 37.451379,
@@ -6076,7 +6076,8 @@
       "elementary": {
         "name": "인천구월서초등학교",
         "distance_m": 707
-      }
+      },
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 남동구|삼익세라믹": {
       "households": 256,
@@ -6173,7 +6174,7 @@
       "name_evidence": "http://place.map.kakao.com/11340060"
     },
     "인천 남동구|룩소르주상복합": {
-      "households": 1,
+      "households": 80,
       "built_year": 2015,
       "addr": "인천 남동구 구월동 1144-10",
       "lat": 37.451706,
@@ -6185,7 +6186,8 @@
       "elementary": {
         "name": "인천석천초등학교",
         "distance_m": 568
-      }
+      },
+      "hh_src": "title.hhldCnt"
     },
     "인천 남동구|신영구월지웰시티푸르지오": {
       "households": 376,
@@ -88798,8 +88800,8 @@
         "name": "부천서초등학교",
         "distance_m": 438
       },
-      "households": 20,
-      "hh_src": "title.hhldCnt",
+      "households": 26,
+      "hh_src": "name.hhldCnt",
       "built_year": 2022
     },
     "경기 김포시|길훈": {
@@ -89444,7 +89446,10 @@
       "name_evidence": "http://place.map.kakao.com/8544079"
     },
     "경기 김포시|캐슬앤파밀리에시티 2단지": {
-      "addr_bad": true
+      "addr_bad": true,
+      "households": 1872,
+      "hh_src": "name.hhldCnt",
+      "built_year": 2020
     },
     "경기 군포시|삼성마을6단지": {
       "addr": "경기 군포시 부곡동 1204",
@@ -94920,7 +94925,9 @@
         "name": "서울노량진초등학교",
         "distance_m": 140
       },
-      "built_year": 2015
+      "built_year": 2015,
+      "households": 299,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 성동구|삼성홈타운": {
       "addr": "서울 성동구 마장동 834",
@@ -96340,7 +96347,9 @@
         "name": "서울천일초등학교",
         "distance_m": 775
       },
-      "built_year": 2004
+      "built_year": 2004,
+      "households": 156,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 강동구|경지Arium": {
       "addr": "서울 강동구 길동 413-11",
@@ -96958,7 +96967,9 @@
       "display_name": "태능에셈빌아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-19",
-      "name_evidence": "http://place.map.kakao.com/9547448"
+      "name_evidence": "http://place.map.kakao.com/9547448",
+      "households": 103,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 양천구|진도1103동": {
       "addr": "서울 양천구 목동 408-20",
@@ -97482,7 +97493,9 @@
         "name": "초림초등학교",
         "distance_m": 241
       },
-      "built_year": 1993
+      "built_year": 1993,
+      "households": 189,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 광명시|오크팰리스": {
       "addr": "경기 광명시 소하동 1272-2",
@@ -100417,7 +100430,9 @@
         "name": "서울학동초등학교",
         "distance_m": 449
       },
-      "built_year": 2007
+      "built_year": 2007,
+      "households": 58,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 안산시 상록구|우성": {
       "addr": "경기 안산시 상록구 본오동 872-20",
@@ -101667,7 +101682,9 @@
         "name": "인천석천초등학교",
         "distance_m": 673
       },
-      "built_year": 2015
+      "built_year": 2015,
+      "households": 24,
+      "hh_src": "mixed.hhldCnt"
     },
     "대구 달서구|성서영남우방타운": {
       "addr": "대구 달서구 용산동 414-1",
@@ -104822,7 +104839,10 @@
       "display_name": "송산신도시대방노블랜드더센트럴3차아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-17",
-      "name_evidence": "http://place.map.kakao.com/1677496419"
+      "name_evidence": "http://place.map.kakao.com/1677496419",
+      "households": 872,
+      "hh_src": "name.hhldCnt",
+      "built_year": 2019
     },
     "경기 남양주시|호평마을신명스카이뷰하트": {
       "addr": "경기 남양주시 호평동 615",
@@ -105810,7 +105830,9 @@
         "name": "서울방이초등학교",
         "distance_m": 537
       },
-      "built_year": 2016
+      "built_year": 2016,
+      "households": 51,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 송파구|동궁리치웰문정(101)": {
       "addr": "서울 송파구 문정동 55-3",
@@ -108498,7 +108520,9 @@
         "name": "서울답십리초등학교",
         "distance_m": 280
       },
-      "built_year": 2016
+      "built_year": 2016,
+      "households": 78,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 도봉구|래미안도봉": {
       "addr": "서울 도봉구 도봉동 655",
@@ -108868,7 +108892,9 @@
       "display_name": "현대안성타워아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-18",
-      "name_evidence": "http://place.map.kakao.com/11201693"
+      "name_evidence": "http://place.map.kakao.com/11201693",
+      "households": 54,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 수원시 영통구|자연앤자이1단지": {
       "addr": "경기 수원시 영통구 이의동 1367",
@@ -109393,7 +109419,9 @@
         "name": "성북초등학교",
         "distance_m": 467
       },
-      "built_year": 2014
+      "built_year": 2014,
+      "households": 63,
+      "hh_src": "units"
     },
     "부산 부산진구|성도": {
       "addr": "부산 부산진구 개금동 10",
@@ -109964,7 +109992,9 @@
         "name": "봉암초등학교",
         "distance_m": 615
       },
-      "built_year": 2010
+      "built_year": 2010,
+      "households": 99,
+      "hh_src": "units"
     },
     "서울 동대문구|리베르떼": {
       "addr": "서울 동대문구 전농동 597-5",
@@ -109978,7 +110008,9 @@
         "name": "서울삼육초등학교",
         "distance_m": 645
       },
-      "built_year": 2019
+      "built_year": 2019,
+      "households": 29,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 성북구|범양": {
       "addr": "서울 성북구 돈암동 631",
@@ -110064,7 +110096,9 @@
         "name": "서울잠실초등학교",
         "distance_m": 437
       },
-      "built_year": 2020
+      "built_year": 2020,
+      "households": 28,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 강서구|리치아파트": {
       "addr": "서울 강서구 화곡동 924-1",
@@ -111081,7 +111115,9 @@
       "display_name": "DS더웰가아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-22",
-      "name_evidence": "http://place.map.kakao.com/1004377745"
+      "name_evidence": "http://place.map.kakao.com/1004377745",
+      "households": 42,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 미추홀구|힐카운티": {
       "addr": "인천 미추홀구 주안동 928-9",
@@ -111390,7 +111426,9 @@
         "name": "서울용두초등학교",
         "distance_m": 460
       },
-      "built_year": 2020
+      "built_year": 2020,
+      "households": 130,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 동대문구|한원힐트리움아파트": {
       "addr": "서울 동대문구 답십리동 465-55",
@@ -112377,7 +112415,9 @@
         "name": "서울은명초등학교",
         "distance_m": 405
       },
-      "built_year": 2014
+      "built_year": 2014,
+      "households": 125,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 은평구|대호프라자아파트": {
       "addr": "서울 은평구 불광동 631-1",
@@ -112603,8 +112643,8 @@
         "name": "부천양지초등학교",
         "distance_m": 228
       },
-      "households": 2,
-      "hh_src": "recap.hhldCnt",
+      "households": 53,
+      "hh_src": "title.hhldCnt",
       "built_year": 2007
     },
     "경기 부천시 소사구|우성": {
@@ -114954,7 +114994,9 @@
         "name": "진접초등학교",
         "distance_m": 132
       },
-      "built_year": 1986
+      "built_year": 1986,
+      "households": 160,
+      "hh_src": "units"
     },
     "경기 남양주시|세아": {
       "addr": "경기 남양주시 진건읍 용정리 757-1",
@@ -116434,7 +116476,9 @@
         "name": "서면초등학교",
         "distance_m": 643
       },
-      "built_year": 1990
+      "built_year": 1990,
+      "households": 19,
+      "hh_src": "units"
     },
     "경기 구리시|동방": {
       "addr": "경기 구리시 교문동 1-8",
@@ -118626,7 +118670,9 @@
       "display_name": "신성그랜드타워아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-10-16",
-      "name_evidence": "http://place.map.kakao.com/11315607"
+      "name_evidence": "http://place.map.kakao.com/11315607",
+      "households": 18,
+      "hh_src": "units"
     },
     "서울 광진구|한영해시안": {
       "addr": "서울 광진구 자양동 858",
@@ -119060,7 +119106,9 @@
       "display_name": "피어리스아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-17",
-      "name_evidence": "http://place.map.kakao.com/2089919359"
+      "name_evidence": "http://place.map.kakao.com/2089919359",
+      "households": 95,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 마포구|솔리스타": {
       "addr": "서울 마포구 공덕동 30-10",
@@ -119074,7 +119122,9 @@
         "name": "서울소의초등학교",
         "distance_m": 258
       },
-      "built_year": 2018
+      "built_year": 2018,
+      "households": 66,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 마포구|한국프라우드": {
       "addr": "서울 마포구 합정동 469",
@@ -119216,7 +119266,9 @@
         "name": "서울신구로초등학교",
         "distance_m": 288
       },
-      "built_year": 2015
+      "built_year": 2015,
+      "households": 175,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 구로구|우성(23)": {
       "addr": "서울 구로구 구로동 23",
@@ -120806,7 +120858,9 @@
         "name": "양정초등학교",
         "distance_m": 349
       },
-      "built_year": 2016
+      "built_year": 2016,
+      "households": 26,
+      "hh_src": "mixed.hhldCnt"
     },
     "대구 수성구|시지5태왕하이츠": {
       "addr": "대구 수성구 욱수동 130",
@@ -122418,7 +122472,9 @@
         "name": "원곡초등학교",
         "distance_m": 467
       },
-      "built_year": 1991
+      "built_year": 1991,
+      "households": 19,
+      "hh_src": "units"
     },
     "경기 안성시|태영": {
       "addr": "경기 안성시 당왕동 462-1",
@@ -122906,7 +122962,9 @@
         "name": "서울동구로초등학교",
         "distance_m": 199
       },
-      "built_year": 2016
+      "built_year": 2016,
+      "households": 91,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 구로구|비즈트위트블루": {
       "addr": "서울 구로구 구로동 107-4",
@@ -122920,7 +122978,9 @@
         "name": "서울신구로초등학교",
         "distance_m": 195
       },
-      "built_year": 2012
+      "built_year": 2012,
+      "households": 105,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 구로구|중앙하이츠(1269)": {
       "addr": "서울 구로구 구로동 1269",
@@ -123476,7 +123536,9 @@
       "display_name": "안양KCC스위첸아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-17",
-      "name_evidence": "http://place.map.kakao.com/2056362954"
+      "name_evidence": "http://place.map.kakao.com/2056362954",
+      "households": 138,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 부천시 원미구|은하마을(대우)": {
       "addr": "경기 부천시 원미구 중동 1037",
@@ -124010,7 +124072,9 @@
         "name": "인천부평동초등학교",
         "distance_m": 315
       },
-      "built_year": 2016
+      "built_year": 2016,
+      "households": 27,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 서구|청라골드클래스": {
       "addr": "인천 서구 청라동 103-2",
@@ -124721,7 +124785,10 @@
       "display_name": "성지아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-17",
-      "name_evidence": "http://place.map.kakao.com/11129985"
+      "name_evidence": "http://place.map.kakao.com/11129985",
+      "households": 233,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1986
     },
     "서울 서초구|호반써밋서초파크뷰(토지임대부아파트)": {
       "addr": "서울 서초구 우면동 789",
@@ -125853,7 +125920,9 @@
         "name": "서울이문초등학교",
         "distance_m": 549
       },
-      "built_year": 2020
+      "built_year": 2020,
+      "households": 36,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 중랑구|동성아파트": {
       "addr": "서울 중랑구 신내동 591",
@@ -126230,7 +126299,9 @@
         "name": "서울신가초등학교",
         "distance_m": 590
       },
-      "built_year": 2004
+      "built_year": 2004,
+      "households": 18,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 송파구|더뷰21": {
       "addr": "서울 송파구 오금동 130-3",
@@ -126639,7 +126710,10 @@
       "display_name": "송산신도시대방노블랜드더퍼스티지1차아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-17",
-      "name_evidence": "http://place.map.kakao.com/1495216079"
+      "name_evidence": "http://place.map.kakao.com/1495216079",
+      "households": 731,
+      "hh_src": "name.hhldCnt",
+      "built_year": 2018
     },
     "경기 화성시|금강펜테리움센트럴파크송산": {
       "addr": "경기 화성시 새솔동 19",
@@ -126953,7 +127027,9 @@
       "display_name": "드림투아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-10-18",
-      "name_evidence": "http://place.map.kakao.com/2103589155"
+      "name_evidence": "http://place.map.kakao.com/2103589155",
+      "households": 65,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 서구|유진A동": {
       "addr": "인천 서구 가좌동 157-14",
@@ -128463,7 +128539,9 @@
       "display_name": "디팰리스아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-17",
-      "name_evidence": "http://place.map.kakao.com/2083010670"
+      "name_evidence": "http://place.map.kakao.com/2083010670",
+      "households": 58,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 광진구|욱현하이브Ⅲ": {
       "addr": "서울 광진구 중곡동 699",
@@ -128669,7 +128747,9 @@
       "display_name": "콤비아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-18",
-      "name_evidence": "http://place.map.kakao.com/8320725"
+      "name_evidence": "http://place.map.kakao.com/8320725",
+      "households": 98,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 영등포구|프리가": {
       "addr": "서울 영등포구 신길동 65-21",
@@ -129123,7 +129203,9 @@
         "name": "안양중앙초등학교",
         "distance_m": 595
       },
-      "built_year": 2018
+      "built_year": 2018,
+      "households": 27,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 안양시 만안구|한일유앤아이": {
       "addr": "경기 안양시 만안구 박달동 607-1",
@@ -129635,8 +129717,8 @@
         "name": "호암초등학교",
         "distance_m": 562
       },
-      "households": 2,
-      "hh_src": "recap.fmlyCnt",
+      "households": 49,
+      "hh_src": "title.hhldCnt",
       "built_year": 1996
     },
     "부산 수영구|e편한세상광안비치": {
@@ -130139,7 +130221,9 @@
         "name": "서울도성초등학교",
         "distance_m": 887
       },
-      "built_year": 2018
+      "built_year": 2018,
+      "households": 28,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 강남구|대치더클래스": {
       "addr": "서울 강남구 대치동 1031",
@@ -130744,7 +130828,10 @@
       "display_name": "청하아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-19",
-      "name_evidence": "http://place.map.kakao.com/11362762"
+      "name_evidence": "http://place.map.kakao.com/11362762",
+      "households": 84,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1990
     },
     "인천 부평구|파크에비뉴": {
       "addr": "인천 부평구 부평동 436-13",
@@ -130758,7 +130845,9 @@
         "name": "인천부평동초등학교",
         "distance_m": 160
       },
-      "built_year": 2016
+      "built_year": 2016,
+      "households": 17,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 서구|동진4": {
       "addr": "인천 서구 석남동 111-13",
@@ -130792,7 +130881,9 @@
         "name": "인천약산초등학교",
         "distance_m": 334
       },
-      "built_year": 2017
+      "built_year": 2017,
+      "households": 21,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 남동구|신태양": {
       "addr": "인천 남동구 간석동 415",
@@ -131941,7 +132032,9 @@
         "name": "서울신구로초등학교",
         "distance_m": 260
       },
-      "built_year": 2011
+      "built_year": 2011,
+      "households": 72,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 관악구|서울대입구아이원(1560-62)": {
       "addr": "서울 관악구 봉천동 1560-62",
@@ -132231,7 +132324,9 @@
       "display_name": "마스터웍바이로뎀아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-21",
-      "name_evidence": "http://place.map.kakao.com/1649471364"
+      "name_evidence": "http://place.map.kakao.com/1649471364",
+      "households": 36,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 부천시 원미구|하나리아벨": {
       "addr": "경기 부천시 원미구 춘의동 142-5",
@@ -132600,7 +132695,10 @@
       "elementary": {
         "name": "인천도화초등학교",
         "distance_m": 488
-      }
+      },
+      "households": 36,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1980
     },
     "부산 해운대구|광우파크맨션": {
       "addr": "부산 해운대구 반여동 1291-1405",
@@ -132736,7 +132834,9 @@
         "name": "성북초등학교",
         "distance_m": 358
       },
-      "built_year": 2012
+      "built_year": 2012,
+      "households": 148,
+      "hh_src": "mixed.hhldCnt"
     },
     "대구 달서구|상인KCC스위첸": {
       "addr": "대구 달서구 상인동 95",
@@ -134384,7 +134484,9 @@
       "display_name": "현대그린빌아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-18",
-      "name_evidence": "http://place.map.kakao.com/11311976"
+      "name_evidence": "http://place.map.kakao.com/11311976",
+      "households": 70,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 송파구|위례신도시송파푸르지오": {
       "addr": "서울 송파구 장지동 878",
@@ -135852,7 +135954,9 @@
         "name": "대전봉명초등학교",
         "distance_m": 496
       },
-      "built_year": 2015
+      "built_year": 2015,
+      "households": 299,
+      "hh_src": "mixed.hhldCnt"
     },
     "울산 남구|크로바전원빌라": {
       "addr": "울산 남구 상개동 산110-1",
@@ -135865,7 +135969,10 @@
       "elementary": {
         "name": "개운초등학교",
         "distance_m": 693
-      }
+      },
+      "households": 112,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 2002
     },
     "울산 남구|근훈스카이빌2차": {
       "addr": "울산 남구 신정동 581-1",
@@ -136906,7 +137013,9 @@
         "name": "서울동구로초등학교",
         "distance_m": 191
       },
-      "built_year": 2012
+      "built_year": 2012,
+      "households": 96,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 영등포구|대원": {
       "addr": "서울 영등포구 문래동6가 47-1",
@@ -138278,7 +138387,9 @@
         "name": "서울서이초등학교",
         "distance_m": 260
       },
-      "built_year": 2014
+      "built_year": 2014,
+      "households": 137,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 서초구|현대": {
       "addr": "서울 서초구 잠원동 53",
@@ -138708,7 +138819,9 @@
         "name": "인천성리초등학교",
         "distance_m": 687
       },
-      "built_year": 2020
+      "built_year": 2020,
+      "households": 72,
+      "hh_src": "units"
     },
     "인천 미추홀구|주영팰리스": {
       "addr": "인천 미추홀구 도화동 389-13",
@@ -139502,7 +139615,9 @@
       "display_name": "광릉아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-17",
-      "name_evidence": "http://place.map.kakao.com/787174339"
+      "name_evidence": "http://place.map.kakao.com/787174339",
+      "households": 60,
+      "hh_src": "units"
     },
     "경기 하남시|에코타운(C블럭)": {
       "addr": "경기 하남시 신장동 560",
@@ -140632,7 +140747,9 @@
         "name": "인천부평남초등학교",
         "distance_m": 276
       },
-      "built_year": 2018
+      "built_year": 2018,
+      "households": 75,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 서구|유진B동": {
       "addr": "인천 서구 가좌동 158-3",
@@ -140698,7 +140815,9 @@
         "name": "인천도화초등학교",
         "distance_m": 127
       },
-      "built_year": 2016
+      "built_year": 2016,
+      "households": 19,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 미추홀구|베스티움": {
       "addr": "인천 미추홀구 주안동 25-34",
@@ -142392,7 +142511,9 @@
         "name": "부천부안초등학교",
         "distance_m": 461
       },
-      "built_year": 2019
+      "built_year": 2019,
+      "households": 40,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 부천시 소사구|현대1차": {
       "addr": "경기 부천시 소사구 괴안동 105-4",
@@ -142606,7 +142727,9 @@
         "name": "인천부흥초등학교",
         "distance_m": 183
       },
-      "built_year": 2017
+      "built_year": 2017,
+      "households": 28,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 남동구|베네시안": {
       "addr": "인천 남동구 간석동 216-1",
@@ -143116,7 +143239,9 @@
       "display_name": "현대콤비타운아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-21",
-      "name_evidence": "http://place.map.kakao.com/11201265"
+      "name_evidence": "http://place.map.kakao.com/11201265",
+      "households": 18,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 고양시 덕양구|명지캐럿86": {
       "addr": "경기 고양시 덕양구 성사동 501-2",
@@ -143257,7 +143382,10 @@
       "display_name": "서원아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-17",
-      "name_evidence": "http://place.map.kakao.com/11262734"
+      "name_evidence": "http://place.map.kakao.com/11262734",
+      "households": 342,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1990
     },
     "인천 미추홀구|삼영(20-14)": {
       "addr": "인천 미추홀구 주안동 20-14",
@@ -143555,8 +143683,8 @@
         "name": "천현초등학교",
         "distance_m": 967
       },
-      "households": 2,
-      "hh_src": "recap.hhldCnt",
+      "households": 110,
+      "hh_src": "units",
       "built_year": 1991
     },
     "인천 연수구|대명": {
@@ -143783,7 +143911,9 @@
         "name": "서울동구로초등학교",
         "distance_m": 179
       },
-      "built_year": 2012
+      "built_year": 2012,
+      "households": 84,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 구로구|이좋은집": {
       "addr": "서울 구로구 오류동 46-1",
@@ -143797,7 +143927,9 @@
         "name": "서울오류초등학교",
         "distance_m": 396
       },
-      "built_year": 2005
+      "built_year": 2005,
+      "households": 112,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 영등포구|미성": {
       "addr": "서울 영등포구 여의도동 37",
@@ -144090,7 +144222,10 @@
       "display_name": "현대1차아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-17",
-      "name_evidence": "http://place.map.kakao.com/11200550"
+      "name_evidence": "http://place.map.kakao.com/11200550",
+      "households": 220,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1991
     },
     "경기 평택시|현대(지산)": {
       "addr": "경기 평택시 지산동 1089",
@@ -144744,8 +144879,8 @@
         "name": "서울잠원초등학교",
         "distance_m": 673
       },
-      "households": 5,
-      "hh_src": "title.hhldCnt",
+      "households": 6,
+      "hh_src": "units",
       "built_year": 2004
     },
     "서울 강남구|현대6차(78~81,83,84,86,87동)": {
@@ -144960,7 +145095,9 @@
         "name": "부천남초등학교",
         "distance_m": 408
       },
-      "built_year": 2012
+      "built_year": 2012,
+      "households": 42,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 부천시 원미구|태승훼미리": {
       "addr": "경기 부천시 원미구 심곡동 801",
@@ -145166,7 +145303,9 @@
         "name": "수영초등학교",
         "distance_m": 425
       },
-      "built_year": 2013
+      "built_year": 2013,
+      "households": 78,
+      "hh_src": "mixed.hhldCnt"
     },
     "부산 수영구|광안동에스케이뷰": {
       "addr": "부산 수영구 광안동 473-2",
@@ -145620,7 +145759,9 @@
         "name": "서울등서초등학교",
         "distance_m": 364
       },
-      "built_year": 2012
+      "built_year": 2012,
+      "households": 138,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 구로구|은하수수목원2차(102동)": {
       "addr": "서울 구로구 오류동 108-43",
@@ -147929,7 +148070,9 @@
         "name": "서울신구로초등학교",
         "distance_m": 242
       },
-      "built_year": 2008
+      "built_year": 2008,
+      "households": 24,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 금천구|계룡아파트": {
       "addr": "서울 금천구 독산동 332-14",
@@ -148327,7 +148470,9 @@
         "name": "인천부평동초등학교",
         "distance_m": 180
       },
-      "built_year": 2015
+      "built_year": 2015,
+      "households": 22,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 미추홀구|삼라마이다스": {
       "addr": "인천 미추홀구 도화동 434-2",
@@ -148345,7 +148490,9 @@
       "display_name": "삼라마이다스아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-10-17",
-      "name_evidence": "http://place.map.kakao.com/726410679"
+      "name_evidence": "http://place.map.kakao.com/726410679",
+      "households": 50,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 미추홀구|석암2차": {
       "addr": "인천 미추홀구 주안동 116-9",
@@ -148407,7 +148554,9 @@
         "name": "부전초등학교",
         "distance_m": 399
       },
-      "built_year": 2011
+      "built_year": 2011,
+      "households": 23,
+      "hh_src": "units"
     },
     "대구 수성구|범물보성2차": {
       "addr": "대구 수성구 범물동 1269",
@@ -149408,7 +149557,9 @@
         "name": "서울충무초등학교",
         "distance_m": 331
       },
-      "built_year": 2021
+      "built_year": 2021,
+      "households": 27,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 성북구|센트럴힐": {
       "addr": "서울 성북구 종암동 46-43",
@@ -149490,7 +149641,9 @@
         "name": "대광초등학교",
         "distance_m": 593
       },
-      "built_year": 2013
+      "built_year": 2013,
+      "households": 60,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 광진구|구의동현진에버빌": {
       "addr": "서울 광진구 구의동 660",
@@ -150261,7 +150414,9 @@
         "name": "인천부평서초등학교",
         "distance_m": 321
       },
-      "built_year": 2016
+      "built_year": 2016,
+      "households": 42,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 남동구|휴하임(114-4)": {
       "addr": "인천 남동구 간석동 114-4",
@@ -150275,7 +150430,9 @@
         "name": "인천약산초등학교",
         "distance_m": 228
       },
-      "built_year": 2015
+      "built_year": 2015,
+      "households": 21,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 남동구|정광": {
       "addr": "인천 남동구 만수동 3-9",
@@ -150864,7 +151021,9 @@
         "name": "부천남초등학교",
         "distance_m": 430
       },
-      "built_year": 2014
+      "built_year": 2014,
+      "households": 91,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 구리시|인창이편한세상": {
       "addr": "경기 구리시 인창동 309-6",
@@ -150954,7 +151113,9 @@
         "name": "인천석천초등학교",
         "distance_m": 629
       },
-      "built_year": 2017
+      "built_year": 2017,
+      "households": 27,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 남동구|베네시안2차": {
       "addr": "인천 남동구 간석동 106-7",
@@ -153765,7 +153926,10 @@
       "elementary": {
         "name": "덕동초등학교",
         "distance_m": 504
-      }
+      },
+      "households": 105,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1985
     },
     "경기 의정부시|한일": {
       "addr": "경기 의정부시 신곡동 723-1",
@@ -156247,7 +156411,9 @@
         "name": "인천구월서초등학교",
         "distance_m": 657
       },
-      "built_year": 2016
+      "built_year": 2016,
+      "households": 51,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 미추홀구|NS타워텔": {
       "addr": "인천 미추홀구 주안동 200-15",
@@ -156914,7 +157080,9 @@
         "name": "상인천초등학교",
         "distance_m": 292
       },
-      "built_year": 2016
+      "built_year": 2016,
+      "households": 30,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 남동구|인천간석휴먼시아2단지": {
       "addr": "인천 남동구 간석동 941",
@@ -157980,7 +158148,9 @@
       "display_name": "화양타워아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-09-16",
-      "name_evidence": "http://place.map.kakao.com/11325524"
+      "name_evidence": "http://place.map.kakao.com/11325524",
+      "households": 38,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 동대문구|스마트트라움": {
       "addr": "서울 동대문구 장안동 364-7",
@@ -159062,7 +159232,9 @@
         "name": "서울영동초등학교",
         "distance_m": 357
       },
-      "built_year": 2018
+      "built_year": 2018,
+      "households": 53,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 서초구|루이스캐슬": {
       "addr": "서울 서초구 방배동 478-8",
@@ -160566,7 +160738,9 @@
       "display_name": "한결아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-19",
-      "name_evidence": "http://place.map.kakao.com/27562466"
+      "name_evidence": "http://place.map.kakao.com/27562466",
+      "households": 30,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 서구|호반베르디움(116-6)": {
       "addr": "인천 서구 청라동 116-6",
@@ -161146,7 +161320,9 @@
       "elementary": {
         "name": "금향초등학교",
         "distance_m": 740
-      }
+      },
+      "households": 71,
+      "hh_src": "units"
     },
     "인천 서구|상상플러스": {
       "addr": "인천 서구 석남동 517",
@@ -161846,7 +162022,9 @@
         "name": "인천약산초등학교",
         "distance_m": 105
       },
-      "built_year": 2017
+      "built_year": 2017,
+      "households": 22,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 남동구|금원": {
       "addr": "인천 남동구 만수동 922-13",
@@ -162205,7 +162383,9 @@
       "display_name": "블루밍아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-17",
-      "name_evidence": "http://place.map.kakao.com/256406342"
+      "name_evidence": "http://place.map.kakao.com/256406342",
+      "households": 42,
+      "hh_src": "mixed.hhldCnt"
     },
     "세종 세종시|도램마을9단지(제일풍경채)": {
       "addr": "세종 세종시 도담동 855",
@@ -163597,7 +163777,9 @@
         "name": "관양초등학교",
         "distance_m": 363
       },
-      "built_year": 1986
+      "built_year": 1986,
+      "households": 70,
+      "hh_src": "units"
     },
     "경기 부천시 원미구|남영라끄빌2차": {
       "addr": "경기 부천시 원미구 심곡동 128-26",
@@ -163871,7 +164053,9 @@
         "name": "광안초등학교",
         "distance_m": 479
       },
-      "built_year": 2018
+      "built_year": 2018,
+      "households": 32,
+      "hh_src": "mixed.hhldCnt"
     },
     "부산 부산진구|가야케이티이편한세상": {
       "addr": "부산 부산진구 가야동 698",
@@ -164947,7 +165131,9 @@
         "name": "서울염리초등학교",
         "distance_m": 160
       },
-      "built_year": 1984
+      "built_year": 1984,
+      "households": 84,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 마포구|래미안공덕5차": {
       "addr": "서울 마포구 공덕동 469",
@@ -166057,7 +166243,9 @@
         "name": "서울대신초등학교",
         "distance_m": 281
       },
-      "built_year": 2007
+      "built_year": 2007,
+      "households": 1695,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 서대문구|홍제원그린뷰아파트": {
       "addr": "서울 서대문구 홍제동 157-3",
@@ -166119,7 +166307,9 @@
         "name": "학력인정서현성인초등학교",
         "distance_m": 717
       },
-      "built_year": 2013
+      "built_year": 2013,
+      "households": 88,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 관악구|앰팰리스아파트": {
       "addr": "서울 관악구 신림동 1743",
@@ -168533,7 +168723,9 @@
         "name": "서울동구로초등학교",
         "distance_m": 213
       },
-      "built_year": 2016
+      "built_year": 2016,
+      "households": 78,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 서초구|상지리츠빌4차(843-13)": {
       "addr": "서울 서초구 방배동 843-13",
@@ -169475,7 +169667,9 @@
       "display_name": "대림2차우성아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-17",
-      "name_evidence": "http://place.map.kakao.com/11324680"
+      "name_evidence": "http://place.map.kakao.com/11324680",
+      "households": 118,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 구로구|코원": {
       "addr": "서울 구로구 구로동 97-8",
@@ -170174,7 +170368,10 @@
       "display_name": "산호아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-18",
-      "name_evidence": "http://place.map.kakao.com/11334702"
+      "name_evidence": "http://place.map.kakao.com/11334702",
+      "households": 158,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1992
     },
     "서울 양천구|연흥": {
       "addr": "서울 양천구 신월동 538-4",
@@ -171085,8 +171282,8 @@
         "name": "서울동교초등학교",
         "distance_m": 152
       },
-      "households": 2,
-      "hh_src": "recap.fmlyCnt",
+      "households": 72,
+      "hh_src": "title.hhldCnt",
       "built_year": 1976
     },
     "서울 마포구|망원동동원데쟈뷰": {
@@ -172644,7 +172841,9 @@
         "name": "학동초등학교",
         "distance_m": 616
       },
-      "built_year": 2008
+      "built_year": 2008,
+      "households": 299,
+      "hh_src": "units"
     },
     "경기 남양주시|호평마을우림필유": {
       "addr": "경기 남양주시 호평동 711",
@@ -172678,7 +172877,9 @@
         "name": "남천초등학교",
         "distance_m": 578
       },
-      "built_year": 2025
+      "built_year": 2025,
+      "households": 24,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 구로구|(806-14)": {
       "addr": "서울 구로구 구로동 806-14",
@@ -172957,7 +173158,9 @@
         "name": "서울광희초등학교",
         "distance_m": 443
       },
-      "built_year": 2014
+      "built_year": 2014,
+      "households": 80,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 부천시 원미구|상진지오벨리": {
       "addr": "경기 부천시 원미구 역곡동 32-1",
@@ -174148,7 +174351,9 @@
         "name": "인덕원초등학교",
         "distance_m": 331
       },
-      "built_year": 2022
+      "built_year": 2022,
+      "households": 18,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 안양시 만안구|현준에버빌": {
       "addr": "경기 안양시 만안구 안양동 397-21",
@@ -175150,7 +175355,9 @@
         "name": "서울홍파초등학교",
         "distance_m": 684
       },
-      "built_year": 1997
+      "built_year": 1997,
+      "households": 663,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 동대문구|효성트럼프": {
       "addr": "서울 동대문구 제기동 134-73",
@@ -178902,7 +179109,9 @@
         "name": "서울동구로초등학교",
         "distance_m": 230
       },
-      "built_year": 2014
+      "built_year": 2014,
+      "households": 66,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 강남구|현대7차(73~77,82,85동)": {
       "addr": "서울 강남구 압구정동 456",
@@ -178996,7 +179205,9 @@
       "display_name": "그레이스타워아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-17",
-      "name_evidence": "http://place.map.kakao.com/431140553"
+      "name_evidence": "http://place.map.kakao.com/431140553",
+      "households": 88,
+      "hh_src": "mixed.hhldCnt"
     },
     "부산 해운대구|삼익그린맨션": {
       "addr": "부산 해운대구 반여동 1405-31",
@@ -179078,7 +179289,9 @@
       "display_name": "성원상떼뷰아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-17",
-      "name_evidence": "http://place.map.kakao.com/11367053"
+      "name_evidence": "http://place.map.kakao.com/11367053",
+      "households": 231,
+      "hh_src": "units"
     },
     "대구 달서구|송현": {
       "addr": "대구 달서구 송현동 592",
@@ -180297,7 +180510,9 @@
         "name": "서울시흥초등학교",
         "distance_m": 352
       },
-      "built_year": 2012
+      "built_year": 2012,
+      "households": 98,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 서초구|태평아트": {
       "addr": "서울 서초구 반포동 701-59",
@@ -180955,7 +181170,9 @@
         "name": "서울동구로초등학교",
         "distance_m": 151
       },
-      "built_year": 2014
+      "built_year": 2014,
+      "households": 141,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 구로구|(742-57)": {
       "addr": "서울 구로구 구로동 742-57",
@@ -181109,7 +181326,9 @@
         "name": "상인천초등학교",
         "distance_m": 349
       },
-      "built_year": 2018
+      "built_year": 2018,
+      "households": 24,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 미추홀구|동진": {
       "addr": "인천 미추홀구 학익동 678-3",
@@ -181683,7 +181902,9 @@
         "name": "서울장안초등학교",
         "distance_m": 517
       },
-      "built_year": 2019
+      "built_year": 2019,
+      "households": 28,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 동대문구|서안팰리스": {
       "addr": "서울 동대문구 용두동 235-30",
@@ -183389,7 +183610,9 @@
       "display_name": "히페리온리버팰리스아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-17",
-      "name_evidence": "http://place.map.kakao.com/724408828"
+      "name_evidence": "http://place.map.kakao.com/724408828",
+      "households": 29,
+      "hh_src": "units"
     },
     "서울 동대문구|르메이에르7차(313-8)": {
       "addr": "서울 동대문구 장안동 313-8",
@@ -184201,7 +184424,9 @@
         "name": "서울도성초등학교",
         "distance_m": 428
       },
-      "built_year": 2004
+      "built_year": 2004,
+      "households": 200,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 강남구|삼환SOGOOD": {
       "addr": "서울 강남구 대치동 938-16",
@@ -184822,7 +185047,9 @@
       "display_name": "웰링턴아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-18",
-      "name_evidence": "http://place.map.kakao.com/1513901649"
+      "name_evidence": "http://place.map.kakao.com/1513901649",
+      "households": 64,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 남동구|간석리페(1차)도시형생활주택": {
       "addr": "인천 남동구 간석동 216-5",
@@ -186363,7 +186590,9 @@
         "name": "인천신촌초등학교",
         "distance_m": 409
       },
-      "built_year": 2015
+      "built_year": 2015,
+      "households": 23,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 부평구|동원": {
       "addr": "인천 부평구 부개동 251-2",
@@ -186495,7 +186724,9 @@
       "display_name": "남산트라팰리스아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-18",
-      "name_evidence": "http://place.map.kakao.com/17798750"
+      "name_evidence": "http://place.map.kakao.com/17798750",
+      "households": 136,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 성북구|갤럭시더정릉": {
       "addr": "서울 성북구 정릉동 150-27",
@@ -186796,7 +187027,9 @@
         "name": "서울광희초등학교",
         "distance_m": 420
       },
-      "built_year": 2017
+      "built_year": 2017,
+      "households": 15,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 중구|신당블루카운티": {
       "addr": "서울 중구 황학동 846",
@@ -187410,7 +187643,9 @@
         "name": "서울오류초등학교",
         "distance_m": 321
       },
-      "built_year": 2020
+      "built_year": 2020,
+      "households": 108,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 서초구|한화엘르빌": {
       "addr": "서울 서초구 방배동 878-27",
@@ -188839,7 +189074,9 @@
         "name": "서울구의초등학교",
         "distance_m": 383
       },
-      "built_year": 2015
+      "built_year": 2015,
+      "households": 29,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 성북구|풍산쉐르빌(815-1)": {
       "addr": "서울 성북구 정릉동 815-1",
@@ -189531,7 +189768,9 @@
         "name": "대광초등학교",
         "distance_m": 595
       },
-      "built_year": 2013
+      "built_year": 2013,
+      "households": 20,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 성동구|덕현해밀": {
       "addr": "서울 성동구 용답동 252",
@@ -191056,7 +191295,9 @@
         "name": "안양초등학교",
         "distance_m": 189
       },
-      "built_year": 2018
+      "built_year": 2018,
+      "households": 36,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 부천시 오정구|문화2차": {
       "addr": "경기 부천시 오정구 원종동 산27-1",
@@ -191765,7 +192006,9 @@
         "name": "서울신구로초등학교",
         "distance_m": 352
       },
-      "built_year": 2012
+      "built_year": 2012,
+      "households": 130,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 동작구|레디앙스": {
       "addr": "서울 동작구 사당동 238-6",
@@ -192827,7 +193070,9 @@
         "name": "인천숭의초등학교",
         "distance_m": 497
       },
-      "built_year": 2017
+      "built_year": 2017,
+      "households": 24,
+      "hh_src": "mixed.hhldCnt"
     },
     "대구 수성구|신매역우방유셀": {
       "addr": "대구 수성구 매호동 775",
@@ -194668,7 +194913,9 @@
         "name": "서울숭미초등학교",
         "distance_m": 72
       },
-      "built_year": 2010
+      "built_year": 2010,
+      "households": 18,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 은평구|유호루하스": {
       "addr": "서울 은평구 갈현동 548",
@@ -195144,7 +195391,9 @@
         "name": "인천부개서초등학교",
         "distance_m": 595
       },
-      "built_year": 2015
+      "built_year": 2015,
+      "households": 42,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 남동구|TK리즈빌": {
       "addr": "인천 남동구 간석동 216-18",
@@ -196741,7 +196990,9 @@
       "display_name": "더웰노블레스아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-21",
-      "name_evidence": "http://place.map.kakao.com/1580828658"
+      "name_evidence": "http://place.map.kakao.com/1580828658",
+      "households": 64,
+      "hh_src": "mixed.hhldCnt"
     },
     "부산 수영구|협성엠파이어106동": {
       "addr": "부산 수영구 광안동 735-1",
@@ -197257,7 +197508,9 @@
         "name": "서울공덕초등학교",
         "distance_m": 160
       },
-      "built_year": 2015
+      "built_year": 2015,
+      "households": 63,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 파주시|장안하나(951-5)": {
       "addr": "경기 파주시 금촌동 951-5",
@@ -197319,7 +197572,9 @@
         "name": "광안초등학교",
         "distance_m": 591
       },
-      "built_year": 2014
+      "built_year": 2014,
+      "households": 42,
+      "hh_src": "mixed.hhldCnt"
     },
     "부산 동래구|태성맨션": {
       "addr": "부산 동래구 안락동 632-4",
@@ -197559,7 +197814,9 @@
         "name": "인천약산초등학교",
         "distance_m": 312
       },
-      "built_year": 2018
+      "built_year": 2018,
+      "households": 39,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 계양구|인우": {
       "addr": "인천 계양구 임학동 62",
@@ -197705,7 +197962,9 @@
         "name": "광안초등학교",
         "distance_m": 192
       },
-      "built_year": 2015
+      "built_year": 2015,
+      "households": 22,
+      "hh_src": "mixed.hhldCnt"
     },
     "부산 동래구|지성캐슬": {
       "addr": "부산 동래구 온천동 1464-11",
@@ -198410,7 +198669,9 @@
         "name": "서울남정초등학교",
         "distance_m": 302
       },
-      "built_year": 2013
+      "built_year": 2013,
+      "households": 99,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 은평구|에덴드림": {
       "addr": "서울 은평구 구산동 14-21",
@@ -198984,7 +199245,9 @@
         "name": "서울등서초등학교",
         "distance_m": 389
       },
-      "built_year": 2012
+      "built_year": 2012,
+      "households": 63,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 구로구|그린플러스구로해담채2": {
       "addr": "서울 구로구 구로동 104-6",
@@ -199188,7 +199451,9 @@
         "name": "인천부흥초등학교",
         "distance_m": 104
       },
-      "built_year": 2015
+      "built_year": 2015,
+      "households": 42,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 남동구|대명어반스테이": {
       "addr": "인천 남동구 구월동 1142-2",
@@ -199202,7 +199467,9 @@
         "name": "인천석천초등학교",
         "distance_m": 559
       },
-      "built_year": 2018
+      "built_year": 2018,
+      "households": 144,
+      "hh_src": "mixed.hhldCnt"
     },
     "부산 수영구|광안화목": {
       "addr": "부산 수영구 광안동 93-3",
@@ -200850,7 +201117,9 @@
         "name": "화성금곡초등학교",
         "distance_m": 558
       },
-      "built_year": 2007
+      "built_year": 2007,
+      "households": 90,
+      "hh_src": "units"
     },
     "경기 부천시 오정구|온새미로": {
       "addr": "경기 부천시 오정구 원종동 385-3",
@@ -201724,7 +201993,9 @@
         "name": "인천동암초등학교",
         "distance_m": 260
       },
-      "built_year": 2016
+      "built_year": 2016,
+      "households": 8,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 안양시 동안구|태하": {
       "addr": "경기 안양시 동안구 호계동 847",
@@ -203144,7 +203415,9 @@
         "name": "서울숭신초등학교",
         "distance_m": 415
       },
-      "built_year": 2018
+      "built_year": 2018,
+      "households": 90,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 중랑구|신영": {
       "addr": "서울 중랑구 면목동 538",
@@ -203989,7 +204262,9 @@
         "name": "서울갈현초등학교",
         "distance_m": 421
       },
-      "built_year": 2019
+      "built_year": 2019,
+      "households": 92,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 금천구|더유엘아파트": {
       "addr": "서울 금천구 시흥동 1033",
@@ -204734,7 +205009,9 @@
         "name": "인천석천초등학교",
         "distance_m": 639
       },
-      "built_year": 2018
+      "built_year": 2018,
+      "households": 54,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 부천시 소사구|LG비잔티움,SK비잔티움": {
       "addr": "경기 부천시 소사구 심곡본동 535-35",
@@ -205427,7 +205704,10 @@
       "display_name": "신동아아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-20",
-      "name_evidence": "http://place.map.kakao.com/11342990"
+      "name_evidence": "http://place.map.kakao.com/11342990",
+      "households": 107,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1994
     },
     "서울 강동구|시앤디아파트": {
       "addr": "서울 강동구 명일동 360",
@@ -206211,7 +206491,9 @@
         "name": "원미초등학교",
         "distance_m": 259
       },
-      "built_year": 2012
+      "built_year": 2012,
+      "households": 12,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 부천시 소사구|리더스APT": {
       "addr": "경기 부천시 소사구 소사본동 232-32",
@@ -207032,7 +207314,9 @@
         "name": "원미초등학교",
         "distance_m": 565
       },
-      "built_year": 2020
+      "built_year": 2020,
+      "households": 112,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 부천시 원미구|KS건영아느칸빌": {
       "addr": "경기 부천시 원미구 심곡동 36-11",
@@ -207498,7 +207782,9 @@
         "name": "서울역삼초등학교",
         "distance_m": 330
       },
-      "built_year": 2019
+      "built_year": 2019,
+      "households": 25,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 강남구|청담3차이-편한세상(301동)": {
       "addr": "서울 강남구 청담동 44-21",
@@ -207988,7 +208274,9 @@
         "name": "서울방이초등학교",
         "distance_m": 574
       },
-      "built_year": 2018
+      "built_year": 2018,
+      "households": 40,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 강동구|해밀": {
       "addr": "서울 강동구 명일동 335-7",
@@ -208526,7 +208814,9 @@
         "name": "인천주안초등학교",
         "distance_m": 592
       },
-      "built_year": 2017
+      "built_year": 2017,
+      "households": 24,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 계양구|포레스트백림": {
       "addr": "인천 계양구 효성동 321-5",
@@ -208867,7 +209157,10 @@
       "display_name": "현광아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-18",
-      "name_evidence": "http://place.map.kakao.com/11203893"
+      "name_evidence": "http://place.map.kakao.com/11203893",
+      "households": 80,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1984
     },
     "부산 부산진구|연지동삼정그린코아": {
       "addr": "부산 부산진구 연지동 192-9",
@@ -210677,7 +210970,9 @@
         "name": "광안초등학교",
         "distance_m": 667
       },
-      "built_year": 2014
+      "built_year": 2014,
+      "households": 56,
+      "hh_src": "mixed.hhldCnt"
     },
     "부산 동래구|동경쉐르빌": {
       "addr": "부산 동래구 온천동 1447-8",
@@ -211100,7 +211395,9 @@
       "display_name": "선릉역풍림아이원레몬아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-20",
-      "name_evidence": "http://place.map.kakao.com/574850200"
+      "name_evidence": "http://place.map.kakao.com/574850200",
+      "households": 44,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 부천시 소사구|리아아파트": {
       "addr": "경기 부천시 소사구 괴안동 40-2",
@@ -211662,7 +211959,9 @@
         "name": "서평초등학교",
         "distance_m": 277
       },
-      "built_year": 2014
+      "built_year": 2014,
+      "households": 93,
+      "hh_src": "units"
     },
     "경기 용인시 기흥구|신성아파트": {
       "addr": "경기 용인시 기흥구 구갈동 393",
@@ -212152,7 +212451,9 @@
         "name": "서울신용산초등학교",
         "distance_m": 341
       },
-      "built_year": 1970
+      "built_year": 1970,
+      "households": 59,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 강서구|천우네오젠(507-11)": {
       "addr": "서울 강서구 등촌동 507-11",
@@ -213226,7 +213527,9 @@
       "display_name": "더젠시티6차아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-18",
-      "name_evidence": "http://place.map.kakao.com/333953806"
+      "name_evidence": "http://place.map.kakao.com/333953806",
+      "households": 32,
+      "hh_src": "mixed.hhldCnt"
     },
     "부산 수영구|세종월드": {
       "addr": "부산 수영구 광안동 733-3",
@@ -213810,7 +214113,9 @@
         "name": "인천부흥초등학교",
         "distance_m": 404
       },
-      "built_year": 2016
+      "built_year": 2016,
+      "households": 42,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 서구|아인": {
       "addr": "인천 서구 석남동 496-32",
@@ -214850,7 +215155,9 @@
         "name": "서울신봉초등학교",
         "distance_m": 496
       },
-      "built_year": 2012
+      "built_year": 2012,
+      "households": 84,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 관악구|예촌BC": {
       "addr": "서울 관악구 남현동 1072-47",
@@ -215938,7 +216245,9 @@
         "name": "이천남초등학교",
         "distance_m": 377
       },
-      "built_year": 2016
+      "built_year": 2016,
+      "households": 18,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 부평구|산누리빌": {
       "addr": "인천 부평구 부평동 431-14",
@@ -216296,7 +216605,9 @@
         "name": "용마루초등학교",
         "distance_m": 672
       },
-      "built_year": 2016
+      "built_year": 2016,
+      "households": 26,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 미추홀구|이안아파트": {
       "addr": "인천 미추홀구 주안동 170-2",
@@ -216730,7 +217041,9 @@
         "name": "부천남초등학교",
         "distance_m": 393
       },
-      "built_year": 2015
+      "built_year": 2015,
+      "households": 68,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 평택시|대양아리스타II": {
       "addr": "경기 평택시 신장동 232-35",
@@ -231043,7 +231356,9 @@
       "name_evidence": "http://place.map.kakao.com/10209346"
     },
     "서울 용산구|한강자이에클라트": {
-      "built_year": 2006
+      "built_year": 2006,
+      "households": 89,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 광진구|자양삼성": {
       "households": 375,
@@ -231102,7 +231417,9 @@
       "name_evidence": "http://place.map.kakao.com/10776007"
     },
     "서울 중구|DUO302": {
-      "built_year": 2014
+      "built_year": 2014,
+      "households": 98,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 중구|래미안하이베르": {
       "households": 784,
@@ -231610,7 +231927,10 @@
       "elementary": {
         "name": "창영초등학교",
         "distance_m": 218
-      }
+      },
+      "households": 97,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1988
     },
     "경기 안양시 만안구|프라임힐": {
       "addr": "경기 안양시 만안구 안양동 622-107",
@@ -232639,7 +232959,9 @@
         "name": "서울신구로초등학교",
         "distance_m": 333
       },
-      "built_year": 2013
+      "built_year": 2013,
+      "households": 115,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 강서구|염창동예성그린캐슬": {
       "addr": "서울 강서구 염창동 242-8",
@@ -233246,7 +233568,9 @@
         "name": "서울창천초등학교",
         "distance_m": 317
       },
-      "built_year": 2014
+      "built_year": 2014,
+      "households": 92,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 부천시 원미구|에코스마트2": {
       "addr": "경기 부천시 원미구 심곡동 465-5",
@@ -233520,7 +233844,10 @@
       "built_year": 2004
     },
     "경기 평택시|힐스테이트평택화양": {
-      "addr_bad": true
+      "addr_bad": true,
+      "households": 1571,
+      "hh_src": "name.hhldCnt",
+      "built_year": 2026
     },
     "부산 부산진구|아틀리에933": {
       "addr": "부산 부산진구 양정동 406-5",
@@ -234888,7 +235215,9 @@
         "name": "서울교육대학교 부설초등학교",
         "distance_m": 548
       },
-      "built_year": 2005
+      "built_year": 2005,
+      "households": 24,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 부평구|아이앤비": {
       "addr": "인천 부평구 부평동 494-2",
@@ -235583,7 +235912,9 @@
         "name": "인천부흥초등학교",
         "distance_m": 237
       },
-      "built_year": 2015
+      "built_year": 2015,
+      "households": 16,
+      "hh_src": "mixed.hhldCnt"
     },
     "부산 수영구|진흥목화": {
       "addr": "부산 수영구 광안동 373",
@@ -235641,7 +235972,9 @@
       "display_name": "평일아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-09-08",
-      "name_evidence": "http://place.map.kakao.com/11223304"
+      "name_evidence": "http://place.map.kakao.com/11223304",
+      "households": 50,
+      "hh_src": "units"
     },
     "부산 부산진구|대원": {
       "addr": "부산 부산진구 부전동 418-20",
@@ -237029,7 +237362,9 @@
         "name": "광남초등학교",
         "distance_m": 468
       },
-      "built_year": 2019
+      "built_year": 2019,
+      "households": 20,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 영등포구|영등포자이디그니티": {
       "households": 707,
@@ -237585,7 +237920,9 @@
         "name": "인천부원초등학교",
         "distance_m": 327
       },
-      "built_year": 2019
+      "built_year": 2019,
+      "households": 10,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 서대문구|동림": {
       "addr": "서울 서대문구 홍은동 8-476",
@@ -238266,7 +238603,9 @@
         "name": "인천약산초등학교",
         "distance_m": 484
       },
-      "built_year": 2019
+      "built_year": 2019,
+      "households": 39,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 양천구|성재세인트": {
       "addr": "서울 양천구 신정동 976-3",
@@ -238650,7 +238989,9 @@
       "display_name": "한아름아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-10-16",
-      "name_evidence": "http://place.map.kakao.com/1120890842"
+      "name_evidence": "http://place.map.kakao.com/1120890842",
+      "households": 28,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 은평구|미그린": {
       "addr": "서울 은평구 증산동 256",
@@ -238808,8 +239149,8 @@
         "name": "대구동도초등학교",
         "distance_m": 248
       },
-      "households": 7,
-      "hh_src": "recap.hhldCnt",
+      "households": 120,
+      "hh_src": "title.hhldCnt",
       "built_year": 1980
     },
     "서울 강서구|임탑-B": {
@@ -241132,7 +241473,9 @@
         "name": "수영초등학교",
         "distance_m": 382
       },
-      "built_year": 2021
+      "built_year": 2021,
+      "households": 25,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 화성시|중흥S-클래스센트럴에듀": {
       "households": 806,
@@ -241510,7 +241853,9 @@
         "name": "안양초등학교",
         "distance_m": 188
       },
-      "built_year": 2019
+      "built_year": 2019,
+      "households": 25,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 미추홀구|우진3차": {
       "addr": "인천 미추홀구 숭의동 309-23",
@@ -242656,7 +243001,10 @@
       "built_year": 1996
     },
     "울산 남구|울산대공원한신더휴": {
-      "addr_bad": true
+      "addr_bad": true,
+      "households": 302,
+      "hh_src": "name.hhldCnt",
+      "built_year": 2025
     },
     "인천 부평구|세화": {
       "addr": "인천 부평구 부평동 496-8",
@@ -247348,7 +247696,10 @@
       "elementary": {
         "name": "소래초등학교",
         "distance_m": 180
-      }
+      },
+      "households": 170,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1987
     },
     "서울 금천구|신화아파트(200-4)": {
       "addr": "서울 금천구 시흥동 200-4",
@@ -247883,7 +248234,10 @@
       "elementary": {
         "name": "서울대영초등학교",
         "distance_m": 590
-      }
+      },
+      "households": 688,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1986
     },
     "인천 미추홀구|퍼스트아파트|주안동": {
       "addr": "인천 미추홀구 주안동 197-22",
@@ -247999,7 +248353,10 @@
       "elementary": {
         "name": "동암초등학교",
         "distance_m": 641
-      }
+      },
+      "households": 211,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1995
     },
     "경기 남양주시|삼신|화도읍 녹촌리": {
       "addr": "경기 남양주시 화도읍 녹촌리 235-2",
@@ -248012,7 +248369,10 @@
       "elementary": {
         "name": "은솔초등학교",
         "distance_m": 288
-      }
+      },
+      "households": 362,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1995
     },
     "경기 남양주시|삼신|오남읍 양지리": {
       "addr": "경기 남양주시 오남읍 양지리 105",
@@ -248257,7 +248617,10 @@
       "elementary": {
         "name": "초읍초등학교",
         "distance_m": 976
-      }
+      },
+      "households": 230,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 2002
     },
     "부산 부산진구|삼환|개금동": {
       "addr": "부산 부산진구 개금동 1-4",
@@ -248805,7 +249168,9 @@
         "name": "인천주안초등학교",
         "distance_m": 615
       },
-      "built_year": 2018
+      "built_year": 2018,
+      "households": 104,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 계양구|한일|작전동": {
       "addr": "인천 계양구 작전동 855-2",
@@ -248863,7 +249228,10 @@
       "elementary": {
         "name": "서울중화초등학교",
         "distance_m": 210
-      }
+      },
+      "households": 214,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 2007
     },
     "경기 양주시|현대|덕계동": {
       "addr": "경기 양주시 덕계동 203-6",
@@ -248904,7 +249272,9 @@
       "elementary": {
         "name": "신하초등학교",
         "distance_m": 171
-      }
+      },
+      "households": 698,
+      "hh_src": "recap.hhldCnt"
     },
     "경기 이천시|신한|증포동": {
       "addr": "경기 이천시 증포동 94-3",
@@ -249132,7 +249502,10 @@
       "elementary": {
         "name": "인천검암초등학교",
         "distance_m": 387
-      }
+      },
+      "households": 961,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 2003
     },
     "인천 서구|서해그랑블|청라동": {
       "addr": "인천 서구 청라동 165-10",
@@ -249396,7 +249769,10 @@
       "elementary": {
         "name": "구운초등학교",
         "distance_m": 182
-      }
+      },
+      "households": 552,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1991
     },
     "인천 계양구|한국|계산동": {
       "addr": "인천 계양구 계산동 355-1",
@@ -249425,7 +249801,10 @@
       "elementary": {
         "name": "인천안산초등학교",
         "distance_m": 384
-      }
+      },
+      "households": 96,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1989
     },
     "인천 계양구|하나|계산동": {
       "addr": "인천 계양구 계산동 348-2",
@@ -249952,7 +250331,10 @@
       "elementary": {
         "name": "인천백운초등학교",
         "distance_m": 201
-      }
+      },
+      "households": 194,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1998
     },
     "인천 부평구|한국|갈산동": {
       "addr": "인천 부평구 갈산동 179-1",
@@ -250620,7 +251002,10 @@
       "elementary": {
         "name": "남양주미금초등학교",
         "distance_m": 225
-      }
+      },
+      "households": 98,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1990
     },
     "경기 남양주시|신우가든|퇴계원읍 퇴계원리": {
       "addr": "경기 남양주시 퇴계원읍 퇴계원리 288-11",
@@ -250717,7 +251102,10 @@
       "elementary": {
         "name": "탄벌초등학교",
         "distance_m": 1514
-      }
+      },
+      "households": 294,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 2002
     },
     "부산 부산진구|동원|당감동": {
       "addr": "부산 부산진구 당감동 479-8",
@@ -250915,7 +251303,10 @@
       "elementary": {
         "name": "서울금옥초등학교",
         "distance_m": 314
-      }
+      },
+      "households": 639,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1990
     },
     "경기 남양주시|극동|퇴계원읍 퇴계원리": {
       "addr": "경기 남양주시 퇴계원읍 퇴계원리 303",
@@ -251092,7 +251483,10 @@
       "elementary": {
         "name": "옥현초등학교",
         "distance_m": 646
-      }
+      },
+      "households": 400,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1992
     },
     "울산 남구|삼호|선암동": {
       "addr": "울산 남구 선암동 180-236",
@@ -251290,7 +251684,10 @@
       "elementary": {
         "name": "서울영신초등학교",
         "distance_m": 252
-      }
+      },
+      "households": 1174,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1997
     },
     "서울 영등포구|삼환|영등포동8가": {
       "addr": "서울 영등포구 영등포동8가 76-1",
@@ -251540,7 +251937,9 @@
         "name": "성북초등학교",
         "distance_m": 351
       },
-      "built_year": 2016
+      "built_year": 2016,
+      "households": 40,
+      "hh_src": "mixed.hhldCnt"
     },
     "부산 부산진구|메리온시티|양정동": {
       "addr": "부산 부산진구 양정동 387-19",
@@ -251629,7 +252028,10 @@
       "elementary": {
         "name": "장승초등학교",
         "distance_m": 302
-      }
+      },
+      "households": 70,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1991
     },
     "인천 계양구|현대3|작전동": {
       "addr": "인천 계양구 작전동 859-14",
@@ -252377,7 +252779,10 @@
       "elementary": {
         "name": "인천약산초등학교",
         "distance_m": 386
-      }
+      },
+      "households": 216,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1990
     },
     "인천 남동구|신한|만수동": {
       "addr": "인천 남동구 만수동 2-21",
@@ -252436,7 +252841,10 @@
       "elementary": {
         "name": "서울성일초등학교",
         "distance_m": 459
-      }
+      },
+      "households": 87,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2001
     },
     "서울 강서구|대림e편한세상|등촌동": {
       "addr": "서울 강서구 등촌동 561-1",
@@ -252545,7 +252953,10 @@
       "elementary": {
         "name": "서울선유초등학교",
         "distance_m": 187
-      }
+      },
+      "households": 372,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1993
     },
     "서울 영등포구|성원|당산동5가": {
       "addr": "서울 영등포구 당산동5가 40",
@@ -252574,7 +252985,10 @@
       "elementary": {
         "name": "인천효성동초등학교",
         "distance_m": 212
-      }
+      },
+      "households": 270,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1986
     },
     "인천 계양구|동아|작전동": {
       "addr": "인천 계양구 작전동 854-12",
@@ -252833,7 +253247,10 @@
       "elementary": {
         "name": "재송초등학교",
         "distance_m": 223
-      }
+      },
+      "households": 253,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1992
     },
     "부산 해운대구|신동아|우동": {
       "addr": "부산 해운대구 우동 496-1",
@@ -253113,7 +253530,10 @@
       "elementary": {
         "name": "인천명현초등학교",
         "distance_m": 264
-      }
+      },
+      "households": 324,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1996
     },
     "부산 부산진구|화신|가야동": {
       "addr": "부산 부산진구 가야동 55",
@@ -253341,7 +253761,10 @@
       "elementary": {
         "name": "서울등마초등학교",
         "distance_m": 223
-      }
+      },
+      "households": 19,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2004
     },
     "서울 양천구|상진지오벨리|신월동": {
       "addr": "서울 양천구 신월동 1059",
@@ -253370,7 +253793,10 @@
       "elementary": {
         "name": "서울서일초등학교",
         "distance_m": 160
-      }
+      },
+      "households": 18,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2003
     },
     "서울 영등포구|삼익플라주|양평동3가": {
       "addr": "서울 영등포구 양평동3가 105",
@@ -253543,7 +253969,9 @@
         "name": "서울갈현초등학교",
         "distance_m": 326
       },
-      "built_year": 2024
+      "built_year": 2024,
+      "households": 42,
+      "hh_src": "mixed.hhldCnt"
     },
     "경기 이천시|동양|장호원읍 진암리": {
       "addr": "경기 이천시 장호원읍 진암리 산28-10",
@@ -253552,7 +253980,10 @@
       "elementary": {
         "name": "장호원초등학교",
         "distance_m": 1059
-      }
+      },
+      "households": 154,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1992
     },
     "경기 이천시|동양|송정동": {
       "addr": "경기 이천시 송정동 322",
@@ -253593,7 +254024,10 @@
       "elementary": {
         "name": "서울가산초등학교",
         "distance_m": 121
-      }
+      },
+      "households": 96,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1998
     },
     "경기 부천시 원미구|우남|상동": {
       "addr": "경기 부천시 원미구 상동 238-3",
@@ -253606,7 +254040,10 @@
       "elementary": {
         "name": "상지초등학교",
         "distance_m": 344
-      }
+      },
+      "households": 90,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1989
     },
     "인천 계양구|삼성홈타운|작전동": {
       "addr": "인천 계양구 작전동 947",
@@ -253635,7 +254072,10 @@
       "elementary": {
         "name": "인천병방초등학교",
         "distance_m": 430
-      }
+      },
+      "households": 19,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2003
     },
     "서울 동작구|대림아파트|대방동": {
       "addr": "서울 동작구 대방동 501",
@@ -253648,7 +254088,10 @@
       "elementary": {
         "name": "서울신길초등학교",
         "distance_m": 397
-      }
+      },
+      "households": 1628,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1993
     },
     "서울 관악구|제창그로힐|봉천동": {
       "addr": "서울 관악구 봉천동 1722",
@@ -253737,7 +254180,10 @@
       "elementary": {
         "name": "서울미래초등학교",
         "distance_m": 630
-      }
+      },
+      "households": 481,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1998
     },
     "부산 동래구|삼익|온천동": {
       "addr": "부산 동래구 온천동 397-6",
@@ -253834,7 +254280,10 @@
       "elementary": {
         "name": "서울봉은초등학교",
         "distance_m": 501
-      }
+      },
+      "households": 68,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2003
     },
     "서울 강남구|금호어울림|역삼동": {
       "addr": "서울 강남구 역삼동 835-67",
@@ -253988,7 +254437,10 @@
       "elementary": {
         "name": "성주초등학교",
         "distance_m": 666
-      }
+      },
+      "households": 50,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2014
     },
     "서울 도봉구|극동아파트|쌍문동": {
       "addr": "서울 도봉구 쌍문동 721",
@@ -254017,7 +254469,10 @@
       "elementary": {
         "name": "서울신방학초등학교",
         "distance_m": 267
-      }
+      },
+      "households": 167,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1993
     },
     "서울 동대문구|가우디캐슬|용두동": {
       "addr": "서울 동대문구 용두동 104-34",
@@ -254030,7 +254485,10 @@
       "elementary": {
         "name": "서울용두초등학교",
         "distance_m": 402
-      }
+      },
+      "households": 64,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2019
     },
     "경기 의정부시|금용|용현동": {
       "addr": "경기 의정부시 용현동 39-54",
@@ -254075,7 +254533,10 @@
       "elementary": {
         "name": "미남초등학교",
         "distance_m": 143
-      }
+      },
+      "households": 88,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 2001
     },
     "경기 시흥시|동진|포동": {
       "addr": "경기 시흥시 포동 13-2",
@@ -254104,7 +254565,9 @@
       "elementary": {
         "name": "시흥신일초등학교",
         "distance_m": 379
-      }
+      },
+      "households": 240,
+      "hh_src": "recap.hhldCnt"
     },
     "서울 강서구|현대|등촌동": {
       "addr": "서울 강서구 등촌동 655-27",
@@ -254117,7 +254580,10 @@
       "elementary": {
         "name": "서울등서초등학교",
         "distance_m": 447
-      }
+      },
+      "households": 170,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1995
     },
     "경기 오산시|현대|오산동": {
       "addr": "경기 오산시 오산동 922-2",
@@ -254283,7 +254749,10 @@
       "elementary": {
         "name": "수택초등학교",
         "distance_m": 340
-      }
+      },
+      "households": 68,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1999
     },
     "인천 미추홀구|더젠씨티|도화동": {
       "addr": "인천 미추홀구 도화동 642-4",
@@ -254318,7 +254787,10 @@
       "elementary": {
         "name": "시곡초등학교",
         "distance_m": 638
-      }
+      },
+      "households": 99,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2010
     },
     "부산 부산진구|로얄|연지동": {
       "addr": "부산 부산진구 연지동 198-1",
@@ -254392,7 +254864,10 @@
       "elementary": {
         "name": "부천양지초등학교",
         "distance_m": 328
-      }
+      },
+      "households": 144,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1987
     },
     "서울 성북구|아남|보문동6가": {
       "addr": "서울 성북구 보문동6가 36-2",
@@ -254453,7 +254928,10 @@
       "elementary": {
         "name": "대전봉산초등학교",
         "distance_m": 642
-      }
+      },
+      "households": 72,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2015
     },
     "울산 남구|동서그린맨션|야음동": {
       "addr": "울산 남구 야음동 596-5",
@@ -254523,7 +255001,10 @@
       "elementary": {
         "name": "서울중흥초등학교",
         "distance_m": 378
-      }
+      },
+      "households": 19,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2002
     },
     "인천 연수구|윤성|옥련동": {
       "addr": "인천 연수구 옥련동 194-12",
@@ -254567,7 +255048,10 @@
       "elementary": {
         "name": "서울성수초등학교",
         "distance_m": 729
-      }
+      },
+      "households": 60,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2002
     },
     "경기 시흥시|현대|신천동": {
       "addr": "경기 시흥시 신천동 452-1",
@@ -254580,7 +255064,10 @@
       "elementary": {
         "name": "시흥도원초등학교",
         "distance_m": 216
-      }
+      },
+      "households": 99,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1988
     },
     "서울 중랑구|우정아파트|상봉동": {
       "addr": "서울 중랑구 상봉동 496",
@@ -254741,7 +255228,10 @@
       "elementary": {
         "name": "인천숭의초등학교",
         "distance_m": 428
-      }
+      },
+      "households": 28,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2018
     },
     "인천 계양구|대신|작전동": {
       "addr": "인천 계양구 작전동 860-3",
@@ -254754,7 +255244,10 @@
       "elementary": {
         "name": "인천작전초등학교",
         "distance_m": 319
-      }
+      },
+      "households": 25,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1986
     },
     "서울 도봉구|서울가든|창동": {
       "addr": "서울 도봉구 창동 366",
@@ -254778,7 +255271,10 @@
       "elementary": {
         "name": "목감초등학교",
         "distance_m": 226
-      }
+      },
+      "households": 80,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1985
     },
     "경기 평택시|현대|비전동": {
       "addr": "경기 평택시 비전동 210-24",
@@ -254828,7 +255324,10 @@
       "elementary": {
         "name": "현암초등학교",
         "distance_m": 380
-      }
+      },
+      "households": 19,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1998
     },
     "경기 수원시 장안구|벽산|영화동": {
       "addr": "경기 수원시 장안구 영화동 101-7",
@@ -254837,7 +255336,10 @@
       "elementary": {
         "name": "영화초등학교",
         "distance_m": 427
-      }
+      },
+      "households": 126,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1998
     },
     "경기 파주시|율곡|법원읍 가야리": {
       "addr": "경기 파주시 법원읍 가야리 29-2",
@@ -254846,7 +255348,9 @@
       "elementary": {
         "name": "천현초등학교",
         "distance_m": 759
-      }
+      },
+      "households": 63,
+      "hh_src": "title.hhldCnt"
     },
     "서울 강동구|우성|명일동": {
       "addr": "서울 강동구 명일동 312-257",
@@ -254859,7 +255363,10 @@
       "elementary": {
         "name": "서울명일초등학교",
         "distance_m": 142
-      }
+      },
+      "households": 15,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2004
     },
     "서울 강동구|우성|천호동": {
       "addr": "서울 강동구 천호동 19-1",
@@ -254872,7 +255379,10 @@
       "elementary": {
         "name": "서울천호초등학교",
         "distance_m": 336
-      }
+      },
+      "households": 479,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1985
     },
     "서울 노원구|청구3|하계동": {
       "addr": "서울 노원구 하계동 251-12",
@@ -254898,7 +255408,10 @@
       "elementary": {
         "name": "서울신가초등학교",
         "distance_m": 388
-      }
+      },
+      "households": 243,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1997
     },
     "경기 수원시 장안구|경원|영화동": {
       "addr": "경기 수원시 장안구 영화동 430-1",
@@ -254920,7 +255433,10 @@
       "elementary": {
         "name": "서울삼전초등학교",
         "distance_m": 392
-      }
+      },
+      "households": 120,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1989
     },
     "부산 부산진구|동원|부암동": {
       "addr": "부산 부산진구 부암동 319",
@@ -254933,7 +255449,10 @@
       "elementary": {
         "name": "부암초등학교",
         "distance_m": 346
-      }
+      },
+      "households": 215,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1984
     },
     "서울 노원구|삼성|상계동": {
       "addr": "서울 노원구 상계동 996-16",
@@ -254972,7 +255491,10 @@
       "elementary": {
         "name": "해동초등학교",
         "distance_m": 84
-      }
+      },
+      "households": 113,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1994
     },
     "서울 도봉구|성원|방학동": {
       "addr": "서울 도봉구 방학동 266-3",
@@ -255011,7 +255533,10 @@
       "elementary": {
         "name": "서울언주초등학교",
         "distance_m": 289
-      }
+      },
+      "households": 155,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2004
     },
     "경기 성남시 중원구|현대|금광동": {
       "addr": "경기 성남시 중원구 금광동 2627",
@@ -255024,7 +255549,10 @@
       "elementary": {
         "name": "하원초등학교",
         "distance_m": 193
-      }
+      },
+      "households": 124,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1994
     },
     "서울 동작구|신동아|신대방동": {
       "addr": "서울 동작구 신대방동 360-17",
@@ -255037,7 +255565,10 @@
       "elementary": {
         "name": "서울대림초등학교",
         "distance_m": 463
-      }
+      },
+      "households": 171,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1993
     },
     "서울 송파구|극동|풍납동": {
       "addr": "서울 송파구 풍납동 391",
@@ -255050,7 +255581,10 @@
       "elementary": {
         "name": "서울풍성초등학교",
         "distance_m": 284
-      }
+      },
+      "households": 307,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1987
     },
     "경기 평택시|우림필유|가재동": {
       "addr": "경기 평택시 가재동 639",
@@ -255059,7 +255593,10 @@
       "elementary": {
         "name": "송탄초등학교",
         "distance_m": 315
-      }
+      },
+      "households": 590,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 2006
     },
     "부산 부산진구|한일하나로|가야동": {
       "addr": "부산 부산진구 가야동 648",
@@ -255072,7 +255609,10 @@
       "elementary": {
         "name": "가평초등학교",
         "distance_m": 144
-      }
+      },
+      "households": 151,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1987
     },
     "인천 부평구|백영|십정동": {
       "addr": "인천 부평구 십정동 216",
@@ -255085,7 +255625,10 @@
       "elementary": {
         "name": "인천상정초등학교",
         "distance_m": 334
-      }
+      },
+      "households": 206,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1997
     },
     "인천 남동구|동남|만수동": {
       "addr": "인천 남동구 만수동 904-18",
@@ -255098,7 +255641,10 @@
       "elementary": {
         "name": "인천인동초등학교",
         "distance_m": 441
-      }
+      },
+      "households": 110,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1984
     },
     "서울 강동구|동아|둔촌동": {
       "addr": "서울 강동구 둔촌동 94-16",
@@ -255111,7 +255657,10 @@
       "elementary": {
         "name": "서울선린초등학교",
         "distance_m": 179
-      }
+      },
+      "households": 68,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1992
     },
     "서울 성동구|벽산|사근동": {
       "addr": "서울 성동구 사근동 314",
@@ -255124,7 +255673,10 @@
       "elementary": {
         "name": "한양초등학교",
         "distance_m": 322
-      }
+      },
+      "households": 133,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 2000
     },
     "인천 계양구|동남|효성동": {
       "addr": "인천 계양구 효성동 25-20",
@@ -255137,7 +255689,10 @@
       "elementary": {
         "name": "인천효성초등학교",
         "distance_m": 214
-      }
+      },
+      "households": 120,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1984
     },
     "서울 양천구|우당|목동": {
       "addr": "서울 양천구 목동 808-9",
@@ -255189,7 +255744,10 @@
       "elementary": {
         "name": "서울선유초등학교",
         "distance_m": 265
-      }
+      },
+      "households": 312,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1990
     },
     "경기 남양주시|신우|금곡동": {
       "addr": "경기 남양주시 금곡동 694-22",
@@ -255202,7 +255760,10 @@
       "elementary": {
         "name": "남양주동곡초등학교",
         "distance_m": 671
-      }
+      },
+      "households": 135,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1990
     },
     "서울 강동구|다성이즈빌|성내동": {
       "addr": "서울 강동구 성내동 423-64",
@@ -255215,7 +255776,9 @@
       "elementary": {
         "name": "서울성일초등학교",
         "distance_m": 343
-      }
+      },
+      "households": 14,
+      "hh_src": "title.hhldCnt"
     },
     "서울 은평구|청운|증산동": {
       "addr": "서울 은평구 증산동 178-8",
@@ -255241,7 +255804,10 @@
       "elementary": {
         "name": "서울송화초등학교",
         "distance_m": 131
-      }
+      },
+      "households": 98,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2002
     },
     "서울 성동구|신성미소지움|성수동2가": {
       "addr": "서울 성동구 성수동2가 833",
@@ -255254,7 +255820,10 @@
       "elementary": {
         "name": "서울경수초등학교",
         "distance_m": 152
-      }
+      },
+      "households": 146,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 2001
     },
     "서울 강남구|삼익|도곡동": {
       "addr": "서울 강남구 도곡동 869",
@@ -255280,7 +255849,10 @@
       "elementary": {
         "name": "서울은명초등학교",
         "distance_m": 246
-      }
+      },
+      "households": 40,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2024
     },
     "서울 강남구|삼성|일원동": {
       "addr": "서울 강남구 일원동 626",
@@ -255293,7 +255865,10 @@
       "elementary": {
         "name": "서울영희초등학교",
         "distance_m": 245
-      }
+      },
+      "households": 80,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1986
     },
     "서울 강동구|우림루미아트|성내동": {
       "addr": "서울 강동구 성내동 599",
@@ -255306,7 +255881,10 @@
       "elementary": {
         "name": "서울성일초등학교",
         "distance_m": 707
-      }
+      },
+      "households": 69,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2004
     },
     "서울 강동구|한솔브리즈|길동": {
       "addr": "서울 강동구 길동 415-11",
@@ -255332,7 +255910,10 @@
       "elementary": {
         "name": "인천효성동초등학교",
         "distance_m": 515
-      }
+      },
+      "households": 100,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1984
     },
     "부산 부산진구|화신|전포동": {
       "addr": "부산 부산진구 전포동 191-661",
@@ -255345,7 +255926,10 @@
       "elementary": {
         "name": "성전초등학교",
         "distance_m": 670
-      }
+      },
+      "households": 268,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1990
     },
     "인천 서구|광명|공촌동": {
       "addr": "인천 서구 공촌동 318-1",
@@ -255358,7 +255942,10 @@
       "elementary": {
         "name": "인천공촌초등학교",
         "distance_m": 130
-      }
+      },
+      "households": 299,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1998
     },
     "서울 용산구|센트럴파크|한강로1가": {
       "addr": "서울 용산구 한강로1가 216-11",
@@ -255371,7 +255958,10 @@
       "elementary": {
         "name": "서울용산초등학교",
         "distance_m": 356
-      }
+      },
+      "households": 18,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2021
     },
     "서울 양천구|정은스카이빌2차|신월동": {
       "addr": "서울 양천구 신월동 1051",
@@ -255410,7 +256000,10 @@
       "elementary": {
         "name": "인천석남초등학교",
         "distance_m": 401
-      }
+      },
+      "households": 138,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1989
     },
     "경기 시흥시|동원|정왕동": {
       "addr": "경기 시흥시 정왕동 1878-5",
@@ -255423,7 +256016,10 @@
       "elementary": {
         "name": "함현초등학교",
         "distance_m": 260
-      }
+      },
+      "households": 358,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1998
     },
     "서울 서초구|새티스|양재동": {
       "addr": "서울 서초구 양재동 359",
@@ -255436,7 +256032,10 @@
       "elementary": {
         "name": "서울매헌초등학교",
         "distance_m": 377
-      }
+      },
+      "households": 19,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2000
     },
     "서울 영등포구|삼익플라주|당산동4가": {
       "addr": "서울 영등포구 당산동4가 97",
@@ -255449,7 +256048,10 @@
       "elementary": {
         "name": "서울당서초등학교",
         "distance_m": 215
-      }
+      },
+      "households": 54,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 2013
     },
     "서울 광진구|현대3|자양동": {
       "addr": "서울 광진구 자양동 670",
@@ -255462,7 +256064,10 @@
       "elementary": {
         "name": "서울성자초등학교",
         "distance_m": 308
-      }
+      },
+      "households": 439,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1996
     },
     "서울 마포구|중앙하이츠|염리동": {
       "addr": "서울 마포구 염리동 161-1",
@@ -255490,7 +256095,10 @@
       "elementary": {
         "name": "서울대은초등학교",
         "distance_m": 285
-      }
+      },
+      "households": 21,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2018
     },
     "경기 부천시 오정구|삼두|고강동": {
       "addr": "경기 부천시 오정구 고강동 333-2",
@@ -255518,7 +256126,10 @@
       "elementary": {
         "name": "서울신구로초등학교",
         "distance_m": 221
-      }
+      },
+      "households": 56,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2000
     },
     "경기 부천시 원미구|우남|약대동": {
       "addr": "경기 부천시 원미구 약대동 119",
@@ -255553,7 +256164,10 @@
       "elementary": {
         "name": "서울상현초등학교",
         "distance_m": 225
-      }
+      },
+      "households": 279,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1995
     },
     "서울 관악구|제창그로힐|신림동": {
       "addr": "서울 관악구 신림동 1728",
@@ -255566,7 +256180,10 @@
       "elementary": {
         "name": "서울조원초등학교",
         "distance_m": 94
-      }
+      },
+      "households": 91,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2004
     },
     "서울 마포구|현대|신수동": {
       "addr": "서울 마포구 신수동 445-5",
@@ -255579,7 +256196,10 @@
       "elementary": {
         "name": "서울신석초등학교",
         "distance_m": 160
-      }
+      },
+      "households": 210,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1996
     },
     "서울 강서구|보람|방화동": {
       "addr": "서울 강서구 방화동 881",
@@ -255592,7 +256212,10 @@
       "elementary": {
         "name": "서울치현초등학교",
         "distance_m": 253
-      }
+      },
+      "households": 97,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 2004
     },
     "서울 강서구|보람|등촌동": {
       "addr": "서울 강서구 등촌동 710",
@@ -255605,7 +256228,10 @@
       "elementary": {
         "name": "서울백석초등학교",
         "distance_m": 434
-      }
+      },
+      "households": 55,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1999
     },
     "서울 강서구|보람|내발산동": {
       "addr": "서울 강서구 내발산동 686-1",
@@ -255618,7 +256244,10 @@
       "elementary": {
         "name": "서울발산초등학교",
         "distance_m": 344
-      }
+      },
+      "households": 69,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2001
     },
     "서울 영등포구|코오롱|당산동1가": {
       "addr": "서울 영등포구 당산동1가 9-1",
@@ -255646,7 +256275,10 @@
       "elementary": {
         "name": "서울정목초등학교",
         "distance_m": 429
-      }
+      },
+      "households": 70,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2005
     },
     "인천 미추홀구|현대|숭의동": {
       "addr": "인천 미추홀구 숭의동 129-96",
@@ -255672,7 +256304,10 @@
       "elementary": {
         "name": "서울염경초등학교",
         "distance_m": 293
-      }
+      },
+      "households": 115,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1999
     },
     "서울 강서구|일신건영휴먼빌|염창동": {
       "addr": "서울 강서구 염창동 298",
@@ -255685,7 +256320,10 @@
       "elementary": {
         "name": "서울염동초등학교",
         "distance_m": 96
-      }
+      },
+      "households": 166,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 2004
     },
     "경기 부천시 소사구|JN팰리스|소사본동": {
       "addr": "경기 부천시 소사구 소사본동 219",
@@ -255724,7 +256362,9 @@
       "elementary": {
         "name": "배영초등학교",
         "distance_m": 238
-      }
+      },
+      "households": 150,
+      "hh_src": "recap.hhldCnt"
     },
     "경기 시흥시|동진|매화동": {
       "addr": "경기 시흥시 매화동 194-1",
@@ -255733,7 +256373,10 @@
       "elementary": {
         "name": "시흥매화초등학교",
         "distance_m": 663
-      }
+      },
+      "households": 93,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1993
     },
     "서울 강서구|현대|방화동": {
       "addr": "서울 강서구 방화동 793",
@@ -255746,7 +256389,10 @@
       "elementary": {
         "name": "서울송화초등학교",
         "distance_m": 330
-      }
+      },
+      "households": 267,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1993
     },
     "경기 오산시|현대|은계동": {
       "addr": "경기 오산시 은계동 91-1",
@@ -255759,7 +256405,10 @@
       "elementary": {
         "name": "화성초등학교",
         "distance_m": 639
-      }
+      },
+      "households": 164,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1996
     },
     "서울 성동구|두산|행당동": {
       "addr": "서울 성동구 행당동 345",
@@ -255772,7 +256421,10 @@
       "elementary": {
         "name": "서울동명초등학교",
         "distance_m": 486
-      }
+      },
+      "households": 259,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1997
     },
     "서울 은평구|뉴캐슬|역촌동": {
       "addr": "서울 은평구 역촌동 63-16",
@@ -255785,7 +256437,10 @@
       "elementary": {
         "name": "서울역촌초등학교",
         "distance_m": 128
-      }
+      },
+      "households": 19,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2003
     },
     "서울 영등포구|현대2|당산동4가": {
       "addr": "서울 영등포구 당산동4가 92",
@@ -255822,7 +256477,10 @@
       "elementary": {
         "name": "수일초등학교",
         "distance_m": 369
-      }
+      },
+      "households": 81,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1997
     },
     "인천 서구|인향|가좌동": {
       "addr": "인천 서구 가좌동 199-2",
@@ -255835,7 +256493,10 @@
       "elementary": {
         "name": "인천건지초등학교",
         "distance_m": 131
-      }
+      },
+      "households": 99,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1989
     },
     "부산 동래구|대륙코리아나|사직동": {
       "addr": "부산 동래구 사직동 113-1",
@@ -255848,7 +256509,10 @@
       "elementary": {
         "name": "남문초등학교",
         "distance_m": 168
-      }
+      },
+      "households": 97,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1992
     },
     "경기 구리시|우림|인창동": {
       "addr": "경기 구리시 인창동 632-2",
@@ -255861,7 +256525,10 @@
       "elementary": {
         "name": "인창초등학교",
         "distance_m": 241
-      }
+      },
+      "households": 18,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2001
     },
     "인천 미추홀구|더젠씨티|용현동": {
       "addr": "인천 미추홀구 용현동 630-8",
@@ -255874,7 +256541,10 @@
       "elementary": {
         "name": "인천신선초등학교",
         "distance_m": 481
-      }
+      },
+      "households": 30,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2017
     },
     "인천 미추홀구|더젠씨티|주안동": {
       "addr": "인천 미추홀구 주안동 66-2",
@@ -255900,7 +256570,10 @@
       "elementary": {
         "name": "선암초등학교",
         "distance_m": 302
-      }
+      },
+      "households": 159,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1981
     },
     "경기 부천시 원미구|스카이포인트아파트|심곡동": {
       "addr": "경기 부천시 원미구 심곡동 339-18",
@@ -255926,7 +256599,10 @@
       "elementary": {
         "name": "인천안산초등학교",
         "distance_m": 395
-      }
+      },
+      "households": 156,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1990
     },
     "서울 성북구|샹그레빌아파트|청량리동": {
       "addr_bad": true
@@ -255955,7 +256631,10 @@
       "elementary": {
         "name": "부원초등학교",
         "distance_m": 792
-      }
+      },
+      "households": 56,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1985
     },
     "경기 부천시 원미구|대화|원미동": {
       "addr": "경기 부천시 원미구 원미동 58-1",
@@ -256033,7 +256712,10 @@
       "elementary": {
         "name": "서울서이초등학교",
         "distance_m": 523
-      }
+      },
+      "households": 83,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2004
     },
     "서울 은평구|호림리슈리안|갈현동": {
       "addr": "서울 은평구 갈현동 406-46",
@@ -256059,7 +256741,10 @@
       "elementary": {
         "name": "서울대조초등학교",
         "distance_m": 447
-      }
+      },
+      "households": 29,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2018
     },
     "서울 강서구|대림|염창동": {
       "addr": "서울 강서구 염창동 262-2",
@@ -256072,7 +256757,10 @@
       "elementary": {
         "name": "서울양화초등학교",
         "distance_m": 479
-      }
+      },
+      "households": 122,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1999
     },
     "서울 강서구|대림|등촌동": {
       "addr": "서울 강서구 등촌동 694",
@@ -256085,7 +256773,10 @@
       "elementary": {
         "name": "서울등현초등학교",
         "distance_m": 166
-      }
+      },
+      "households": 680,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1995
     },
     "서울 성동구|금호베스트빌|하왕십리동": {
       "addr": "서울 성동구 하왕십리동 1052",
@@ -256098,7 +256789,10 @@
       "elementary": {
         "name": "서울신당초등학교",
         "distance_m": 350
-      }
+      },
+      "households": 490,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 2001
     },
     "서울 중랑구|우정아파트|면목동": {
       "addr": "서울 중랑구 면목동 138-15",
@@ -256163,7 +256857,10 @@
       "elementary": {
         "name": "서울동교초등학교",
         "distance_m": 217
-      }
+      },
+      "households": 71,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2004
     },
     "인천 미추홀구|대준블루온|숭의동": {
       "addr": "인천 미추홀구 숭의동 342-30",
@@ -256176,7 +256873,10 @@
       "elementary": {
         "name": "인천신광초등학교",
         "distance_m": 677
-      }
+      },
+      "households": 62,
+      "hh_src": "mixed.hhldCnt",
+      "built_year": 2016
     },
     "인천 미추홀구|대준블루온|용현동": {
       "addr": "인천 미추홀구 용현동 490-37",
@@ -256189,7 +256889,10 @@
       "elementary": {
         "name": "인천용정초등학교",
         "distance_m": 430
-      }
+      },
+      "households": 62,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2017
     },
     "부산 부산진구|스윗팰리스|연지동": {
       "addr": "부산 부산진구 연지동 41-10",
@@ -256202,7 +256905,10 @@
       "elementary": {
         "name": "연지초등학교",
         "distance_m": 559
-      }
+      },
+      "households": 52,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2016
     },
     "부산 부산진구|스윗팰리스|전포동": {
       "addr": "부산 부산진구 전포동 312-31",
@@ -256215,7 +256921,10 @@
       "elementary": {
         "name": "동성초등학교",
         "distance_m": 373
-      }
+      },
+      "households": 72,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2018
     },
     "서울 강동구|광남아파트|둔촌동": {
       "addr": "서울 강동구 둔촌동 518-2",
@@ -256228,7 +256937,10 @@
       "elementary": {
         "name": "서울둔촌초등학교",
         "distance_m": 309
-      }
+      },
+      "households": 18,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2004
     },
     "서울 강동구|광남아파트|길동": {
       "addr": "서울 강동구 길동 380-6",
@@ -256241,7 +256953,10 @@
       "elementary": {
         "name": "서울천동초등학교",
         "distance_m": 225
-      }
+      },
+      "households": 19,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2003
     },
     "서울 강동구|에스엠해그린|암사동": {
       "addr": "서울 강동구 암사동 472-18",
@@ -256254,7 +256969,10 @@
       "elementary": {
         "name": "서울천호초등학교",
         "distance_m": 592
-      }
+      },
+      "households": 45,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2004
     },
     "서울 강동구|에스엠해그린|명일동": {
       "addr": "서울 강동구 명일동 357",
@@ -256280,7 +256998,10 @@
       "elementary": {
         "name": "개운초등학교",
         "distance_m": 634
-      }
+      },
+      "households": 115,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1992
     },
     "인천 미추홀구|해든빌|도화동": {
       "addr": "인천 미추홀구 도화동 534-1",
@@ -256293,7 +257014,10 @@
       "elementary": {
         "name": "인천도화초등학교",
         "distance_m": 286
-      }
+      },
+      "households": 50,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2015
     },
     "인천 미추홀구|해든빌|주안동": {
       "addr": "인천 미추홀구 주안동 264-11",
@@ -256306,7 +257030,10 @@
       "elementary": {
         "name": "인천주안북초등학교",
         "distance_m": 483
-      }
+      },
+      "households": 36,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2014
     },
     "서울 강남구|동양파라곤|논현동": {
       "addr": "서울 강남구 논현동 245",
@@ -256319,7 +257046,10 @@
       "elementary": {
         "name": "서울학동초등학교",
         "distance_m": 278
-      }
+      },
+      "households": 203,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 2004
     },
     "서울 강남구|동양파라곤|청담동": {
       "addr": "서울 강남구 청담동 69-18",
@@ -256345,7 +257075,10 @@
       "elementary": {
         "name": "서울길동초등학교",
         "distance_m": 265
-      }
+      },
+      "households": 68,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2004
     },
     "서울 강동구|하나플러스|성내동": {
       "addr": "서울 강동구 성내동 448-14",
@@ -256384,7 +257117,10 @@
       "elementary": {
         "name": "홍익대학교 사범대학 부속초등학교",
         "distance_m": 496
-      }
+      },
+      "households": 19,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2012
     },
     "인천 계양구|동성|계산동": {
       "addr": "인천 계양구 계산동 931-29",
@@ -256540,7 +257276,10 @@
       "elementary": {
         "name": "인천문학초등학교",
         "distance_m": 365
-      }
+      },
+      "households": 110,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1994
     },
     "서울 강남구|포스코트|도곡동": {
       "addr": "서울 강남구 도곡동 164-6",
@@ -256579,7 +257318,10 @@
       "elementary": {
         "name": "서울언북초등학교",
         "distance_m": 636
-      }
+      },
+      "households": 255,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1984
     },
     "서울 강남구|진흥아파트|청담동": {
       "addr": "서울 강남구 청담동 65",
@@ -256592,7 +257334,10 @@
       "elementary": {
         "name": "서울언북초등학교",
         "distance_m": 561
-      }
+      },
+      "households": 375,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1984
     },
     "부산 부산진구|진일|가야동": {
       "addr": "부산 부산진구 가야동 634-1",
@@ -256618,7 +257363,10 @@
       "elementary": {
         "name": "서울중마초등학교",
         "distance_m": 595
-      }
+      },
+      "households": 19,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2002
     },
     "서울 광진구|호동|군자동": {
       "addr": "서울 광진구 군자동 343-12",
@@ -256657,7 +257405,10 @@
       "elementary": {
         "name": "서울사당초등학교",
         "distance_m": 381
-      }
+      },
+      "households": 19,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2005
     },
     "대전 서구|복음맨션|갈마동": {
       "addr": "대전 서구 갈마동 329-9",
@@ -256692,7 +257443,10 @@
       "elementary": {
         "name": "서울중화초등학교",
         "distance_m": 520
-      }
+      },
+      "households": 19,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2002
     },
     "서울 중랑구|문수해오름|상봉동": {
       "addr": "서울 중랑구 상봉동 85-18",
@@ -256705,7 +257459,10 @@
       "elementary": {
         "name": "서울면목초등학교",
         "distance_m": 432
-      }
+      },
+      "households": 25,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2003
     },
     "서울 중랑구|문수해오름|묵동": {
       "addr": "서울 중랑구 묵동 174-9",
@@ -256718,7 +257475,10 @@
       "elementary": {
         "name": "서울묵현초등학교",
         "distance_m": 625
-      }
+      },
+      "households": 42,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2004
     },
     "서울 중랑구|풍산쉐르빌|묵동": {
       "addr": "서울 중랑구 묵동 184-20",
@@ -256744,7 +257504,10 @@
       "elementary": {
         "name": "부천여월초등학교",
         "distance_m": 366
-      }
+      },
+      "households": 105,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1990
     },
     "경기 부천시 오정구|영화|원종동": {
       "addr": "경기 부천시 오정구 원종동 129-8",
@@ -256772,7 +257535,10 @@
       "elementary": {
         "name": "서울고명초등학교",
         "distance_m": 699
-      }
+      },
+      "households": 103,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 2002
     },
     "서울 강동구|형인허브빌|천호동": {
       "addr": "서울 강동구 천호동 27-41",
@@ -256785,7 +257551,10 @@
       "elementary": {
         "name": "서울천호초등학교",
         "distance_m": 432
-      }
+      },
+      "households": 42,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2008
     },
     "서울 관악구|삼성|봉천동": {
       "addr": "서울 관악구 봉천동 941-2",
@@ -256798,7 +257567,10 @@
       "elementary": {
         "name": "서울은천초등학교",
         "distance_m": 246
-      }
+      },
+      "households": 25,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1974
     },
     "서울 관악구|삼성|신림동": {
       "addr": "서울 관악구 신림동 1474-6",
@@ -256824,7 +257596,10 @@
       "elementary": {
         "name": "서울길동초등학교",
         "distance_m": 397
-      }
+      },
+      "households": 28,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2016
     },
     "서울 강동구|율전에버그린아파트|천호동": {
       "addr": "서울 강동구 천호동 54-7",
@@ -256876,7 +257651,10 @@
       "elementary": {
         "name": "서울신가초등학교",
         "distance_m": 324
-      }
+      },
+      "households": 27,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2019
     },
     "서울 강서구|다울|등촌동": {
       "addr": "서울 강서구 등촌동 637-26",
@@ -256889,7 +257667,10 @@
       "elementary": {
         "name": "서울백석초등학교",
         "distance_m": 367
-      }
+      },
+      "households": 38,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2002
     },
     "서울 강서구|다울|내발산동": {
       "addr": "서울 강서구 내발산동 675-10",
@@ -256915,7 +257696,10 @@
       "elementary": {
         "name": "인천만수북초등학교",
         "distance_m": 582
-      }
+      },
+      "households": 90,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1988
     },
     "서울 송파구|씨티빌|마천동": {
       "addr": "서울 송파구 마천동 10",
@@ -256993,7 +257777,10 @@
       "elementary": {
         "name": "삼성초등학교",
         "distance_m": 665
-      }
+      },
+      "households": 36,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1985
     },
     "인천 부평구|현대캐슬|십정동": {
       "addr": "인천 부평구 십정동 408-29",
@@ -257032,7 +257819,10 @@
       "elementary": {
         "name": "선행초등학교",
         "distance_m": 341
-      }
+      },
+      "households": 50,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1989
     },
     "경기 수원시 권선구|전원|세류동": {
       "addr": "경기 수원시 권선구 세류동 1010-1",
@@ -257045,7 +257835,10 @@
       "elementary": {
         "name": "수원신곡초등학교",
         "distance_m": 430
-      }
+      },
+      "households": 50,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1989
     },
     "경기 부천시 소사구|로얄|심곡본동": {
       "addr": "경기 부천시 소사구 심곡본동 783-2",
@@ -257058,7 +257851,10 @@
       "elementary": {
         "name": "부천남초등학교",
         "distance_m": 462
-      }
+      },
+      "households": 92,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1986
     },
     "경기 부천시 소사구|로얄|송내동": {
       "addr": "경기 부천시 소사구 송내동 389-8",
@@ -257071,7 +257867,10 @@
       "elementary": {
         "name": "부천송일초등학교",
         "distance_m": 163
-      }
+      },
+      "households": 90,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1985
     },
     "경기 고양시 덕양구|윤창|주교동": {
       "addr": "경기 고양시 덕양구 주교동 272-1",
@@ -257084,7 +257883,10 @@
       "elementary": {
         "name": "원당초등학교",
         "distance_m": 434
-      }
+      },
+      "households": 30,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1988
     },
     "경기 고양시 덕양구|윤창|관산동": {
       "addr": "경기 고양시 덕양구 관산동 134",
@@ -257093,7 +257895,10 @@
       "elementary": {
         "name": "고양관산초등학교",
         "distance_m": 313
-      }
+      },
+      "households": 45,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1989
     },
     "경기 수원시 팔달구|신미주|인계동": {
       "addr": "경기 수원시 팔달구 인계동 374-14",
@@ -257106,7 +257911,10 @@
       "elementary": {
         "name": "매여울초등학교",
         "distance_m": 282
-      }
+      },
+      "households": 113,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1995
     }
   }
 }
