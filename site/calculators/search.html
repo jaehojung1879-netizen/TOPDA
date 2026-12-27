@@ -338,21 +338,21 @@
       </div>
 
       <fieldset class="finder-cash">
-        <legend>가진 현금으로 찾기</legend>
+        <legend>보유 현금 기준 검색</legend>
         <div class="finder-field">
-          <label for="f-cash">쓸 수 있는 현금</label>
+          <label for="f-cash">보유 현금</label>
           <div class="finder-suffix" data-suffix="억">
-            <input id="f-cash" type="number" min="0" step="0.1" inputmode="decimal" placeholder="예: 3.5" />
+            <input id="f-cash" type="number" min="0" step="any" inputmode="decimal" placeholder="예: 3.5" />
           </div>
         </div>
         <div class="finder-field">
-          <label for="f-who">지금 내 상황</label>
+          <label for="f-who">주택 보유 현황</label>
           <select id="f-who"></select>
         </div>
         <div class="finder-field">
-          <label for="f-income">부부합산 연소득</label>
+          <label for="f-income">연소득(본인 또는 부부)</label>
           <div class="finder-suffix" data-suffix="만원">
-            <input id="f-income" type="number" min="0" step="100" inputmode="numeric" placeholder="예: 9000" />
+            <input id="f-income" type="number" min="0" step="any" inputmode="numeric" placeholder="예: 9000" />
           </div>
         </div>
         <span class="finder-hint" data-for="jeonse" hidden>보증금에서 전세대출 한도를 빼고 중개보수를 더해, 이 현금으로 들어갈 수 있는 평형만 남깁니다. 입력값은 이 브라우저에만 두고 주소에도 남기지 않습니다.</span>
