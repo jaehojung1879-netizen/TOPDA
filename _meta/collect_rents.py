@@ -100,16 +100,19 @@ def months_to_read(have, months, today):
 def collect_region(region, months, key, deadline, today):
     """지역 하나를 읽어 저장한다. (읽은 달, 실패한 달) 수를 돌려준다."""
     path = path_of(region)
-    saved = (L.load_json(path, default=None) or {}).get("months") or {}
+    doc = L.load_json(path, default=None) or {}
+    saved = doc.get("months") or {}
     have = {m: v for m, v in saved.items() if m in months}
     ok = fail = 0
-    codes = None
-    for ym in months_to_read(have, months, today):
+    if L.out_of_time(deadline, margin_sec=60):
+        return ok, fail
+    codes, grew = L.merge_codes(L.resolve_lawd_codes(region, L.LAWD[region], key, months[:2]), doc.get("codes"))
+    # 행정구역이 나뉘어 코드가 늘면 옛 달에는 새 구의 거래가 없다. 모두 다시 읽되, 다 읽기 전에는 늘었다고 적지 않는다.
+    todo = months if grew and region in L.LAWD_CANDIDATES else months_to_read(have, months, today)
+    for ym in todo:
         if L.out_of_time(deadline, margin_sec=60):
             break
         try:
-            if codes is None:
-                codes = L.resolve_lawd_codes(region, L.LAWD[region], key, months[:2])
             items = [it for c in codes for it in fetch(c, ym, key)]
         except L.AuthError:
             raise
@@ -127,7 +130,9 @@ def collect_region(region, months, key, deadline, today):
         ok += 1
     if ok:
         os.makedirs(OUT_DIR, exist_ok=True)
-        L.save_json_safe(path, {"rk": region, "months": dict(sorted(have.items(), reverse=True))}, indent=None)
+        done = codes if ok == len(todo) else doc.get("codes")
+        L.save_json_safe(path, {"rk": region, **({"codes": done} if done and region in L.LAWD_CANDIDATES else {}),
+                                "months": dict(sorted(have.items(), reverse=True))}, indent=None)
     return ok, fail
 
 
