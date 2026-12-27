@@ -319,5 +319,11 @@ class SeedJibunAddrTests(unittest.TestCase):
         self.assertEqual([e[0] for e in remaining], ["가", "나"])
 
 
+class VisitOrderTests(unittest.TestCase):
+    def test_longest_unseen_region_first(self):
+        seen = {"가": "2026-12-26", "나": "2026-12-20"}
+        self.assertEqual(H.visit_order(["가", "나", "다"], seen), ["다", "나", "가"])
+
+
 if __name__ == "__main__":
     unittest.main()

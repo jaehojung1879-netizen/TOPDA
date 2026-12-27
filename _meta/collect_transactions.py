@@ -47,6 +47,7 @@ MOLIT = "https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAp
 MONTHS_BACK = 12
 # 매 실행마다 무조건 다시 읽는 최근 개월 수. 국토부는 계약 후 30일 내 신고이고 해제 신고는
 # 그보다 더 늦게 들어와, 최근 3개월이 계속 변한다.
+DONG_ADDR_SINCE = "2026-12-27"     # 동별 지번을 남기기 시작한 뒤에 받은 달은 다시 받아도 새 지번이 없다
 RECENT_REFRESH_MONTHS = 3
 ROWS = 1000
 MAX_PAGES = 20          # 월 20,000건 초과 시군구는 없다(안전 상한 — 무한 루프 방지)
@@ -223,10 +224,34 @@ def load_existing(months):
     return pairs, (data.get("_fetched") or {})
 
 
-def plan(months, pairs, fetched, today):
+def dongs_without_address(pairs, by_dong):
+    """이름이 같은 단지가 여러 동에 있는데 지번이 없는 동을 채울 (지역, 월). 적은 수로 모두 덮는 순서.
+
+    지번은 그 달을 다시 받을 때만 들어온다. 차례를 기다리면 열흘쯤 걸리고 그동안 세대수를 조회할 수 없다.
+    """
+    dongs, where = {}, {}
+    for (rk, ym), deals in pairs.items():
+        for d in deals:
+            dong = d["region"][len(rk):].strip()
+            dongs.setdefault((rk, d["apt"]), set()).add(dong)
+            where.setdefault((rk, d["apt"], dong), set()).add(ym)
+    left = {k for k in where if len(dongs[k[:2]]) > 1 and k[2] and f"{k[0]}|{k[1]}|{k[2]}" not in by_dong}
+    covers = {}
+    for k in left:
+        for ym in where[k]:
+            covers.setdefault((k[0], ym), set()).add(k)
+    out = []
+    while left:
+        best = max(sorted(covers), key=lambda p: len(covers[p] & left))
+        left -= covers.pop(best)
+        out.append(best)
+    return out
+
+
+def plan(months, pairs, fetched, today, first=()):
     """수집할 (region, ym) 순서. 최근 RECENT_REFRESH_MONTHS개월 전 지역이 먼저,
     그 다음 과거 월(미보유 우선 → 마지막 수집이 오래된 순). 지역 순서는 날짜로 회전시켜
-    예산이 모자란 날에도 특정 지역만 계속 굶지 않게 한다."""
+    예산이 모자란 날에도 특정 지역만 계속 굶지 않게 한다. first 는 과거 월 가운데 먼저 받을 쌍이다."""
     regions = list(L.LAWD)
     off = today.toordinal() % max(len(regions), 1)
     regions = regions[off:] + regions[:off]
@@ -235,7 +260,8 @@ def plan(months, pairs, fetched, today):
     jobs = [(r, ym) for ym in recent for r in regions]
     rest = [(r, ym) for ym in older for r in regions]
     # 미보유 쌍을 먼저, 그 다음 마지막 수집이 오래된 순(빈 문자열=미수집이 가장 앞).
-    rest.sort(key=lambda j: (j in pairs, fetched.get(f"{j[0]}|{j[1]}") or ""))
+    urgent = {j for j in first if (fetched.get(f"{j[0]}|{j[1]}") or "") < DONG_ADDR_SINCE}
+    rest.sort(key=lambda j: (j not in urgent, j in pairs, fetched.get(f"{j[0]}|{j[1]}") or ""))
     return jobs + rest
 
 
@@ -249,7 +275,9 @@ def main():
           f"/ 목표 {len(L.LAWD) * len(months)}쌍")
 
     deadline = L.deadline_from_env()
-    jobs = plan(months, pairs, fetched, today)
+    known = (L.load_json(COMPLEX_ADDR_JSON, default=None) or {}).get("by_dong") or {}
+    first = dongs_without_address(pairs, known)
+    jobs = plan(months, pairs, fetched, today, first)
     ok = fail = 0
     touched_regions = set()
     stamp = today.strftime("%Y-%m-%d")

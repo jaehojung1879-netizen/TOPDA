@@ -185,6 +185,9 @@ class CuratedFilledTests(unittest.TestCase):
         got = C.curated_filled([{"region_key": "서울 강남구", "name": "A", "households": 500}])
         self.assertEqual(got, {"서울 강남구|A"})
 
+    def test_hidden_value_is_not_counted(self):
+        self.assertEqual(C.curated_filled([{"region_key": "서울 마포구", "name": "A", "households": 2}], {"서울 마포구|A": 5}), set())
+
     def test_complex_without_households_is_not_counted(self):
         self.assertEqual(C.curated_filled([{"region_key": "서울 강남구", "name": "A"}]), set())
 
@@ -302,6 +305,138 @@ class FetchLedgerTests(unittest.TestCase):
         get_items.return_value = [{"hhldCnt": "1"}] * C.ROWS
         C.fetch_ledger(C.TITLE_URL, self.KEYS, "key")
         self.assertEqual(get_items.call_count, C.MAX_PAGES)
+
+
+class MixedUseTests(unittest.TestCase):
+    def test_mixed_use_tower_is_read_when_no_residential_building_exists(self):
+        """주상복합은 주용도가 상가·업무시설로 적힌다. 버리면 세대수가 영영 빈다."""
+        title = [{"hhldCnt": "118", "mainPurpsCdNm": "제2종근린생활시설"}]
+        self.assertEqual(C.households_of([], title), (118, "mixed.hhldCnt"))
+
+    def test_units_count_residential_owned_units_once(self):
+        row = lambda ho, kind="전유", use="아파트", **k: {"hoNm": ho, "exposPubuseGbCdNm": kind, "mainPurpsCdNm": use, **k}
+        items = [row("101"), row("101"), row("101", "공용"), row("102"), row("201", use="업무시설", etcPurps="오피스텔"),
+                 row("202", use="공동주택", etcPurps="도시형생활주택(원룸형)"), row("1", use="소매점"), row("")]
+        self.assertEqual(C.units_of(items), 3)
+
+    @mock.patch("collect_building_ledger.L.get_items")
+    def test_unfinished_unit_list_is_not_counted(self, get_items):
+        """앞부분만 센 값은 실제보다 작은 틀린 값이다."""
+        get_items.return_value = [{"hoNm": "1"}] * C.ROWS
+        self.assertEqual(C.fetch_ledger(C.UNIT_URL, {"sgg": "1", "umd": "2", "bun": "3", "ji": "4"}, "k", 3, whole=True), [])
+
+
+class NameLookupTests(unittest.TestCase):
+    def test_same_complex_written_differently(self):
+        for a, b in (("캐슬앤파밀리에시티 2단지", "캐슬앤파밀리에시티2단지 아파트"),
+                     ("루원시티2차SKLeaders`VIEW", "루원시티 2차 SK 리더스뷰"),
+                     ("평택화양휴먼빌퍼스트시티아파트", "화양 휴먼빌 퍼스트시티"),
+                     ("송산신도시대방노블랜드더센트럴3차", "대방노블랜드 더 센트럴 3차")):
+            self.assertTrue(C.same_name(a, b), (a, b))
+
+    def test_neighbouring_complexes_stay_apart(self):
+        for a, b in (("송도역서해그랑블", "송도역서해그랑블더파크"), ("우성꾸메마을I", "우성꾸메마을II"),
+                     ("래미안서초에스티지", "래미안서초에스티지S"), ("e편한세상서울대입구2차", "e편한세상서울대입구2단지"),
+                     ("캐슬앤파밀리에시티 2단지", "캐슬앤파밀리에시티 1단지"), ("캐슬앤파밀리에시티 2단지", "캐슬앤파밀리에시티"),
+                     ("현대", "신현대"), ("학익SKVIEW", ""), ("", "")):
+            self.assertFalse(C.same_name(a, b), (a, b))
+
+    ROW = {"bldNm": "가람마을푸른숲", "bun": "12", "ji": "0", "hhldCnt": "500", "useAprDay": "20200301"}
+
+    def test_year_must_agree_and_match_must_be_single(self):
+        hit = lambda rows, year=2020, taken=(): C.by_name(rows, "가람마을푸른숲", year, taken)
+        self.assertEqual(hit([self.ROW]), (500, 2020))
+        self.assertEqual(hit([self.ROW], 2010), (0, None))
+        self.assertEqual(hit([self.ROW], None), (0, None))
+        self.assertEqual(hit([self.ROW, {**self.ROW, "bun": "13"}]), (0, None))
+        self.assertEqual(hit([{**self.ROW, "useAprDay": ""}]), (0, None))
+        self.assertEqual(hit([self.ROW], taken={("0012", "0000")}), (0, None))
+
+
+class LookupFallbackTests(unittest.TestCase):
+    """지번 하나로 안 풀리는 단지. 가짜 대장으로 부르는 순서와 결과를 함께 본다."""
+
+    def ask(self, keys, need=1, year=2020, **book):
+        calls = []
+
+        def fake(url, params, **_):
+            kind = {C.RECAP_URL: "recap", C.TITLE_URL: "title", C.UNIT_URL: "units"}[url]
+            kind = kind if "bun" in params else "dong"
+            calls.append((kind, params.get("platGbCd")))
+            return book.get(kind, []) if params["pageNo"] == 1 else []
+        with mock.patch("collect_building_ledger.L.get_items", side_effect=fake):
+            out = C.fetch_complex(keys, "k", "가람마을푸른숲", year, need, C.DongRecaps("k"))
+        return out, calls
+
+    KEYS = {"sgg": "41570", "umd": "25324", "bun": "0012", "ji": "0000"}
+    DONG = [{"bldNm": "가람마을 푸른숲", "bun": "0700", "ji": "0000", "hhldCnt": "2255", "useAprDay": "20200301"}]
+
+    def test_provisional_lot_goes_straight_to_the_name(self):
+        out, calls = self.ask({**self.KEYS, "bun": "0000"}, dong=self.DONG)
+        self.assertEqual(out, (2255, "name.hhldCnt", 2020))
+        self.assertEqual([c[0] for c in calls], ["dong"])
+
+    def test_empty_household_field_falls_back_to_units(self):
+        title = [{"hhldCnt": "0", "mainPurpsCdNm": "업무시설", "useAprDay": "20200301"}]
+        units = [{"hoNm": str(i), "exposPubuseGbCdNm": "전유", "mainPurpsCdNm": "아파트"} for i in range(40)]
+        self.assertEqual(self.ask(self.KEYS, 15, title=title, units=units)[0], (40, "units", 2020))
+
+    def test_value_smaller_than_the_floor_is_not_accepted(self):
+        """15층에서 거래된 단지의 4세대는 다른 건물 값이다."""
+        title = [{"hhldCnt": "4", "mainPurpsCdNm": "단독주택", "useAprDay": "20200301"}]
+        self.assertEqual(self.ask(self.KEYS, 15, title=title)[0], (0, "", 2020))
+
+    def test_mountain_lot_uses_its_own_code(self):
+        keys = C.lookup_keys({"addr": "경기 부천시 원미구 역곡동 산51-19", "sgg": "41192", "umd": "10700", "bun": "51", "ji": "19"})
+        self.assertEqual({c[1] for c in self.ask(keys)[1] if c[0] != "dong"}, {"1"})
+        self.assertNotIn("plat", C.lookup_keys({"addr": "인천 연수구 산곡동 12", "sgg": "1", "umd": "2", "bun": "12"}))
+
+    def test_dong_list_is_read_once(self):
+        with mock.patch("collect_building_ledger.L.get_items", return_value=self.DONG) as g:
+            dong = C.DongRecaps("k")
+            dong(self.KEYS), dong({**self.KEYS, "bun": "0099"})
+        self.assertEqual(g.call_count, 1)
+
+    def test_hidden_value_is_looked_up_again_and_replaced(self):
+        addr = {"경기 김포시|A": {"sgg": "1", "umd": "2", "bun": "3"}}
+        hh = {"경기 김포시|A": {"households": 4, "hh_src": "title.fmlyCnt"}}
+        self.assertEqual(C.targets(addr, hh, {}, need={"경기 김포시|A": 4}), [])
+        self.assertEqual(len(C.targets(addr, hh, {}, need={"경기 김포시|A": 15})), 1)
+        self.assertTrue(C.apply_result(hh, "경기 김포시|A", 120, "units", None, 15))
+        self.assertEqual(hh["경기 김포시|A"], {"households": 120, "hh_src": "units"})
+
+
+class RunTests(unittest.TestCase):
+    """main 을 끝까지 돌린다. 끊긴 단지는 한 번 더 부르고, 못 찾은 단지만 기록에 남긴다."""
+
+    def test_retry_and_records(self):
+        rk = "서울 강남구"
+        deal = lambda apt, floor=10: {"region_key": rk, "region": rk + " 역삼동", "apt": apt, "floor": floor, "build_year": 2004}
+        lot = lambda n: {"addr": f"{rk} 역삼동 {n}", "sgg": "11680", "umd": "10100", "bun": str(n), "ji": "0"}
+        files = {C.COMPLEX_ADDR_JSON: {"map": {f"{rk}|{a}": lot(n) for a, n in (("끊김", 1), ("없음", 2), ("정상", 3))}},
+                 C.HOUSEHOLDS_JSON: {"map": {}}, C.MISSES_JSON: {"map": {f"{rk}|정상": "2099-01-01"}}, C.APARTMENTS_JSON: {},
+                 C.TRANSACTIONS_JSON: {"deals": [deal("끊김"), deal("없음"), deal("정상")]}}
+        saved, seen = {}, []
+
+        def fake(url, params, **_):
+            bun = params.get("bun")
+            if bun == "0001":
+                seen.append(url)
+                if len(seen) == 1:
+                    raise OSError("Remote end closed connection")
+            year = {"0001": "20041201", "0003": "19601201"}.get(bun)
+            return [{"hhldCnt": "300", "useAprDay": year}] if year and url == C.RECAP_URL else []
+        with mock.patch.object(C.L, "load_json", side_effect=lambda p, default=None: files.get(p, default)), \
+                mock.patch.object(C.L, "save_json_safe", side_effect=lambda p, d, **k: saved.__setitem__(p, d) or True), \
+                mock.patch.object(C.L, "key", return_value="k"), mock.patch.object(C.L, "get_items", side_effect=fake), \
+                mock.patch("builtins.print"):
+            C.main()
+        got, misses = saved[C.HOUSEHOLDS_JSON]["map"], saved[C.MISSES_JSON]
+        self.assertEqual(got[f"{rk}|끊김"], {"households": 300, "hh_src": "recap.hhldCnt", "built_year": 2004})
+        # 옛 방법으로 못 찾은 기록은 비우고 다시 본다. 44년 어긋난 준공연도는 옛 건물 것이라 싣지 않는다.
+        self.assertEqual(got[f"{rk}|정상"], {"households": 300, "hh_src": "recap.hhldCnt"})
+        self.assertEqual(list(misses["map"]), [f"{rk}|없음"])
+        self.assertEqual(misses["_meta"]["rule"], C.LOOKUP_RULE)
 
 
 if __name__ == "__main__":

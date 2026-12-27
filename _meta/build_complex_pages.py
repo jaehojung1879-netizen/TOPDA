@@ -503,7 +503,7 @@ def links_block(c, hub_url, siblings):
 def hh_source_name(hh_src):
     """세대수 출처 표기. hh_src가 없는 항목은 K-apt 경로로 붙은 값이다(대장 수집기만 기록)."""
     src = str(hh_src or "")
-    if src.startswith(("recap.", "title.")):
+    if src.startswith(("recap.", "title.", "mixed.", "name.", "units")):
         return "국토교통부 건축HUB 건축물대장정보"
     if src.startswith("portal."):
         return "주소 검증을 거친 부동산 포털 검색 결과"
