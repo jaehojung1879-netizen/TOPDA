@@ -83,6 +83,7 @@ import argparse
 import datetime as dt
 import math
 import os
+import re
 import statistics
 import sys
 import threading
@@ -116,6 +117,7 @@ FULL_WORKERS = 8        # 동시에 부르는 단지 수. 호출 하나가 십�
 LOCAL_RETRIES = 1       # 죽은 지번에 재시도 3회 + 백오프를 쓰면 한 건에 1분 가까이 간다
 LOCAL_TIMEOUT = 15      # 초. 이보다 오래 끄는 응답은 기다릴수록 손해다
 CHECKPOINT_SEC = 120    # 몇 시간짜리 실행이라 건수가 아니라 시간으로 저장 주기를 잡는다
+SAN_SINCE = "2026-12-28"   # 이날 전에는 산 지번을 일반 지번으로 물었다. 그때의 '응답 없음'은 다시 본다
 MISS_RECHECK_DAYS = 45  # 응답 없음·실패 지번을 다시 볼 간격(건축물대장 수집기와 같은 값)
 
 
@@ -144,7 +146,10 @@ def lookup_keys(entry):
     bun = pad(entry.get("bun"))
     if not (sgg and umd and bun):
         return None
-    return {"sgg": sgg, "umd": umd, "bun": bun, "ji": pad(entry.get("ji")) or "0000"}
+    keys = {"sgg": sgg, "umd": umd, "bun": bun, "ji": pad(entry.get("ji")) or "0000"}
+    if re.search(r" 산\s?\d", str(entry.get("addr") or "")):
+        keys["plat"] = "1"      # 산 지번. 일반 지번(0)으로 물으면 번호가 같은 다른 땅이다
+    return keys
 
 
 def summarize(by_day, today=None):
@@ -239,7 +244,7 @@ def _page(keys, service_key, page, http=None):
     return L.get_items_total(HSPRC_URL, {
         "serviceKey": service_key,
         "sigunguCd": keys["sgg"], "bjdongCd": keys["umd"],
-        "platGbCd": "0", "bun": keys["bun"], "ji": keys["ji"],
+        "platGbCd": keys.get("plat", "0"), "bun": keys["bun"], "ji": keys["ji"],
         "numOfRows": ROWS, "pageNo": page, "_type": "json",
     }, **http)
 
@@ -308,7 +313,8 @@ def build_todo(addr, out, misses, this_year, today=None):
             skipped["no_keys"] += 1
         elif not needs_refresh(out.get(name), this_year, today):
             skipped["filled"] += 1
-        elif miss_is_fresh(misses.get(name), today):
+        elif miss_is_fresh(misses.get(name), today) and not (
+                keys.get("plat") and str(misses.get(name)) < SAN_SINCE):
             skipped["miss"] += 1
         else:
             todo.append((name, keys))

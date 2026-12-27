@@ -97,6 +97,11 @@ def split_targets(hh_map, by_dong, apts=()):
     return {rk: [(name, dong) for _c, name, dong in sorted(v, key=lambda x: -x[0])] for rk, v in out.items()}
 
 
+def visit_order(regions, visited):
+    """마지막으로 단지 목록을 받은 날이 오래된 지역부터. 한 번도 못 본 지역이 맨 앞이다."""
+    return sorted(regions, key=lambda r: (visited.get(r) or "", r))
+
+
 def _merge_kmaps(maps):
     """여러 LAWD 코드에서 받은 K-apt 단지목록을 하나로 합친다.
     같은 변형키를 서로 다른 코드가 주장하면 kapt_map과 같은 규칙으로 ''(모호) 표식."""
@@ -381,10 +386,10 @@ def main():
     need = sum(len(v) for v in by_region.values())
     regions = sorted(r for r in {**by_region, **extra_by_region, **split}
                      if by_region.get(r) or extra_by_region.get(r) or split.get(r) or backfill.get(r))
-    # 예산 안에 다 못 돌면 늘 앞쪽 지역만 채워진다. 날마다 시작 지역을 바꾼다.
-    if regions:
-        off = dt.date.today().toordinal() * 13 % len(regions)
-        regions = regions[off:] + regions[:off]
+    # 예산 안에 다 못 돈다(하루 30곳 안팎). 마지막으로 본 지 오래된 지역부터 본다.
+    last = L.load_json(COVERAGE_JSON, default=None) or {}
+    visited = dict(last.get("visited") or {r["region"]: last.get("as_of") for r in last.get("regions") or []})
+    regions = visit_order(regions, visited)
     print(f"세대수 보강 대상 — 큐레이션 {need}개 · 실거래전용 {extra_need}개 / {len(regions)}개 지역"
           f" · 동명 단지 {sum(map(len, split.values()))}개 · 주소 백필 대기 {backfill_need}개")
     stat = {"list_ok": 0, "list_empty": 0, "codes": 0, "matched": 0, "filled": 0, "extra_filled": 0,
@@ -447,6 +452,7 @@ def main():
         else:
             stat["list_empty"] += 1
             continue
+        visited[region] = dt.date.today().isoformat()
         # 1) 큐레이션 단지(맞춤찾기 노출) 먼저 — 법정동 병용 매칭
         for a in by_region.get(region, []):
             if L.out_of_time(region_deadline, margin_sec=30):
@@ -714,6 +720,7 @@ def main():
                     "jibun_seeded": seeded,
                     "dong_indexed": stat["dong_ok"],
                 },
+                "visited": visited,
                 "regions": per_region,
             }, f, ensure_ascii=False, indent=1)
         print(f"[리포트] {COVERAGE_JSON} 저장 — 지역 {len(per_region)}개")
