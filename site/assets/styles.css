@@ -4262,14 +4262,23 @@ ol.rt-list { list-style: decimal; }
 .guide-hub .card[data-cat="시장·투자"] .badge { background: #f1f5f9; color: #475569; }
 
 /* ── 카드 누를 수 있음 표시 ──────────────────────────────────────────────
-   제목이 곧 행동이라 CTA 문구는 넣지 않되, 화살표 하나로 링크임을 알린다. */
-.guide-hub .stage .card { position: relative; padding-bottom: 34px; }
+   49편을 카드로 늘어놓으니 휴대폰에서 11화면이 넘었다. 제목과 한 줄 설명만 남긴 목록으로 둔다.
+   분야는 위의 칩으로 좁히므로 줄마다 뱃지를 달지 않는다. */
+.guide-hub .stage .cards-grid { gap: 0 36px; }
+.guide-hub .stage .card {
+  position: relative; display: block; padding: 13px 28px 13px 0;
+  background: none; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; transform: none;
+}
 .guide-hub .stage .card::after {
-  content: "→"; position: absolute; right: 20px; bottom: 14px;
+  content: "→"; position: absolute; right: 4px; top: 13px;
   color: var(--text-subtle); font-size: 0.95rem; transition: transform 0.15s, color 0.15s;
 }
 .guide-hub .stage .card:hover::after { color: var(--accent); transform: translateX(3px); }
-.guide-hub .stage .card p { flex: 0 0 auto; }
+.guide-hub .stage .card:hover h3 { color: var(--accent); }
+.guide-hub .stage .card h3 { font-size: 1rem; line-height: 1.5; margin: 0; }
+.guide-hub .stage .card p { font-size: 0.86rem; line-height: 1.55; margin: 1px 0 0; }
+.guide-hub .stage .card .badge { display: none; }
+@media (min-width: 640px) { .guide-hub .stage .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* 필터가 걸러 낸 카드·단계 */
 .guide-hub .card[hidden], .guide-hub .stage[hidden] { display: none; }
@@ -4286,7 +4295,6 @@ ol.rt-list { list-style: decimal; }
 
 @media (max-width: 480px) {
   .gchip { padding: 6px 11px; font-size: 0.84rem; }
-  .guide-hub .stage .card { padding-bottom: 30px; }
 }
 
 /* ═══ 모바일 사용성 (2026-12) ═══ */
@@ -4336,7 +4344,7 @@ ol.rt-list { list-style: decimal; }
   .cards-grid > .card p { font-size: .84rem; line-height: 1.5; }
   .cards-grid > .card .badge { margin-bottom: 6px; }
   .cards-grid > .card .meta { margin-top: 8px; }
-  .guide-hub .stage .card { padding-bottom: 14px; padding-right: 34px; }
+  .guide-hub .stage .cards-grid > .card { padding: 11px 28px 11px 0; }
 }
 
 /* ═══ 종합계산기: 필수 입력 먼저, 나머지는 접기 (2026-12) ═══ */
@@ -4424,4 +4432,29 @@ ol.rt-list { list-style: decimal; }
   html[lang="ko"] .site-header .nav a { letter-spacing: -0.02em; }
   .site-header .nav a[href$="checklists/index.html"] { display: none; }
 }
-@media (max-width: 340px) { .site-header .nav a[href$="market.html"] { display: none; } }
+@media (max-width: 340px) { .site-header .nav a[href$="guides.html"] { display: none; } }
+/* 넓은 화면은 메뉴가 다 보이므로 같은 메뉴를 또 여는 ☰ 를 두지 않는다. 게시판·안내는 푸터에 있다. */
+@media (min-width: 1024px) { html[lang="ko"] .site-header .nav-toggle, html[lang="ko"] .site-header .mobile-menu { display: none !important; } }
+
+/* ===== 계산기 목록: 상황 이름은 왼쪽, 계산기는 오른쪽 ===== */
+.calc-hub .hc-ico { display: inline-flex; flex: none; color: var(--accent); }
+.calc-hub .hc-ico svg { width: 22px; height: 22px; stroke-width: 1.7; }
+.ch-jump { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.ch-jump a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 8px; background: var(--surface-2); font-size: 0.87rem; font-weight: 600; }
+.ch-jump a:hover { background: var(--accent-soft); color: var(--accent); }
+.ch-sec { padding: 22px 0; scroll-margin-top: 72px; }
+.ch-sec + .ch-sec { border-top: 1px solid var(--border); }
+.ch-sec h2 { font-size: 1.15rem; letter-spacing: -0.02em; margin: 0 0 12px; }
+.ch-list { display: grid; gap: 8px; }
+.ch-item { display: flex; gap: 14px; align-items: flex-start; min-width: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+.ch-item:hover { border-color: var(--accent); }
+.ch-text { min-width: 0; }
+.ch-text strong { display: block; font-size: 1rem; letter-spacing: -0.02em; }
+.ch-text > span { display: block; margin-top: 2px; font-size: 0.86rem; line-height: 1.55; color: var(--text-muted); word-break: keep-all; }
+.ch-note { margin: 12px 0 0; font-size: 0.86rem; line-height: 1.7; color: var(--text-muted); }
+.ch-note a { color: var(--accent); font-weight: 600; }
+@media (min-width: 640px) { .ch-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+@media (min-width: 1024px) {
+  .ch-sec { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; padding: 28px 0; }
+  .ch-sec h2 { margin: 14px 0 0; }
+}

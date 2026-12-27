@@ -42,9 +42,9 @@ def build_nav(prefix, active):
         return ' class="active"' if active == slot else ''
     nav = (
         '    <nav class="nav">\n'
-        f'      <a href="{prefix}guides.html" data-nav{cls("guides")}>가이드</a>\n'
         f'      <a href="{prefix}calculators/index.html" data-nav{cls("calc")}>계산기</a>\n'
-        f'      <a href="{prefix}market.html" data-nav{cls("market")}>시세정보</a>\n'
+        f'      <a href="{prefix}market.html" data-nav{cls("market")}>단지·시세</a>\n'
+        f'      <a href="{prefix}guides.html" data-nav{cls("guides")}>가이드</a>\n'
         f'      <a href="{prefix}checklists/index.html" data-nav{cls("check")}>체크리스트</a>\n'
         '    </nav>\n'
     )
@@ -63,9 +63,9 @@ def build_burger():
 def build_mobile(prefix):
     return (
         '  <div class="mobile-menu" data-mobile-menu>\n'
-        f'    <a href="{prefix}guides.html">가이드</a>\n'
         f'    <a href="{prefix}calculators/index.html">계산기</a>\n'
-        f'    <a href="{prefix}market.html">시세정보</a>\n'
+        f'    <a href="{prefix}market.html">단지·시세</a>\n'
+        f'    <a href="{prefix}guides.html">가이드</a>\n'
         f'    <a href="{prefix}checklists/index.html">체크리스트</a>\n'
         f'    <a href="{prefix}board.html">게시판</a>\n'
         f'    <a href="{prefix}about.html">안내</a>\n'
@@ -97,7 +97,7 @@ def build_footer(prefix):
         '        <h4>도구</h4>\n'
         '        <ul>\n'
         f'          <li><a href="{prefix}calculators/index.html">계산기</a></li>\n'
-        f'          <li><a href="{prefix}market.html">시세정보</a></li>\n'
+        f'          <li><a href="{prefix}market.html">단지·시세</a></li>\n'
         f'          <li><a href="{prefix}apt/">지역별 아파트 실거래</a></li>\n'
         f'          <li><a href="{prefix}checklists/index.html">체크리스트</a></li>\n'
         '        </ul>\n'

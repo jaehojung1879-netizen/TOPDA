@@ -170,7 +170,7 @@ def render(slug, meta, last_reviewed, source, has_disclaimer=False,
     if meta.get("related"):
         links = "".join(f'<li><a href="{esc(r["href"])}">{esc(r["label"])}</a></li>'
                         for r in meta["related"])
-        parts.append("<h3>함께 보기</h3>\n" + f"<ul>{links}</ul>")
+        parts.append("<h3>관련 글과 계산기</h3>\n" + f"<ul>{links}</ul>")
 
     basis = []
     if source:
@@ -192,7 +192,7 @@ def render(slug, meta, last_reviewed, source, has_disclaimer=False,
                '\n  <p class="note">계산 결과는 입력하신 조건에 따른 <strong>추정값</strong>입니다. '
                '실제 고지·부과·승인 금액과 다를 수 있으며, 개별 사안에 대한 법률·세무·금융 자문이 아닙니다.</p>')
     return ('<section class="calc-meta" aria-labelledby="calc-meta-h">\n'
-            '  <h2 id="calc-meta-h">계산 전에 확인하세요</h2>\n  '
+            '  <h2 id="calc-meta-h">계산 기준과 준비할 값</h2>\n  '
             + "\n  ".join(parts) + closing + '\n'
             '</section>\n')
 
@@ -251,7 +251,7 @@ def main():
                 with open(fp, "w", encoding="utf-8") as f:
                     f.write(new)
 
-    print(f"계산기 {changed}개에 '계산 전에 확인하세요' 블록 반영"
+    print(f"계산기 {changed}개에 '계산 기준과 준비할 값' 블록 반영"
           + (" (dry-run)" if args.dry_run else ""))
     print(f"  rates.js — 적용 기준일 {last_reviewed} · 출처 {len(sources)}개")
     print(f"  블록 제외(도구 성격 다름): {', '.join(skipped)}")

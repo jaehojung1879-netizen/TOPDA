@@ -360,7 +360,7 @@ function head(lang, t) {
 ${alts}
 <script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../../assets/styles.css?v=eb6652471e" />
+<link rel="stylesheet" href="../../assets/styles.css?v=debb59a079" />
 </head>
 <body>`;
 }
@@ -544,7 +544,7 @@ ${sched}
 
 ${footer(c)}
 
-<script src="../../assets/app.js?v=553d6c7400"></script>
+<script src="../../assets/app.js?v=7c4f5afc6c"></script>
 </body>
 </html>
 `;

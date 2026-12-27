@@ -104,6 +104,22 @@ try {
   assert.equal(await page.locator('[data-nav-toggle]').getAttribute('aria-expanded'), 'false');
   await page.locator('.cat-tile-editorial').click();
   assert(page.url().endsWith('/posts/index.html'));
+  // 홈 첫 화면 계산기: 네 탭이 모두 값을 내고, 넘어간 종합 계산기가 같은 소득으로 같은 대출 한도를 낸다.
+  await page.goto(origin + '/');
+  for (let i = 0; i < 4; i += 1) {
+    await page.locator('#hqTab' + i).click();
+    const text = await page.locator(`#hqPane${i} .home-reach-out`).innerText();
+    assert(/\d/.test(text) && !/NaN|undefined|Infinity/.test(text), `Home calculator tab ${i}: ${text}`);
+  }
+  await page.locator('#hqTab1').click();
+  await page.locator('#hqPane1 [name=price]').fill('9.5');
+  await page.locator('#hqPane1 [name=income]').fill('7000');
+  const handedLoan = new URL(await page.locator('#hqPane1 .home-reach-go').getAttribute('href'), origin).searchParams.get('loan');
+  await page.locator('#hqPane1 .home-reach-go').click();
+  await page.waitForURL(/total-cost-dashboard/);
+  assert(!/income|70000000/i.test(page.url()), 'Income must not be put in the URL');
+  await page.waitForFunction(() => document.querySelector('#td-income').value === '70,000,000');
+  assert(!/한도를 [\d,]+원 (넘|초과)/.test(await page.locator('main').innerText()), `Handed loan ${handedLoan} must fit the dashboard limit`);
   const nojs = await browser.newContext({ javaScriptEnabled: false });
   await nojs.route('**/*', route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
   const staticPage = await nojs.newPage();
