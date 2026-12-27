@@ -74,6 +74,10 @@ def rone_result(j):
     return None, None
 
 
+class RoneError(RuntimeError):
+    """부동산원이 오류 코드를 돌려줬다. 서버에 닿지 못한 것과 구분한다."""
+
+
 def fetch_metric(statbl_id, start, end, api_key, max_pages=12):
     """STATBL_ID 한 표의 전 지역 시계열 → {지역명: {month: value}}.
     R-ONE이 RESULT 오류(키 미승인·통계표ID 오류 등)를 내려주면 즉시 RuntimeError로 올려
@@ -87,7 +91,7 @@ def fetch_metric(statbl_id, start, end, api_key, max_pages=12):
         })
         code, msg = rone_result(j)
         if code and not code.upper().startswith("INFO-0"):  # INFO-000=정상. 그 외 INFO-*/ERROR-*는 오류
-            raise RuntimeError(f"R-ONE 응답 오류 [{code}] {msg} (STATBL_ID={statbl_id})")
+            raise RoneError(f"R-ONE 응답 오류 [{code}] {msg} (STATBL_ID={statbl_id})")
         rows = []
         for block in (j.get("SttsApiTblData") or []):
             if isinstance(block, dict) and block.get("row"):
@@ -237,6 +241,7 @@ def main():
     start = (dt.date.today().replace(day=1) - dt.timedelta(days=31 * MONTHS)).strftime("%Y%m")
 
     metric_data = {}
+    sale_error = None
     adopted = {}   # 자동 발견으로 채택한 STATBL_ID — 로그·_meta 기록용
     for metric, statbl in METRICS.items():
         if not statbl:
@@ -247,6 +252,8 @@ def main():
             print(f"[{metric}] 지역 {len(metric_data[metric])}개 수집")
         except Exception as e:  # noqa: BLE001
             print(f"  ! {metric} 수집 실패: {e}", file=sys.stderr)
+            if metric == "sale_index":
+                sale_error = e
 
     # 전세가격지수가 비면 자동 발견: (1) 통계표 목록 이름 검색 → (2) 후보 ID 탐색
     if metric_data.get("sale_index") and not metric_data.get("jeonse_index"):
@@ -275,20 +282,19 @@ def main():
         # 과거: 여기서 조용히 return → 워크플로는 'success'인데 데이터는 시드에 멈춰 원인 불명이었음.
         # 이제는 비정상 종료로 CI를 빨갛게 만들어, 위 stderr 진단(RESULT 코드·응답 구조)이 드러나게 한다.
         print("매매가격지수 수집 실패 — 기존 market.json 유지", file=sys.stderr)
-        # 키 문제 vs STATBL_ID 문제 분리 프로브: 문서 예시 표(A_2024_00001)로 1회 호출해본다.
-        #   · 프로브도 ERROR-290 → '인증키(시크릿 값)' 문제 (위 지문으로 정상키와 대조).
-        #   · 프로브는 정상인데 00045/00050만 실패 → 'STATBL_ID' 문제(표 ID 교체 필요).
+        # 서버가 대답하지 않은 것과 오류를 돌려준 것은 손볼 곳이 다르다(2026-12 시간초과를 키 문제로 적던 것을 바로잡음).
+        if not isinstance(sale_error, (RoneError, L.AuthError, type(None))):
+            print("  → R-ONE 서버에 닿지 못했다. 키나 통계표 문제가 아니며 낮 예약에서 다시 받는다.", file=sys.stderr)
+            sys.exit(1)
+        # 오류를 돌려줬다면 문서 예시 표로 한 번 더 불러 키와 통계표 가운데 어느 쪽인지 가른다.
         try:
             probe = fetch_metric("A_2024_00001", start, end, api_key)
-            print(f"  · 프로브(A_2024_00001) 결과: 지역 {len(probe)}개 — 키는 유효, "
-                  f"매매/전세 STATBL_ID(00045·00050)가 잘못됐을 가능성이 큼.", file=sys.stderr)
+            print(f"  · 예시 표(A_2024_00001)는 지역 {len(probe)}개를 받음 — 키는 유효하고 "
+                  "METRICS 의 통계표 ID 가 바뀌었을 가능성이 크다. R-ONE easyStat 에서 확인.", file=sys.stderr)
+        except (RoneError, L.AuthError) as e:
+            print(f"  · 예시 표도 오류: {e} — 인증키 문제. 위 지문이 c5a0744b65 가 아니면 R_ONE 시크릿을 다시 저장.", file=sys.stderr)
         except Exception as e:  # noqa: BLE001
-            print(f"  · 프로브(A_2024_00001)도 실패: {e}", file=sys.stderr)
-            print("    → 표가 아니라 '인증키' 문제. 위 [R_ONE 키 점검] 지문이 c5a0744b65가 아니면 "
-                  "시크릿 값이 정상 키와 다른 것이니 R_ONE 시크릿을 38c5…64a로 다시 저장하세요.", file=sys.stderr)
-        print("  → 점검: (1) R_ONE 시크릿 값이 정상 키와 동일한지(지문 대조) "
-              "(2) STATBL_ID(A_2024_00045/00050)가 현재 유효한지 — R-ONE easyStat에서 확인.",
-              file=sys.stderr)
+            print(f"  · 예시 표 호출에서 서버에 닿지 못함: {e}", file=sys.stderr)
         sys.exit(1)
 
     # 전세가율: (1순위) 직접 통계표 RONE_RATIO_STATBL_ID, (2순위) 평균가격 역산(AVG).

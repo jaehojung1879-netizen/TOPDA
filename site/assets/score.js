@@ -3,6 +3,7 @@
  * ------------------------------------------------------------------
  *  1) 입력한 조건으로 필터링 (입력하지 않은 조건은 무시)
  *  2) 단지별 종합점수(0~100): 교통 28 · 학군 20 · 단지 22 · 생활 12 · 가격 흐름 10 · 거래 8
+ *     전세로 찾을 때(filters.lease)는 가격 흐름·거래 대신 보증금 안전을 본다: 교통 30 · 학군 18 · 단지 20 · 생활 16 · 보증금 안전 16
  *  3) 조건 대비 가격: 같은 시·군·구에서 연식·세대수·역·학군·학원·공원이 비슷할 때의 시세와 비교(점수와 별개)
  * 곡선은 단지 15,570곳의 실거래가 회귀에서 가져왔다. 근거와 한계는 docs/finder-score-2026-12-27.md.
  * 맞춤 찾기와 단지 리포트가 같은 함수를 쓴다. 브라우저(window.TopdaScore)와 Node 양쪽에서 돈다.
@@ -16,7 +17,8 @@
 
   // 가격 단위: 만원 (예: 195000 = 19.5억). 예산 입력은 억 단위로 받아 만원으로 변환.
   const WEIGHTS = { transit: 28, school: 20, complex: 22, living: 12, trend: 10, deal: 8 };
-  const AREA_NAMES = { transit: '교통', school: '학군', complex: '단지', living: '생활', trend: '가격 흐름', deal: '거래' };
+  const LEASE_WEIGHTS = { transit: 30, school: 18, complex: 20, living: 16, safety: 16 };
+  const AREA_NAMES = { transit: '교통', school: '학군', complex: '단지', living: '생활', trend: '가격 흐름', deal: '거래', safety: '보증금 안전' };
   // 가장 중요하게 보는 영역은 45로 올리고 나머지는 원래 비율대로 줄인다.
   const PRIORITY_WEIGHT = 45;
   // 자료가 없는 항목은 빼지 않고 40점으로 둔다. 빼고 나누면 자료가 적은 단지가 유리해진다.
@@ -98,6 +100,10 @@
   function scoreCare(n) { return n == null ? null : curve(CARE, n); }
   function scorePark(m) { return m == null ? null : curve(PARK, m); }
   function scoreNight(pct) { return pct == null ? null : curve(NIGHT, pct); }
+
+  // 보증금 안전. 보증금 ÷ 매매 시세(%). 꺾이는 곳은 HUG 보증료 구간(70·80%)과 가입 한도(90%)다.
+  const SAFETY = [[40, 100], [60, 88], [70, 70], [80, 42], [90, 12], [100, 0]];
+  function scoreSafety(ratio) { return ratio == null ? null : curve(SAFETY, ratio); }
 
   // 세대수. 500세대까지 가파르고 1,500세대부터 완만하다.
   const SCALE = [[30, 0], [75, 20], [150, 37], [250, 51], [400, 65], [600, 78], [850, 83], [1250, 88], [1750, 92], [2500, 97], [3500, 100]];
@@ -311,15 +317,17 @@
     return failedFilters(apt, f, y).length === 0;
   }
 
-  function weightsFor(priority) {
-    if (!WEIGHTS[priority]) return Object.assign({}, WEIGHTS);
-    const w = {}, rest = (100 - PRIORITY_WEIGHT) / (100 - WEIGHTS[priority]);
-    Object.keys(WEIGHTS).forEach((k) => { w[k] = k === priority ? PRIORITY_WEIGHT : WEIGHTS[k] * rest; });
+  function weightsFor(priority, lease) {
+    const base = lease ? LEASE_WEIGHTS : WEIGHTS;
+    if (!base[priority]) return Object.assign({}, base);
+    const w = {}, rest = (100 - PRIORITY_WEIGHT) / (100 - base[priority]);
+    Object.keys(base).forEach((k) => { w[k] = k === priority ? PRIORITY_WEIGHT : base[k] * rest; });
     return w;
   }
 
   // 영역 = [항목, 비중] 의 가중 평균. 자료가 없는 항목은 UNKNOWN 으로 두고 missing 에 적는다.
-  function areas(apt, f, y) {
+  // unit: 전세로 찾을 때 고른 면적({ ratio }). 보증금 안전만 이 값을 쓴다.
+  function areas(apt, f, y, unit) {
     const city = cityCenter(apt), near = apt.around || {};
     const sub = {
       // 좌표가 있는데 역이 없으면 1.5km 안에서 찾지 못한 것이다(수집 반경).
@@ -332,14 +340,15 @@
       appreciation: scoreMomentum(apt), stability: scoreStability(apt.price_history),
       liquidity: scoreLiquidity(apt),
     };
+    if (f.lease) sub.safety = scoreSafety(unit && unit.ratio);
     const PARTS = {
       transit: [['access', 0.55], ['subway', 0.45]],
       school: [['demand', 0.5], ['academy', 0.35], ['school', 0.15]], complex: [['scale', 0.55], ['age', 0.45]],
       living: [['care', 0.35], ['park', 0.35], ['night', 0.3]],
-      trend: [['appreciation', 0.7], ['stability', 0.3]], deal: [['liquidity', 1]],
+      trend: [['appreciation', 0.7], ['stability', 0.3]], deal: [['liquidity', 1]], safety: [['safety', 1]],
     };
     const score = {}, missing = [];
-    Object.keys(PARTS).forEach((k) => {
+    Object.keys(f.lease ? LEASE_WEIGHTS : WEIGHTS).forEach((k) => {
       score[k] = PARTS[k].reduce((t, [p, w]) => t + w * (sub[p] == null ? UNKNOWN : sub[p]), 0);
       if (PARTS[k].reduce((t, [p, w]) => t + (sub[p] == null ? w : 0), 0) >= 0.5) missing.push(k);
     });
@@ -353,8 +362,8 @@
     const rep = representativeUnit(cand.length ? cand : (apt.units || []), f.budget_max);
     const price = rep ? rep.recent_price : null;
 
-    const area = areas(apt, f, y);
-    const sub = area.sub, weights = weightsFor(f.priority);
+    const area = areas(apt, f, y, rep);
+    const sub = area.sub, weights = weightsFor(f.priority, f.lease);
     let total = 0;
     Object.keys(weights).forEach((k) => { total += weights[k] / 100 * area.score[k]; });
 
@@ -374,9 +383,9 @@
     if ((y - apt.built_year) <= 7)
       reasons.push({ t: `준공 ${apt.built_year}년 신축급`, s: sub.age,
         d: { key: 'age', year: apt.built_year } });
-    if (sub.appreciation >= 68)
+    if (!f.lease && sub.appreciation >= 68)
       reasons.push({ t: `지역보다 더 오름`, s: sub.appreciation, d: { key: 'momentum' } });
-    if (sub.stability >= 80)
+    if (!f.lease && sub.stability >= 80)
       reasons.push({ t: `실거래가 안정적`, s: sub.stability, d: { key: 'stability' } });
     if (f.commute_hub && apt.commute && apt.commute[f.commute_hub] != null && apt.commute[f.commute_hub] <= 30)
       reasons.push({ t: `${f.commute_hub} ${apt.commute[f.commute_hub]}분`, s: 100 - apt.commute[f.commute_hub],
@@ -392,7 +401,7 @@
     let bestKey = null;
     if (!reasonTexts.length) {
       // 강점이 뚜렷하지 않으면 최고 점수 항목으로 한 줄
-      const labels = { appreciation: '최근 가격 흐름', subway: '교통', demand: '학군 수요', access: '업무지구 접근', liquidity: '거래', school: '통학거리', stability: '실거래 안정', academy: '학원', care: '의원·약국', park: '공원', night: '주거 환경', scale: '단지 규모', age: '연식' };
+      const labels = { appreciation: '최근 가격 흐름', subway: '교통', demand: '학군 수요', access: '업무지구 접근', liquidity: '거래', school: '통학거리', stability: '실거래 안정', academy: '학원', care: '의원·약국', park: '공원', night: '주거 환경', safety: '보증금 안전', scale: '단지 규모', age: '연식' };
       const best = Object.keys(sub).filter((k) => sub[k] != null).sort((a, b) => sub[b] - sub[a])[0];
       if (best) { reasonTexts = [`${labels[best]} 항목이 가장 우수`]; bestKey = best; }
     }
@@ -408,9 +417,10 @@
   // 상위 몇 %인지. 지수 100이 상위 1%다.
   function topPct(index) { return Math.max(1, 101 - index); }
   // 화면에 적는 근거. [{ key, name, score, weight, lines, missing }]. school.detail 이 있으면 학교 이름과 학생 수까지 적는다.
-  function explain(apt, f, y) {
+  // unit 은 전세로 찾을 때 고른 면적({ ratio, sale, guard: { text } }).
+  function explain(apt, f, y, unit) {
     f = f || {}; y = y || nowYear();
-    const a = areas(apt, f, y), w = weightsFor(f.priority), city = cityCenter(apt), m = accessMinutes(apt.commute, f.commute_hub), n = (v) => v.toLocaleString('ko-KR');
+    const a = areas(apt, f, y, unit), w = weightsFor(f.priority, f.lease), city = cityCenter(apt), m = accessMinutes(apt.commute, f.commute_hub), n = (v) => v.toLocaleString('ko-KR');
     const near = apt.around, at = near && near.detail, far = (m) => (m ? `직선 ${n(m)}m` : '바로 옆');
     const d = apt.school && apt.school.detail, rel = relativeTrend(apt), own = annualTrend(apt.price_history), pct = (v) => (Math.abs(v * 100) < 0.05 ? '0' : (v > 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1)) + '%';
     const LINES = {
@@ -434,8 +444,9 @@
       ] : ['위치 자료 없음'],
       trend: own == null || apt._trendBase == null ? ['1년 흐름을 볼 만큼 거래가 없음'] : [`1년 흐름 ${pct(own)}, 시·군·구 중간값 ${pct(apt._trendBase)}`, rel == null ? null : `거래한 달 ${points(apt.price_history).length}개월`],
       deal: [`최근 6개월 ${n(apt.recent_tx_count || 0)}건`, apt.households ? `연 회전율 ${((apt.recent_tx_count || 0) * 2 / apt.households * 100).toFixed(1)}%` : null],
+      safety: unit && unit.ratio != null ? [`이 면적 전세가율 ${unit.ratio.toFixed(1)}% (매매 시세 ${formatEok(unit.sale)})`, unit.guard && unit.guard.text] : ['이 면적은 1년 안에 매매가 없어 전세가율을 모름'],
     };
-    return Object.keys(WEIGHTS).map((k) => ({ key: k, name: AREA_NAMES[k], score: Math.round(a.score[k]), weight: Math.round(w[k]), lines: LINES[k].filter(Boolean), missing: a.missing.indexOf(k) >= 0 }));
+    return Object.keys(w).map((k) => ({ key: k, name: AREA_NAMES[k], score: Math.round(a.score[k]), weight: Math.round(w[k]), lines: LINES[k].filter(Boolean), missing: a.missing.indexOf(k) >= 0 }));
   }
   function valueText(value) {
     const b = valueBand(value);
@@ -478,8 +489,8 @@
   }
 
   return {
-    WEIGHTS, AREA_NAMES, UNKNOWN, AREA_BANDS, FILTER_LABELS, VALUE_BAND, bandOf, walkMin, curve, weightsFor,
-    scoreSubway, scoreAccess, accessMinutes, cityCenter, scoreSchool, scoreDemand, scoreAcademy, scoreCare, scorePark, scoreNight, scoreScale, scoreAge, scoreStability, scoreMomentum, scoreLiquidity,
+    WEIGHTS, LEASE_WEIGHTS, AREA_NAMES, UNKNOWN, AREA_BANDS, FILTER_LABELS, VALUE_BAND, bandOf, walkMin, curve, weightsFor,
+    scoreSubway, scoreAccess, accessMinutes, cityCenter, scoreSchool, scoreDemand, scoreAcademy, scoreCare, scorePark, scoreNight, scoreScale, scoreAge, scoreStability, scoreMomentum, scoreLiquidity, scoreSafety,
     annualTrend, relativeTrend, calibrate, valueBand, valueText, topPct, areas, explain,
     candidateUnits, representativeUnit, failedFilters, unverifiedFilters, passesFilters, estimateCommute,
     evaluate, search, nearMatches, formatEok,

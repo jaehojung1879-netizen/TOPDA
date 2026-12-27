@@ -308,6 +308,77 @@
     return lo * step;
   }
 
+  // ── 전세로 찾기 ───────────────────────────────────────
+  //  이사 뒤에도 갖고 있을 집을 기준으로 고른다. 2주택 이상은 전세대출 보증이 제한돼 대출 없이 계산한다.
+  var RENTERS = {
+    none:  { label: '무주택' },
+    youth: { label: '무주택, 청년·신혼부부', youth: true },
+    one:   { label: '1주택', oneHome: true },
+    multi: { label: '2주택 이상', noLoan: true },
+  };
+  function loadLease() {
+    return manifest().then(function (m) { return m.lease ? getJson('cx/' + m.lease) : null; });
+  }
+  /** HUG 전세보증금반환보증 기준에 드는지. 앞선 근저당은 없다고 보고, 집값은 이 면적의 매매 시세다. day: YYYY-MM-DD */
+  function guardOf(deposit, sale, metro, day, E) {
+    var r = E.calcDepositSafety({ type: 'apt', metro: metro, deposit: deposit * 1e4, price: sale * 1e4, date: day });
+    if (!r) return null;
+    var cap = r.depositCap / 1e8 + '억';
+    return { pass: r.pass, limit: Math.min(r.base.limit, r.depositCap), tag: !r.capOk ? cap + ' 초과' : !r.base.limitOk ? '집값 90% 초과' : '기준 안',
+      text: r.pass ? '근저당이 없다면 HUG 보증 기준 안' : !r.capOk ? '보증금이 ' + cap + '원을 넘어 HUG 보증 대상이 아님' : '보증금이 집값의 90%를 넘어 HUG 보증 기준 밖' };
+  }
+  /**
+   * 맞춤 찾기 목록(loadFinder)을 전세 기준으로. 최근 6개월 신규 전세가 있는 단지만 남고, units 의 가격이 보증금이 된다.
+   * 평형마다 n(6개월 건수), sale(매매 시세, 없으면 null), ratio(전세가율), guard 를 붙인다. lease 의 줄 순서는 apts 와 같아야 한다.
+   */
+  function leaseApts(apts, lease, day, E) {
+    if (!lease || lease.n !== apts.length) return [];
+    var out = [];
+    apts.forEach(function (a, i) {
+      var row = lease.u[i], units = [], metro = METRO.indexOf(a.region_key.split(' ')[0]) >= 0, latest = 0;
+      for (var j = 0; j < row.length; j += 5) {
+        var s = row[j + 4] >= 0 ? a.units[row[j + 4]].recent_price : null;
+        units.push({ area_m2: row[j], recent_price: row[j + 1], last: row[j + 2], n: row[j + 3], sale: s,
+          ratio: s ? row[j + 1] / s * 100 : null, guard: s ? guardOf(row[j + 1], s, metro, day, E) : null });
+        latest = Math.max(latest, row[j + 2]);
+      }
+      if (units.length) out.push(Object.assign({}, a, { units: labelUnits(units), latest: latest, value: null, jeonse_ratio: null, metro: metro }));
+    });
+    return out;
+  }
+  /** 전세로 들어갈 때 필요한 현금(원) = 보증금 + 중개보수 − 전세대출. 대출은 보증기관 셋 중 가장 많이 나오는 곳. */
+  function leaseCosts(o, E) {
+    var R = RENTERS[o.who] || RENTERS.none, rate = o.rate > 0 ? o.rate : 4;
+    var list = R.noLoan ? [] : E.calcJeonseLoanByAgency(o.deposit, { metro: o.metro, income: o.income || 0, youth: R.youth, oneHome: R.oneHome, rate: rate })
+      // 수도권 밖 1주택자의 HF·SGI 한도는 확인하지 못했다. 확인한 HUG 만 쓴다.
+      .filter(function (a) { return !(R.oneHome && !o.metro) || a.key === 'HUG'; });
+    var best = list.filter(function (a) { return a.eligible; })[0], limit = best ? Math.floor(best.limit / 1e6) * 1e6 : 0;
+    var fee = E.calcBrokerageFee({ price: o.deposit, type: 'jeonse' }).total;
+    return { cash: o.deposit + fee - limit, limit: limit, fee: fee, monthly: limit * rate / 1200, agency: best ? best.key : null };
+  }
+  /** affordable() 의 전세판. */
+  function leaseable(apts, buy, E) {
+    var memo = {}, out = [];
+    apts.forEach(function (a) {
+      var units = [];
+      a.units.forEach(function (u) {
+        var k = a.metro + '|' + u.recent_price, c = memo[k] || (memo[k] = leaseCosts(Object.assign({}, buy, { deposit: u.recent_price * 1e4, metro: a.metro }), E));
+        if (c.cash <= buy.cash) units.push(Object.assign({}, u, { buy: c }));
+      });
+      if (units.length) out.push(Object.assign({}, a, { units: units }));
+    });
+    return out;
+  }
+  /** 가진 현금으로 들어갈 수 있는 가장 비싼 보증금(원). 500만원 단위로 내림한다. */
+  function maxDeposit(buy, metro, E) {
+    var step = 5e6, lo = 0, hi = 2e4;
+    while (hi - lo > 1) {
+      var mid = (lo + hi) >> 1;
+      if (leaseCosts(Object.assign({}, buy, { deposit: mid * step, metro: metro }), E).cash <= buy.cash) lo = mid; else hi = mid;
+    }
+    return lo * step;
+  }
+
   /** 점수 엔진의 explain() 결과를 표로. 맞춤 찾기 팝업과 단지 리포트가 함께 쓴다 */
   function scoreRows(list) {
     return '<dl class="cx-score">' + list.map(function (x) {
@@ -420,16 +491,22 @@
   function loadFinder() {
     return manifest().then(function (m) { return getJson('cx/' + m.finder).then(function (f) { return unpackFinder(f); }); });
   }
+  /** 평형 이름. 반올림한 면적이 겹치면 소수 첫째 자리까지 적는다. */
+  function labelUnits(units) {
+    var seen = {};
+    units.forEach(function (x) { x.nm = nominal(x.area_m2); seen[x.nm] = (seen[x.nm] || 0) + 1; });
+    units.forEach(function (x) { x.label = (seen[x.nm] > 1 ? x.area_m2.toFixed(1) : x.nm) + '㎡(' + Math.round(x.area_m2 / 3.3058) + '평)'; });
+    return units;
+  }
   function unpackFinder(f) {
     var c = f.cols, out = [];
     for (var i = 0; i < f.n; i += 1) {
-      var rk = f.regions[c.r[i]], parts = rk.split(' '), u = c.u[i], units = [], seen = {}, latest = 0;
+      var rk = f.regions[c.r[i]], parts = rk.split(' '), u = c.u[i], units = [], latest = 0;
       for (var j = 0; j < u.length; j += 3) {
-        var nm = nominal(u[j]); seen[nm] = (seen[nm] || 0) + 1;
-        units.push({ area_m2: u[j], recent_price: u[j + 1], last: u[j + 2], nm: nm });
+        units.push({ area_m2: u[j], recent_price: u[j + 1], last: u[j + 2] });
         latest = Math.max(latest, u[j + 2]);
       }
-      units.forEach(function (x) { x.label = (seen[x.nm] > 1 ? x.area_m2.toFixed(1) : x.nm) + '㎡(' + Math.round(x.area_m2 / 3.3058) + '평)'; });
+      labelUnits(units);
       out.push({
         id: rk + '|' + c.n[i] + (c.s[i] ? '|' + c.d[i] : ''),
         name: c.n[i], display_name: c.dn[i] || '', region: (rk + ' ' + c.d[i]).trim(), region_key: rk,
@@ -763,7 +840,8 @@
     regulation: regulation, officialFor: officialFor, jeonseFor: jeonseFor, regionUnits: regionUnits, position: position, similar: similar,
     indexChange: indexChange, cycle: cycle, settledMonths: settledMonths, flowRow: flowRow,
     lineChart: lineChart, barChart: barChart, paceChart: paceChart,
-    costs: costs, rentGap: rentGap, breakEven: breakEven, affordable: affordable, maxPrice: maxPrice, facts: facts, searchIndex: searchIndex, attachSearch: attachSearch,
+    costs: costs, rentGap: rentGap, breakEven: breakEven, affordable: affordable, maxPrice: maxPrice,
+    RENTERS: RENTERS, loadLease: loadLease, leaseApts: leaseApts, leaseCosts: leaseCosts, leaseable: leaseable, maxDeposit: maxDeposit, facts: facts, searchIndex: searchIndex, attachSearch: attachSearch,
     manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadHistory: loadHistory, loadFinder: loadFinder, unpackFinder: unpackFinder, toApt: toApt, scoreRows: scoreRows, unpackDeals: unpackDeals, loadBond: loadBond,
     basket: basket, toggleBasket: toggleBasket, setBasket: function (b) { writeStore(BASKET, b); },
     buyer: buyer, saveBuyer: function (b) { writeStore(BUYER, b); },

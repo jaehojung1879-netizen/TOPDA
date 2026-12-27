@@ -20,13 +20,16 @@ check('비중의 합은 어떤 우선순위에서도 100, 고른 영역은 45', 
   assert.equal(sum(S.WEIGHTS), 100);
   for (const k of Object.keys(S.WEIGHTS)) { const w = S.weightsFor(k); assert.ok(Math.abs(sum(w) - 100) < 1e-9); assert.equal(w[k], 45); }
   assert.deepEqual(S.weightsFor('없는값'), S.WEIGHTS);
+  assert.equal(sum(S.LEASE_WEIGHTS), 100);
+  for (const k of Object.keys(S.LEASE_WEIGHTS)) { const w = S.weightsFor(k, true); assert.ok(Math.abs(sum(w) - 100) < 1e-9); assert.equal(w[k], 45); }
+  assert.deepEqual(S.weightsFor('deal', true), S.LEASE_WEIGHTS);
 });
 check('곡선은 0~100 안에서 한 방향으로만 움직인다', () => {
   const mono = (f, xs, dir) => { let last = null; for (const x of xs) { const v = f(x); assert.ok(v >= 0 && v <= 100, `${x} → ${v}`); if (last != null) assert.ok(dir * (v - last) >= -1e-9, `${x}`); last = v; } };
   const range = (a, b, s) => Array.from({ length: Math.floor((b - a) / s) + 1 }, (_, i) => a + i * s);
   mono(S.scoreSubway, range(0, 1500, 25), -1); mono(S.scoreSchool, range(0, 2000, 25), -1);
   mono(S.scoreScale, range(1, 12000, 50), 1); mono((a) => S.scoreAge(Y - a, Y), range(0, 60, 1), -1); mono(S.scoreDemand, range(1, 100, 1), 1);
-  mono(S.scoreAcademy, range(0, 1200, 5), 1); mono(S.scoreCare, range(0, 300, 1), 1); mono(S.scorePark, range(0, 9999, 25), -1); mono(S.scoreNight, range(0, 100, 1), -1);
+  mono(S.scoreAcademy, range(0, 1200, 5), 1); mono(S.scoreCare, range(0, 300, 1), 1); mono(S.scorePark, range(0, 9999, 25), -1); mono(S.scoreNight, range(0, 100, 1), -1); mono(S.scoreSafety, range(0, 150, 1), -1);
 });
 check('초등학교 거리만으로는 학군 점수가 거의 움직이지 않는다', () => {
   const at = (index, m) => S.areas({ units: [], school: { index }, elementary: { name: '가', distance_m: m } }, {}, Y).score.school;

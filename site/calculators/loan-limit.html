@@ -243,7 +243,13 @@
         <div class="input-suffix" data-suffix="원">
           <input id="j-income" name="jIncome" type="text" inputmode="numeric" data-format="won" value="80,000,000" />
         </div>
-        <span class="hint">일반 보증(HF·HUG·SGI)은 <strong>소득 자격 제한이 없습니다</strong> — 소득은 HF의 상환능력별 한도 산정에만 쓰입니다. 부부합산 소득 상한은 기금성 대출(버팀목 시리즈)에만 있으며, 결과 하단에서 함께 비교됩니다.</span>
+        <span class="hint">일반 보증(HF·HUG·SGI)은 <strong>소득 자격 제한이 없습니다</strong> — 소득은 한도 산정에 쓰입니다. HF는 연소득의 4.5배, HUG·SGI는 연 이자가 소득의 40%를 넘지 않는 금액까지로 봅니다. 부부합산 소득 상한은 기금성 대출(버팀목 시리즈)에만 있으며, 결과 하단에서 함께 비교됩니다.</span>
+      </div>
+      <div class="field">
+        <label for="j-rate">예상 대출 금리</label>
+        <div class="input-suffix" data-suffix="%">
+          <input id="j-rate" name="jRate" type="number" min="0.1" max="20" step="0.1" inputmode="decimal" value="4" />
+        </div>
       </div>
       <div class="field">
         <label for="j-credit">타행 신용대출 잔액 (있을 경우)<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="HF 보증 한도 산식: (연소득 × 4.5) − (신용대출 × 0.25)로 차감됩니다. HUG·SGI는 영향 없음.">?</span></label>
@@ -320,14 +326,14 @@
       규제지역 일반 LTV는 <strong>10·15 대책(2025.10.16 시행)으로 70%→40%</strong>가 됐고, 생애최초는 이 하향에서 제외돼 70%가 유지됩니다(생애최초는 6·27 대책으로 전국 80%→70%). 스트레스 가산금리는 수도권·규제지역 주담대가 <strong>스트레스 금리 3.0% × 3단계 적용비율 100% = 3.00%p</strong>, 지방 비규제지역은 <strong>1.5% × 2단계 50% = 0.75%p</strong>(2027.6.30까지 한시)입니다. 혼합형·주기형·고정금리는 금리유형별 적용비율만큼 가산이 줄어듭니다.
     </p>
     <h3 style="margin:18px 0 8px; font-size:1rem;">전세자금대출 = 보증기관별 산식·비교</h3>
-    <p style="color:var(--text-muted); font-size:0.9rem; margin: 0 0 8px;">전세대출은 <strong>LTV와 무관</strong>하고, DSR은 보증부라 <strong>원금이 제외</strong>(이자만 산입)됩니다. 한도 = <strong>min</strong>( 소요자금별: 보증금 × 보증비율, 보증과목별: 기관 최대한도, <strong>[HF]</strong> 상환능력별: 소득 기준 한도 )</p>
+    <p style="color:var(--text-muted); font-size:0.9rem; margin: 0 0 8px;">전세대출은 <strong>LTV와 무관</strong>하고, DSR은 보증부라 <strong>원금이 제외</strong>(이자만 산입)됩니다. 한도 = <strong>min</strong>( 소요자금별: 보증금 × 보증비율, 보증과목별: 기관 최대한도, 상환능력별: 소득 기준 한도 )</p>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>보증기관</th><th>보증비율</th><th>최대한도</th><th>대상 보증금</th><th>소득 자격</th><th>상환능력별(소득) 한도</th><th>특징</th></tr></thead>
         <tbody>
           <tr><td><a href="https://www.hf.go.kr/ko/sub02/sub02_01_02.do" target="_blank" rel="noopener">주택금융공사(HF)</a></td><td>80%(청년·신혼 90%)</td><td>4억 원</td><td>수도권 7억 / 그외 5억</td><td>제한 없음<br/><span style="color:var(--text-muted);">(한도만 소득 연동)</span></td><td>연간 인정소득 − 부채상환예상액 + 우대<br/><span style="color:var(--text-muted);">(계산기는 연소득×4.5로 근사)</span></td><td>금리·보증료 저렴, 1주택 수도권 2억 제한</td></tr>
-          <tr><td><a href="https://www.khug.or.kr/hug/web/ig/dl/igdl000001.jsp" target="_blank" rel="noopener">주택도시보증공사(HUG)</a></td><td>80%(우대 90%)</td><td>수도권 4억 / 그외 3.2억 (우대 4.5억 / 3.6억)</td><td>수도권 7억 / 그외 5억</td><td>제한 없음</td><td>별도 소득 산식 없음(자격요건만)</td><td>대출+반환보증 일괄(전세금안심대출)</td></tr>
-          <tr><td><a href="https://www.sgic.co.kr" target="_blank" rel="noopener">SGI서울보증</a></td><td>80%</td><td>5억 원</td><td>상한 관대</td><td>제한 없음</td><td>—</td><td>고액 전세 가능, 심사 빠른 편</td></tr>
+          <tr><td><a href="https://www.khug.or.kr/hug/web/ig/dl/igdl000001.jsp" target="_blank" rel="noopener">주택도시보증공사(HUG)</a></td><td>80%(우대 90%)</td><td>수도권 4억 / 그외 3.2억 (우대 4.5억 / 3.6억)</td><td>수도권 7억 / 그외 5억</td><td>제한 없음</td><td>연 이자가 인정소득의 40% 이내<br/><span style="color:var(--text-muted);">(<a href="https://biz.sbs.co.kr/amp/article/20000236240" target="_blank" rel="noopener">2025.6.13 시행</a>)</span></td><td>대출+반환보증 일괄(전세금안심대출)</td></tr>
+          <tr><td><a href="https://www.sgic.co.kr" target="_blank" rel="noopener">SGI서울보증</a></td><td>80%</td><td>5억 원</td><td>상한 관대</td><td>제한 없음</td><td>연 이자가 소득의 40% 이내</td><td>고액 전세 가능, 심사 빠른 편</td></tr>
         </tbody>
       </table>
     </div>
@@ -567,7 +573,7 @@
   </div>
 </footer>
 
-<script src="../assets/rates.js?v=5afb07640c"></script>
-<script src="../assets/app.js?v=65fb4d0a25"></script>
+<script src="../assets/rates.js?v=7d8b1fc0e3"></script>
+<script src="../assets/app.js?v=553d6c7400"></script>
 </body>
 </html>

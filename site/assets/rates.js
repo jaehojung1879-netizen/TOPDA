@@ -677,6 +677,7 @@
           depositCapMetro: 700000000, depositCapOther: 500000000, fee: '연 0.097~0.211%',
           incomeCap: null, incomeCapYouth: null,   // 소득 자격 제한 없음
           incomeMultiple: null, creditDeductRatio: 0,
+          interestIncomePct: 40,      // 연 이자 ≤ 연간 인정소득의 40% (2025-06-13 시행, https://biz.sbs.co.kr/article/20000236240)
           source: 'https://www.khug.or.kr/hug/web/ig/dl/igdl000001.jsp',
           note: 'min(보증금×80%, 수도권 4억·그 외 3.2억). 신혼·청년가구는 90%, 4.5억·3.6억(연소득 6천만·5천만원 이하). 전세금 반환보증이 함께 묶이는 상품.' },
         { key: 'SGI', name: 'SGI서울보증', ratio: 80, ratioYouth: 80, maxAmount: 500000000,
@@ -684,6 +685,7 @@
           depositCapMetro: Infinity, depositCapOther: Infinity, fee: '연 0.183~0.208%',
           incomeCap: null, incomeCapYouth: null,
           incomeMultiple: null, creditDeductRatio: 0,
+          interestIncomePct: 40,      // 같은 기사: SGI 는 그 전부터 이자가 소득의 40%를 넘으면 보증이 어려웠다
           source: 'https://www.sgic.co.kr',
           note: 'min(보증금×80%, 5억). 소득 제한 없음. 고액 전세 가능, 심사 빠른 편.' },
       ],

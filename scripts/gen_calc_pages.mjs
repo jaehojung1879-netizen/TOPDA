@@ -140,8 +140,8 @@ function chrome(lang, bodyMain) {
 </header>
 ${bodyMain}
 <footer class="site-footer"><div class="container"><p class="disclaimer">&copy; TOPDA. ${u.disc}</p></div></footer>
-<script src="../../assets/rates.js?v=5afb07640c"></script>
-<script src="../../assets/app.js?v=65fb4d0a25"></script>
+<script src="../../assets/rates.js?v=7d8b1fc0e3"></script>
+<script src="../../assets/app.js?v=553d6c7400"></script>
 </body>
 </html>
 `;

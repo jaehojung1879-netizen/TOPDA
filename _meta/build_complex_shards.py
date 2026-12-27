@@ -61,6 +61,9 @@ AMENITIES = os.path.join(HERE, "..", "data", "amenities.json")
 # 여러 광역시에 같은 이름의 구가 있어 R-ONE 이름만으로 도시를 가릴 수 없다.
 AMBIGUOUS_GU = {"중구", "동구", "서구", "남구", "북구", "강서구"}
 MAX_CANCELED = 8
+RENT_AREA_MAX = 400    # 전용면적 오입력(78,666㎡ 같은 신고)을 거른다
+RENT_LOW = 0.5         # 같은 단지의 다른 전세보다 ㎡당 이 비율 아래면 시세로 보지 않는다
+RENT_LONE_LOW = 0.4    # 견줄 계약이 없는 단지는 전세가율이 지역 중앙값의 이 비율 아래일 때
 JEONSE_KEEP = 3   # 면적마다 싣는 최근 전세 수. 시세가 최근 3건 중앙값이라 그 이상은 쓰지 않는다
 WIDE = ("전국", "수도권", "서울", "경기", "인천", "부산", "대구", "대전", "울산", "세종")
 
@@ -225,13 +228,79 @@ def attach_rents(regions, store):
                     hit += 1
                     found[id(rec)].append([day, area, deposit, floor or None])
         for r in rows:
-            by_area = collections.defaultdict(list)
-            for d in sorted(found.get(id(r), ()), key=lambda d: (-d[0], d[1], d[2], d[3] or 0)):
-                by_area[area_key(d[1])].append(d)
-            kept = [d for k in sorted(by_area) for d in by_area[k][:JEONSE_KEEP]]
-            if kept:
-                r["j"] = kept
+            deals = sorted(found.get(id(r), ()), key=lambda d: (-d[0], d[1], d[2], d[3] or 0))
+            if deals:
+                r["j"] = deals
     return total, hit
+
+
+def prune_rents(regions):
+    """시세로 볼 수 없는 전세를 빼고 면적마다 최근 JEONSE_KEEP 건만 남긴다. (뺀 수)
+
+    공공임대·가족 간 계약·오입력이 섞이면 10억원짜리 집의 전세가 6,000만원으로 보인다.
+      · 같은 단지의 다른 계약(같은 면적 2건 이상, 없으면 다른 면적까지)보다 ㎡당 절반 아래
+      · 견줄 계약이 없으면 전세가율이 지역 중앙값의 40% 아래
+      · 다른 계약의 두 배를 넘으면서 매매 시세보다도 비싼 것
+    재건축 단지처럼 여러 건이 함께 낮으면 실제 시세이므로 남는다. 면적별 6개월 건수는 jn 에 적는다.
+    """
+    dropped = 0
+    for rows in regions.values():
+        lone = []
+        for r in rows:
+            deals = r.get("j")
+            if not deals:
+                continue
+            sale = collections.defaultdict(list)
+            for d in r["t"]:
+                sale[area_key(d[1])].append(d)
+            kept = []
+            sane = [d for d in deals if d[1] <= RENT_AREA_MAX]
+            for d in sane:
+                # 자신까지 3건 이상의 중앙값이라야 튀는 값 하나가 기준을 흔들지 못한다.
+                same = [x for x in sane if area_key(x[1]) == area_key(d[1])]
+                peers = same if len(same) >= 3 else sane
+                if len(peers) >= 3:
+                    times = d[2] / d[1] / statistics.median(x[2] / x[1] for x in peers)
+                    price = rep_price(sale.get(area_key(d[1])) or [])
+                    if times < RENT_LOW or (times > 1 / RENT_LOW and price and d[2] > price):
+                        continue
+                kept.append(d)
+            dropped += len(deals) - len(kept)
+            r["j"] = kept
+            if len(kept) <= 2:
+                lone.append(r)
+        ratios = [rent / price for r in rows if r.get("j") for price, rent in jeonse_pairs(r).values()]
+        floor = statistics.median(ratios) * RENT_LONE_LOW if ratios else 0
+        for r in lone:
+            low = {k for k, (price, rent) in jeonse_pairs(r).items() if rent / price < floor}
+            kept = [d for d in r["j"] if area_key(d[1]) not in low]
+            dropped += len(r["j"]) - len(kept)
+            r["j"] = kept
+        for r in rows:
+            by_area = collections.defaultdict(list)
+            for d in r.pop("j", ()):
+                by_area[area_key(d[1])].append(d)
+            if by_area:
+                r["j"] = [d for k in sorted(by_area) for d in by_area[k][:JEONSE_KEEP]]
+                r["jn"] = {k: len(v) for k, v in by_area.items()}
+    return dropped
+
+
+def jeonse_row(rec):
+    """전세 찾기 한 줄: 면적마다 [전용㎡, 전세 시세, 최근 계약일, 6개월 건수, 매매 면적 순번(없으면 -1)]. 전세가 없으면 0.
+
+    순번은 finder_row 의 u 에서 그 면적이 몇 번째인지다. 전용면적을 반올림해 실으므로 면적으로 다시 맞추면 어긋날 수 있다.
+    """
+    groups = collections.defaultdict(list)
+    for d in rec.get("j") or []:
+        groups[area_key(d[1])].append(d)
+    sale = sorted({area_key(d[1]) for d in rec["t"]})
+    out = []
+    for k in sorted(groups):
+        g = groups[k]
+        out += [math.floor(statistics.median(d[1] for d in g) * 10 + 0.5) / 10, rep_price(g), g[0][0], rec["jn"][k],
+                sale.index(k) if k in sale else -1]
+    return out or 0
 
 
 def jeonse_pairs(rec):
@@ -370,17 +439,19 @@ def main():
     store = load_store()
     if store:
         rents, hit = attach_rents(regions, store)
-        print(f"[전세] {len(store)}개 지역 신규 전세 {rents:,}건 중 {hit:,}건을 단지에 이음({hit / max(rents, 1):.0%})")
+        print(f"[전세] {len(store)}개 지역 신규 전세 {rents:,}건 중 {hit:,}건을 단지에 이음({hit / max(rents, 1):.0%}) · 시세로 볼 수 없는 {prune_rents(regions):,}건 제외")
 
     shutil.rmtree(OUT_DIR, ignore_errors=True)
     os.makedirs(OUT_DIR)
-    files, index, finder, flow, order, total = {}, [], [], [], sorted(regions), 0
+    files, index, finder, leases, flow, order, total = {}, [], [], [], [], sorted(regions), 0
     latest = dt.date.fromisoformat(max(d.get("date") or "" for d in deals))
     for ri, rk in enumerate(order):
         rows = sorted(regions[rk], key=lambda r: (-len(r["t"]), r["n"], r["d"]))
         finder += [finder_row(ri, r, latest) for r in rows if r["t"]]
+        leases += [jeonse_row(r) for r in rows if r["t"]]
         for r in rows:
             r.pop("cm_fixed", None)
+            r.pop("jn", None)
             if "x" in r:
                 r["x"] = r["x"][:MAX_CANCELED]
         fname, size = write("-".join(lib_slug.romanize(p) for p in rk.split(" ")), {"rk": rk, "complexes": rows})
@@ -423,6 +494,8 @@ def main():
     # 같은 종류의 값이 이어지면 gzip 이 더 잘 줄인다 — 단지별이 아니라 열별로 담는다.
     finder_file, finder_size = write("finder", {"regions": order, "n": len(finder),
                                                 "cols": {c: [r[i] for r in finder] for i, c in enumerate(FINDER_COLS)}})
+    # 전세 찾기를 켤 때만 받는다. 줄 순서는 finder 와 같다.
+    lease_file, lease_size = write("lease", {"n": len(leases), "u": leases}) if any(leases) else (None, 0)
     wide = {k: {"si": [s.get("sale_index") for s in rone[k]], "ji": [s.get("jeonse_index") for s in rone[k]],
                 "im": rone[k][0]["month"]}
             for k in WIDE if k in rone}
@@ -454,11 +527,12 @@ def main():
             "jeonse_as_of": ratio.get("as_of"),
             **({"rents": 1} if store else {}),
             "index": index_file, "flow": flow_file, "finder": finder_file,
+            **({"lease": lease_file} if lease_file else {}),
             **({"history": history_file} if history_file else {}), "files": files,
         }))
     biggest = max(os.path.getsize(os.path.join(OUT_DIR, f)) for f in files.values())
     print(f"[ok] 단지 {sum(len(v) for v in regions.values()):,}개 · 지역 {len(files)}개 · "
-          f"조각 합계 {total / 1e6:.1f}MB(최대 {biggest / 1024:.0f}KB) · 색인 {index_size / 1024:.0f}KB · 찾기 {finder_size / 1024:.0f}KB · "
+          f"조각 합계 {total / 1e6:.1f}MB(최대 {biggest / 1024:.0f}KB) · 색인 {index_size / 1024:.0f}KB · 찾기 {finder_size / 1024:.0f}KB · 전세 찾기 {lease_size / 1024:.0f}KB · "
           f"흐름 {flow_size / 1024:.0f}KB")
     return 0
 

@@ -107,6 +107,7 @@ ok(R.parse([{"aptNm": "a", "excluUseAr": "84.9", "deposit": "50,000", "dealYear"
 
 # 4) 단지 연결과 전세가율
 total, hit = B.attach_rents(groups, store)
+ok(B.prune_rents(groups) == 0, "고르게 60%인 전세는 하나도 빼지 않는다")
 ok(total == made and hit >= total * 0.99, f"단지 연결 {hit}/{total}")
 pairs = [(j, s) for rk in REGIONS for rec in groups[rk] for s, j in B.jeonse_pairs(rec).values()]
 off = [p for p in pairs if abs(p[0] / p[1] - 0.6) > 0.001]
@@ -118,6 +119,40 @@ for rk in REGIONS:
 rows = J.measured(store, months[:3])
 ok(len(rows) == 3 and all(abs(r["jeonse_ratio"] - 60) < 0.2 and r["jeonse_n"] and r["ratio_region"] for r in rows), f"지역 전세가율 {[(r['key'], r['jeonse_ratio']) for r in rows]}")
 ok(all(r.get("wolse_rent_median") == 120 for r in rows), "월세 중앙값")
+
+# 5) 시세로 볼 수 없는 전세를 뺀다. 단지마다 매매는 84㎡ 10억원이고 전세는 [날짜, 면적, 보증금, 층]
+def rec(*rents, sale=100000):
+    return {"t": [[261201, 84.9, sale, 5]], "j": [[261200 + i, a, d, 3] for i, (a, d) in enumerate(rents)][::-1]}
+
+
+def left(r):
+    return sorted(d[2] for d in r.get("j") or [])
+
+
+normal = [rec((84.9, 60000), (84.9, 61000), (84.9, 59000)) for _ in range(5)]
+cases = [
+    ("같은 면적 다른 계약의 절반 아래", rec((84.9, 60000), (84.9, 62000), (84.9, 6000)), [60000, 62000]),
+    ("여러 건이 함께 낮은 재건축 단지는 남긴다", rec((84.9, 9000), (84.9, 10000), (84.9, 11000)), [9000, 10000, 11000]),
+    ("다른 면적과 ㎡당으로 견준다", rec((59.9, 42000), (74.9, 53000), (84.9, 6000)), [42000, 53000]),
+    ("견줄 계약이 없으면 지역 전세가율과 견준다", rec((84.9, 6000)), []),
+    ("한 건뿐이라도 지역과 비슷하면 남긴다", rec((84.9, 55000)), [55000]),
+    ("두 배가 넘어도 매매보다 싸면 남긴다", rec((84.9, 20000), (84.9, 21000), (84.9, 60000)), [20000, 21000, 60000]),
+    ("두 배가 넘고 매매보다 비싸면 뺀다", rec((84.9, 60000), (84.9, 61000), (84.9, 600000)), [60000, 61000]),
+    ("면적 오입력", rec((84.9, 60000), (78666.6, 60000)), [60000]),
+]
+regions = {"가": normal + [r for _, r, _ in cases]}
+dropped = B.prune_rents(regions)
+for name, r, want in cases:
+    ok(left(r) == want, f"{name}: {left(r)}")
+ok(all(len(r["j"]) == 3 for r in normal) and dropped == 5, f"평범한 단지는 그대로, 뺀 수 {dropped}")
+many = rec(*[(84.9, 60000 + i) for i in range(8)])
+B.prune_rents({"가": [many]})
+row = B.jeonse_row(many)
+ok(len(many["j"]) == 3 and row == [84.9, 60006, 261207, 8, 0], f"최근 3건만 남기고 건수는 전체를 적는다: {row}")
+ok(B.jeonse_row(rec()) == 0 or B.jeonse_row({"t": []}) == 0, "전세가 없으면 0")
+only = rec((59.9, 40000), (59.9, 41000))
+B.prune_rents({"가": [only]})
+ok(B.jeonse_row(only)[4] == -1, "매매가 없는 면적은 -1")
 
 for m in bad[:20]:
     print("✗ " + m)

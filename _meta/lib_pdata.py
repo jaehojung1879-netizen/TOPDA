@@ -105,6 +105,7 @@ def _raise_if_api_error(text):
 
 def _request(url, headers=None, timeout=20, retries=3):
     last = None
+    where = url.split("?")[0]   # 물음표 뒤에는 인증키가 있다. 공개 로그에 일부라도 남기지 않는다.
     for i in range(retries):
         try:
             req = urllib.request.Request(url, headers=headers or {})
@@ -112,22 +113,22 @@ def _request(url, headers=None, timeout=20, retries=3):
                 return resp.read().decode("utf-8", "replace")
         except urllib.error.HTTPError as e:
             if e.code in (401, 403):   # 인증·권한 오류는 재시도해도 동일 → 즉시 중단(불필요한 백오프 방지)
-                raise AuthError(f"인증/권한 오류 {e.code} — 서비스키가 해당 API에 활용신청·승인되지 않았을 수 있음 ({url[:80]}...)")
+                raise AuthError(f"인증/권한 오류 {e.code} — 서비스키가 해당 API에 활용신청·승인되지 않았을 수 있음 ({where})")
             if e.code == 404:          # 엔드포인트 없음(버전 폐기 등) → 재시도 무의미
-                raise EndpointGone(f"404 Not Found — 엔드포인트 없음(버전 확인) ({url[:80]}...)")
+                raise EndpointGone(f"404 Not Found — 엔드포인트 없음(버전 확인) ({where})")
             if e.code == 400:          # data.go.kr은 폐기된 버전에 400 + 코드 12를 준다
                 try:
                     body = e.read(4000).decode("utf-8", "replace")
                 except Exception:  # noqa: BLE001 — 본문을 못 읽으면 일반 오류로 재시도
                     body = ""
                 if "NO_OPENAPI_SERVICE_ERROR" in body:
-                    raise EndpointGone(f"폐기됐거나 없는 API 버전 ({url[:80]}...)")
+                    raise EndpointGone(f"폐기됐거나 없는 API 버전 ({where})")
             last = e
             time.sleep(2 ** i)
         except Exception as e:  # noqa: BLE001 — 네트워크 계열 전반
             last = e
             time.sleep(2 ** i)
-    raise RuntimeError(f"요청 실패({url[:80]}...): {last}")
+    raise RuntimeError(f"요청 실패({where}): {last}")
 
 
 def get_json(base, params, headers=None, timeout=20):
