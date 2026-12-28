@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>지역 시세 흐름 — 톺다</title>
 <meta name="robots" content="noindex,follow" />
-<meta name="description" content="시·군·구별 아파트 매매·전세 가격지수의 1년 변화와 최근 속도, 거래량과 전세가율을 비교합니다." />
+<meta name="description" content="시·군·구별 아파트 매매·전세 가격지수의 1년·3개월 변동률, 거래량, 전세가율을 비교합니다." />
 <link rel="icon" href="https://topda.kr/assets/images/brand/logo-32.png" type="image/png" />
 <link rel="canonical" href="https://topda.kr/calculators/market-trends.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=debb59a079" />
-<link rel="stylesheet" href="../assets/complex.css?v=e52247f16d" />
+<link rel="stylesheet" href="../assets/styles.css?v=acd19bf790" />
+<link rel="stylesheet" href="../assets/complex.css?v=76f4086f1d" />
 </head>
 <body>
 
@@ -42,19 +42,19 @@
   <div class="cx-head">
     <div class="breadcrumb"><a href="../index.html">홈</a> / <a href="../market.html">단지·시세</a> / 지역 시세 흐름</div>
     <h1>지역 시세 흐름</h1>
-    <p class="cx-lead">어느 지역이 1년 동안 얼마나 올랐고, 최근 석 달은 그보다 빨라졌는지 느려졌는지 봅니다. 가격은 한국부동산원 월간 지수, 거래량은 국토교통부 신고 건수입니다.</p>
-    <dl class="cx-stats" id="mktStats"></dl>
+    <p class="cx-lead">시·군·구별 매매·전세 지수 변동률과 거래량. 한국부동산원 월간 지수, 국토교통부 신고 건수 기준.</p>
+    <div id="mktStats" style="min-height:275px;max-width:760px"></div>
   </div>
-  <div class="cx-chips" id="mktSido" role="group" aria-label="시·도 고르기"></div>
+  <div class="cx-chips" id="mktSido" role="group" aria-label="시·도 선택"></div>
   <section class="cx-sec" style="border-top:0;padding-top:20px">
-    <h2>1년 변화와 최근 속도</h2>
-    <p class="sub">점 하나가 시·군·구입니다. 점선보다 위에 있으면 최근 3개월이 1년 평균보다 빠르게 움직였다는 뜻입니다. 점을 누르면 아래에 그 지역이 열립니다.</p>
+    <h2>1년 변동률과 최근 3개월 변동률</h2>
+    <p class="sub">점은 시·군·구, 점선은 1년 평균 속도입니다. 점선 위쪽은 최근 3개월 상승 속도가 1년 평균보다 빠른 지역입니다.</p>
     <div class="cx-chart" id="mktPace"></div>
   </section>
   <section class="cx-sec" id="mktDetail">
-    <h2 id="mktName">지역 자세히 보기</h2>
-    <div class="cx-form" style="max-width:420px;margin:12px 0 18px;grid-template-columns:1fr"><label>지역<select id="mktPick"></select></label></div>
-    <dl class="cx-stats" id="mktCards"></dl>
+    <h2 id="mktName">지역 상세</h2>
+    <label class="f" style="max-width:320px;margin:0 0 14px"><span class="f-k">지역</span><select id="mktPick"></select></label>
+    <dl class="cx-kv" id="mktCards"></dl>
     <div class="cx-two" style="margin-top:22px">
       <div><h3>매매·전세 가격지수</h3><div class="cx-chart" id="mktIndex"></div></div>
       <div id="mktVolBox"><h3>월별 매매 거래</h3><div class="cx-chart" id="mktVol"></div></div>
@@ -62,26 +62,25 @@
     <p class="cx-note" id="mktNote"></p>
     <div id="mktLongBox" style="margin-top:26px" hidden>
       <h3 id="mktLongTitle"></h3>
-      <dl class="cx-stats" id="mktLongCards" style="margin:10px 0 14px"></dl>
+      <dl class="cx-kv" id="mktLongCards" style="margin:10px 0 14px"></dl>
       <div class="cx-chart" id="mktLong"></div>
     </div>
     <div id="mktTop"></div>
   </section>
   <section class="cx-sec">
     <h2>지역별 순위</h2>
-    <p class="sub">열 이름을 누르면 정렬 기준이 바뀝니다.</p>
-    <div class="cx-table"><table class="data"><thead><tr id="mktHead"></tr></thead><tbody id="mktRows"></tbody></table></div>
+        <div class="cx-table"><table class="sheet"><thead><tr id="mktHead"></tr></thead><tbody id="mktRows"></tbody></table></div>
     <button type="button" class="btn btn-secondary cx-more" id="mktAll" hidden></button>
-    <p class="cx-note">지수 칸이 비어 있는 곳은 다른 도시에 같은 이름의 구가 있어(서울 중구와 부산 중구 등) 통계표에서 어느 도시 값인지 가려낼 수 없는 지역입니다.</p>
+    <p class="cx-note">다른 도시와 이름이 같은 구(서울 중구, 부산 중구 등)는 통계표에서 값을 구분할 수 없어 지수를 비워 둡니다.</p>
   </section>
   <section class="cx-sec">
-    <h2>지표 읽는 법</h2>
+    <h2>지표 기준</h2>
     <ul class="cx-method">
-      <li><strong>가격지수</strong>는 2026년 6월을 100으로 놓은 값입니다. 지역끼리 지수 높이를 견주는 것은 의미가 없고, 같은 지역의 변화율을 봐야 합니다.</li>
-      <li><strong>전세가율</strong>이 높으면 매매가와 전세가의 차이가 작습니다. 적은 돈으로 살 수 있는 대신 가격이 내리면 보증금을 돌려주기 어려워집니다.</li>
-      <li><strong>거래량</strong>은 해제 신고를 뺀 매매 건수입니다. 신고 기한이 계약 후 30일이라 연한 막대의 달은 더 늘어납니다. 증감은 신고가 끝난 석 달과 그 앞 석 달을 견줍니다.</li>
+      <li><strong>가격지수</strong>는 2026년 6월을 100으로 놓은 값입니다. 지역 간 지수 높이는 비교할 수 없으며, 같은 지역의 변동률로 비교합니다.</li>
+      <li><strong>전세가율</strong>은 매매가 대비 전세가 비율입니다. 높을수록 매수에 필요한 자기자금은 줄지만, 매매가 하락 시 보증금 미반환 위험이 커집니다.</li>
+      <li><strong>거래량</strong>은 해제 신고를 제외한 매매 건수입니다. 신고 기한이 계약 후 30일이므로 연한 막대로 표시한 달은 늘어날 수 있습니다. 증감률은 신고가 끝난 최근 3개월과 직전 3개월을 비교한 값입니다.</li>
       <li id="mktLongHow" hidden></li>
-      <li>이 화면의 숫자는 지나간 변화이며 앞으로의 방향을 뜻하지 않습니다.</li>
+      <li>과거 변동률이며 향후 가격을 예측하지 않습니다.</li>
     </ul>
     <p class="cx-note">출처: 한국부동산원 전국주택가격동향조사(월간, 아파트), 국토교통부 실거래가. 본 자료는 일반 정보 제공용입니다. <a href="jeonse-ratio.html" style="color:var(--accent);text-decoration:underline">전세가율 지도</a></p>
   </section>
@@ -130,8 +129,8 @@
 
 <script src="../assets/region.js?v=20260629"></script>
 <script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=7c4f5afc6c"></script>
-<script src="../assets/complex.js?v=7003fbc2b2"></script>
+<script src="../assets/app.js?v=7f57fb092d"></script>
+<script src="../assets/complex.js?v=114d090ba0"></script>
 <script>
 (function () {
   'use strict';
@@ -144,9 +143,7 @@
   function shown() { return ROWS.filter(function (r) { return sido === '전체' || r.key.split(' ')[0] === sido; }); }
 
   function stats() {
-    $('mktStats').innerHTML = ['전국', '수도권', '서울', '경기'].filter(function (k) { return F.wide[k]; }).map(function (k) {
-      var w = F.wide[k]; return card(k + ' 매매 1년', p1(C.indexChange(w.si, 12)), '최근 3개월 ' + p1(C.indexChange(w.si, 3)) + ' · 전세 1년 ' + p1(C.indexChange(w.ji, 12)));
-    }).join('');
+    $('mktStats').innerHTML = C.wideTable(F);
   }
   function chips() {
     var list = ['전체'].concat(window.TopdaRegion.sortSidos(ROWS.map(function (r) { return r.key.split(' ')[0]; }).filter(function (s, i, a) { return a.indexOf(s) === i; })));
@@ -163,14 +160,14 @@
     $('mktAll').textContent = '전체 ' + rows.length + '곳 보기';
     if (!all) rows = rows.slice(0, SHOW);
     $('mktRows').innerHTML = rows.map(function (r) {
-      return '<tr' + (r.key === pick ? ' class="cx-row-on"' : '') + '><td><button type="button" class="cx-pick" data-r="' + C.esc(r.key) + '">' + C.esc(r.key) + '</button></td><td class="num">' + p1(r.y) + '</td><td class="num">' + p1(r.q) + '</td><td class="num">' + p1(r.jy) + '</td><td class="num">' + (r.jr == null ? '—' : r.jr + '%') + '</td><td class="num">' + (r.m84 ? C.man(r.m84) + '원' : '—') + '</td><td class="num">' + (r.vol == null ? '—' : r.vol.toLocaleString() + '건') + '</td><td class="num">' + (r.volChange == null ? '—' : C.pct(r.volChange, 0)) + '</td>' + (F.since ? '<td class="num">' + (r.hi == null ? '—' : r.hi === 0 ? '최고' : C.pct(r.hi)) + '</td>' : '') + '</tr>';
+      return '<tr' + (r.key === pick ? ' class="on"' : '') + '><td><button type="button" class="cx-pick" data-r="' + C.esc(r.key) + '">' + C.esc(r.key) + '</button></td><td class="num">' + p1(r.y) + '</td><td class="num">' + p1(r.q) + '</td><td class="num">' + p1(r.jy) + '</td><td class="num">' + (r.jr == null ? '—' : r.jr + '%') + '</td><td class="num">' + (r.m84 ? C.man(r.m84) + '원' : '—') + '</td><td class="num">' + (r.vol == null ? '—' : r.vol.toLocaleString() + '건') + '</td><td class="num">' + (r.volChange == null ? '—' : C.pct(r.volChange, 0)) + '</td>' + (F.since ? '<td class="num">' + (r.hi == null ? '—' : r.hi === 0 ? '최고' : C.pct(r.hi)) + '</td>' : '') + '</tr>';
     }).join('');
   }
   function pace() { C.paceChart($('mktPace'), shown(), pick, function (k) { choose(k, true); }); }
 
   function options() {
     var by = {}; ROWS.forEach(function (r) { var s = r.key.split(' ')[0]; (by[s] = by[s] || []).push(r.key); });
-    $('mktPick').innerHTML = '<optgroup label="넓은 지역">' + Object.keys(F.wide).map(function (k) { return '<option value="w:' + k + '">' + k + '</option>'; }).join('') + '</optgroup>'
+    $('mktPick').innerHTML = '<optgroup label="광역">' + Object.keys(F.wide).map(function (k) { return '<option value="w:' + k + '">' + k + '</option>'; }).join('') + '</optgroup>'
       + window.TopdaRegion.sortSidos(Object.keys(by)).map(function (s) { return '<optgroup label="' + s + '">' + by[s].sort(function (a, b) { return a.localeCompare(b, 'ko'); }).map(function (k) { return '<option value="' + k + '">' + k + '</option>'; }).join('') + '</optgroup>'; }).join('')
       + '<optgroup label="그 밖의 지역(가격지수만)">' + Object.keys(F.others).map(function (k) { return '<option value="w:' + k + '">' + k + '</option>'; }).join('') + '</optgroup>';
   }
@@ -188,9 +185,9 @@
       var row = h && h.regions[mine]; if (mine !== pick || !row) return;
       var months = monthsFrom(h.start, row.s.length), c = C.cycle(row.s), at = function (i) { return months[i].replace('-', '.'); };
       $('mktLongBox').hidden = false;
-      $('mktLongTitle').textContent = h.start.slice(0, 4) + '년부터의 흐름';
-      $('mktLongCards').innerHTML = card('최고점 대비', c.high === c.last ? '지금이 최고' : C.pct(c.fromHigh), '최고 ' + at(c.high))
-        + (c.drop ? card('가장 크게 내린 폭', C.pct(c.drop.pct), at(c.drop.from) + ' → ' + at(c.drop.to)) + (c.drop.to === c.last ? '' : card('그 저점 이후', C.pct(c.since), at(c.last) + '까지')) : '');
+      $('mktLongTitle').textContent = h.start.slice(0, 4) + '년 이후 지수';
+      $('mktLongCards').innerHTML = card('최고점 대비', c.high === c.last ? '현재 최고' : C.pct(c.fromHigh), '최고 ' + at(c.high))
+        + (c.drop ? card('최대 하락폭', C.pct(c.drop.pct), at(c.drop.from) + ' → ' + at(c.drop.to)) + (c.drop.to === c.last ? '' : card('저점 이후', C.pct(c.since), at(c.last) + '까지')) : '');
       C.lineChart($('mktLong'), months, [{ name: '매매', color: '#dc2626', values: row.s }].concat(row.j ? [{ name: '전세', color: '#2563eb', values: row.j }] : []), function (v) { return v.toFixed(1); });
     }).catch(function () {});
   }
@@ -204,21 +201,21 @@
     if (r) {
       if (r.jr != null) cards += card('전세가율', r.jr + '%', r.raw.je ? '한국부동산원 통계' : '전월세 실거래');
       if (r.m84) cards += card('84㎡ 중앙값', C.man(r.m84) + '원', '최근 3개월 거래 ' + r.raw.c84.toLocaleString() + '건');
-      if (r.vol != null) cards += card('최근 거래', r.vol.toLocaleString() + '건', F.months[settled - 3].slice(5) + '~' + F.months[settled - 1].slice(5) + '월' + (r.volChange == null ? '' : ' · 앞 석 달보다 ' + C.pct(r.volChange, 0)));
+      if (r.vol != null) cards += card('최근 거래', r.vol.toLocaleString() + '건', F.months[settled - 3].slice(5) + '~' + F.months[settled - 1].slice(5) + '월' + (r.volChange == null ? '' : ' · 직전 3개월 대비 ' + C.pct(r.volChange, 0)));
     }
     $('mktCards').innerHTML = cards;
     if (idx) C.lineChart($('mktIndex'), monthsFrom(s.im, idx.length), [{ name: '매매', color: '#dc2626', values: s.si }, { name: '전세', color: '#2563eb', values: s.ji }], function (v) { return v.toFixed(1); });
-    else $('mktIndex').innerHTML = '<div class="cx-empty">같은 이름의 구가 다른 도시에도 있어 통계표에서 이 지역 값을 가려낼 수 없습니다.</div>';
+    else $('mktIndex').innerHTML = '<div class="cx-empty">다른 도시와 이름이 같은 구여서 통계표에서 값을 구분할 수 없습니다.</div>';
     $('mktVolBox').hidden = !vol;
     if (vol) C.barChart($('mktVol'), F.months, vol.v, settled);
-    $('mktNote').textContent = vol ? '연한 막대는 신고 기한이 끝나지 않은 달입니다. 최근 12개월 해제 신고는 ' + vol.x.toLocaleString() + '건으로 거래량에서 뺐습니다.' : '넓은 지역과 실거래를 모으지 않는 도시는 가격지수만 제공합니다.';
+    $('mktNote').textContent = vol ? '연한 막대는 신고 기한이 끝나지 않은 달입니다. 최근 12개월 해제 신고는 ' + vol.x.toLocaleString() + '건이며 거래량에서 제외했습니다.' : '광역 단위와 실거래 미수집 도시는 가격지수만 제공합니다.';
     longRun(name);
     $('mktTop').innerHTML = '';
     if (!r) return;
     var mine = pick;
     C.loadRegion(pick).then(function (d) {
       if (mine !== pick) return;
-      $('mktTop').innerHTML = '<h3 style="font-size:1rem;margin:22px 0 10px">거래가 많은 단지</h3><div class="cx-table"><table class="data"><thead><tr><th>단지</th><th class="num">대표 시세</th><th class="num">12개월 거래</th></tr></thead><tbody>' + d.complexes.slice(0, 8).filter(function (c) { return c.t.length; }).map(function (c) {
+      $('mktTop').innerHTML = '<h3 style="font-size:1rem;margin:22px 0 10px">거래가 많은 단지</h3><div class="cx-table"><table class="sheet"><thead><tr><th>단지</th><th class="num">기준가</th><th class="num">12개월 거래</th></tr></thead><tbody>' + d.complexes.slice(0, 8).filter(function (c) { return c.t.length; }).map(function (c) {
         var g = C.mainGroup(C.groupByArea(c.t));
         return '<tr><td><a href="' + C.reportUrl(C.idOf(d.rk, c), g.key) + '">' + C.esc(C.nameOf(c)) + '</a><br><small>' + C.esc(c.d) + ' · 전용 ' + g.label + '</small></td><td class="num">' + C.man(g.price) + '원</td><td class="num">' + c.t.length + '건</td></tr>';
       }).join('') + '</tbody></table></div>';

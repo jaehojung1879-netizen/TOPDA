@@ -358,9 +358,9 @@ function head(lang, t) {
 <meta property="og:locale" content="${OG[lang]}" />
 <meta name="twitter:card" content="summary_large_image" />
 ${alts}
-<script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
+<script defer src="https://topda.kr/assets/analytics.js?v=b2a0b193ca"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../../assets/styles.css?v=debb59a079" />
+<link rel="stylesheet" href="../../assets/styles.css?v=acd19bf790" />
 </head>
 <body>`;
 }
@@ -544,7 +544,7 @@ ${sched}
 
 ${footer(c)}
 
-<script src="../../assets/app.js?v=7c4f5afc6c"></script>
+<script src="../../assets/app.js?v=7f57fb092d"></script>
 </body>
 </html>
 `;

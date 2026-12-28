@@ -308,6 +308,22 @@
     return lo * step;
   }
 
+  /**
+   * 예산 안 단지 수. rows(loadBudget)의 지역마다 그 지역 규정으로 매수 가능 금액을 구해, 전용 85㎡ 이하 최저 시세가
+   * 그 안에 드는 단지를 센다. 돌려주는 값: { total, regions: [{ rk, sido, n, of }] } — n 은 예산 안, of 는 전체.
+   */
+  function withinBudget(rows, buy, E, rates) {
+    var tops = {}, by = {}, list = [];
+    rows.forEach(function (row) {
+      var reg = regulation(row[0], row[1], rates), k = reg.loanRegion + reg.bondRegion;
+      var top = tops[k] == null ? (tops[k] = maxPrice(buy, reg, E) / 1e6) : tops[k];
+      var o = by[row[0]] || (by[row[0]] = { rk: row[0], sido: row[0].split(' ')[0], n: 0, of: 0 });
+      if (!o.of) list.push(o);
+      var v = 0; row[2].forEach(function (d) { v += d; o.of += 1; if (v <= top) o.n += 1; });
+    });
+    return { total: list.reduce(function (s, o) { return s + o.n; }, 0), regions: list };
+  }
+
   // ── 전세로 찾기 ───────────────────────────────────────
   //  이사 뒤에도 갖고 있을 집을 기준으로 고른다. 2주택 이상은 전세대출 보증이 제한돼 대출 없이 계산한다.
   var RENTERS = {
@@ -324,8 +340,8 @@
     var r = E.calcDepositSafety({ type: 'apt', metro: metro, deposit: deposit * 1e4, price: sale * 1e4, date: day });
     if (!r) return null;
     var cap = r.depositCap / 1e8 + '억';
-    return { pass: r.pass, limit: Math.min(r.base.limit, r.depositCap), tag: !r.capOk ? cap + ' 초과' : !r.base.limitOk ? '집값 90% 초과' : '기준 안',
-      text: r.pass ? '근저당이 없다면 HUG 보증 기준 안' : !r.capOk ? '보증금이 ' + cap + '원을 넘어 HUG 보증 대상이 아님' : '보증금이 집값의 90%를 넘어 HUG 보증 기준 밖' };
+    return { pass: r.pass, limit: Math.min(r.base.limit, r.depositCap), tag: !r.capOk ? cap + ' 초과' : !r.base.limitOk ? '집값 90% 초과' : '기준 이내',
+      text: r.pass ? '근저당이 없다면 HUG 보증 기준 이내' : !r.capOk ? '보증금이 ' + cap + '원을 넘어 HUG 보증 대상이 아님' : '보증금이 집값의 90%를 넘어 HUG 보증 기준 밖' };
   }
   /**
    * 맞춤 찾기 목록(loadFinder)을 전세 기준으로. 최근 6개월 신규 전세가 있는 단지만 남고, units 의 가격이 보증금이 된다.
@@ -466,6 +482,9 @@
       return getJson('cx/' + m.files[rk]);
     });
   }
+  function budgetFile() { return manifest().then(function (m) { return getJson('cx/' + m.budget); }); }
+  function loadBudget() { return budgetFile().then(function (d) { return d.rows; }); }
+  function loadBusy() { return budgetFile().then(function (d) { return d.busy; }); }
   function loadIndex() { return manifest().then(function (m) { return getJson('cx/' + m.index); }); }
   function loadFlow() { return manifest().then(function (m) { return getJson('cx/' + m.flow); }); }
   function loadHistory() { return manifest().then(function (m) { return m.history ? getJson('cx/' + m.history) : null; }); }
@@ -594,7 +613,7 @@
       loadIndex().then(function (idx) {
         if (my !== seq) return;
         items = searchIndex(idx, q, inForm ? 5 : 8); active = -1;
-        if (inForm && !items.length) { close(); return; }
+        if (inForm && !items.length) { paint('일치하는 단지가 없습니다. 검색을 누르면 계산기와 글에서 찾습니다.'); return; }
         paint(items.length ? '' : '일치하는 단지가 없습니다. 최근 12개월 안에 매매가 신고된 단지만 나옵니다.');
       }).catch(function () { if (my === seq && !inForm) paint('단지 목록을 불러오지 못했습니다. 잠시 후 다시 시도하세요.'); });
     }
@@ -616,7 +635,9 @@
     input.addEventListener('blur', function () { setTimeout(close, 120); });
   }
 
-  // ── 비교함·매수자 조건(이 브라우저에만 저장) ─────────────
+  // ── 비교함·내 자금 ────────────────────────────────────
+  //  비교함은 단지 이름뿐이라 기기에 남긴다. 내 자금(현금·소득·대출)은 이 탭에만 두고,
+  //  사용자가 '이 기기에 저장'을 켰을 때만(topda:keep) 기기에도 남긴다. app.js topdaStore 와 같은 규칙이다.
   var BASKET = 'topda:compare', BUYER = 'topda:buyer', MAX_COMPARE = 4;
   function readStore(k, fallback) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? fallback : v; } catch (e) { return fallback; } }
   function writeStore(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가 환경 */ } }
@@ -627,11 +648,99 @@
     writeStore(BASKET, b);
     return { full: false, list: b, on: i < 0 };
   }
-  function buyer() {
-    var b = readStore(BUYER, {}) || {};
-    return { who: BUYERS[b.who] ? b.who : 'none', income: +b.income || 0, existingMonthly: +b.existingMonthly || 0,
-      rate: b.rate >= 0 && b.rate <= 20 ? +b.rate : 4, term: b.term >= 1 && b.term <= 50 ? +b.term : 30 };
+  function box(kind) { try { return window[kind]; } catch (e) { return null; } }
+  function keeping() { try { return localStorage.getItem('topda:keep') === '1'; } catch (e) { return false; } }
+  function rawBuyer() {
+    var v = null;
+    try { v = JSON.parse(sessionStorage.getItem(BUYER)); } catch (e) { v = null; }
+    if (!v && keeping()) v = readStore(BUYER, null);
+    return v && typeof v === 'object' ? v : null;
   }
+  /** 내 자금. 금액은 원. cash 는 보유 현금이고 안 넣었으면 0. set 은 사용자가 한 번이라도 넣었는지. */
+  function buyer() {
+    var b = rawBuyer() || {};
+    return { who: BUYERS[b.who] ? b.who : 'none', cash: +b.cash > 0 ? +b.cash : 0, income: +b.income || 0, existingMonthly: +b.existingMonthly || 0,
+      rate: b.rate >= 0 && b.rate <= 20 ? +b.rate : 4, term: b.term >= 1 && b.term <= 50 ? +b.term : 30, set: !!rawBuyer() };
+  }
+  /** 넘긴 항목만 고친다 */
+  function saveBuyer(patch) {
+    var next = Object.assign(buyer(), patch), out = {};
+    ['who', 'cash', 'income', 'existingMonthly', 'rate', 'term'].forEach(function (k) { out[k] = next[k]; });
+    try { sessionStorage.setItem(BUYER, JSON.stringify(out)); } catch (e) { /* 저장 불가 환경 */ }
+    if (keeping()) writeStore(BUYER, out);
+  }
+  function clearBuyer() { ['sessionStorage', 'localStorage'].forEach(function (k) { try { box(k).removeItem(BUYER); } catch (e) { /* 저장 불가 환경 */ } }); }
+
+  // ── 최근 본 단지(단지 이름만, 이 기기) ─────────────────
+  var RECENT = 'topda:recent';
+  function recent() { var r = readStore(RECENT, []); return Array.isArray(r) ? r.filter(function (x) { return x && parseId(x.id); }).slice(0, 8) : []; }
+  function addRecent(id, name, place) {
+    writeStore(RECENT, [{ id: id, name: name, place: place }].concat(recent().filter(function (x) { return x.id !== id; })).slice(0, 8));
+  }
+
+  // ── 금액 입력칸 ───────────────────────────────────────
+  //  단지·홈 화면의 금액은 모두 만원으로 받는다. '3억 2,500'처럼 써도 읽는다.
+  /** 글자 → 만원. 읽을 수 없거나 비었으면 null, 음수는 NaN. */
+  function parseMan(text) {
+    var s = String(text == null ? '' : text).replace(/[\s,원]/g, '');
+    if (!s) return null;
+    if (/^[-−]/.test(s)) return NaN;
+    var m = /^(?:(\d+(?:\.\d+)?)억)?(?:(\d+(?:\.\d+)?)만?)?$/.exec(s);
+    if (!m || (m[1] == null && m[2] == null)) return NaN;
+    return Math.round((m[1] ? +m[1] * 10000 : 0) + (m[2] ? +m[2] : 0));
+  }
+  var MAN_MAX = 1e7; // 1,000억원. 넘으면 단위를 잘못 넣은 것으로 본다
+  /**
+   * [data-man] 입력칸을 꾸민다: 천 단위 쉼표, 아래에 '3억 2,500만원' 읽기, 잘못된 값 안내.
+   * 값은 manValue(el) 로 읽는다(만원). 잘못된 값이면 NaN.
+   */
+  function moneyFields(root) {
+    Array.prototype.forEach.call(root.querySelectorAll('[data-man]'), function (el) {
+      if (el.dataset.manOn) return; el.dataset.manOn = '1';
+      var out = document.createElement('small'); out.className = 'man-read'; out.id = (el.id || el.name) + '-read-' + Math.random().toString(36).slice(2, 6);
+      (el.closest('[data-unit]') || el).insertAdjacentElement('afterend', out);
+      el.setAttribute('aria-describedby', out.id); el.setAttribute('inputmode', 'decimal'); el.setAttribute('autocomplete', 'off');
+      el.addEventListener('input', function () { readMan(el); });
+      el.addEventListener('blur', function () { var v = manValue(el); if (v != null && !isNaN(v)) el.value = v.toLocaleString('ko-KR'); });
+      readMan(el);
+    });
+  }
+  function manValue(el) { var v = parseMan(el.value); return v != null && v > MAN_MAX ? NaN : v; }
+  function readMan(el) {
+    var v = manValue(el), out = document.getElementById(el.getAttribute('aria-describedby')), over = parseMan(el.value) > MAN_MAX;
+    // 숫자만 넣는 동안에는 쉼표를 바로 붙인다. 글자를 섞어 쓰면 칸을 떠날 때 정리한다.
+    if (/^[\d,]+$/.test(el.value) && el.selectionStart === el.value.length) el.value = Number(el.value.replace(/,/g, '')).toLocaleString('ko-KR');
+    var bad = v != null && isNaN(v);
+    el.setAttribute('aria-invalid', String(bad));
+    if (out) { out.textContent = bad ? (over ? '1,000억원 이하로 입력하세요' : '숫자로 입력하세요') : v ? man(v) + '원' : ''; out.className = 'man-read' + (bad ? ' bad' : ''); }
+  }
+  function setMan(el, wonValue) { el.value = wonValue > 0 ? Math.round(wonValue / 1e4).toLocaleString('ko-KR') : ''; if (el.dataset.manOn) readMan(el); }
+
+  // ── 자금 조건 입력 묶음(단지 리포트·비교) ─────────────
+  function fundField(name, label, won, hint) {
+    return '<label class="f"><span class="f-k">' + label + '</span><span data-unit="만원"><input name="' + name + '" type="text" data-man value="' + (won > 0 ? Math.round(won / 1e4).toLocaleString('ko-KR') : '') + '" placeholder="' + hint + '"></span></label>';
+  }
+  /** 입력칸 HTML. 처음 온 사람에게는 빈칸과 예시만 보인다. 넣지 않은 값을 넣은 것처럼 보이지 않게 한다. */
+  function fundFields(b) {
+    return fundField('cash', '보유 현금', b.cash, '예: 30,000') + fundField('income', '연소득 (부부합산)', b.income, '예: 9,000')
+      + '<label class="f"><span class="f-k">주택 보유 현황</span><select name="who">' + Object.keys(BUYERS).map(function (k) { return '<option value="' + k + '"' + (k === b.who ? ' selected' : '') + '>' + BUYERS[k].label + '</option>'; }).join('') + '</select></label>'
+      + fundField('existing', '기존 대출 월 상환액', b.existingMonthly, '없으면 비움')
+      + '<label class="f"><span class="f-k">대출 금리</span><span data-unit="%"><input name="rate" type="text" inputmode="decimal" autocomplete="off" value="' + b.rate + '"></span></label>'
+      + '<label class="f"><span class="f-k">대출 기간</span><span data-unit="년"><input name="term" type="text" inputmode="numeric" autocomplete="off" value="' + b.term + '"></span></label>'
+      + '<label class="calc-keep"><input type="checkbox" data-keep' + (keeping() ? ' checked' : '') + '>입력값을 이 기기에 저장</label>';
+  }
+  /** 화면의 조건을 읽어 저장하고 돌려준다. 잘못 넣은 칸은 없는 값으로 본다. */
+  function readFund(form) {
+    var won = function (n) { var v = manValue(form[n]); return v > 0 ? v * 1e4 : 0; };
+    var pick = function (n, lo, hi, base) { var v = parseFloat(form[n].value), ok = v >= lo && v <= hi; form[n].setAttribute('aria-invalid', String(!ok)); return ok ? v : base; };
+    saveBuyer({ who: form.who.value, cash: won('cash'), income: won('income'), existingMonthly: won('existing'), rate: pick('rate', 0, 20, 4), term: Math.round(pick('term', 1, 50, 30)) });
+    return Object.assign(buyer(), { cash: won('cash') });
+  }
+  /** 보유 현금에서 필요 현금을 뺀 값. 현금을 넣지 않았으면 null. */
+  function balance(b, need) { return b.cash > 0 ? b.cash - need : null; }
+
+  /** 코드로 값을 바꾼 금액 칸의 쉼표와 한글 읽기를 다시 맞춘다 */
+  function refreshMan(root) { Array.prototype.forEach.call(root.querySelectorAll('[data-man]'), function (el) { if (el === document.activeElement) return; var v = manValue(el); if (v != null && !isNaN(v)) el.value = v.toLocaleString('ko-KR'); if (el.dataset.manOn) readMan(el); }); }
 
   /** 계산기로 넘어갈 때 주소에 싣지 않는 값(소득·기존 대출)을 이 탭에만 남긴다. 받는 쪽은 app.js setup() */
   function handoff(url, values) {
@@ -827,13 +936,14 @@
     el.addEventListener('pointerleave', function () { tipFor(box).hidden = true; });
     el.addEventListener('click', function () { if (near) onPick(near.r.key); });
   }
-  /** 전국·수도권·서울·경기의 1년 변화 네 칸(홈과 단지·시세 화면이 같이 쓴다). d: loadFlow() */
-  function kpis(d) {
-    var p1 = function (v) { return pct(v, 1); };
-    return ['전국', '수도권', '서울', '경기'].filter(function (k) { return d.wide[k]; }).map(function (k) {
-      var x = d.wide[k];
-      return '<div><dt>' + k + ' 매매 1년</dt><dd>' + p1(indexChange(x.si, 12)) + '</dd><small>최근 3개월 ' + p1(indexChange(x.si, 3)) + '</small><small>전세 1년 ' + p1(indexChange(x.ji, 12)) + '</small></div>';
-    }).join('');
+  /** 전국·수도권·서울·경기 지수 변동 표. 홈과 시세 화면이 같이 쓴다. */
+  function wideTable(d) {
+    var p1 = function (v) { return v == null ? '—' : '<span class="' + (v > 0.05 ? 'up' : v < -0.05 ? 'down' : '') + '">' + pct(v, 1) + '</span>'; };
+    return '<table class="sheet"><thead><tr><th scope="col">지역</th><th scope="col" class="num">매매 3개월</th><th scope="col" class="num">매매 1년</th><th scope="col" class="num">전세 1년</th></tr></thead><tbody>'
+      + ['전국', '수도권', '서울', '경기', '인천', '부산'].filter(function (k) { return d.wide[k]; }).slice(0, 5).map(function (k) {
+        var x = d.wide[k];
+        return '<tr><th scope="row">' + k + '</th><td class="num">' + p1(indexChange(x.si, 3)) + '</td><td class="num"><b>' + p1(indexChange(x.si, 12)) + '</b></td><td class="num">' + p1(indexChange(x.ji, 12)) + '</td></tr>';
+      }).join('') + '</tbody></table>';
   }
   /** 폭이 바뀔 때만 다시 그린다 */
   function onResize(fn) {
@@ -853,11 +963,12 @@
     regulation: regulation, officialFor: officialFor, jeonseFor: jeonseFor, regionUnits: regionUnits, position: position, similar: similar,
     indexChange: indexChange, cycle: cycle, settledMonths: settledMonths, flowRow: flowRow,
     lineChart: lineChart, barChart: barChart, paceChart: paceChart,
-    costs: costs, rentGap: rentGap, breakEven: breakEven, affordable: affordable, maxPrice: maxPrice,
+    costs: costs, rentGap: rentGap, breakEven: breakEven, affordable: affordable, maxPrice: maxPrice, withinBudget: withinBudget, loadBudget: loadBudget, loadBusy: loadBusy,
     RENTERS: RENTERS, loadLease: loadLease, leaseApts: leaseApts, leaseCosts: leaseCosts, leaseable: leaseable, maxDeposit: maxDeposit, facts: facts, searchIndex: searchIndex, attachSearch: attachSearch,
     manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadHistory: loadHistory, loadFinder: loadFinder, unpackFinder: unpackFinder, toApt: toApt, scoreRows: scoreRows, unpackDeals: unpackDeals, loadBond: loadBond,
-    kpis: kpis, handoff: handoff, basket: basket, toggleBasket: toggleBasket, setBasket: function (b) { writeStore(BASKET, b); },
-    buyer: buyer, saveBuyer: function (b) { writeStore(BUYER, b); },
+    wideTable: wideTable, handoff: handoff, basket: basket, toggleBasket: toggleBasket, setBasket: function (b) { writeStore(BASKET, b); },
+    buyer: buyer, saveBuyer: saveBuyer, fundFields: fundFields, readFund: readFund, balance: balance, clearBuyer: clearBuyer, recent: recent, addRecent: addRecent,
+    parseMan: parseMan, moneyFields: moneyFields, refreshMan: refreshMan, manValue: manValue, setMan: setMan,
     spark: spark, trendChart: trendChart, distChart: distChart, showTip: showTip, tipFor: tipFor, ticks: ticks, onResize: onResize,
   };
 });

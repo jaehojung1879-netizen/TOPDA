@@ -219,8 +219,10 @@ check('시가표준액을 입력하면 추정 경고가 사라진다', () => {
 console.log('\n[채권 P0-⑤] 예시값과 실시간 값을 구분한다');
 // ─────────────────────────────────────────────────────────────────────
 
-const today = new Date().toISOString().slice(0, 10);
-const daysAgo = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+// 계산 함수는 고정한 날짜로 돈다. 시험 날짜도 같은 시계에서 뽑아야 실행한 날에 따라 결과가 달라지지 않는다.
+const Clock = pinnedDate();
+const today = new Clock().toISOString().slice(0, 10);
+const daysAgo = (n) => new Date(Clock.now() - n * 86400000).toISOString().slice(0, 10);
 
 check('seed 데이터는 실시간 값으로 표시하지 않는다', () => {
   const r = applyBondDiscountRate({ seed: true, customer_burden_rate_pct: 15, as_of: '2026-07-17' });

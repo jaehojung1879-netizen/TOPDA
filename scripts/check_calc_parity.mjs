@@ -64,13 +64,13 @@ const UI_ONLY = new Set([
 const ALLOWED_INLINE_CALC = {
   // 아래 네 화면의 함수는 HTML 조립과 화면 전환용이다. 비용은 complex.js 의 costs() 가 app.js
   // 공통 함수를 불러 계산하고, check_complex_report.mjs 가 그 결과를 대조한다.
-  'search.html': { fns: ['fill', 'paintPresets', 'openUsedFilters', 'syncUrl', 'restore', 'showView', 'mapPoints', 'fitMap', 'groupPoints', 'mean', 'mergeNear', 'paintMap', 'paintModal', 'columns', 'headRow', 'row', 'valueNote', 'scoreHtml', 'paintBar', 'paintApplied', 'openFields', 'saveExcel', 'paintWho', 'guardCell', 'narrow', 'paintLease', 'setMode', 'loadLease', 'repaintPresets'], reason: '조건 채우기·주소 동기화·지도 표시(평균은 이름표 위치)' },
+  'search.html': { fns: ['fill', 'paintPresets', 'openUsedFilters', 'syncUrl', 'restore', 'showView', 'mapPoints', 'fitMap', 'groupPoints', 'mean', 'mergeNear', 'paintMap', 'paintModal', 'columns', 'headRow', 'row', 'valueNote', 'scoreHtml', 'paintBar', 'paintApplied', 'openFields', 'saveExcel', 'paintWho', 'guardCell', 'narrow', 'paintLease', 'setMode', 'loadLease', 'cashCell', 'comeBack'], reason: '조건 채우기·주소 동기화·지도 표시(평균은 이름표 위치)' },
   'complex.html': {
-    fns: ['paintBar', 'go', 'fail', 'chips', 'render', 'sec', 'basis', 'hero', 'kv', 'summary', 'monthTable', 'costHtml', 'num', 'readForm', 'line', 'paintCost', 'q', 'positionHtml', 'similarHtml', 'paintDeals', 'infoHtml', 'paintMap', 'start', 'firstDeposit', 'rentHtml', 'sellDate', 'paintRent', 'paintSafe', 'scoreHtml'],
+    fns: ['paintBar', 'go', 'fail', 'chips', 'render', 'sec', 'basis', 'hero', 'kv', 'summary', 'monthTable', 'costHtml', 'num', 'readForm', 'line', 'paintCost', 'q', 'positionHtml', 'similarHtml', 'paintDeals', 'infoHtml', 'paintMap', 'start', 'firstDeposit', 'rentHtml', 'sellDate', 'paintRent', 'paintSafe', 'scoreHtml', 'areaPicker', 'areaTable', 'paintAdd', 'leaseNow', 'siteHtml', 'tr', 'costOf', 'paintWhatIf', 'watchJump', 'pickArea', 'pickList'],
     reason: '화면 조립. 계산은 complex.js·app.js',
   },
   'compare.html': {
-    fns: ['aptOf', 'num', 'msg', 'parse', 'wanted', 'url', 'sync', 'build', 'load', 'best', 'row', 'group', 'render'],
+    fns: ['aptOf', 'num', 'msg', 'parse', 'wanted', 'url', 'sync', 'build', 'load', 'best', 'row', 'gap', 'group', 'render'],
     reason: '화면 조립. 계산은 complex.js·app.js',
   },
   'market-trends.html': {
@@ -84,10 +84,9 @@ const ALLOWED_INLINE_CALC = {
       + 'dsr.applicability.assumedTermYears 에서만 온다 — 아래 행동 테스트가 이를 강제한다.',
   },
   'loan-compare.html': {
-    fns: ['pmtAnnuity', 'interestAnnuity', 'interestPrincipal', 'recalc'],
-    reason: '원리금균등·원금균등의 상환 스케줄 비교 전용 화면. 법정 수치가 아니라 순수 금융수학이라 '
-      + 'rates.js 의존이 없다. 다만 app.js 의 dsrAnnualFactor 와 값이 어긋나면 안 되므로 '
-      + '아래 행동 테스트로 고정한다.',
+    fns: ['recalc'],
+    reason: '상환액은 app.js 의 dsrAnnualFactor 를 그대로 부른다. 공용 식 자체는 아래 행동 테스트가 '
+      + '상환 일정을 한 달씩 갚아 나가 확인한다. recalc 는 화면 갱신만 한다.',
   },
   'registration-cost.html': {
     fns: ['acquisitionTaxes', 'recalc'],
@@ -160,29 +159,21 @@ R.check('[구조] 법정 수치가 페이지에 하드코딩되어 있지 않다
  * [행동] 페이지 인라인 함수 ↔ app.js 공통 함수
  * ═══════════════════════════════════════════════════════════════════════ */
 
-R.check('[행동] loan-compare 의 원리금균등 월상환액 = app.js dsrAnnualFactor 기준값', () => {
-  const page = loadPageFunction('site/calculators/loan-compare.html', 'pmtAnnuity');
+R.check('[행동] 상환 방식 비교가 쓰는 dsrAnnualFactor = 한 달씩 갚아 나간 상환 일정', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'site/calculators/loan-compare.html'), 'utf8');
+  if (!/dsrAnnualFactor\(rate, years \* 12, kind\)/.test(src)) throw new Error('loan-compare 가 공용 식을 부르지 않습니다.');
   for (const P of [1e8, 5e8, 1e9]) {
     for (const annual of [0, 2.5, 4, 6.5]) {
       for (const years of [10, 20, 30, 40]) {
-        const n = years * 12;
-        const pageMonthly = page.pmtAnnuity(P, annual / 100 / 12, n);
-        const appMonthly = P * fns.dsrAnnualFactor(annual, n, 'equal') / 12;
-        eq(pageMonthly, appMonthly, `P=${P} r=${annual}% n=${n}`, 0.01);
-      }
-    }
-  }
-});
-
-R.check('[행동] loan-compare 의 원금균등 총이자 = app.js 연평균 원리금에서 역산한 총이자', () => {
-  const page = loadPageFunction('site/calculators/loan-compare.html', 'interestPrincipal');
-  for (const P of [1e8, 5e8]) {
-    for (const annual of [2.5, 4, 6.5]) {
-      for (const years of [10, 30]) {
-        const n = years * 12;
-        const pageInterest = page.interestPrincipal(P, annual / 100 / 12, n);
-        const appTotal = P * fns.dsrAnnualFactor(annual, n, 'principal') * years;
-        eq(pageInterest, appTotal - P, `P=${P} r=${annual}% n=${n}`, 0.5);
+        const n = years * 12, r = annual / 1200, at = `P=${P} r=${annual}% n=${n}`;
+        const month = P * fns.dsrAnnualFactor(annual, n, 'equal') / 12;
+        let left = P, interest = 0;
+        for (let i = 0; i < n; i += 1) { interest += left * r; left += left * r - month; }
+        eq(left, 0, at + ' 원리금균등 만기 잔액', 1);
+        eq(P * fns.dsrAnnualFactor(annual, n, 'equal') * years - P, interest, at + ' 원리금균등 총이자', 1);
+        left = P; interest = 0;
+        for (let i = 0; i < n; i += 1) { interest += left * r; left -= P / n; }
+        eq(P * fns.dsrAnnualFactor(annual, n, 'principal') * years - P, interest, at + ' 원금균등 총이자', 1);
       }
     }
   }

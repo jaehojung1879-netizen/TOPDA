@@ -39,6 +39,15 @@ function hashOf(name) {
   return crypto.createHash('sha1').update(fs.readFileSync(p)).digest('hex').slice(0, 10);
 }
 
+// app.js 가 필요할 때만 부르는 complex.js 의 버전도 내용 해시로 맞춘다. app.js 자신의 해시보다 먼저 고쳐야 한다.
+const APP = path.join(ROOT, 'site', 'assets', 'app.js');
+const appSrc = fs.readFileSync(APP, 'utf8');
+const appNext = appSrc.replace(/const COMPLEX_V = '[^']*'/, `const COMPLEX_V = '${hashOf('complex.js')}'`);
+if (appNext !== appSrc) {
+  if (CHECK) { console.error('app.js 의 COMPLEX_V 가 complex.js 내용과 어긋납니다. `node scripts/bump_asset_version.mjs` 를 실행하세요.'); process.exit(1); }
+  fs.writeFileSync(APP, appNext);
+}
+
 const versions = {};
 for (const a of ASSETS) {
   const h = hashOf(a);

@@ -100,18 +100,18 @@ def story(post, prefix, root, featured=False):
 
 def market_panel(posts, prefix, root):
     markets = [p for p in posts if p['series'] == 'market' and p['indexable']]
-    content = ('<p class="editorial-market-intro">가격·거래·전세를 한 흐름으로 읽고, 다음 주에 확인할 지표까지 짚습니다.</p>')
+    content = ('<p class="editorial-market-intro">주간 가격, 거래량, 전세 지표와 다음 주 발표 일정</p>')
     if markets:
         post = markets[0]
         content = (f'<p class="editorial-market-period">분석 기간 {escape(post["period"])}</p>'
                    f'<h3><a href="{prefix}{post["href"]}">{escape(post["title"])}</a></h3>'
                    f'<p>{escape(post["description"])}</p>{stamp(post)}'
-                   f'<a class="editorial-market-primary" href="{prefix}index.html?series=market#archiveHeading">리포트 모아보기 →</a>')
+                   f'<a class="editorial-market-primary" href="{prefix}index.html?series=market#archiveHeading">지난 리포트</a>')
     return ('<aside class="editorial-market" aria-label="주간 시장 리포트">'
-            '<div><p class="editorial-eyebrow">WEEKLY MARKET</p><h2>주간 시장 리포트</h2>' + content + '</div>'
+            '<div><h2>주간 시장 리포트</h2>' + content + '</div>'
             '<div class="editorial-market-tools">'
-            f'<a href="{root}calculators/market-trends.html"><span>PRICE</span> 지역 시세</a>'
-            f'<a href="{root}calculators/transactions.html"><span>DEALS</span> 실거래가</a>'
+            f'<a href="{root}calculators/market-trends.html">지역 시세 흐름</a>'
+            f'<a href="{root}calculators/transactions.html">실거래가 조회</a>'
             '</div>' + ('' if markets else '<p class="editorial-status">첫 리포트를 준비하고 있습니다.</p>') + '</aside>')
 
 
@@ -129,7 +129,7 @@ def weekly_brief(posts, prefix):
     if not markets:
         return ('<div class="editorial-weekly-brief editorial-weekly-brief-empty">'
                 '<span class="editorial-label">주간 브리핑</span><h3>첫 브리핑을 준비하고 있습니다</h3>'
-                '<p>공식 지표와 실거래 흐름을 한 주 단위로 정리해 전해드립니다.</p></div>')
+                '<p>공식 지표와 실거래 통계를 주 단위로 정리합니다.</p></div>')
     post = markets[0]
     return (f'<a class="editorial-weekly-brief" href="{prefix}{post["href"]}">'
             '<span class="editorial-label">주간 브리핑</span>'
@@ -143,7 +143,7 @@ def home_summary(posts):
     latest = story(guides[0], 'posts/', '', False) if guides else ''
     return ('<section class="editorial-section" aria-labelledby="homeReadingTitle"><div class="container">'
             '<div class="strip-head"><h2 id="homeReadingTitle">새로 나온 포스트</h2>'
-            '<a class="strip-link" href="posts/index.html">전체 포스트 →</a></div>'
+            '<a class="strip-link" href="posts/index.html">전체 포스트</a></div>'
             '<div class="editorial-home-grid" aria-label="최신 포스트와 주간 브리핑">' + latest +
             weekly_brief(posts, 'posts/') + '</div></div></section>')
 

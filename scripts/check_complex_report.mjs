@@ -33,7 +33,7 @@ const E = ctx;
 // 1) 조각과 색인
 const man = json('cx/manifest.json'), index = json('cx/' + man.index), flow = json('cx/' + man.flow);
 ok(Object.keys(man.files).length >= 70, '지역이 너무 적다');
-ok(readdirSync(join(A, 'cx')).length === Object.keys(man.files).length + 4 + (man.history ? 1 : 0) + (man.lease ? 1 : 0), 'cx/ 에 남은 파일이 있다');
+ok(readdirSync(join(A, 'cx')).length === Object.keys(man.files).length + 5 + (man.history ? 1 : 0) + (man.lease ? 1 : 0), 'cx/ 에 남은 파일이 있다');
 const REG = {}; for (const [rk, f] of Object.entries(man.files)) REG[rk] = json('cx/' + f);
 let samePrice = 0, resolved = 0;
 for (const row of index.rows) {
@@ -112,6 +112,9 @@ ok(C.costs({ ...base, income: 5e7 }, E).limit < C.costs(base, E).limit, '소득�
 for (const buy of [{ cash: 3e8, who: 'none', income: 9e7 }, { cash: 1e8, who: 'first', income: 0 }, { cash: 12e8, who: 'keep1', income: 2e8 }]) {
   Object.assign(buy, { existingMonthly: 0, rate: 4, term: 30, bondDiscountPct: 10 });
   const kept = new Map(C.affordable(finder, buy, E, RATES).map((a) => [a.id, a]));
+  // 홈의 '예산 안 단지' 수는 맞춤 찾기가 전용 85㎡ 이하에서 고르는 단지 수와 같아야 한다(매수 가능 금액을 500만원 단위로 내린 만큼만 적을 수 있다).
+  const small = [...kept.values()].filter((a) => a.units.some((u) => u.area_m2 <= 85)).length, homeN = C.withinBudget(json('cx/' + man.budget).rows, buy, E, RATES).total;
+  ok(homeN <= small && homeN >= small * 0.97, `예산 안 단지 수: 홈 ${homeN} / 맞춤 찾기 ${small}`);
   ok(kept.size > 0 && kept.size < finder.length, '현금 조건 결과 수 ' + kept.size);
   for (const a of finder) for (const u of a.units) {
     const c = C.costs({ ...buy, price: u.recent_price * 1e4, area: u.area_m2, regulation: reg(a.region_key, a.region.slice(a.region_key.length).trim()) }, E);

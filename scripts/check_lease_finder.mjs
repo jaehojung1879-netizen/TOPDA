@@ -84,7 +84,7 @@ check('HUG 기준: 매매 시세의 90%와 수도권 7억·그 밖 5억을 함�
   for (const a of L) for (const u of a.units) if (u.guard) {
     const cap = a.metro ? 70000 : 50000, want = u.recent_price <= cap && u.recent_price <= u.sale * 0.9 + 1e-6;
     assert.equal(u.guard.pass, want, `${a.id} ${u.recent_price}/${u.sale}`);
-    assert.equal(u.guard.tag === '기준 안', want); want ? pass++ : over++;
+    assert.equal(u.guard.tag === '기준 이내', want); want ? pass++ : over++;
   }
   console.log(`    기준 안 ${pass.toLocaleString()} · 밖 ${over.toLocaleString()}`); assert.ok(pass > over);
 });

@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>단지 리포트 — 톺다</title>
 <meta name="robots" content="noindex,follow" />
-<meta name="description" content="아파트 단지의 면적별 실거래 시세와 지역 안 가격 위치, 살 때 필요한 현금과 보유세를 한 화면에서 확인합니다." />
+<meta name="description" content="아파트 단지의 면적별 실거래가와 매수에 필요한 현금, 대출 가능 금액, 월 상환액, 보유세를 제공합니다." />
 <link rel="icon" href="https://topda.kr/assets/images/brand/logo-32.png" type="image/png" />
 <link rel="canonical" href="https://topda.kr/calculators/complex.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=debb59a079" />
-<link rel="stylesheet" href="../assets/complex.css?v=e52247f16d" />
+<link rel="stylesheet" href="../assets/styles.css?v=acd19bf790" />
+<link rel="stylesheet" href="../assets/complex.css?v=76f4086f1d" />
 </head>
 <body>
 
@@ -38,33 +38,34 @@
   </div>
 </header>
 
+<script>/* 단지를 지정해 들어오면 첫 화면 높이를 미리 잡아 내용이 밀리지 않게 한다 */ if (/[?&]c=/.test(location.search)) document.documentElement.classList.add('cx-direct');</script>
 <main class="container">
   <div class="cx-head" id="cxHead">
     <div class="breadcrumb"><a href="../index.html">홈</a> / <a href="../market.html">단지·시세</a> / 단지 리포트</div>
-    <div class="cx-search">
+  </div>
+  <div id="cxIntro">
+    <h1>단지 리포트</h1>
+    <p class="cx-lead">단지별 실거래 기준가, 필요 현금, 월 상환액, 전세가율을 조회합니다. 최근 12개월 안에 매매가 신고된 전국 79개 시·군·구 단지가 대상입니다.</p>
+    <div class="cx-search" id="cxFind">
       <input id="cxQ" type="search" placeholder="단지명이나 동 이름 (예: 헬리오시티)" aria-label="단지 검색" autocomplete="off" />
       <ul class="cx-sg" id="cxSg" role="listbox" aria-label="검색 결과" hidden></ul>
     </div>
-  </div>
-  <div id="cxIntro">
-    <h1 style="font-size:1.7rem;">단지 리포트</h1>
-    <p class="cx-lead">단지 이름을 고르면 면적별 실거래 시세와 지역 안 가격 위치, 그 집을 사고 갖고 있을 때 드는 돈을 한 화면에 정리합니다. 최근 12개월 안에 매매가 신고된 전국 79개 시·군·구 단지를 다룹니다.</p>
-    <div class="cx-chips" id="cxPopular"></div>
+    <div class="cx-picks" id="cxPopular"></div>
   </div>
   <div id="cxBody" aria-live="polite"></div>
 
   <section class="cx-sec">
-    <h2>산출 기준</h2>
+    <details class="cx-fold"><summary>산출 기준</summary>
     <ul class="cx-method">
-      <li><strong>대표 시세</strong>는 같은 전용면적의 최근 12개월 매매 중 최근 3건의 중앙값입니다. 3건이 안 되면 있는 거래만 쓰고 건수를 적습니다. 호가가 아닙니다.</li>
+      <li><strong>기준가</strong>는 같은 전용면적의 최근 12개월 매매 중 최근 3건의 중앙값입니다. 3건이 안 되면 있는 거래만 쓰고 건수를 적습니다. 호가가 아닙니다.</li>
       <li>해제 신고된 거래는 시세와 순위에서 뺍니다. 거래 신고 기한이 계약 후 30일이라 최근 한 달 거래는 나중에 더 늘어날 수 있습니다.</li>
-      <li><strong>지역 안 위치</strong>는 12개월 거래가 3건 이상인 단지만 놓고, 단지마다 거래가 가장 많은 면적의 ㎡당 시세로 비교합니다.</li>
+      <li><strong>지역 내 가격 순위</strong>는 12개월 거래가 3건 이상인 단지만 놓고, 단지마다 거래가 가장 많은 면적의 ㎡당 시세로 비교합니다.</li>
       <li><strong>역·학교 거리</strong>는 단지 대표 좌표에서 잰 직선거리입니다. 실제 걷는 거리는 더 깁니다. 역은 1.5km 안에서만 찾습니다. 통근 시간은 거리로 추정한 값입니다.</li>
-      <li><strong>드는 돈</strong>은 톺다 계산기와 같은 산식을 씁니다. 취득세·중개보수 상한·등기비용, LTV·가격대별 한도·스트레스 DSR, 공시가격 기준 재산세와 종합부동산세를 반영합니다.</li>
-      <li><strong>전세와 비교</strong>의 손익분기 상승률은 예측이 아닙니다. 집값이 해마다 그만큼 올라야 두 선택의 결과가 같아진다는 뜻입니다.</li>
+      <li><strong>필요 자금</strong>은 톺다 계산기와 같은 산식으로 계산합니다. 취득세·중개보수 상한·등기비용, LTV·가격대별 한도·스트레스 DSR, 공시가격 기준 재산세와 종합부동산세를 반영합니다.</li>
+      <li><strong>매수·전세 비교</strong>의 손익분기 상승률은 예측이 아닙니다. 집값이 해마다 그만큼 올라야 두 선택의 결과가 같아진다는 뜻입니다.</li>
       <li><strong>점수</strong>는 교통 28, 학군 20, 단지 22, 생활 12, 가격 흐름 10, 거래 8로 합칩니다. 지난 1년 자료로 매긴 값이며 앞으로의 가격을 말하지 않습니다.</li>
       <li><strong>학군 수요</strong>는 고학년 쏠림과 전입·전출, 중학교 학급당 학생 수로 잰 값입니다. 학교의 우열이 아니며, 가까운 학교 기준이라 배정 학교와 다를 수 있습니다.</li>
-    </ul>
+    </ul></details>
     <p class="cx-note">출처: 국토교통부 실거래가 공개시스템, 건축물대장(공동주택가격), K-apt 공동주택관리정보시스템, 한국부동산원, 학교알리미, 카카오 로컬. 세금 근거: 지방세법, 지방세법 시행령, 종합부동산세법, 주택도시기금법 시행령.</p>
     <p class="cx-note">본 계산기는 일반 정보 제공용입니다. 계약 전 등기부등본과 현장, 대출 한도와 세액은 반드시 따로 확인하세요.</p>
   </section>
@@ -113,9 +114,9 @@
 
 <script src="../assets/kmap.js?v=8ea8089138"></script>
 <script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=7c4f5afc6c"></script>
+<script src="../assets/app.js?v=7f57fb092d"></script>
 <script src="../assets/score.js?v=66c90a8088"></script>
-<script src="../assets/complex.js?v=7003fbc2b2"></script>
+<script src="../assets/complex.js?v=114d090ba0"></script>
 <script>
 (function () {
   'use strict';
@@ -135,7 +136,7 @@
     var key = C.parseId(id);
     if (!key) { fail('주소에 담긴 단지 정보를 읽지 못했습니다. 단지 이름으로 다시 찾아 주세요.'); return; }
     if (push) history.pushState(null, '', C.reportUrl(id, area));
-    $('cxIntro').hidden = true;
+    $('cxIntro').hidden = $('cxFind').hidden = true;
     if (!S) body.innerHTML = '<div class="cx-empty">단지 자료를 불러오는 중입니다.</div>';
     Promise.all([C.manifest(), C.loadRegion(key.rk), C.loadFlow().catch(function () { return null; }), C.loadBond(E)]).then(function (r) {
       var rec = C.find(r[1].complexes, key);
@@ -158,140 +159,169 @@
       fail(/^region/.test(e && e.message) ? key.rk + '은(는) 아직 실거래를 모으지 않는 지역입니다. 지금은 79개 시·군·구를 다룹니다.' : '자료를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.');
     });
   }
-  function fail(msg) { S = null; body.innerHTML = '<div class="cx-empty"></div>'; body.firstChild.textContent = msg; $('cxIntro').hidden = false; }
+  function fail(msg) { S = null; document.documentElement.classList.remove('cx-direct'); body.innerHTML = '<div class="cx-empty"></div>'; body.firstChild.textContent = msg; $('cxIntro').hidden = $('cxFind').hidden = false; }
 
   function chips() {
     var r = S.rec, out = [], y = r.by && new Date().getFullYear() - r.by;
-    if (r.by) out.push(r.by + '년 준공' + (y <= 5 ? ' · 신축' : ''));
+    if (r.by) out.push(r.by + '년 준공 (' + (y < 1 ? '1년 미만' : y + '년차') + ')');
     if (r.hh) out.push(r.hh.toLocaleString() + '세대');
-    if (r.sw && r.sw[1] <= 500) out.push(r.sw[0] + ' 직선 ' + r.sw[1] + 'm');
-    if (r.el && r.el[1] <= 300) out.push('초등학교 직선 ' + r.el[1] + 'm');
-    var h = out.map(function (t) { return '<span class="cx-chip">' + C.esc(t) + '</span>'; });
-    if (S.reg.regulated) h.push('<span class="cx-chip warn">규제지역</span><span class="cx-chip warn">토지거래허가구역 ~' + S.reg.zone.validUntil.replace(/-/g, '.') + '</span>');
-    return h.join('');
+    if (r.sw && r.sw[1] <= 1000) out.push(r.sw[0] + ' 직선 ' + r.sw[1] + 'm');
+    if (S.reg.regulated) out.push('규제지역', '토지거래허가구역 ~' + S.reg.zone.validUntil.replace(/-/g, '.'));
+    return out.map(function (t) { return '<span>' + C.esc(t) + '</span>'; }).join('');
   }
 
   function render() {
     var r = S.rec, name = C.nameOf(r), g = S.g;
     document.title = name + ' 단지 리포트 — 톺다';
-    var html = '<div class="cx-head" style="padding-top:0"><h1>' + C.esc(name) + '</h1><div class="place">' + C.esc(r.ad || S.rk + ' ' + r.d)
-      + (r.dn ? ' · 신고명 ' + C.esc(r.n) : '') + '</div><div class="cx-chips">' + chips() + '</div></div>';
+    var html = '<div class="cx-title"><div><h1>' + C.esc(name) + '</h1><div class="place">' + C.esc(r.ad || S.rk + ' ' + r.d)
+      + (r.dn ? ' · 신고명 ' + C.esc(r.n) : '') + '</div></div><div class="cx-actions"><button type="button" class="btn btn-primary" id="cxAdd"></button><button type="button" class="btn btn-secondary" id="cxShare">링크 복사</button></div></div>'
+      + '<div class="cx-facts">' + chips() + '</div><p class="cx-note" id="cxMsg" role="status"></p>';
     if (!g) {
-      body.innerHTML = html + '<div class="cx-empty">최근 12개월 안에 유효한 매매가 없습니다' + (r.xc ? '(해제 신고 ' + r.xc + '건).' : '.') + ' 시세와 비용은 계산하지 않습니다.</div>';
+      body.innerHTML = html + '<div class="cx-empty">최근 12개월 안에 유효한 매매가 없습니다' + (r.xc ? '(해제 신고 ' + r.xc + '건).' : '.') + ' 기준가와 비용은 계산하지 않습니다.</div>';
+      paintAdd();
       return;
     }
     S.pos = C.position(S.units, g.unit, r.d);
-    html += '<div class="cx-tabs" role="tablist" aria-label="전용면적">' + S.groups.map(function (x) {
-      return '<button type="button" role="tab" data-area="' + x.key + '" aria-selected="' + (x === g) + '">' + x.label + '<small>' + x.pyeong + '평 · ' + x.n + '건</small></button>';
-    }).join('') + '</div>';
-    html += '<section class="cx-hero" aria-label="요약"><div class="cx-top">' + hero() + '</div><dl class="cx-kv">' + summary() + '</dl></section>';
-    html += sec('시세 흐름', '전용 ' + g.label + ' 매매 ' + g.n + '건. 점 하나가 거래 한 건입니다.',
-      '<div class="cx-legend"><span><i class="dot" style="background:' + C.INK.line + ';opacity:.35"></i>거래</span><span><i class="ln" style="background:' + C.INK.line + '"></i>월 중앙값</span></div><div class="cx-chart" id="cxTrend"></div>' + monthTable());
-    html += sec('실제로 드는 돈', '전용 ' + g.label + '를 살 때 필요한 현금과 매년 나가는 보유세입니다. 조건은 이 브라우저에만 저장되고 전송되지 않습니다.', costHtml());
-    html += sec('전세로 살 때와 비교', '같은 집에 전세로 살 때보다 사는 쪽이 유리하려면 집값이 해마다 얼마나 올라야 하는지 계산합니다.', rentHtml());
-    html += sec('전세 보증금 점검', '위에 넣은 전세보증금을 이 단지 시세와 주택도시보증공사(HUG) 보증 기준에 견줍니다.', '<div id="cxSafe" aria-live="polite"></div>');
-    html += sec('면적별 시세', '누르면 화면 전체가 그 면적으로 바뀝니다.', '<div class="cx-areas">' + S.groups.map(function (x) {
-      return '<button type="button" class="cx-area" data-area="' + x.key + '" aria-pressed="' + (x === g) + '"><b>전용 ' + x.label + '</b> <span class="m">' + x.pyeong + '평</span><div class="p">' + C.man(x.price) + '원</div><div class="m">' + basis(x) + '</div>' + C.spark(C.monthly(x.deals, S.months)) + '</button>';
-    }).join('') + '</div>');
-    if (S.score) html += sec('입지와 단지 점수', '맞춤 내집 찾기와 같은 산식입니다. 실거래가에서 확인한 가격 차이로 점수 곡선을 정했습니다.', scoreHtml());
-    html += sec(S.gu + ' 안에서의 가격', '막대는 단지 수입니다. 거래 3건 이상인 ' + S.units.length + '개 단지를 ㎡당 시세로 놓았습니다.', positionHtml());
-    html += sec('비슷한 조건의 단지', S.gu + '에서 전용면적 차이 6㎡, 가격 차이 7% 안에 있는 단지를 세대수가 많은 순으로 보여 줍니다.', similarHtml());
-    html += sec('실거래 내역', '전용 ' + g.label + ' 최근 거래입니다. 취소선은 해제 신고된 거래입니다.', '<div id="cxDeals"></div>');
-    html += sec('단지 정보', '', infoHtml());
+    html += '<div class="cx-price-row"><div>' + areaPicker() + '<div class="k">최근 실거래 기준가</div><div class="cx-price">' + C.man(g.price) + '원</div><div class="cx-price-basis">전용 ' + g.label + ' · ' + basis(g) + '</div></div><dl class="cx-kv flat">' + summary() + '</dl></div>'
+      + (g.used < 3 ? '<p class="cx-note">거래가 ' + g.used + '건이라 층과 상태에 따라 실제 시세와 차이가 클 수 있습니다.</p>' : '');
+    html += '<nav class="cx-jump" aria-label="리포트 목차">' + [['fund', '필요 자금'], ['price', '시세'], ['lease', '전세'], ['rank', '지역 비교'], ['site', '입지·단지'], ['deals', '실거래']].map(function (x) { return '<a href="#' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>';
+    html += sec('필요 자금', '', costHtml(), 'fund');
+    html += sec('조건별 필요 현금과 월 상환액', '', '<div id="cxWhatIf" aria-live="polite"></div>');
+    html += sec('시세 추이', '전용 ' + g.label + ' 매매 ' + g.n + '건',
+      '<div class="cx-legend"><span><i class="dot" style="background:' + C.INK.line + ';opacity:.35"></i>거래 1건</span><span><i class="ln" style="background:' + C.INK.line + '"></i>월 중앙값</span></div><div class="cx-chart" id="cxTrend"></div>' + monthTable(), 'price');
+    html += sec('면적별 기준가', '', areaTable());
+    html += sec('전세 시세와 보증금 위험도', '주택도시보증공사(HUG) 전세보증금 반환보증 기준과 비교합니다.', leaseNow() + '<div id="cxSafe" aria-live="polite"></div>', 'lease');
+    html += sec('매수·전세 비교', '매수가 전세보다 유리해지는 연 집값 상승률을 계산합니다.', rentHtml());
+    html += sec(S.gu + ' 내 가격 순위', '거래 3건 이상인 ' + S.units.length + '개 단지의 ㎡당 기준가 분포', positionHtml(), 'rank');
+    html += sec('조건이 비슷한 단지', S.gu + ' · 전용면적 차이 6㎡, 가격 차이 7% 이내 · 세대수 순', similarHtml());
+    html += sec('입지와 단지 정보', '', '<div class="cx-two"><div>' + infoHtml() + '</div><div>' + siteHtml() + '</div></div>', 'site');
+    if (S.score) html += sec('입지·단지 점수', '맞춤 내집 찾기와 같은 기준으로 계산합니다.', scoreHtml());
+    html += sec('실거래 내역', '전용 ' + g.label + ' · 취소선은 해제 신고된 거래', '<div id="cxDeals"></div>', 'deals');
     body.innerHTML = html;
     C.trendChart($('cxTrend'), g, S.months);
     if (S.pos) C.distChart($('cxDist'), S.units, g.unit);
-    paintCost(); paintDeals(); paintBar(); paintMap();
+    C.moneyFields(body); C.addRecent(S.id, name, S.rk + ' ' + r.d);
+    paintCost(); paintDeals(); paintBar(); paintMap(); paintAdd(); watchJump();
   }
-  function sec(t, sub, inner) { return '<section class="cx-sec"><h2>' + C.esc(t) + '</h2><p class="sub">' + C.esc(sub) + '</p>' + inner + '</section>'; }
+  var eye = null;
+  function watchJump() {
+    if (eye) eye.disconnect();
+    if (!window.IntersectionObserver) return;
+    eye = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) body.querySelectorAll('.cx-jump a').forEach(function (a) { a.classList.toggle('on', a.hash === '#' + e.target.id); }); }); }, { rootMargin: '-120px 0px -65% 0px' });
+    body.querySelectorAll('.cx-sec[id]').forEach(function (x) { eye.observe(x); });
+  }
+  function areaPicker() {
+    if (S.groups.length > 4) return '<label class="f cx-area-sel"><span class="f-k">전용면적</span><select id="cxArea">' + S.groups.map(function (x) { return '<option value="' + x.key + '"' + (x === S.g ? ' selected' : '') + '>' + x.label + ' (' + x.pyeong + '평) · ' + x.n + '건</option>'; }).join('') + '</select></label>';
+    return '<div class="tabs cx-tabs" role="tablist" aria-label="전용면적">' + S.groups.map(function (x) { return '<button type="button" role="tab" data-area="' + x.key + '" aria-selected="' + (x === S.g) + '">' + x.label + '<small>' + x.pyeong + '평 · ' + x.n + '건</small></button>'; }).join('') + '</div>';
+  }
+  function areaTable() {
+    return '<div class="cx-table"><table class="sheet"><thead><tr><th>전용면적</th><th class="num">기준가</th><th class="num wide">㎡당</th><th class="num">12개월 범위</th><th class="num">거래</th><th class="num">전세가율</th><th class="sp">추이</th></tr></thead><tbody>' + S.groups.map(function (x) {
+      var j = C.jeonseFor(S.rec, x.key, x.price);
+      return '<tr' + (x === S.g ? ' class="on"' : '') + '><th scope="row"><button type="button" class="cx-pick" data-area="' + x.key + '" aria-pressed="' + (x === S.g) + '">' + x.label + '</button> <small style="display:inline">' + x.pyeong + '평</small></th><td class="num"><b>' + C.man(x.price) + '원</b></td><td class="num wide">' + Math.round(x.unit).toLocaleString() + '만원</td><td class="num">' + C.shortMan(x.lo) + '~' + C.shortMan(x.hi) + '</td><td class="num">' + x.n + '건</td><td class="num">' + (j ? j.ratio.toFixed(1) + '%' : '–') + '</td><td class="sp">' + C.spark(C.monthly(x.deals, S.months)) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  }
+  function paintAdd() {
+    var on = C.basket().indexOf(S.id) >= 0, b = $('cxAdd');
+    b.setAttribute('aria-pressed', on); b.textContent = on ? '비교함에서 빼기' : '비교함에 추가';
+  }
+  function sec(t, sub, inner, id) { return '<section class="cx-sec"' + (id ? ' id="' + id + '"' : '') + '><h2>' + C.esc(t) + '</h2>' + (sub ? '<p class="sub">' + C.esc(sub) + '</p>' : '') + inner + '</section>'; }
   function basis(x) {
     return x.used === 1 ? C.ymd(x.last) + ' 1건' : '최근 ' + x.used + '건 중앙값 · ' + C.ymd(x.first) + '~' + C.ymd(x.last).slice(5);
   }
 
-  function hero() {
-    var g = S.g, on = C.basket().indexOf(S.id) >= 0;
-    return '<div><div class="cx-price">' + C.man(g.price) + '원</div><div class="cx-price-basis">전용 ' + g.label + ' · ' + basis(g) + '</div>'
-      + (g.used < 3 ? '<p class="cx-note">거래가 ' + g.used + '건뿐이라 한 건의 층·상태에 따라 크게 달라질 수 있습니다.</p>' : '')
-      + '<div class="cx-actions"><button type="button" class="btn btn-primary" id="cxAdd" aria-pressed="' + on + '">' + (on ? '비교함에서 빼기' : '비교함에 담기') + '</button><button type="button" class="btn btn-secondary" id="cxShare">링크 복사</button></div><p class="cx-note" id="cxMsg" role="status"></p></div><div class="cx-teaser" id="cxTeaser"></div>';
-  }
   function kv(k, v, s) { return '<div><dt>' + C.esc(k) + '</dt><dd>' + C.esc(v) + (s ? '<small>' + C.esc(s) + '</small>' : '') + '</dd></div>'; }
   function summary() {
-    var g = S.g, m = C.momentum(g.deals, S.man.latest_date), out = '';
-    out += kv('12개월 최고가', C.man(g.hi) + '원', g.n > 1 ? '대표 시세는 ' + C.pct((g.price / g.hi - 1) * 100) : '');
-    out += kv('12개월 최저가', C.man(g.lo) + '원', g.n > 1 ? '대표 시세는 ' + C.pct((g.price / g.lo - 1) * 100) : '');
-    out += m ? kv('최근 3개월', C.pct(m.change), '이전 거래 중앙값과 비교 · ' + m.recent + '건 대 ' + m.before + '건') : kv('최근 3개월', '비교 불가', '앞뒤 기간에 거래가 3건씩 필요');
-    C.facts({ rec: S.rec, group: g, pos: S.pos, gu: S.gu }).rows.forEach(function (f) { out += kv(f.k, f.v, f.s); });
-    var j = C.jeonseFor(S.rec, g.key, g.price);
-    if (j) {
-      out += kv('전세 시세', C.man(j.price) + '원', (j.used === 1 ? C.ymd(j.last) + ' 1건' : '최근 ' + j.used + '건 중앙값 · ' + C.ymd(j.first) + '~' + C.ymd(j.last).slice(5)) + ' · 갱신 계약 제외');
-      out += kv('전세가율', j.ratio.toFixed(1) + '%', (j.gap >= 0 ? '매매와 ' + C.man(j.gap) + '원 차이' : '전세가 매매보다 ' + C.man(-j.gap) + '원 높음') + (S.reg.regulated ? ' · 허가구역이라 전세를 끼고 사기 어려움' : ''));
-    } else if (S.man.rents) out += kv('전세 시세', '자료 없음', '최근 6개월 신규 전세 신고가 없음');
-    if (S.flow && S.flow.jr != null) out += kv(S.gu + ' 전세가율', S.flow.jr + '%', '이 단지가 아니라 지역 값' + (S.flow.je ? ' · 한국부동산원 통계' : ' · 전월세 실거래'));
-    return out;
+    var g = S.g, m = C.momentum(g.deals, S.man.latest_date), j = C.jeonseFor(S.rec, g.key, g.price);
+    return kv('12개월 최고가', C.man(g.hi) + '원', g.n > 1 ? '기준가는 ' + C.pct((g.price / g.hi - 1) * 100) : '')
+      + kv('12개월 최저가', C.man(g.lo) + '원', g.n > 1 ? '기준가는 ' + C.pct((g.price / g.lo - 1) * 100) : '')
+      + (m ? kv('최근 3개월', C.pct(m.change), '이전 거래 중앙값 대비 · ' + m.recent + '건') : kv('최근 3개월', '산출 불가', '전후 3건 이상 필요'))
+      + (j ? kv('전세가율', j.ratio.toFixed(1) + '%', '전세 ' + C.man(j.price) + '원') : kv('전세가율', '자료 없음', '6개월 내 신규 전세 신고 없음'));
+  }
+  function leaseNow() {
+    var g = S.g, j = C.jeonseFor(S.rec, g.key, g.price), out = '';
+    if (j) out = kv('전세 기준가', C.man(j.price) + '원', (j.used === 1 ? C.ymd(j.last) + ' 1건' : '최근 ' + j.used + '건 중앙값 · ' + C.ymd(j.first) + '~' + C.ymd(j.last).slice(5)) + ' · 갱신 계약 제외')
+      + kv('전세가율', j.ratio.toFixed(1) + '%', S.reg.regulated ? '토지거래허가구역은 전세를 낀 매수가 제한됨' : '')
+      + kv('매매가와 전세가 차이', (j.gap < 0 ? '−' : '') + C.man(Math.abs(j.gap)) + '원', j.gap < 0 ? '전세가 매매보다 높음' : '');
+    else if (S.man.rents) out = kv('전세 기준가', '자료 없음', '최근 6개월 신규 전세 신고 없음');
+    if (S.flow && S.flow.jr != null) out += kv(S.gu + ' 평균 전세가율', S.flow.jr + '%', S.flow.je ? '한국부동산원 통계' : '전월세 실거래');
+    return out ? '<dl class="cx-kv">' + out + '</dl>' : '';
+  }
+  function siteHtml() {
+    var rows = C.facts({ rec: S.rec, group: null, pos: null, gu: S.gu }).rows.filter(function (f) { return f.k !== '규모'; });
+    return rows.length ? '<table class="sheet"><tbody>' + rows.map(function (f) { return '<tr><th scope="row">' + C.esc(f.k) + '</th><td>' + C.esc(f.v) + (f.s ? '<small>' + C.esc(f.s) + '</small>' : '') + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="cx-empty">입지 자료가 없습니다.</div>';
   }
   function monthTable() {
-    return '<details class="cx-details"><summary>월별 중앙값 표로 보기</summary><div class="cx-table"><table class="data"><thead><tr><th>월</th><th class="num">거래</th><th class="num">중앙값</th></tr></thead><tbody>'
+    return '<details class="cx-details"><summary>월별 중앙값 표로 보기</summary><div class="cx-table"><table class="sheet"><thead><tr><th>월</th><th class="num">거래</th><th class="num">중앙값</th></tr></thead><tbody>'
       + C.monthly(S.g.deals, S.months).reverse().map(function (m) { return '<tr><td>' + m.month.replace('-', '.') + '</td><td class="num">' + m.n + '건</td><td class="num">' + (m.price == null ? '거래 없음' : C.man(m.price) + '원') + '</td></tr>'; }).join('') + '</tbody></table></div></details>';
   }
 
   function costHtml() {
     var b = C.buyer();
-    return '<div class="cx-cost"><form class="cx-form" id="cxForm" autocomplete="off">'
-      + '<label class="wide">매매가 (만원)<input name="price" inputmode="numeric" value="' + (S.price || S.g.price).toLocaleString() + '"></label>'
-      + '<label class="wide">지금 내 상황<select name="who">' + Object.keys(C.BUYERS).map(function (k) { return '<option value="' + k + '"' + (k === b.who ? ' selected' : '') + '>' + C.BUYERS[k].label + '</option>'; }).join('') + '</select></label>'
-      + '<label>부부합산 연소득 (만원)<input name="income" inputmode="numeric" placeholder="예: 9,000" value="' + (b.income ? (b.income / 1e4).toLocaleString() : '') + '"></label>'
-      + '<label>기존 대출 월 상환 (만원)<input name="existing" inputmode="numeric" placeholder="0" value="' + (b.existingMonthly ? (b.existingMonthly / 1e4).toLocaleString() : '') + '"></label>'
-      + '<label>대출 금리 (%)<input name="rate" inputmode="decimal" value="' + b.rate + '"></label>'
-      + '<label>대출 기간 (년)<input name="term" inputmode="numeric" value="' + b.term + '"></label></form><div id="cxCost" aria-live="polite"></div></div>';
+    return '<div class="cx-fund"><form id="cxForm" autocomplete="off"><label class="f wide"><span class="f-k">매매가</span><span data-unit="만원"><input name="price" type="text" data-man value="' + (S.price || S.g.price).toLocaleString() + '"></span></label>' + C.fundFields(b) + '</form><div id="cxCost" aria-live="polite"></div></div>';
   }
   function num(v) { var n = parseFloat(String(v).replace(/[^0-9.]/g, '')); return isFinite(n) ? n : 0; }
   function readForm() {
-    var f = $('cxForm'), price = num(f.price.value);
-    var b = { who: f.who.value, income: num(f.income.value) * 1e4, existingMonthly: num(f.existing.value) * 1e4, rate: Math.min(20, num(f.rate.value)), term: Math.max(1, Math.min(50, num(f.term.value) || 30)) };
-    C.saveBuyer(b);
+    var f = $('cxForm'), price = C.manValue(f.price) || 0;
     S.price = price !== S.g.price ? price : null;
-    return { price: price, buyer: b };
+    return { price: price, buyer: C.readFund(f) };
   }
-  function line(k, v, s, cls) { return '<div' + (cls ? ' class="' + cls + '"' : '') + '><dt>' + C.esc(k) + (s ? '<small>' + C.esc(s) + '</small>' : '') + '</dt><dd>' + C.esc(v) + '</dd></div>'; }
+  function tr(k, v, s, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th scope="row">' + C.esc(k) + (s ? '<small>' + C.esc(s) + '</small>' : '') + '</th><td class="num">' + C.esc(v) + '</td></tr>'; }
+  function costOf(price, buyer) {
+    var off = S.off;
+    return C.costs(Object.assign({ price: price, area: S.g.area, official: off && off.value, regulation: S.reg, bondDiscountPct: bond && bond.rate }, buyer), E);
+  }
   function paintCost() {
-    var f = readForm(), off = C.officialFor(S.rec, S.g.key), out = $('cxCost');
-    var c = C.costs(Object.assign({ price: f.price * 1e4, area: S.g.area, official: off && off.value, regulation: S.reg, bondDiscountPct: bond && bond.rate }, f.buyer), E);
-    if (!c) { out.innerHTML = '<div class="cx-empty">매매가를 넣으면 계산합니다.</div>'; S.cost = null; paintRent(); return; }
-    var why = { ltv: 'LTV ' + c.ltvPercent + '%', priceCap: '가격대별 한도', dsr: '스트레스 DSR 40%' }[c.binding] || '';
-    var html = '<div class="cx-price-basis">필요한 현금</div><div class="cx-cash">' + C.won(c.cash) + '</div>'
-      + '<dl class="cx-lines">' + line('매매가', C.won(c.price))
-      + line('취득세', C.won(c.acq.total), c.acq.scenario + (c.acq.firstHomeDeduct ? ' · 생애최초 감면 ' + C.won(c.acq.firstHomeDeduct) + ' 반영' : ''))
-      + line('중개보수', C.won(c.broker.total), '상한요율과 부가세 기준. 협의로 낮출 수 있음')
-      + line('등기비용', C.won(c.regi.totalMin), '법무사 보수·채권 할인·인지세' + (off ? '' : ' · 공시가격이 없어 매매가의 70%로 추정'))
-      + line('대출 한도', '−' + C.won(c.limit), c.limit ? '결정 요인 ' + why + (c.incomeKnown ? '' : ' · 소득을 넣으면 DSR까지 반영') : '이 조건에서는 주택구입 대출이 나오지 않음')
-      + line('필요한 현금', C.won(c.cash), '', 'sum') + '</dl>'
-      + '<dl class="cx-kv" style="margin-top:16px">'
-      + kv('매달 갚는 돈', c.limit ? C.won(c.monthly) : '없음', c.limit ? '한도까지 빌려 ' + f.buyer.term + '년 원리금균등' : '')
-      + (c.holding == null ? kv('1년 보유세', '계산 불가', S.rec.s ? '같은 이름의 단지가 있어 공시가격을 연결하지 않음' : '이 면적의 공시가격 자료가 없음')
-        : kv('1년 보유세', C.won(c.holding), '재산세 ' + C.won(c.propertyTax) + ' · 종부세 ' + C.won(c.comprehensiveTax) + ' · 공시가격 중앙값 ' + C.won(off.value))) + '</dl>'
-      + '<p class="cx-note">' + (S.reg.regulated ? '규제지역(' + C.esc(S.reg.asOf) + ' 확인)으로 계산했습니다. 아파트를 사려면 토지거래허가를 받아야 하고, 허가를 받으면 2년간 직접 살아야 합니다. 세입자가 있는 집은 계속 무주택이었던 매수자에 한해 입주를 미룰 수 있고, 2027년 12월 31일 신청분까지입니다. 요건은 구청에 확인하세요. ' : '규제지역이 아닌 곳으로 계산했습니다(' + C.esc(S.reg.asOf) + ' 확인). 지정은 수시로 바뀌므로 계약 전에 다시 확인하세요. ')
-      + '보유세는 이 집 한 채만 놓고 계산한 추정치입니다. 이사비와 수리비는 넣지 않았습니다.</p>'
-      + '<div class="cx-links"><a href="total-cost-dashboard.html?' + q({ price: c.price, homes: C.BUYERS[c.who].homes, regulated: S.reg.regulated ? 1 : 0, areaOver85: S.g.area > 85 ? 1 : 0, firstHome: c.who === 'first' ? 1 : 0, tempTwoHome: c.who === 'replace' ? 1 : 0, loan: c.limit, loanRegion: S.reg.loanRegion, regStd: off ? off.value : '', source: 'apt', complex: C.nameOf(S.rec), area_m2: S.g.area, back: '/calculators/' + C.reportUrl(S.id, S.g.key) }) + '">세부 조건까지 계산</a>'
-      + '<a href="transfer-tax.html?' + q({ buyPrice: c.price, sellPrice: c.price, regulated: S.reg.regulated ? 1 : 0 }) + '">나중에 팔 때 양도세</a></div>';
+    var f = readForm(), out = $('cxCost'), off = S.off = C.officialFor(S.rec, S.g.key);
+    var c = costOf(f.price * 1e4, f.buyer);
+    if (!c) { out.innerHTML = '<div class="cx-empty">매매가를 입력하세요.</div>'; $('cxWhatIf').innerHTML = ''; S.cost = null; paintRent(); return; }
+    var why = { ltv: 'LTV ' + c.ltvPercent + '%', priceCap: '가격대별 한도', dsr: '스트레스 DSR 40%' }[c.binding] || '', left = C.balance(f.buyer, c.cash);
+    var html = '<div class="cx-fund-top"><div><div class="k">필요 현금</div><div class="cx-cash">' + C.won(c.cash) + '</div></div>'
+      + (left == null ? '<p class="cx-note">보유 현금을 입력하면 부족액이 표시됩니다.</p>' : '<div><div class="k">' + (left < 0 ? '부족액' : '잔여액') + '</div><div class="cx-cash ' + (left < 0 ? 'less' : 'more') + '">' + C.won(Math.abs(left)) + '</div></div>')
+      + '<div><div class="k">월 상환액</div><div class="cx-cash">' + (c.limit ? C.won(c.monthly) : '없음') + '</div></div></div>'
+      + '<table class="sheet"><tbody>' + tr(S.price ? '매매가 (직접 입력)' : '최근 실거래 기준가', C.won(c.price))
+      + tr('취득세', '+' + C.won(c.acq.total), c.acq.scenario + (c.acq.firstHomeDeduct ? ' · 생애최초 감면 ' + C.won(c.acq.firstHomeDeduct) : ''))
+      + tr('중개보수', '+' + C.won(c.broker.total), '상한요율, 부가세 포함')
+      + tr('등기비용', '+' + C.won(c.regi.totalMin), '법무사 보수·채권 할인·인지세' + (off ? '' : ' · 공시가격이 없어 매매가의 70%로 추정'))
+      + tr('예상 대출 가능 금액', c.limit ? '−' + C.won(c.limit) : '없음', c.limit ? why + ' 적용' + (c.incomeKnown ? '' : ' · 연소득 미입력으로 DSR 미반영') : '현재 조건은 주택구입 대출 불가')
+      + tr('필요 현금', C.won(c.cash), '', 'sum')
+      + (left == null ? '' : tr('보유 현금', C.won(f.buyer.cash)))
+      + (c.holding == null ? tr('1년 보유세', '산출 불가', S.rec.s ? '같은 이름의 단지가 있어 공시가격 연결 안 됨' : '이 면적의 공시가격 자료 없음')
+        : tr('1년 보유세', C.won(c.holding), '재산세 ' + C.won(c.propertyTax) + ' · 종부세 ' + C.won(c.comprehensiveTax) + ' · 공시가격 중앙값 ' + C.won(off.value))) + '</tbody></table>'
+      + '<p class="cx-note">대출 가능 금액은 규정상 한도 추정치이며 실제 금액은 은행 심사로 정해집니다. 이사비와 수리비는 제외했습니다.</p>'
+      + (S.reg.regulated ? '<details class="basis"><summary>규제지역·토지거래허가 요건</summary><p>' + C.esc(S.reg.asOf) + ' 확인 기준입니다. 아파트 매수에는 토지거래허가가 필요하고 허가 후 2년간 실거주해야 합니다. 임차인이 있는 주택은 계속 무주택이던 매수자에 한해 입주를 미룰 수 있으며 2027년 12월 31일 신청분까지 적용됩니다. 세부 요건은 구청에서 확인하세요.</p></details>' : '')
+      + '<div class="cx-links"><a href="total-cost-dashboard.html?' + q({ price: c.price, homes: C.BUYERS[c.who].homes, regulated: S.reg.regulated ? 1 : 0, areaOver85: S.g.area > 85 ? 1 : 0, firstHome: c.who === 'first' ? 1 : 0, tempTwoHome: c.who === 'replace' ? 1 : 0, loan: c.limit, loanRegion: S.reg.loanRegion, regStd: off ? off.value : '', source: 'apt', complex: C.nameOf(S.rec), area_m2: S.g.area, back: '/calculators/' + C.reportUrl(S.id, S.g.key) }) + '">종합 계산기에서 상세 계산</a>'
+      + '<a href="transfer-tax.html?' + q({ buyPrice: c.price, sellPrice: c.price, regulated: S.reg.regulated ? 1 : 0 }) + '">매도 시 양도세</a></div>';
     out.innerHTML = html;
-    S.cost = c; S.off = off; S.buyer = f.buyer; paintRent();
-    $('cxTeaser').innerHTML = C.BUYERS[c.who].label + ' 기준으로 살 때 필요한 현금<br><b>' + C.won(c.cash) + '</b> <span class="cx-price-basis">(대출 ' + (c.limit ? C.won(c.limit) : '없음') + ', 부대비용 ' + C.won(c.extra) + ')</span><br><a href="#cxForm">내 조건으로 바꾸기</a>';
+    S.cost = c; S.buyer = f.buyer; paintWhatIf(c, f.buyer); paintRent();
   }
-  // ── 전세로 살 때와 비교 ──
+  /** 조건을 하나씩만 바꿔 다시 계산한다. 나머지는 위 입력값 그대로다. */
+  function paintWhatIf(c, b) {
+    var other = { replace: 'keep1', keep1: 'replace' }[b.who], up = Math.min(20, b.rate + 1);
+    var rows = [['현재 조건', c]].concat([0.95, 1.05].map(function (k) { return ['매매가 ' + (k < 1 ? '−5%' : '+5%'), costOf(Math.round(c.price * k), b)]; }),
+      [['대출 금리 ' + up + '%', costOf(c.price, Object.assign({}, b, { rate: up }))]],
+      other ? [[C.BUYERS[other].label, costOf(c.price, Object.assign({}, b, { who: other }))]] : []);
+    var has = b.cash > 0;
+    $('cxWhatIf').innerHTML = '<div class="cx-table"><table class="sheet cx-whatif"><thead><tr><th>조건</th><th class="num wide">대출 가능 금액</th><th class="num">필요 현금</th>' + (has ? '<th class="num">부족액·잔여액</th>' : '') + '<th class="num">월 상환액</th></tr></thead><tbody>' + rows.map(function (r, i) {
+      var x = r[1], left = C.balance(b, x.cash), d = x.cash - c.cash;
+      return '<tr' + (i ? '' : ' class="on"') + '><th scope="row">' + C.esc(r[0]) + '</th><td class="num wide">' + (x.limit ? C.won(x.limit) : '없음') + '</td><td class="num">' + C.won(x.cash) + (i ? '<small>' + (Math.abs(d) < 5e3 ? '변화 없음' : (d > 0 ? '+' : '−') + C.won(Math.abs(d))) + '</small>' : '') + '</td>'
+        + (has ? '<td class="num ' + (left < 0 ? 'less' : 'more') + '">' + (left < 0 ? '−' : '+') + C.won(Math.abs(left)) + '</td>' : '') + '<td class="num">' + (x.limit ? C.won(x.monthly) : '없음') + '</td></tr>';
+    }).join('') + '</tbody></table></div>' + (c.incomeKnown ? '' : '<p class="cx-note">연소득을 입력하면 금리에 따라 달라지는 DSR 한도까지 반영합니다.</p>');
+  }
+  // ── 매수·전세 비교 ──
   var YEARS = [2, 4, 6, 10, 15, 20];
   /** 처음 채워 둘 전세금(만원)과 그 근거 */
   function firstDeposit() {
     var j = C.jeonseFor(S.rec, S.g.key, S.g.price);
-    if (j) return { v: j.price, from: '이 단지 최근 전세 ' + j.used + '건으로 채웠습니다.' };
-    if (S.flow && S.flow.jr != null) return { v: Math.round(S.g.price * S.flow.jr / 1e4) * 100, from: S.gu + ' 전세가율 ' + S.flow.jr + '%로 추정했습니다. 이 단지의 실제 전세 시세로 바꾸면 더 정확합니다.' };
-    return { v: 0, from: '이 지역은 추정할 자료가 없습니다. 전세 시세를 직접 넣어 주세요.' };
+    if (j) return { v: j.price, from: '이 단지 최근 전세 ' + j.used + '건 기준' };
+    if (S.flow && S.flow.jr != null) return { v: Math.round(S.g.price * S.flow.jr / 1e4) * 100, from: S.gu + ' 전세가율 ' + S.flow.jr + '%로 추정한 값입니다. 실제 전세 시세를 입력하면 더 정확합니다.' };
+    return { v: 0, from: '추정할 자료가 없습니다. 전세 시세를 입력하세요.' };
   }
   function rentHtml() {
     S.dep = firstDeposit();
-    return '<div class="cx-cost"><form class="cx-form" id="cxRent" autocomplete="off">'
-      + '<label class="wide">전세보증금 (만원)<input name="deposit" inputmode="numeric" placeholder="예: 50,000" value="' + (S.dep.v ? S.dep.v.toLocaleString() : '') + '"></label>'
-      + '<label>사는 기간<select name="years">' + YEARS.map(function (y) { return '<option value="' + y + '"' + (y === (S.years || 10) ? ' selected' : '') + '>' + y + '년</option>'; }).join('') + '</select></label>'
-      + '<label>저축 금리 (세전 %)<input name="save" inputmode="decimal" value="' + (S.save == null ? 3 : S.save) + '"></label>'
+    return '<div class="cx-fund"><form id="cxRent" autocomplete="off">'
+      + '<label class="f wide"><span class="f-k">전세보증금</span><span data-unit="만원"><input name="deposit" type="text" data-man placeholder="예: 50,000" value="' + (S.dep.v ? S.dep.v.toLocaleString() : '') + '"></span></label>'
+      + '<label class="f"><span class="f-k">거주 기간</span><select name="years">' + YEARS.map(function (y) { return '<option value="' + y + '"' + (y === (S.years || 10) ? ' selected' : '') + '>' + y + '년</option>'; }).join('') + '</select></label>'
+      + '<label class="f"><span class="f-k">저축 금리 (세전)</span><span data-unit="%"><input name="save" type="text" inputmode="decimal" value="' + (S.save == null ? 3 : S.save) + '"></span></label>'
       + '<p class="cx-note wide" id="cxDepNote"></p></form><div id="cxRentOut" aria-live="polite"></div></div>';
   }
   function sellDate(years) {
@@ -303,51 +333,51 @@
     var out = $('cxSafe'); if (!out) return;
     var off = C.officialFor(S.rec, S.g.key), metro = /^(서울|경기|인천)/.test(S.rk);
     var r = E.calcDepositSafety({ type: 'apt', metro: metro, deposit: dep * 1e4, price: S.g.price * 1e4, official: off && off.value });
-    if (!r) { out.innerHTML = '<div class="cx-empty">위에서 전세보증금을 넣으면 점검합니다.</div>'; return; }
+    if (!r) { out.innerHTML = '<div class="cx-empty">아래 매수·전세 비교에서 전세보증금을 입력하세요.</div>'; return; }
     var o = r.bases[1], cap = Math.min(r.base.limit, r.depositCap);
     out.innerHTML = '<dl class="cx-kv">'
-      + kv('시세 대비 보증금', r.needPct.toFixed(0) + '%', r.needPct > 100 ? '지금 시세에 팔려도 보증금이 모자람' : '이 비율보다 싸게 팔리면 보증금을 다 돌려받지 못함')
-      + kv('보증 가능한 보증금', C.won(cap), r.base.limit > r.depositCap ? (metro ? '수도권' : '수도권 밖') + ' 상한. 시세의 90%는 ' + C.won(r.base.limit) : '시세의 90%')
-      + kv('넣은 보증금', r.pass ? '기준 안' : C.won(Math.max(r.deposit - cap, 0)) + ' 초과', C.won(r.deposit) + (S.dep && dep === S.dep.v ? ' · 추정치' : ''))
-      + (o ? kv('공시가격으로 심사하면', C.won(Math.min(o.limit, r.depositCap)), '공시가격 × 140% × 90%. 심사에 쓸 시세가 없을 때') : '') + '</dl>'
-      + '<p class="cx-note">근저당이 없다고 보고 계산했습니다. HUG는 KB·부동산테크 시세로 심사하므로 톺다 시세와 다를 수 있습니다. 근저당이 있으면 그만큼 보증 가능한 보증금이 줄어듭니다.</p>'
-      + '<div class="cx-links"><a href="deposit-safety.html?' + q({ type: 'apt', area: metro ? 'metro' : 'other', deposit: r.deposit, monthly: 0, price: S.g.price * 1e4, official: off ? off.value : 0, senior: 0, seniorDeposits: 0 }) + '">근저당까지 넣어 점검</a><a href="../posts/landlord-tax-arrears-check.html">집주인 세금 체납 확인</a></div>';
+      + kv('기준가 대비 보증금', r.needPct.toFixed(0) + '%', r.needPct > 100 ? '기준가에 매각해도 보증금이 부족함' : '이 비율보다 낮게 매각되면 보증금 일부 미회수')
+      + kv('보증 가입 기준 보증금', C.won(cap), r.base.limit > r.depositCap ? (metro ? '수도권' : '수도권 밖') + ' 상한 적용 · 기준가의 90%는 ' + C.won(r.base.limit) : '기준가의 90%')
+      + kv('현재 보증금', r.pass ? '기준 이내' : C.won(Math.max(r.deposit - cap, 0)) + ' 초과', C.won(r.deposit) + (S.dep && dep === S.dep.v ? ' · 추정치' : ''))
+      + (o ? kv('공시가격 적용 시', C.won(Math.min(o.limit, r.depositCap)), '공시가격 × 140% × 90%. 심사에 쓸 시세가 없을 때') : '') + '</dl>'
+      + '<p class="cx-note">근저당이 없는 경우입니다. 근저당이 있으면 그만큼 기준 보증금이 줄어듭니다. HUG는 KB·부동산테크 시세로 심사하므로 가입 가능 여부는 HUG에서 확인해야 합니다.</p>'
+      + '<div class="cx-links"><a href="deposit-safety.html?' + q({ type: 'apt', area: metro ? 'metro' : 'other', deposit: r.deposit, monthly: 0, price: S.g.price * 1e4, official: off ? off.value : 0, senior: 0, seniorDeposits: 0 }) + '">근저당 포함 위험도 분석</a><a href="../posts/landlord-tax-arrears-check.html">임대인 세금 체납 확인 방법</a></div>';
   }
   function paintRent() {
     var out = $('cxRentOut'), f = $('cxRent'), c = S.cost; if (!out) return;
-    var dep = num(f.deposit.value), years = S.years = +f.years.value;
+    var dep = C.manValue(f.deposit) || 0, years = S.years = +f.years.value;
     S.save = Math.min(20, num(f.save.value));
     paintSafe(dep);
     $('cxDepNote').textContent = dep === S.dep.v ? S.dep.from : '';
-    if (!c || !dep) { out.innerHTML = '<div class="cx-empty">' + (c ? '전세보증금을' : '매매가를') + ' 넣으면 비교합니다.</div>'; return; }
-    if (c.who === 'keep1' || c.who === 'multi') { out.innerHTML = '<div class="cx-empty">이 비교는 살 집을 하나만 고르는 경우에 맞춘 계산입니다. 위에서 지금 내 상황을 무주택, 생애최초, 기존 집 처분 가운데 하나로 바꾸면 나옵니다.</div>'; return; }
+    if (!c || !dep) { out.innerHTML = '<div class="cx-empty">' + (c ? '전세보증금을' : '매매가를') + ' 입력하세요.</div>'; return; }
+    if (c.who === 'keep1' || c.who === 'multi') { out.innerHTML = '<div class="cx-empty">실거주 1주택을 전제로 한 비교입니다. 주택 보유 현황이 무주택, 생애최초, 기존 집 처분일 때 표시됩니다.</div>'; return; }
     var std = S.off ? S.off.value : c.price * 0.7, hold = c.holding != null ? c.holding : E.calcPropertyTax(std, true).total + E.calcComprehensiveTax({ officialPrice: std, homes: 1, regulated: S.reg.regulated }).total;
     var o = { buy: c, deposit: dep * 1e4, leaseFee: E.calcBrokerageFee({ price: dep * 1e4, type: 'jeonse' }).total, save: S.save * 0.846, rate: S.buyer.rate, holding: hold, regulated: S.reg.regulated, sellDate: sellDate };
     var rows = YEARS.map(function (y) { return { y: y, be: C.breakEven(o, y, E), flat: C.rentGap(o, 0, y, E).gap }; }), me = rows.filter(function (r) { return r.y === years; })[0];
     var rate = function (b) { return b == null ? '계산 범위 밖' : C.pct(b); };
     var side = function (v) { return Math.abs(v) < 5e5 ? '거의 같음' : (v > 0 ? '매수 +' : '전세 +') + C.won(Math.round(Math.abs(v) / 1e6) * 1e6); };
     var need = o.deposit + o.leaseFee - c.cash, yr = S.flow && S.flow.si ? C.indexChange(S.flow.si, 12) : null;
-    out.innerHTML = '<div class="cx-price-basis">' + years + '년 살 때 손익분기 집값 상승률</div><div class="cx-cash">' + (me.be == null ? '계산 범위 밖' : '연 ' + C.pct(me.be)) + '</div>'
-      + '<p class="cx-note">' + (me.be == null ? '해마다 20% 내리거나 30% 오르는 범위 안에서는 두 경우가 같아지지 않습니다.' : '집값이 해마다 이보다 더 오르면 사는 쪽이, 덜 오르면 전세가 유리합니다.')
-      + (yr == null ? '' : ' 지난 1년 ' + C.esc(S.gu) + ' 매매지수는 ' + C.pct(yr) + '였습니다. 앞으로도 그렇다는 뜻은 아닙니다.') + '</p>'
-      + '<div class="cx-table"><table class="data"><thead><tr><th></th><th class="num">사기</th><th class="num">전세</th></tr></thead><tbody>'
-      + '<tr><th scope="row">처음 넣는 돈</th><td class="num">' + C.won(c.cash) + '</td><td class="num">' + C.won(Math.min(c.cash, o.deposit + o.leaseFee)) + '</td></tr>'
-      + '<tr><th scope="row">빌리는 돈</th><td class="num">' + (c.limit ? C.won(c.limit) : '없음') + '</td><td class="num">' + (need > 0 ? C.won(need) : '없음') + '</td></tr>'
-      + '<tr><th scope="row">첫해 매달 나가는 돈</th><td class="num">' + C.won(c.monthly + hold / 12) + '</td><td class="num">' + (need > 0 ? C.won(need * o.rate / 1200) : '없음') + '</td></tr></tbody></table></div>'
-      + (need > 0 ? '<p class="cx-note">전세도 현금이 모자라 ' + C.won(need) + '을 전세대출로 빌린다고 봤습니다. 그만큼 대출이 나오는지는 <a href="loan-limit.html">대출 한도 시뮬레이터</a>에서 확인하세요.</p>' : '')
-      + '<div class="cx-table" style="margin-top:14px"><table class="data"><thead><tr><th>기간</th><th class="num">손익분기</th><th class="num">집값이 그대로면</th></tr></thead><tbody>' + rows.map(function (r) {
-        return '<tr' + (r === me ? ' class="cx-row-on"' : '') + '><td>' + r.y + '년</td><td class="num">' + (r.be == null ? '' : '연 ') + rate(r.be) + '</td><td class="num">' + side(r.flat) + '</td></tr>';
+    out.innerHTML = '<div class="cx-price-basis">' + years + '년 거주 시 손익분기 상승률</div><div class="cx-cash">' + (me.be == null ? '계산 범위 밖' : '연 ' + C.pct(me.be)) + '</div>'
+      + '<p class="cx-note">' + (me.be == null ? '연 −20%~+30% 범위에 손익분기점이 없습니다.' : '집값 상승률이 이보다 높으면 매수, 낮으면 전세가 유리합니다.')
+      + (yr == null ? '' : ' 지난 1년 ' + C.esc(S.gu) + ' 매매지수는 ' + C.pct(yr) + '였습니다. 향후 상승률을 뜻하지 않습니다.') + '</p>'
+      + '<div class="cx-table"><table class="sheet"><thead><tr><th></th><th class="num">매수</th><th class="num">전세</th></tr></thead><tbody>'
+      + '<tr><th scope="row">초기 투입 현금</th><td class="num">' + C.won(c.cash) + '</td><td class="num">' + C.won(Math.min(c.cash, o.deposit + o.leaseFee)) + '</td></tr>'
+      + '<tr><th scope="row">대출금</th><td class="num">' + (c.limit ? C.won(c.limit) : '없음') + '</td><td class="num">' + (need > 0 ? C.won(need) : '없음') + '</td></tr>'
+      + '<tr><th scope="row">첫해 월 지출</th><td class="num">' + C.won(c.monthly + hold / 12) + '</td><td class="num">' + (need > 0 ? C.won(need * o.rate / 1200) : '없음') + '</td></tr></tbody></table></div>'
+      + (need > 0 ? '<p class="cx-note">전세 부족분 ' + C.won(need) + '은 전세대출로 가정했습니다. 대출 가능 금액은 <a href="loan-limit.html">대출 한도 계산기</a>에서 확인하세요.</p>' : '')
+      + '<div class="cx-table" style="margin-top:14px"><table class="sheet"><thead><tr><th>기간</th><th class="num">손익분기</th><th class="num">집값 유지 시</th></tr></thead><tbody>' + rows.map(function (r) {
+        return '<tr' + (r === me ? ' class="on"' : '') + '><td>' + r.y + '년</td><td class="num">' + (r.be == null ? '' : '연 ') + rate(r.be) + '</td><td class="num">' + side(r.flat) + '</td></tr>';
       }).join('') + '</tbody></table></div>'
-      + '<p class="cx-note">두 경우 모두 같은 현금으로 시작해 매달 같은 돈을 쓰고, 덜 드는 쪽은 차액으로 대출을 갚거나 저축한다고 봤습니다. 사는 쪽에는 취득세, 중개보수, 등기비용, 대출 이자, 보유세, 팔 때 중개보수와 양도세(그 집에 계속 산 1주택 기준)를 넣었습니다. 전세금은 2년마다 집값이 오른 만큼 오르고, 전세대출 금리는 위의 대출 금리와 같다고 봤습니다. 보유세는 첫해 금액으로 고정했습니다' + (c.holding == null ? '(공시가격이 없어 매매가의 70%로 추정)' : '') + '. 이자에는 세금 15.4%를 뗐고, 금융소득이 연 2,000만원을 넘을 때의 종합과세는 넣지 않았습니다. 수선비, 이사비, 전세보증보험료는 뺐고 전세금을 돌려받지 못할 위험은 숫자에 들어 있지 않습니다.</p>';
+      + '<p class="cx-note">초기 현금과 매달 지출을 같게 두고, 비용이 적은 쪽은 차액으로 대출을 갚거나 저축하는 것으로 계산했습니다. 매수 쪽에는 취득세, 중개보수, 등기비용, 대출 이자, 보유세, 팔 때 중개보수와 양도세(그 집에 계속 산 1주택 기준)를 넣었습니다. 전세금은 2년마다 집값이 오른 만큼 오르고, 전세대출 금리는 위의 대출 금리와 같다고 봤습니다. 보유세는 첫해 금액으로 고정했습니다' + (c.holding == null ? '(공시가격이 없어 매매가의 70%로 추정)' : '') + '. 이자에는 세금 15.4%를 뗐고, 금융소득이 연 2,000만원을 넘을 때의 종합과세는 넣지 않았습니다. 수선비, 이사비, 전세보증보험료는 뺐고 전세금을 돌려받지 못할 위험은 숫자에 들어 있지 않습니다.</p>';
   }
   function q(o) { return Object.keys(o).filter(function (k) { return o[k] !== '' && o[k] != null; }).map(function (k) { return k + '=' + encodeURIComponent(o[k]); }).join('&'); }
 
   function scoreHtml() {
     var v = S.apt.value, b = SC.valueBand(v);
     return '<dl class="cx-kv">' + kv('종합점수', S.score.total + '점', S.gu + ' ' + S.peers + '곳 중 ' + S.rank + '번째')
-      + kv('조건 대비 가격', b ? { low: '낮은 편', mid: '비슷함', high: '높은 편' }[b] : '비교 불가', b ? SC.valueText(v) + ' · 전용 ' + Math.floor(v.area + 0.05) + '㎡ 기준' : '최근 거래가 적거나 자료가 부족함') + '</dl>'
+      + kv('입지 대비 가격', b ? { low: '낮은 편', mid: '비슷함', high: '높은 편' }[b] : '비교 불가', b ? SC.valueText(v) + ' · 전용 ' + Math.floor(v.area + 0.05) + '㎡ 기준' : '최근 거래가 적거나 자료가 부족함') + '</dl>'
       + C.scoreRows(SC.explain(S.apt))
-      + '<p class="cx-note">조건 대비 가격은 같은 시·군·구에서 연식, 세대수, 역 거리, 학군, 학원, 공원이 비슷하다고 놓고 견준 값입니다. 중앙 오차가 수도권 16%, 지방 20%라 30% 안쪽 차이는 비슷한 것으로 봅니다. 같은 시·군·구 안의 외곽 여부, 경사, 소음, 조망, 재건축 기대는 들어 있지 않습니다. <a href="search.html#finderHowto">점수 산정 방식</a></p>';
+      + '<p class="cx-note">입지 대비 가격은 같은 시·군·구에서 연식, 세대수, 역 거리, 학군, 학원, 공원이 비슷하다고 놓고 견준 값입니다. 중앙 오차가 수도권 16%, 지방 20%라 30% 안쪽 차이는 비슷한 것으로 봅니다. 같은 시·군·구 안의 외곽 여부, 경사, 소음, 조망, 재건축 기대는 들어 있지 않습니다. <a href="search.html#finderHowto">점수 산정 방식</a></p>';
   }
   function positionHtml() {
     var p = S.pos, u = S.g.unit;
@@ -363,7 +393,7 @@
   function similarHtml() {
     var list = C.similar(S.all, S.rec, S.g, 6);
     if (!list.length) return '<div class="cx-empty">조건에 맞는 단지가 없습니다.</div>';
-    return '<div class="cx-table"><table class="data"><thead><tr><th>단지</th><th class="num">시세</th><th class="num">세대수</th><th class="num">준공</th><th>역</th></tr></thead><tbody>' + list.map(function (x) {
+    return '<div class="cx-table"><table class="sheet"><thead><tr><th>단지</th><th class="num">기준가</th><th class="num">세대수</th><th class="num">준공</th><th>역</th></tr></thead><tbody>' + list.map(function (x) {
       var r = x.rec;
       return '<tr><td><a href="' + C.reportUrl(C.idOf(S.rk, r), x.g.key) + '">' + C.esc(C.nameOf(r)) + '</a><br><small>' + C.esc(r.d) + ' · 전용 ' + x.g.label + '</small></td><td class="num">' + C.man(x.g.price) + '원</td><td class="num">' + (r.hh ? r.hh.toLocaleString() : '자료 없음') + '</td><td class="num">' + (r.by || '자료 없음') + '</td><td>' + (r.sw ? C.esc(r.sw[0]) + ' ' + r.sw[1] + 'm' : '1.5km 안에서 못 찾음') + '</td></tr>';
     }).join('') + '</tbody></table></div>';
@@ -372,7 +402,7 @@
     var g = S.g, rows = g.deals.map(function (d) { return { d: d }; }).concat((S.rec.x || []).filter(function (d) { return C.areaKey(d[1]) === g.key; }).map(function (d) { return { d: d, x: 1 }; }))
       .sort(function (a, b) { return b.d[0] - a.d[0]; });
     var cut = S.showAll ? rows : rows.slice(0, 10);
-    $('cxDeals').innerHTML = '<div class="cx-table"><table class="data"><thead><tr><th>계약일</th><th class="num">금액</th><th class="num">층</th><th class="num">전용</th></tr></thead><tbody>' + cut.map(function (r) {
+    $('cxDeals').innerHTML = '<div class="cx-table"><table class="sheet"><thead><tr><th>계약일</th><th class="num">금액</th><th class="num">층</th><th class="num">전용</th></tr></thead><tbody>' + cut.map(function (r) {
       return '<tr' + (r.x ? ' class="cancel"' : '') + '><td>' + C.ymd(r.d[0]) + (r.x ? '<span>해제</span>' : '') + '</td><td class="num">' + C.man(r.d[2]) + '원</td><td class="num">' + (r.d[3] ? r.d[3] + '층' : '없음') + '</td><td class="num">' + r.d[1] + '㎡</td></tr>';
     }).join('') + '</tbody></table></div>' + (rows.length > cut.length ? '<button type="button" class="btn btn-secondary cx-more" id="cxAll">전체 ' + rows.length + '건 보기</button>' : '');
   }
@@ -381,7 +411,7 @@
     var rows = [['준공', r.by ? r.by + '년' : null], ['세대수', r.hh ? r.hh.toLocaleString() + '세대' : null], ['시공사', r.bl], ['세대당 주차', r.pk ? r.pk + '대' : null],
       ['관리비', r.mf ? '평당 월 ' + r.mf.toLocaleString() + '원' : null], ['공시가격', off ? C.won(off.value) + ' (전용 ' + S.g.label + ' 중앙값, ' + String(off.day).replace(/(\d{4})(\d\d)(\d\d)/, '$1.$2.$3') + ')' : null],
       ['12개월 거래', r.t.length + '건' + (r.xc ? ' · 해제 ' + r.xc + '건' : '')]].filter(function (x) { return x[1]; });
-    return '<div class="cx-table"><table class="data"><tbody>' + rows.map(function (x) { return '<tr><th scope="row">' + x[0] + '</th><td>' + C.esc(x[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+    return '<div><table class="sheet"><tbody>' + rows.map(function (x) { return '<tr><th scope="row">' + x[0] + '</th><td>' + C.esc(x[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>'
       + (f.missing.length ? '<p class="cx-note">자료가 없어 비워 둔 항목: ' + C.esc(f.missing.join(', ')) + '</p>' : '')
       + (r.la ? '<details class="cx-details" id="cxMapBox"><summary>지도로 위치 보기</summary><div class="cx-map" id="cxMap"></div></details>' : '');
   }
@@ -403,47 +433,48 @@
     });
   }
 
+  function pickArea(key, top) {
+    var y = window.scrollY;
+    S.g = S.groups.filter(function (g) { return g.key === key; })[0]; S.price = null; S.showAll = false;
+    history.replaceState(null, '', C.reportUrl(S.id, S.g.key)); render();
+    window.scrollTo(0, top ? body.offsetTop - 70 : y);
+    var sel = body.querySelector('.cx-tabs [aria-selected="true"], #cxArea'); if (sel) sel.focus({ preventScroll: true });
+  }
   body.addEventListener('click', function (e) {
     // 소득은 주소에 싣지 않으므로 종합 계산기가 같은 한도를 내도록 따로 넘긴다
     var tc = e.target.closest('a[href^="total-cost-dashboard"]');
     if (tc && S.buyer && S.buyer.income > 0) C.handoff(tc.href, { annualIncome: S.buyer.income });
     var a = e.target.closest('[data-area]');
-    if (a && S) {
-      var y = window.scrollY, fromCard = a.classList.contains('cx-area');
-      S.g = S.groups.filter(function (g) { return g.key === +a.dataset.area; })[0]; S.price = null; S.showAll = false;
-      history.replaceState(null, '', C.reportUrl(S.id, S.g.key)); render();
-      if (fromCard) window.scrollTo({ top: body.offsetTop, behavior: 'smooth' }); else window.scrollTo(0, y);
-      var sel = body.querySelector('.cx-tabs [aria-selected="true"]'); if (sel) { sel.parentNode.scrollLeft = sel.offsetLeft - 40; sel.focus({ preventScroll: true }); }
-      return;
-    }
+    if (a && S) { pickArea(+a.dataset.area, !a.closest('.cx-tabs')); return; }
     if (e.target.id === 'cxAll') { S.showAll = true; paintDeals(); return; }
     if (e.target.id === 'cxAdd') {
       var r = C.toggleBasket(S.id);
-      $('cxMsg').textContent = r.full ? '비교함은 ' + C.MAX_COMPARE + '곳까지 담을 수 있습니다. 비교 화면에서 하나를 빼 주세요.' : '';
-      if (!r.full) { e.target.setAttribute('aria-pressed', r.on); e.target.textContent = r.on ? '비교함에서 빼기' : '비교함에 담기'; }
-      paintBar(); return;
+      $('cxMsg').textContent = r.full ? '비교함은 ' + C.MAX_COMPARE + '개까지 추가할 수 있습니다. 비교 화면에서 하나를 빼 주세요.' : '';
+      paintAdd(); paintBar(); return;
     }
     if (e.target.id === 'cxShare') {
       var url = location.origin + location.pathname + C.reportUrl(S.id, S.g.key).slice('complex.html'.length);
-      var done = function (ok) { $('cxMsg').textContent = ok ? '링크를 복사했습니다. 소득 같은 입력값은 링크에 담기지 않습니다.' : '복사하지 못했습니다. 주소창의 주소를 복사하세요.'; };
+      var done = function (ok) { $('cxMsg').textContent = ok ? '링크를 복사했습니다. 자금 입력값은 포함되지 않습니다.' : '복사하지 못했습니다. 주소창의 주소를 복사하세요.'; };
       if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); }); else done(false);
     }
   });
   // 글자 칸의 change 는 칸을 떠날 때 온다. 그때 다시 그리면 방금 누른 링크가 바뀌어 클릭이 사라진다.
-  ['input', 'change'].forEach(function (ev) { body.addEventListener(ev, function (e) { if (ev === 'change' && e.target.tagName !== 'SELECT') return; if (e.target.closest('#cxForm')) paintCost(); else if (e.target.closest('#cxRent')) paintRent(); }); });
+  ['input', 'change'].forEach(function (ev) { body.addEventListener(ev, function (e) { if (e.target.dataset.keep != null) { if (ev === 'change') topdaStore.setKeep(e.target.checked); return; } if (e.target.id === 'cxArea') { if (ev === 'change') pickArea(+e.target.value); return; } if (ev === 'change' && e.target.tagName !== 'SELECT') return; if (e.target.closest('#cxForm')) paintCost(); else if (e.target.closest('#cxRent')) paintRent(); }); });
   body.addEventListener('submit', function (e) { e.preventDefault(); });
   C.onResize(function () { if (S && S.g) { C.trendChart($('cxTrend'), S.g, S.months); if ($('cxDist')) C.distChart($('cxDist'), S.units, S.g.unit); } });
 
+  function pickList(t, rows) {
+    return '<div><h2>' + t + '</h2><ul>' + rows.map(function (r) { return '<li><a href="' + C.reportUrl(r[0]) + '">' + C.esc(r[1]) + '</a><small>' + C.esc(r[2]) + '</small></li>'; }).join('') + '</ul></div>';
+  }
   function start() {
     var p = new URLSearchParams(location.search), id = p.get('c');
     paintBar();
     if (id) { go(id, p.get('a'), false); return; }
-    S = null; body.innerHTML = ''; $('cxIntro').hidden = false;
+    S = null; document.documentElement.classList.remove('cx-direct'); body.innerHTML = ''; $('cxIntro').hidden = $('cxFind').hidden = false;
     C.loadIndex().then(function (idx) {
-      $('cxPopular').innerHTML = '<span class="cx-note" style="margin:8px 6px 0 0">거래가 많은 단지</span>' + idx.rows.slice(0, 8).map(function (r) {
-        var id = idx.regions[r[0]] + '|' + r[1] + (r[9] ? '|' + r[3] : '');
-        return '<a class="cx-chip" href="' + C.reportUrl(id) + '">' + C.esc(r[2] || r[1]) + '<small>' + C.esc(idx.regions[r[0]]) + '</small></a>';
-      }).join('');
+      var seen = C.recent();
+      $('cxPopular').innerHTML = (seen.length ? pickList('최근 본 단지', seen.map(function (r) { return [r.id, r.name, r.place]; })) : '')
+        + pickList('거래가 많은 단지', idx.rows.slice(0, 10).map(function (r) { return [idx.regions[r[0]] + '|' + r[1] + (r[9] ? '|' + r[3] : ''), r[2] || r[1], idx.regions[r[0]] + ' ' + r[3]]; }));
     }).catch(function () { fail('단지 목록을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.'); });
   }
   window.addEventListener('popstate', start);

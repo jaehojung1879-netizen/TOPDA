@@ -33,7 +33,10 @@
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA4_MEASUREMENT_ID;
     document.head.appendChild(s);
     gtag('js', new Date());
-    gtag('config', GA4_MEASUREMENT_ID, { anonymize_ip: true });
+    // 예전 공유 링크에는 소득·기존 대출이 들어 있을 수 있다. 통계로 보내는 주소에서는 뺀다(app.js TOPDA_PRIVATE_FIELD 와 같은 목록).
+    var here = new URL(location.href), PRIVATE = /income|existing|equity|credit|inherit|prevgift|cash/i;
+    Array.from(here.searchParams.keys()).forEach(function (k) { if (PRIVATE.test(k)) here.searchParams.delete(k); });
+    gtag('config', GA4_MEASUREMENT_ID, { anonymize_ip: true, page_location: here.href });
   }
 
   // ----- 네이버 애널리틱스 (wcslog) -----

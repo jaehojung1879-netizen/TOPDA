@@ -11,6 +11,7 @@
     cx/{slug}.{hash}.json  시·군·구 하나의 단지 전체(거래·세대수·학교·역·공시가격)
     cx/index.{hash}.json   단지명 검색 색인(이름·동·대표 면적 시세만)
     cx/flow.{hash}.json    시·군·구별 거래량·84㎡ 중앙값·가격지수
+    cx/budget.{hash}.json  홈의 '예산 안 단지 수'용. 지역별 최저 시세 숫자만 담는다
     cx/finder.{hash}.json  맞춤 내집 찾기용. 조건·점수에 쓰는 값만 열 단위로 담는다
     data/rent/ 가 있으면(collect_rents.py) 단지에 최근 전세 j 를 붙인다. 없으면 키를 넣지 않는다.
     cx/history.{hash}.json 시·군·구별 장기 가격지수(market_history.json 이 있을 때만)
@@ -313,6 +314,38 @@ def jeonse_pairs(rec):
     return {k: (rep_price(sale[k]), rep_price(rent[k])) for k in rent if k in sale}
 
 
+#: 시·군·구 가운데 일부 동만 규제지역인 곳. 이 지역은 동마다 나눠 담는다(rates.js regulatedAreas.partial).
+SPLIT_BY_DONG = ("경기 화성시",)
+
+
+def budget_rows(regions, order):
+    """홈의 '예산 안 단지 수'용. 지역마다 전용 85㎡ 이하 평형 중 가장 싼 시세(백만원)를 단지별로 담는다.
+
+    단지 이름은 없고 숫자만 있다. 오름차순으로 놓고 앞 값과의 차이만 실어 크기를 줄인다.
+    화면은 그 지역 규정으로 구한 매수 가능 금액보다 작은 값이 몇 개인지 센다.
+    """
+    out = []
+    for rk in order:
+        parts = collections.defaultdict(list)
+        for r in regions[rk]:
+            groups = collections.defaultdict(list)
+            for d in r["t"]:
+                groups[area_key(d[1])].append(d)
+            prices = [rep_price(g) for g in groups.values() if statistics.median(d[1] for d in g) <= 85]
+            if prices:
+                parts[r["d"] if rk in SPLIT_BY_DONG else ""].append(math.ceil(min(prices) / 100))
+        for dong in sorted(parts):
+            seq = sorted(parts[dong])
+            out.append([rk, dong, [b - a for a, b in zip([0] + seq, seq)]])
+    return out
+
+
+def busy_rows(index, order):
+    """홈의 '거래가 많은 단지'. index 는 거래가 많은 순으로 놓여 있다. [주소 키, 이름, 지역, 전용㎡, 시세(만원), 1년 거래 수]"""
+    return [[order[r[0]] + "|" + r[1] + (f"|{r[3]}" if r[9] else ""), r[2] or r[1], f"{order[r[0]]} {r[3]}", r[6], r[7], r[8]]
+            for r in index[:8]]
+
+
 def write(name, obj):
     payload = dump(obj)
     fname = f"{name}.{hashlib.sha256(payload).hexdigest()[:8]}.json"
@@ -494,6 +527,7 @@ def main():
     # 같은 종류의 값이 이어지면 gzip 이 더 잘 줄인다 — 단지별이 아니라 열별로 담는다.
     finder_file, finder_size = write("finder", {"regions": order, "n": len(finder),
                                                 "cols": {c: [r[i] for r in finder] for i, c in enumerate(FINDER_COLS)}})
+    budget_file, budget_size = write("budget", {"rows": budget_rows(regions, order), "busy": busy_rows(index, order)})
     # 전세 찾기를 켤 때만 받는다. 줄 순서는 finder 와 같다.
     lease_file, lease_size = write("lease", {"n": len(leases), "u": leases}) if any(leases) else (None, 0)
     wide = {k: {"si": [s.get("sale_index") for s in rone[k]], "ji": [s.get("jeonse_index") for s in rone[k]],
@@ -526,14 +560,14 @@ def main():
             "source": (ledger.get("_meta") or {}).get("source"),
             "jeonse_as_of": ratio.get("as_of"),
             **({"rents": 1} if store else {}),
-            "index": index_file, "flow": flow_file, "finder": finder_file,
+            "index": index_file, "flow": flow_file, "finder": finder_file, "budget": budget_file,
             **({"lease": lease_file} if lease_file else {}),
             **({"history": history_file} if history_file else {}), "files": files,
         }))
     biggest = max(os.path.getsize(os.path.join(OUT_DIR, f)) for f in files.values())
     print(f"[ok] 단지 {sum(len(v) for v in regions.values()):,}개 · 지역 {len(files)}개 · "
           f"조각 합계 {total / 1e6:.1f}MB(최대 {biggest / 1024:.0f}KB) · 색인 {index_size / 1024:.0f}KB · 찾기 {finder_size / 1024:.0f}KB · 전세 찾기 {lease_size / 1024:.0f}KB · "
-          f"흐름 {flow_size / 1024:.0f}KB")
+          f"흐름 {flow_size / 1024:.0f}KB · 예산 {budget_size / 1024:.0f}KB")
     return 0
 
 
