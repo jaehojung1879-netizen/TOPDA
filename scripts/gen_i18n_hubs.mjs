@@ -136,9 +136,9 @@ function head(lang, page, title, desc, extraStyle, alts) {
 <meta name="twitter:description" content="${desc}" />
 <meta name="twitter:image" content="https://topda.kr/assets/images/brand/logo.png" />
 ${alts}
-<script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
+<script defer src="https://topda.kr/assets/analytics.js?v=b2a0b193ca"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=debb59a079" />${extraStyle || ''}
+<link rel="stylesheet" href="../assets/styles.css?v=e857d57fed" />${extraStyle || ''}
 </head>
 <body>`;
 }
@@ -275,7 +275,7 @@ ${g.ref.map(cardHtml).join('\n')}
 
 ${footer(c)}
 
-<script src="../assets/app.js?v=7c4f5afc6c"></script>
+<script src="../assets/app.js?v=c7cc183711"></script>
 </body>
 </html>
 `;
@@ -454,7 +454,7 @@ ${m.tools.map(toolHtml).join('\n')}
 
 ${footer(c)}
 
-<script src="../assets/app.js?v=7c4f5afc6c"></script>
+<script src="../assets/app.js?v=c7cc183711"></script>
 <script>
 (function () {
   Promise.all([

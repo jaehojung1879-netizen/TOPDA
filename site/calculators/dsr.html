@@ -22,9 +22,9 @@
 <meta name="twitter:title" content="DSR 한도 계산기 — 톺다" />
 <meta name="twitter:description" content="총부채원리금상환비율(DSR) 한도 계산기. 신규대출 + 기존부채 합산 연원리금을 연소득과 대비해 40%·50% 한도를 확인합니다." />
 <meta name="twitter:image" content="https://topda.kr/assets/images/brand/logo.png" />
-<script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
+<script defer src="https://topda.kr/assets/analytics.js?v=b2a0b193ca"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=debb59a079" />
+<link rel="stylesheet" href="../assets/styles.css?v=e857d57fed" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -113,7 +113,7 @@
   <div class="calc-layout">
     <form class="calc-form" id="dsr-form" autocomplete="off">
       <div class="field">
-        <label for="income">연소득 (세전, 만원)</label>
+        <label for="income">연소득 (세전)</label>
         <div class="input-suffix" data-suffix="만원">
           <input type="number" id="income" inputmode="numeric" min="0" step="100" value="6000"/>
         </div>
@@ -140,7 +140,7 @@
       <h3 style="font-size:0.85rem;font-weight:700;color:var(--text-muted);letter-spacing:0.04em;text-transform:uppercase;margin:24px 0 12px;">신규 대출</h3>
 
       <div class="field">
-        <label for="new-principal">대출 원금 (만원)</label>
+        <label for="new-principal">대출 원금</label>
         <div class="input-suffix" data-suffix="만원">
           <input type="number" id="new-principal" inputmode="numeric" min="0" step="100" value="30000"/>
         </div>
@@ -435,7 +435,7 @@
   </div>
 </footer>
 <script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=7c4f5afc6c"></script>
+<script src="../assets/app.js?v=c7cc183711"></script>
 <script>
 (function(){
   const fmt = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 });
@@ -449,7 +449,7 @@
     const parts = [];
     if (eok) parts.push(eok.toLocaleString('ko-KR') + '억');
     if (man) parts.push(man.toLocaleString('ko-KR') + '만');
-    return parts.length ? '약 ' + parts.join(' ') + ' 원' : '';
+    return parts.length ? parts.join(' ') + '원' : '';
   }
   function setEok(hintId, manValue) {
     const el = $(hintId);

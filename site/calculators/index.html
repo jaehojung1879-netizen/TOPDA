@@ -21,9 +21,9 @@
 <meta name="twitter:title" content="계산기 — 톺다" />
 <meta name="twitter:description" content="취득세·양도세·중개수수료·DSR·잔금일 정산 등 부동산 거래에 필요한 계산기 모음." />
 <meta name="twitter:image" content="https://topda.kr/assets/images/brand/logo.png" />
-<script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
+<script defer src="https://topda.kr/assets/analytics.js?v=b2a0b193ca"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=debb59a079" />
+<link rel="stylesheet" href="../assets/styles.css?v=e857d57fed" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -74,56 +74,64 @@
   <div class="article-header">
     <div class="breadcrumb"><a href="../index.html">홈</a> / 계산기</div>
     <h1>계산기</h1>
-    <div class="meta"><span>지금 하려는 일을 고르세요. 넣은 값은 서버로 보내지 않고 브라우저 안에서만 계산합니다.</span></div>
-    <nav class="ch-jump" aria-label="상황별 바로가기"><a href="#buy">집을 살 때</a><a href="#loan">대출을 받을 때</a><a href="#lease">전세·월세로 살 때</a><a href="#sell">팔거나 세놓을 때</a><a href="#etc">고치거나 경매로 살 때</a></nav>
+    <div class="meta"><span>세율·대출 규정은 화면마다 적용 기준일을 표시합니다. 입력값은 서버로 보내지 않습니다.</span></div>
   </div>
 
   <section class="ch-sec" id="buy">
-    <h2>집을 살 때</h2>
-    <div class="ch-list">
-      <a class="ch-item" href="total-cost-dashboard.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg></span><span class="ch-text"><strong>종합 계산기</strong><span>세금, 대출, 부대비용을 한 번에. 집을 사는 데 필요한 현금이 나옵니다</span></span></a>
-      <a class="ch-item" href="acquisition-tax.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l8 8M9 9.5a1 1 0 102 0 1 1 0 00-2 0M14 15.5a1 1 0 102 0 1 1 0 00-2 0"/></svg></span><span class="ch-text"><strong>취득세 계산기</strong><span>주택 수, 지역, 면적, 감면까지 반영한 취득세</span></span></a>
-      <a class="ch-item" href="registration-cost.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M13 3v6h6M9 13h6M9 17h4"/></svg></span><span class="ch-text"><strong>등기·법무사 비용 계산기</strong><span>국민주택채권, 인지세, 법무사 보수</span></span></a>
-      <a class="ch-item" href="brokerage-fee.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5h-4a1.5 1.5 0 100 3h2a1.5 1.5 0 110 3H9"/></svg></span><span class="ch-text"><strong>중개수수료 계산기</strong><span>매매·전세·월세 거래금액별 법정 상한</span></span></a>
-      <a class="ch-item" href="balance-settlement.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M8 14h8M8 17h5"/></svg></span><span class="ch-text"><strong>잔금일 정산 계산기</strong><span>관리비와 장기수선충당금을 날짜로 나눠 정산</span></span></a>
-      <a class="ch-item" href="housing-subscription.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></span><span class="ch-text"><strong>청약가점 계산기</strong><span>무주택 기간, 부양가족, 통장으로 84점 만점</span></span></a>
-    </div>
+    <h2>주택 매수</h2>
+    <ul class="ch-list">
+      <li><a href="total-cost-dashboard.html"><strong>종합 계산기</strong><span>매매가·대출·소득으로 필요 현금과 월 상환액 산출</span></a></li>
+      <li><a href="acquisition-tax.html"><strong>취득세 계산기</strong><span>주택 수, 지역, 면적, 감면 요건별 세액</span></a></li>
+      <li><a href="registration-cost.html"><strong>등기비용 계산기</strong><span>국민주택채권, 인지세, 법무사 보수</span></a></li>
+      <li><a href="housing-subscription.html"><strong>청약가점 계산기</strong><span>무주택 기간, 부양가족, 통장 가입 기간 84점</span></a></li>
+      <li><a href="auction-bid.html"><strong>경매 입찰가 계산기</strong><span>낙찰 후 비용을 뺀 입찰 상한</span></a></li>
+    </ul>
   </section>
 
   <section class="ch-sec" id="loan">
-    <h2>대출을 받을 때</h2>
-    <div class="ch-list">
-      <a class="ch-item" href="loan-limit.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></span><span class="ch-text"><strong>대출 한도 계산기</strong><span>집값과 소득으로 실제 빌릴 수 있는 금액. 전세대출도 됩니다</span></span></a>
-      <a class="ch-item" href="dsr.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V8m6 12V4m6 16v-8m6 8V12"/></svg></span><span class="ch-text"><strong>DSR 계산기</strong><span>지금 있는 대출까지 합쳐 소득의 몇 %를 갚는지</span></span></a>
-      <a class="ch-item" href="loan-compare.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V6m18 12V6"/><path d="M3 18l18-12"/></svg></span><span class="ch-text"><strong>원리금균등 vs 원금균등</strong><span>상환 방식에 따른 월 상환액과 총이자</span></span></a>
-    </div>
+    <h2>대출·금융</h2>
+    <ul class="ch-list">
+      <li><a href="loan-limit.html"><strong>대출 한도 계산기</strong><span>LTV, 가격대별 한도, 스트레스 DSR</span></a></li>
+      <li><a href="dsr.html"><strong>DSR 계산기</strong><span>기존 대출을 포함한 연소득 대비 원리금 상환 비율</span></a></li>
+      <li><a href="loan-compare.html"><strong>상환 방식 비교</strong><span>원리금균등·원금균등, 금리·기간별 월 상환액</span></a></li>
+      <li><a href="rti-calculator.html"><strong>임대업 RTI 계산기</strong><span>임대소득 대비 이자 비율</span></a></li>
+    </ul>
   </section>
 
   <section class="ch-sec" id="lease">
-    <h2>전세·월세로 살 때</h2>
-    <div class="ch-list">
-      <a class="ch-item" href="deposit-safety.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg></span><span class="ch-text"><strong>전세 보증금 안전 점검</strong><span>집값이 내려도 돌려받는지, 보증보험 기준에 드는지</span></span></a>
-      <a class="ch-item" href="jeonse-monthly.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13M7 7l3-3M7 7l3 3"/><path d="M17 17H4M17 17l-3 3M17 17l-3-3"/></svg></span><span class="ch-text"><strong>월세 ↔ 전세 전환 계산기</strong><span>보증금을 월세로, 월세를 보증금으로</span></span></a>
-    </div>
+    <h2>전세·월세</h2>
+    <ul class="ch-list">
+      <li><a href="deposit-safety.html"><strong>전세보증금 위험도 분석</strong><span>집값 하락 시 미회수액, 반환보증 금액 기준</span></a></li>
+      <li><a href="jeonse-monthly.html"><strong>전월세 전환 계산기</strong><span>보증금과 월세 환산, 법정 전환율 상한</span></a></li>
+      <li><a href="loan-limit.html?loanKind=jeonse"><strong>전세대출 한도</strong><span>보증기관별 전세자금대출 한도</span></a></li>
+    </ul>
   </section>
 
   <section class="ch-sec" id="sell">
-    <h2>팔거나 세놓을 때</h2>
-    <div class="ch-list">
-      <a class="ch-item" href="transfer-tax.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h14M13 8l4 4-4 4"/><path d="M21 5v14"/></svg></span><span class="ch-text"><strong>양도소득세 계산기</strong><span>1주택 비과세, 장기보유공제, 다주택 중과</span></span></a>
-      <a class="ch-item" href="rti-calculator.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M6 21V8l6-4 6 4v13"/><path d="M9 21v-5h6v5"/></svg></span><span class="ch-text"><strong>임대업 RTI 계산기</strong><span>임대료로 대출 이자를 감당하는지</span></span></a>
-    </div>
+    <h2>주택 매도</h2>
+    <ul class="ch-list">
+      <li><a href="transfer-tax.html"><strong>양도소득세 계산기</strong><span>1주택 비과세, 장기보유특별공제, 다주택 중과</span></a></li>
+      <li><a href="balance-settlement.html"><strong>잔금일 정산 계산기</strong><span>관리비, 선수관리비, 장기수선충당금 일할</span></a></li>
+    </ul>
+  </section>
+
+  <section class="ch-sec" id="tax">
+    <h2>세금·보유</h2>
+    <ul class="ch-list">
+      <li><a href="total-cost-dashboard.html?scn=inherit"><strong>상속세 계산</strong><span>공제와 취득세를 포함한 예상 세액</span></a></li>
+      <li><a href="total-cost-dashboard.html?scn=gift"><strong>증여세 계산</strong><span>10년 합산 공제, 부동산 증여 취득세</span></a></li>
+    </ul>
   </section>
 
   <section class="ch-sec" id="etc">
-    <h2>고치거나 경매로 살 때</h2>
-    <div class="ch-list">
-      <a class="ch-item" href="interior-estimate.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M8 6l-1 2M16 6l1 2"/></svg></span><span class="ch-text"><strong>인테리어 견적 계산기</strong><span>평형과 자재 등급별 15개 공정 비용</span></span></a>
-      <a class="ch-item" href="auction-bid.html"><span class="hc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14l8-8M3 16l5 5M14 5l5 5M9 18l9-9"/></svg></span><span class="ch-text"><strong>경매 입찰가 계산기</strong><span>낙찰 뒤 드는 돈까지 넣은 입찰가</span></span></a>
-    </div>
+    <h2>기타 비용</h2>
+    <ul class="ch-list">
+      <li><a href="brokerage-fee.html"><strong>중개보수 계산기</strong><span>매매·전세·월세 상한요율</span></a></li>
+      <li><a href="interior-estimate.html"><strong>인테리어 견적 계산기</strong><span>평형·자재 등급별 15개 공정 비용</span></a></li>
+    </ul>
   </section>
 
-  <p class="ch-note">아파트 시세를 보거나 살 단지를 찾는다면 <a href="../market.html">단지·시세</a>로 가세요. 계산 결과는 일반 정보 제공용입니다. 실제 신고와 계약은 전문가에게 확인하세요.</p>
+  <p class="ch-note">보유세(재산세·종합부동산세)는 <a href="complex.html">단지 리포트</a>에서 공시가격으로 계산합니다. 계산 결과는 일반 정보 제공용이며, 신고와 계약 전에 전문가에게 확인하세요.</p>
 </main>
 
 <footer class="site-footer">
@@ -164,6 +172,6 @@
   </div>
 </footer>
 <script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=7c4f5afc6c"></script>
+<script src="../assets/app.js?v=c7cc183711"></script>
 </body>
 </html>

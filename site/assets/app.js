@@ -1,6 +1,35 @@
 // 배포본에는 번역판을 싣지 않는다. _meta/prune_public_artifact.py 가 이 값을 false 로 바꿔
 // 없는 페이지로 가는 언어 메뉴와 링크를 숨긴다. 번역판을 다시 공개하면 그 스크립트에서 뺀다.
 const LANGS_PUBLISHED = true;
+// 머리말 검색이 필요할 때만 받는 단지 스크립트의 버전. scripts/bump_asset_version.mjs 가 고친다.
+const COMPLEX_V = 'f8079af583';
+
+// ===== 입력값 보관 =====
+// 계산기에는 소득·보유 현금·기존 대출을 넣는다. 기본은 이 탭(sessionStorage)에만 두고,
+// 사용자가 '이 기기에 저장'을 켠 경우에만 localStorage 에도 남긴다. 서버로는 보내지 않는다.
+// 단지 화면(complex.js)의 '내 자금'도 같은 스위치를 쓴다.
+const topdaStore = (function () {
+  const KEEP = 'topda:keep', MINE = /^(calc:|topda:autosave:|topda:buyer$)/;
+  const read = (box, k) => { try { return window[box].getItem(k); } catch (e) { return null; } };
+  const write = (box, k, v) => { try { if (v == null) window[box].removeItem(k); else window[box].setItem(k, v); } catch (e) { /* 저장 불가 환경 */ } };
+  const keys = (box) => { try { return Object.keys(window[box]).filter((k) => MINE.test(k)); } catch (e) { return []; } };
+  const keep = () => read('localStorage', KEEP) === '1';
+  const setKeep = (on) => {
+    write('localStorage', KEEP, on ? '1' : null);
+    if (on) keys('sessionStorage').forEach((k) => write('localStorage', k, read('sessionStorage', k)));
+    else keys('localStorage').forEach((k) => { if (read('sessionStorage', k) == null) write('sessionStorage', k, read('localStorage', k)); write('localStorage', k, null); });
+  };
+  // 예전에는 동의 없이 기기에 남겼다. 켠 적이 없으면 이 탭으로 옮기고 기기에서는 지운다.
+  if (!keep()) setKeep(false);
+  return {
+    keep, setKeep,
+    get: (k) => { const v = read('sessionStorage', k); return v == null && keep() ? read('localStorage', k) : v; },
+    set: (k, v) => { write('sessionStorage', k, v); if (keep()) write('localStorage', k, v); },
+    remove: (k) => { write('sessionStorage', k, null); write('localStorage', k, null); },
+  };
+})();
+// 공유 링크와 접속 통계에 싣지 않는 입력칸. analytics.js 의 목록과 같아야 한다.
+const TOPDA_PRIVATE_FIELD = /income|existing|equity|credit|inherit|prevgift|cash/i;
 
 // ===== Common =====
 (function () {
@@ -178,6 +207,43 @@ const LANGS_PUBLISHED = true;
     }
   } catch (e) {}
 
+  // ===== 머리말 검색 =====
+  //  모든 화면에서 단지와 글을 찾는다. 단지 자동완성(complex.js·색인)은 처음 누를 때만 받는다.
+  //  화면 안에 이미 검색창이 있는 홈·통합 검색에는 넣지 않는다.
+  (function headerSearch() {
+    const row = document.querySelector('.site-header .row');
+    if (!row || current.lang !== 'ko' || document.querySelector('.home-search, .find-box')) return;
+    const form = document.createElement('form');
+    form.className = 'hd-search'; form.action = '/find.html'; form.setAttribute('role', 'search');
+    form.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'
+      + '<input id="hdQ" name="q" type="search" placeholder="단지명, 계산기 검색" aria-label="단지·계산기·글 검색" autocomplete="off" /><ul class="cx-sg" id="hdSg" role="listbox" aria-label="단지 검색 결과" hidden></ul>';
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'hd-search-btn'; btn.setAttribute('aria-label', '검색 열기'); btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>';
+    const before = row.querySelector('.lang-switch2, .nav-toggle');
+    row.insertBefore(form, before); row.insertBefore(btn, before);
+    const input = form.querySelector('input');
+    const openPanel = (on) => {
+      form.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); btn.setAttribute('aria-label', on ? '검색 닫기' : '검색 열기');
+      if (on) { if (menu) menu.classList.remove('open'); if (toggle) toggle.setAttribute('aria-expanded', 'false'); input.focus(); }
+    };
+    btn.addEventListener('click', () => openPanel(!form.classList.contains('open')));
+    if (toggle) toggle.addEventListener('click', () => openPanel(false));
+    form.addEventListener('keydown', (e) => { if (e.key === 'Escape' && form.classList.contains('open') && !input.value) { openPanel(false); btn.focus(); } });
+    form.addEventListener('submit', (e) => { if (!input.value.trim()) e.preventDefault(); });
+    let wired = false;
+    const wire = () => {
+      if (wired) return; wired = true;
+      const go = () => { const C = window.TopdaComplex; if (C) C.attachSearch(input, form.querySelector('.cx-sg'), (it) => { location.href = '/calculators/' + C.reportUrl(it.id); }, { form: true }); if (C && input.value) input.dispatchEvent(new Event('input')); };
+      if (window.TopdaComplex) { go(); return; }
+      const me = document.querySelector('script[src*="assets/app.js"]');
+      const js = document.createElement('script');
+      js.src = new URL('complex.js?v=' + COMPLEX_V, me ? me.src : location.origin + '/assets/app.js').href;
+      js.onload = go; document.head.appendChild(js);
+    };
+    input.addEventListener('focus', wire);
+  })();
+
   // Normalize ordinary same-origin document links. Protocol links, downloads,
   // fragments and explicit language-switcher links are deliberately untouched.
   if (navigationLang) document.querySelectorAll('a[href]').forEach((a) => {
@@ -275,7 +341,7 @@ fmt.eokMan = (n) => {
   const parts = [];
   if (eok) parts.push(eok.toLocaleString('ko-KR') + '억');
   if (man) parts.push(man.toLocaleString('ko-KR') + '만');
-  return parts.length ? '약 ' + parts.join(' ') + ' 원' : '';
+  return parts.length ? parts.join(' ') + '원' : '';
 };
 
 function updateEokHint(input) {
@@ -2499,9 +2565,7 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
     const RATES = window.TOPDA_RATES || {};
     const DSR_T1 = (RATES.dsr && RATES.dsr.tier1) || 40; // 1금융 한도(%)
     const DSR_T2 = (RATES.dsr && RATES.dsr.tier2) || 50; // 2금융 한도(%)
-    let chart = null;
-    const canvas = document.getElementById('costChart');
-    const chartEmpty = root.querySelector('[data-chart-empty]');
+    const costBar = root.querySelector('[data-cost-bar]');
     const panels = document.querySelectorAll('[data-scn-panel]');
     const resultTitle = root.querySelector('[data-scn-result-title]');
     const detailBox = root.querySelector('[data-detail-breakdown]');
@@ -2686,63 +2750,13 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       };
     }
 
+    // 금액 구성: 가로 막대 하나. 항목 이름과 금액은 바로 아래 표에 같은 색 점으로 적는다.
     function renderChart(items) {
-      if (!canvas) return;
-      if (typeof Chart === 'undefined') {
-        if (canvas.parentElement) canvas.parentElement.hidden = true;
-        if (chartEmpty) chartEmpty.hidden = true;
-        return;
-      }
-      const data = items.filter(x => x.value > 0);
-      if (chartEmpty) chartEmpty.hidden = data.length > 0;
-      if (!data.length) {
-        if (chart) { chart.data.labels = []; chart.data.datasets[0].data = []; chart.update(); }
-        return;
-      }
-      const cfg = {
-        type: 'doughnut',
-        data: {
-          labels: data.map(d => d.label),
-          datasets: [{ data: data.map(d => d.value), backgroundColor: data.map(d => d.color), borderColor: '#fff', borderWidth: 2 }],
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          animation: { duration: 500, easing: 'easeOutQuart' },
-          cutout: '62%',
-          plugins: {
-            legend: { position: 'bottom', labels: { font: { size: 12 }, usePointStyle: true, padding: 10 } },
-            tooltip: { callbacks: { label: (ctx) => {
-              const v = ctx.parsed;
-              const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
-              const pct = total > 0 ? (v / total * 100).toFixed(1) : '0.0';
-              return ctx.label + ': ' + fmt.won(v) + ' (' + pct + '%)';
-            } } },
-          },
-        },
-      };
-      if (chart) {
-        chart.data.labels = cfg.data.labels;
-        chart.data.datasets[0].data = cfg.data.datasets[0].data;
-        chart.data.datasets[0].backgroundColor = cfg.data.datasets[0].backgroundColor;
-        chart.update();
-      } else {
-        chart = new Chart(canvas.getContext('2d'), cfg);
-      }
-      // 인쇄용 도넛 이미지 캐시: 애니메이션이 끝나고 화면에 보일 때 캡처해 둔다.
-      // (인쇄 시점에는 print 미디어가 캔버스를 숨겨 toBase64Image가 빈 이미지가 되는 문제 회피)
-      try {
-        clearTimeout(window.__topdaChartT);
-        window.__topdaChartT = setTimeout(function () {
-          // 인쇄 중에는 캔버스가 숨겨져 빈 이미지가 되므로 캐시를 덮어쓰지 않는다.
-          if (document.body.classList.contains('printing-report')) return;
-          try {
-            if (chart) {
-              const url = chart.toBase64Image('image/png', 1);
-              if (url && url.length > 1000) window.__topdaChartImg = url;   // 유효한 캡처만 저장
-            }
-          } catch (e) {}
-        }, 650);
-      } catch (e) {}
+      if (!costBar) return;
+      const data = items.filter((x) => x.value > 0), sum = data.reduce((a, d) => a + d.value, 0);
+      costBar.hidden = !data.length;
+      costBar.setAttribute('aria-label', data.map((d) => d.label + ' ' + (d.value / sum * 100).toFixed(1) + '%').join(', '));
+      costBar.innerHTML = data.map((d) => `<i style="flex:${d.value} 0 0;background:${d.color}" title="${d.label} ${fmt.won(d.value)} (${(d.value / sum * 100).toFixed(1)}%)"></i>`).join('');
     }
 
     function renderDetail(items) {
@@ -2902,9 +2916,9 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       }
       let verdict;
       if (income <= 0) verdict = L('소득을 입력하면 DSR이 자동 계산됩니다.', 'Enter income to calculate DSR automatically.');
-      else if (dsr > DSR_T2) verdict = L(`2금융 한도(${DSR_T2}%)도 초과 — 대출 금액·기간 조정이 필요합니다.`, `Exceeds even the 2nd-tier limit (${DSR_T2}%) — adjust loan amount or term.`);
-      else if (dsr > DSR_T1) verdict = L(`1금융 한도(${DSR_T1}%) 초과, 2금융(${DSR_T2}%) 내에서 검토 가능합니다.`, `Exceeds the 1st-tier limit (${DSR_T1}%), but within the 2nd-tier limit (${DSR_T2}%).`);
-      else if (dsr > 0) verdict = L(`1금융 한도(${DSR_T1}%) 내 — 정상 승인이 가능한 수준입니다.`, `Within the 1st-tier limit (${DSR_T1}%) — normally approvable.`);
+      else if (dsr > DSR_T2) verdict = L(`비은행권 DSR 한도(${DSR_T2}%)도 넘습니다. 대출금을 줄이거나 기간을 늘려 다시 계산하세요.`, `Exceeds even the 2nd-tier limit (${DSR_T2}%) — adjust loan amount or term.`);
+      else if (dsr > DSR_T1) verdict = L(`은행권 DSR 한도(${DSR_T1}%)를 넘고 비은행권 한도(${DSR_T2}%) 이내입니다.`, `Exceeds the 1st-tier limit (${DSR_T1}%), but within the 2nd-tier limit (${DSR_T2}%).`);
+      else if (dsr > 0) verdict = L(`은행권 DSR 한도(${DSR_T1}%) 이내입니다. 승인 여부는 은행 심사로 정해집니다.`, `Within the bank DSR limit (${DSR_T1}%). Approval depends on the bank's review.`);
       else verdict = L('대출 정보가 0이라 DSR이 적용되지 않습니다.', 'No loan entered, so DSR does not apply.');
       if (credit > 0 && income > 0) verdict += L(` (신용대출 ${fmt.won(credit)} → 연환산 ${fmt.won(creditAnnual)})`, ` (credit loan ${fmt.won(credit)} → annualized ${fmt.won(creditAnnual)})`);
       setText('dsrVerdict', verdict);
@@ -2923,9 +2937,9 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       }
       let verdict;
       if (annualInterest <= 0) verdict = L('임대 대출 이자가 0이라 RTI가 적용되지 않습니다.', 'No rental loan interest entered, so RTI does not apply.');
-      else if (rti >= threshold + 0.25) verdict = L(`기준(${threshold}x) 이상 — 임대업 대출 승인이 가능한 수준입니다.`, `At or above the ${threshold}x threshold — normally approvable for a rental-business loan.`);
-      else if (rti >= threshold) verdict = L(`기준(${threshold}x) 충족 — 다만 여유가 크지 않습니다.`, `Meets the ${threshold}x threshold, but with little margin.`);
-      else verdict = L(`기준(${threshold}x) 미달 — 대출 금액 축소 또는 임대수입 증명이 필요합니다.`, `Below the ${threshold}x threshold — reduce the loan amount or document more rental income.`);
+      else if (rti >= threshold + 0.25) verdict = L(`RTI 기준(${threshold}배)을 넘습니다. 승인 여부는 은행 심사로 정해집니다.`, `At or above the ${threshold}x threshold. Approval depends on the bank's review.`);
+      else if (rti >= threshold) verdict = L(`RTI 기준(${threshold}배)을 넘지만 여유가 0.25배 미만입니다.`, `Meets the ${threshold}x threshold, but with little margin.`);
+      else verdict = L(`RTI 기준(${threshold}배)에 못 미칩니다.`, `Below the ${threshold}x threshold — reduce the loan amount or document more rental income.`);
       if (depositIncome > 0) verdict += L(
         ` 보증금 간주임대료 ${fmt.won(depositIncome)} / 년을 포함했습니다.`,
         ` Includes imputed deposit income of ${fmt.won(depositIncome)} / yr.`
@@ -3055,7 +3069,7 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
     }
 
     // 대출 입력칸 바로 아래와 결과 맨 위에 한도 초과를 알린다. 한도를 넘는 대출로 계산한
-    // '필요한 내 돈'은 실제보다 적게 나오므로 금액 옆에서 바로 보여야 한다.
+    // '필요 현금'은 실제보다 적게 나오므로 금액 옆에서 바로 보여야 한다.
     let loanLimit = null;
     function renderLimitLine(limit, loan, cashAtLimit) {
       const line = root.querySelector('[data-limit-line]'), note = root.querySelector('[data-cash-note]');
@@ -3071,8 +3085,8 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       if (note) {
         note.hidden = !(over > 0);
         if (over > 0) note.textContent = (limit.limit > 0
-          ? '대출이 예상 한도를 ' + fmt.won(over) + ' 넘습니다. 한도까지만 빌리면 내 돈이 '
-          : '이 조건에서는 주택담보대출이 나오지 않습니다(예상 한도 0원). 대출 없이 사면 내 돈이 ') + fmt.won(cashAtLimit) + ' 필요합니다.';
+          ? '대출이 예상 한도를 ' + fmt.won(over) + ' 넘습니다. 한도까지만 빌리면 필요 현금이 '
+          : '이 조건에서는 주택담보대출이 나오지 않습니다(예상 한도 0원). 대출 없이 사면 필요 현금이 ') + fmt.won(cashAtLimit) + ' 필요합니다.';
       }
     }
 
@@ -3150,7 +3164,7 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
 
       if (resultTitle) resultTitle.textContent = purpose === 'gap'
         ? (nonhouse ? L('임대 — 실제 투입 자기자본', 'Rental — actual equity invested') : L('갭투자 — 실제 투입 자기자본', 'Gap investment — actual equity invested'))
-        : L('필요한 내 돈 (대출 제외)', 'Cash you need (excluding the loan)');
+        : L('필요 현금 (대출 제외)', 'Cash you need (excluding the loan)');
       setText('primaryTotal', fmt.won(initialCapital));
       renderLimitLine(limit, loan, limit ? Math.max(0, price - limit.limit - jeonseDeposit) + acq.total + broker + reg.total : 0);
       setLabel('data-quick-label1', monthlyLabel);
@@ -3161,7 +3175,7 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       setText('quick3', fmt.won(broker + reg.total));
 
       renderChart([
-        { label: L('집값 중 내 돈', 'Down payment'), value: equity, color: '#1e3a8a' },
+        { label: L('매매가 중 자기 자금', 'Down payment'), value: equity, color: '#1e3a8a' },
         { label: L('대출 원금', 'Loan principal'), value: loan, color: '#3b82f6' },
         { label: L('전세보증금 인수', 'Assumed Jeonse deposit'), value: jeonseDeposit, color: '#60a5fa' },
         { label: L('취득세 합계', 'Total acquisition tax'), value: acq.total, color: '#f59e0b' },
@@ -3169,7 +3183,7 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
         { label: L('등기·법무사', 'Registration & scrivener'), value: reg.total, color: '#a855f7' },
       ]);
       renderDetail([
-        { label: L('집값 중 내 돈', 'Down payment'), value: equity, color: '#1e3a8a' },
+        { label: L('매매가 중 자기 자금', 'Down payment'), value: equity, color: '#1e3a8a' },
         { label: L('대출 원금', 'Loan principal'), value: loan, color: '#3b82f6' },
         { label: L('총 이자 (만기까지)', 'Total interest (to maturity)'), value: totalInterest, sub: true },
         ...(purpose === 'gap' ? [{ label: L('전세보증금 인수', 'Assumed Jeonse deposit'), value: jeonseDeposit, color: '#60a5fa' }] : []),
@@ -4998,8 +5012,8 @@ function calcInteriorEstimate({ area, grade, items }) {
 
 // ===== 계산기: 입력값 복원(URL·localStorage) + 결과 공유 + 인쇄/PDF + aria-live =====
 // HTML 수정 없이 모든 계산기에 적용된다.
-//  - 우선순위: URL 쿼리파라미터(공유 링크) > localStorage(지난 방문) > 페이지 기본값
-//  - '결과 링크 복사' 버튼: 현재 입력값을 URL 파라미터로 인코딩해 클립보드 복사
+//  - 우선순위: URL 쿼리파라미터(공유 링크) > 지난 입력(topdaStore) > 페이지 기본값
+//  - '링크 복사' 버튼: 소득·기존 대출 등 개인 금융정보를 뺀 입력값을 URL 파라미터로 복사
 //  - '인쇄 / PDF' 버튼: window.print() (전용 인쇄 CSS로 계산 영역만 깔끔하게 출력)
 //  - 결과 총액 영역에 aria-live 부여 (WCAG 2.2)
 //  - 입력값은 클라이언트(로컬·URL)에만 존재하며 서버로 전송하지 않는다.
@@ -5009,8 +5023,8 @@ function calcInteriorEstimate({ area, grade, items }) {
   const lang = (document.documentElement.lang || 'ko').toLowerCase();
   const isEn = lang.startsWith('en');
   const T = isEn
-    ? { copy: 'Copy result link', print: 'Print / PDF', copied: 'Link copied', copyFail: 'Copy failed — link shown for manual copy' }
-    : { copy: '결과 링크 복사', print: '인쇄 / PDF', copied: '링크가 복사되었습니다', copyFail: '복사 실패 — 링크를 직접 복사하세요' };
+    ? { copy: 'Copy result link', print: 'Print / PDF', reset: 'Reset', keep: 'Remember my inputs on this device', copied: 'Link copied', copiedPrivate: 'Link copied without income and existing debt', copyFail: 'Copy failed — link shown for manual copy' }
+    : { copy: '링크 복사', print: '인쇄·PDF', reset: '초기화', keep: '입력값을 이 기기에 저장', copied: '링크를 복사했습니다', copiedPrivate: '링크를 복사했습니다. 소득과 기존 대출은 담지 않았습니다', copyFail: '복사하지 못했습니다. 주소창의 주소를 복사하세요' };
 
   // 인쇄 트리거(기본은 단순 print, wirePrint에서 '보고서 생성 후 인쇄'로 교체).
   // beforeprint가 발생하지 않는 모바일 브라우저 대응의 핵심.
@@ -5131,7 +5145,7 @@ function calcInteriorEstimate({ area, grade, items }) {
       if (h && h.url === location.href && h.values && typeof h.values === 'object') handed = h.values;
     } catch (e) { handed = null; }
 
-    // 1) 폼 단위 저장/복원 (URL > localStorage)
+    // 1) 폼 단위 저장/복원 (URL > 지난 입력)
     const forms = document.querySelectorAll('.calc-form, [data-calc]');
     forms.forEach((form, idx) => {
       const key = 'calc:' + location.pathname + ':' + idx;
@@ -5153,7 +5167,7 @@ function calcInteriorEstimate({ area, grade, items }) {
         fields.forEach((el) => { const n = nameOf(el); if (params.has(n)) { applyValue(el, params.get(n)); touched.add(el); } });
       } else {
         let saved = null;
-        try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { saved = null; }
+        try { saved = JSON.parse(topdaStore.get(key) || 'null'); } catch (e) { saved = null; }
         if (saved && typeof saved === 'object') {
           fields.forEach((el) => { const n = nameOf(el); if (n in saved) { applyValue(el, saved[n]); touched.add(el); } });
         }
@@ -5193,7 +5207,7 @@ function calcInteriorEstimate({ area, grade, items }) {
             else if (el.type === 'radio') { if (el.checked) data[n] = el.value; }
             else data[n] = el.value;
           });
-          try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+          topdaStore.set(key, JSON.stringify(data));
         }, 250);
       };
       form.addEventListener('input', save);
@@ -5209,7 +5223,7 @@ function calcInteriorEstimate({ area, grade, items }) {
           ? '은행은 매매가가 아니라 KB시세 등으로 한도를 정하니, 시세가 다르면 주택가격을 고치세요.' : '나머지 조건을 확인하세요.');
         box.parentNode.insertBefore(note, box);
       }
-      // 새로고침하면 고친 값이 되돌아가지 않게 주소를 비운다(값은 이 브라우저에 저장된다).
+      // 새로고침하면 고친 값이 되돌아가지 않게 주소를 비운다(값은 이 탭에 남는다).
       try { history.replaceState(null, '', location.pathname); } catch (e) { /* 파일로 연 경우 */ }
     }
 
@@ -5224,13 +5238,33 @@ function calcInteriorEstimate({ area, grade, items }) {
       shareBtn.type = 'button'; shareBtn.className = 'calc-share-btn'; shareBtn.textContent = T.copy;
       const printBtn = document.createElement('button');
       printBtn.type = 'button'; printBtn.className = 'calc-share-btn'; printBtn.textContent = T.print;
-      bar.appendChild(shareBtn); bar.appendChild(printBtn);
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button'; resetBtn.className = 'calc-share-btn'; resetBtn.textContent = T.reset;
+      const keepBox = document.createElement('label');
+      keepBox.className = 'calc-keep';
+      keepBox.innerHTML = '<input type="checkbox" data-keep>' + T.keep;
+      const keepInput = keepBox.firstChild;
+      keepInput.checked = topdaStore.keep();
+      // 이 상자는 계산 입력이 아니다. 폼의 저장·재계산으로 번지지 않게 막는다.
+      ['input', 'change'].forEach((ev) => keepBox.addEventListener(ev, (e) => e.stopPropagation()));
+      keepInput.addEventListener('change', () => {
+        topdaStore.setKeep(keepInput.checked);
+        document.querySelectorAll('[data-keep]').forEach((x) => { x.checked = keepInput.checked; });
+      });
+      resetBtn.addEventListener('click', () => {
+        // 기본값은 문서가 정한 값이다. 저장한 입력을 지우고 주소의 값도 떼어 다시 연다.
+        document.querySelectorAll('.calc-form, [data-calc]').forEach((f, i) => topdaStore.remove('calc:' + location.pathname + ':' + i));
+        document.querySelectorAll('[data-autosave]').forEach((f) => topdaStore.remove('topda:autosave:' + f.getAttribute('data-autosave')));
+        if (window.topdaTrack) window.topdaTrack('reset_click', { page: location.pathname });
+        location.replace(location.pathname);
+      });
+      bar.append(shareBtn, printBtn, resetBtn, keepBox);
       result.appendChild(bar);
 
       shareBtn.addEventListener('click', () => {
         const url = buildShareUrl(scope);
         if (window.topdaTrack) window.topdaTrack('share_click', { page: location.pathname });
-        copyToClipboard(url);
+        copyToClipboard(url, fieldsIn(scope).some((el) => el.value && TOPDA_PRIVATE_FIELD.test(nameOf(el))));
       });
       printBtn.addEventListener('click', () => {
         if (window.topdaTrack) window.topdaTrack('print_click', { page: location.pathname });
@@ -5247,7 +5281,7 @@ function calcInteriorEstimate({ area, grade, items }) {
     const p = new URLSearchParams();
     fieldsIn(scope).forEach((el) => {
       const n = nameOf(el);
-      if (!n) return;
+      if (!n || TOPDA_PRIVATE_FIELD.test(n)) return;
       if (el.type === 'checkbox') p.set(n, el.checked ? '1' : '0');
       else if (el.type === 'radio') { if (el.checked) p.set(n, el.value); }
       else if (el.value !== '') p.set(n, el.value);
@@ -5275,17 +5309,17 @@ function calcInteriorEstimate({ area, grade, items }) {
     'acquisition-tax': [
       ['registration-cost', '등기·법무사 비용', '채권·인지세·법무사 보수까지', Object.assign({ area85: 'areaOver85', first: 'firstHome' }, HOUSE)],
       ['loan-limit', '대출 한도', 'LTV·가격대별 한도·DSR', { price: 'price' }],
-      ['total-cost-dashboard', '종합 계산', '세금·대출·부대비용 한 번에', Object.assign({ areaOver85: 'areaOver85', firstHome: 'firstHome' }, HOUSE, REGION)],
+      ['total-cost-dashboard', '종합 계산', '세금·대출·부대비용 합계', Object.assign({ areaOver85: 'areaOver85', firstHome: 'firstHome' }, HOUSE, REGION)],
     ],
     'registration-cost': [
       ['loan-limit', '대출 한도', 'LTV·가격대별 한도·DSR', { price: 'price' }],
       ['brokerage-fee', '중개보수', '매매 상한요율로', { price: 'price', type: () => 'sale' }],
-      ['total-cost-dashboard', '종합 계산', '세금·대출·부대비용 한 번에', Object.assign({ areaOver85: 'area85', firstHome: 'first' }, HOUSE, REGION)],
+      ['total-cost-dashboard', '종합 계산', '세금·대출·부대비용 합계', Object.assign({ areaOver85: 'area85', firstHome: 'first' }, HOUSE, REGION)],
     ],
     'brokerage-fee': [
       ['acquisition-tax', '취득세', '매매가 그대로', { price: (g) => (g('type') === 'sale' ? g('price') : '') }],
       ['jeonse-monthly', '월세 ↔ 전세 전환', '보증금을 월세로 바꾸면', { deposit: (g) => (g('type') === 'jeonse' ? g('price') : '') }],
-      ['total-cost-dashboard', '종합 계산', '세금·대출·부대비용 한 번에', { price: (g) => (g('type') === 'sale' ? g('price') : '') }],
+      ['total-cost-dashboard', '종합 계산', '세금·대출·부대비용 합계', { price: (g) => (g('type') === 'sale' ? g('price') : '') }],
     ],
     'loan-limit': [
       ['loan-compare', '상환 방식 비교', '한도만큼 빌리면 매달 얼마', { principal: (g) => (g('loanKind') === 'jeonse' ? '' : man(outNum('mLimit'))), rate: 'rate', years: 'termYears' }],
@@ -5373,7 +5407,7 @@ function calcInteriorEstimate({ area, grade, items }) {
     if (!box) {
       box = document.createElement('section');
       box.className = 'next-actions';
-      box.innerHTML = '<div class="next-actions-head">이어서 계산하기</div><div class="next-actions-grid">' + list.map((n) =>
+      box.innerHTML = '<div class="next-actions-head">같은 조건으로 계산</div><div class="next-actions-grid">' + list.map((n) =>
         '<a class="next-action" href="' + n[0] + '.html"><span class="na-title">' + n[1] + '</span><span class="na-desc">' + n[2] + '</span></a>').join('') + '</div>';
       layout.insertAdjacentElement('afterend', box);
     }
@@ -5404,7 +5438,8 @@ function calcInteriorEstimate({ area, grade, items }) {
       const text = v ? v.textContent.replace(/\s+/g, ' ').trim() : '';
       const empty = !text || text === '—' || /^0원/.test(text);
       const below = v && v.getBoundingClientRect().top > window.innerHeight - 24;
-      bar.hidden = !small.matches || empty || !below;
+      const passed = v && v.getBoundingClientRect().bottom < 60, inForm = passed && target.closest('.calc-layout, [data-calc]') && target.closest('.calc-layout, [data-calc]').getBoundingClientRect().bottom > window.innerHeight * .6;
+      bar.hidden = empty || !(small.matches ? below : inForm);
       if (bar.hidden) return;
       const h = target.querySelector('h3');
       bar.firstChild.textContent = h ? h.textContent.trim() : '';
@@ -5458,19 +5493,7 @@ function calcInteriorEstimate({ area, grade, items }) {
         setTimeout(teardown, 30000);
         try { window.print(); } catch (e) { teardown(); }
       };
-      // PC에서 보고서의 도넛(data URL 이미지)이 그려지기 전에 동기 인쇄가 시작돼
-      // 차트가 비던 문제 → 이미지가 디코딩된 뒤에 인쇄한다.
-      const img = reportEl && reportEl.querySelector('img.pr-chart');
-      if (img) {
-        let started = false;
-        const once = function () { if (started) return; started = true; go(); };
-        if (img.decode) { img.decode().then(once, once); }
-        else if (img.complete) { once(); }
-        else { img.addEventListener('load', once); img.addEventListener('error', once); }
-        setTimeout(once, 700); // 안전장치
-      } else {
-        go();
-      }
+      go();
     };
   }
 
@@ -5547,19 +5570,8 @@ function calcInteriorEstimate({ area, grade, items }) {
     const today = new Date();
     const ymd = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
 
-    // 차트 이미지 — Chart.js 인스턴스의 toBase64Image()를 우선 사용(빈 캡처 방지),
-    // 없으면 canvas.toDataURL()로 폴백. (인쇄 시 도넛이 누락되던 문제 해결)
-    let chartImg = '';
-    const canvas = scope.querySelector('canvas') || document.querySelector('.calc-result canvas');
-    let dataUrl = window.__topdaChartImg || '';   // 미리 캐시해 둔 이미지 우선 사용
-    if (!dataUrl && canvas) {
-      try {
-        const inst = (window.Chart && Chart.getChart) ? Chart.getChart(canvas) : null;
-        if (inst && inst.toBase64Image) dataUrl = inst.toBase64Image('image/png', 1);
-        else if (canvas.width > 0) dataUrl = canvas.toDataURL('image/png');
-      } catch (e) { dataUrl = ''; }
-    }
-    if (dataUrl && dataUrl.length > 1000) chartImg = '<img class="pr-chart" alt="구성 차트" src="' + dataUrl + '" />';
+    const bar = scope.querySelector('[data-cost-bar]:not([hidden])');
+    const chart = bar ? '<div class="cost-bar">' + bar.innerHTML + '</div>' : '';
 
     const esc = (s) => String(s).replace(/[&<>]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
     const inputRows = inputs.map(([k, v]) => '<tr><th>' + esc(k) + '</th><td>' + esc(v) + '</td></tr>').join('');
@@ -5577,7 +5589,7 @@ function calcInteriorEstimate({ area, grade, items }) {
       + '  <section class="pr-block"><h2>입력 요약</h2><table class="pr-table">' + (inputRows || '<tr><td>—</td></tr>') + '</table></section>'
       + '  <section class="pr-block"><h2>계산 결과</h2>'
       + (res.total ? '<div class="pr-total"><span>' + esc(res.title) + '</span><strong>' + esc(res.total) + '</strong></div>' : '')
-      + chartImg
+      + chart
       + '<table class="pr-table">' + resultRows + '</table>'
       + meterRows
       + '  </section>'
@@ -5586,8 +5598,8 @@ function calcInteriorEstimate({ area, grade, items }) {
     return wrap;
   }
 
-  function copyToClipboard(text) {
-    const done = () => toast(T.copied);
+  function copyToClipboard(text, trimmed) {
+    const done = () => toast(trimmed ? T.copiedPrivate : T.copied);
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text));
     } else {
@@ -6254,8 +6266,8 @@ function calcJeonseLoanByAgency(deposit, opts) {
 /* =========================================================
  * Topda Extras (2026-06-08)
  *  1) 폼 자동저장 — data-autosave="key" 가 붙은 form/section의 input/select 값을
- *     localStorage('topda:autosave:<key>')에 저장 → 다음 방문 시 자동 복원.
- *     사이트 업데이트(PR 배포)와 무관하게 브라우저에 유지됩니다.
+ *     topdaStore('topda:autosave:<key>')에 저장 → 같은 탭에서 다시 열면 복원.
+ *     '이 기기에 저장'을 켠 경우에만 다음 방문까지 남습니다.
  *  2) 음성 읽기 — [data-tts-target="<selector>"] 버튼을 누르면 해당 영역의
  *     텍스트를 한국어 음성으로 읽어줍니다 (Web Speech Synthesis).
  *     별도 버튼이 없는 페이지에도 floating 버튼으로 결과/주요 영역을 자동 부착.
@@ -6278,7 +6290,7 @@ function calcJeonseLoanByAgency(deposit, opts) {
       var fields = root.querySelectorAll('input, select, textarea');
       // 복원
       try {
-        var saved = JSON.parse(localStorage.getItem(key) || 'null');
+        var saved = JSON.parse(topdaStore.get(key) || 'null');
         if (saved && typeof saved === 'object') {
           fields.forEach(function (el) {
             if (!el.name && !el.id) return;
@@ -6309,7 +6321,7 @@ function calcJeonseLoanByAgency(deposit, opts) {
             else if (el.type === 'radio') { if (el.checked) data[k] = el.value; }
             else data[k] = el.value;
           });
-          try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+          topdaStore.set(key, JSON.stringify(data));
         }, 250);
       }
       root.addEventListener('input', persist);

@@ -121,7 +121,7 @@ try {
   assert(await page.locator('#hqPane2 .home-reach-go').isVisible(), 'Explicit zero interest is valid');
   await page.locator('#hqTab1').click();
   assert(await page.locator('#hqPane1 .hq-example').isVisible(), 'Editing another tab must preserve example status');
-  await page.locator('#hqPane1 [name=price]').fill('9.5');
+  await page.locator('#hqPane1 [name=price]').fill('95000');
   await page.locator('#hqPane1 [name=income]').fill('7000');
   const handedLoan = new URL(await page.locator('#hqPane1 .home-reach-go').getAttribute('href'), origin).searchParams.get('loan');
   await page.locator('#hqPane1 .home-reach-go').click();

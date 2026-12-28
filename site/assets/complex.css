@@ -1,12 +1,6 @@
 /* 톺다 — 단지 리포트·단지 비교·시장 흐름 공용 스타일 */
 .cx-search { position: relative; max-width: 620px; }
 .cx-search input { width: 100%; padding: 14px 16px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: #fff; font-size: 1rem; }
-.cx-sg { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-lg); overflow: hidden; }
-.cx-sg li { padding: 11px 16px; cursor: pointer; display: grid; gap: 1px; }
-.cx-sg li + li { border-top: 1px solid var(--border); }
-.cx-sg li:hover, .cx-sg li[aria-selected="true"] { background: var(--accent-soft); }
-.cx-sg li span { font-size: 0.82rem; color: var(--text-muted); }
-.cx-sg .cx-sg-msg { color: var(--text-muted); font-size: 0.9rem; cursor: default; background: #fff; }
 
 .cx-head { padding: 28px 0 20px; }
 .cx-head .breadcrumb { color: var(--text-muted); font-size: 0.86rem; margin-bottom: 14px; }

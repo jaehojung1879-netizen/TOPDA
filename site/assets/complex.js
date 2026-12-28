@@ -308,6 +308,22 @@
     return lo * step;
   }
 
+  /**
+   * 예산 안 단지 수. rows(loadBudget)의 지역마다 그 지역 규정으로 매수 가능 금액을 구해, 전용 85㎡ 이하 최저 시세가
+   * 그 안에 드는 단지를 센다. 돌려주는 값: { total, regions: [{ rk, sido, n, of }] } — n 은 예산 안, of 는 전체.
+   */
+  function withinBudget(rows, buy, E, rates) {
+    var tops = {}, by = {}, list = [];
+    rows.forEach(function (row) {
+      var reg = regulation(row[0], row[1], rates), k = reg.loanRegion + reg.bondRegion;
+      var top = tops[k] == null ? (tops[k] = maxPrice(buy, reg, E) / 1e6) : tops[k];
+      var o = by[row[0]] || (by[row[0]] = { rk: row[0], sido: row[0].split(' ')[0], n: 0, of: 0 });
+      if (!o.of) list.push(o);
+      var v = 0; row[2].forEach(function (d) { v += d; o.of += 1; if (v <= top) o.n += 1; });
+    });
+    return { total: list.reduce(function (s, o) { return s + o.n; }, 0), regions: list };
+  }
+
   // ── 전세로 찾기 ───────────────────────────────────────
   //  이사 뒤에도 갖고 있을 집을 기준으로 고른다. 2주택 이상은 전세대출 보증이 제한돼 대출 없이 계산한다.
   var RENTERS = {
@@ -466,6 +482,9 @@
       return getJson('cx/' + m.files[rk]);
     });
   }
+  function budgetFile() { return manifest().then(function (m) { return getJson('cx/' + m.budget); }); }
+  function loadBudget() { return budgetFile().then(function (d) { return d.rows; }); }
+  function loadBusy() { return budgetFile().then(function (d) { return d.busy; }); }
   function loadIndex() { return manifest().then(function (m) { return getJson('cx/' + m.index); }); }
   function loadFlow() { return manifest().then(function (m) { return getJson('cx/' + m.flow); }); }
   function loadHistory() { return manifest().then(function (m) { return m.history ? getJson('cx/' + m.history) : null; }); }
@@ -616,7 +635,9 @@
     input.addEventListener('blur', function () { setTimeout(close, 120); });
   }
 
-  // ── 비교함·매수자 조건(이 브라우저에만 저장) ─────────────
+  // ── 비교함·내 자금 ────────────────────────────────────
+  //  비교함은 단지 이름뿐이라 기기에 남긴다. 내 자금(현금·소득·대출)은 이 탭에만 두고,
+  //  사용자가 '이 기기에 저장'을 켰을 때만(topda:keep) 기기에도 남긴다. app.js topdaStore 와 같은 규칙이다.
   var BASKET = 'topda:compare', BUYER = 'topda:buyer', MAX_COMPARE = 4;
   function readStore(k, fallback) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? fallback : v; } catch (e) { return fallback; } }
   function writeStore(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가 환경 */ } }
@@ -627,11 +648,73 @@
     writeStore(BASKET, b);
     return { full: false, list: b, on: i < 0 };
   }
-  function buyer() {
-    var b = readStore(BUYER, {}) || {};
-    return { who: BUYERS[b.who] ? b.who : 'none', income: +b.income || 0, existingMonthly: +b.existingMonthly || 0,
-      rate: b.rate >= 0 && b.rate <= 20 ? +b.rate : 4, term: b.term >= 1 && b.term <= 50 ? +b.term : 30 };
+  function box(kind) { try { return window[kind]; } catch (e) { return null; } }
+  function keeping() { try { return localStorage.getItem('topda:keep') === '1'; } catch (e) { return false; } }
+  function rawBuyer() {
+    var v = null;
+    try { v = JSON.parse(sessionStorage.getItem(BUYER)); } catch (e) { v = null; }
+    if (!v && keeping()) v = readStore(BUYER, null);
+    return v && typeof v === 'object' ? v : null;
   }
+  /** 내 자금. 금액은 원. cash 는 보유 현금이고 안 넣었으면 0. set 은 사용자가 한 번이라도 넣었는지. */
+  function buyer() {
+    var b = rawBuyer() || {};
+    return { who: BUYERS[b.who] ? b.who : 'none', cash: +b.cash > 0 ? +b.cash : 0, income: +b.income || 0, existingMonthly: +b.existingMonthly || 0,
+      rate: b.rate >= 0 && b.rate <= 20 ? +b.rate : 4, term: b.term >= 1 && b.term <= 50 ? +b.term : 30, set: !!rawBuyer() };
+  }
+  /** 넘긴 항목만 고친다 */
+  function saveBuyer(patch) {
+    var next = Object.assign(buyer(), patch), out = {};
+    ['who', 'cash', 'income', 'existingMonthly', 'rate', 'term'].forEach(function (k) { out[k] = next[k]; });
+    try { sessionStorage.setItem(BUYER, JSON.stringify(out)); } catch (e) { /* 저장 불가 환경 */ }
+    if (keeping()) writeStore(BUYER, out);
+  }
+  function clearBuyer() { ['sessionStorage', 'localStorage'].forEach(function (k) { try { box(k).removeItem(BUYER); } catch (e) { /* 저장 불가 환경 */ } }); }
+
+  // ── 최근 본 단지(단지 이름만, 이 기기) ─────────────────
+  var RECENT = 'topda:recent';
+  function recent() { var r = readStore(RECENT, []); return Array.isArray(r) ? r.filter(function (x) { return x && parseId(x.id); }).slice(0, 8) : []; }
+  function addRecent(id, name, place) {
+    writeStore(RECENT, [{ id: id, name: name, place: place }].concat(recent().filter(function (x) { return x.id !== id; })).slice(0, 8));
+  }
+
+  // ── 금액 입력칸 ───────────────────────────────────────
+  //  단지·홈 화면의 금액은 모두 만원으로 받는다. '3억 2,500'처럼 써도 읽는다.
+  /** 글자 → 만원. 읽을 수 없거나 비었으면 null, 음수는 NaN. */
+  function parseMan(text) {
+    var s = String(text == null ? '' : text).replace(/[\s,원]/g, '');
+    if (!s) return null;
+    if (/^[-−]/.test(s)) return NaN;
+    var m = /^(?:(\d+(?:\.\d+)?)억)?(?:(\d+(?:\.\d+)?)만?)?$/.exec(s);
+    if (!m || (m[1] == null && m[2] == null)) return NaN;
+    return Math.round((m[1] ? +m[1] * 10000 : 0) + (m[2] ? +m[2] : 0));
+  }
+  var MAN_MAX = 1e7; // 1,000억원. 넘으면 단위를 잘못 넣은 것으로 본다
+  /**
+   * [data-man] 입력칸을 꾸민다: 천 단위 쉼표, 아래에 '3억 2,500만원' 읽기, 잘못된 값 안내.
+   * 값은 manValue(el) 로 읽는다(만원). 잘못된 값이면 NaN.
+   */
+  function moneyFields(root) {
+    Array.prototype.forEach.call(root.querySelectorAll('[data-man]'), function (el) {
+      if (el.dataset.manOn) return; el.dataset.manOn = '1';
+      var out = document.createElement('small'); out.className = 'man-read'; out.id = (el.id || el.name) + '-read-' + Math.random().toString(36).slice(2, 6);
+      (el.closest('[data-unit]') || el).insertAdjacentElement('afterend', out);
+      el.setAttribute('aria-describedby', out.id); el.setAttribute('inputmode', 'decimal'); el.setAttribute('autocomplete', 'off');
+      el.addEventListener('input', function () { readMan(el); });
+      el.addEventListener('blur', function () { var v = manValue(el); if (v != null && !isNaN(v)) el.value = v.toLocaleString('ko-KR'); });
+      readMan(el);
+    });
+  }
+  function manValue(el) { var v = parseMan(el.value); return v != null && v > MAN_MAX ? NaN : v; }
+  function readMan(el) {
+    var v = manValue(el), out = document.getElementById(el.getAttribute('aria-describedby')), over = parseMan(el.value) > MAN_MAX;
+    // 숫자만 넣는 동안에는 쉼표를 바로 붙인다. 글자를 섞어 쓰면 칸을 떠날 때 정리한다.
+    if (/^[\d,]+$/.test(el.value) && el.selectionStart === el.value.length) el.value = Number(el.value.replace(/,/g, '')).toLocaleString('ko-KR');
+    var bad = v != null && isNaN(v);
+    el.setAttribute('aria-invalid', String(bad));
+    if (out) { out.textContent = bad ? (over ? '1,000억원 이하로 입력하세요' : '숫자로 입력하세요') : v ? man(v) + '원' : ''; out.className = 'man-read' + (bad ? ' bad' : ''); }
+  }
+  function setMan(el, wonValue) { el.value = wonValue > 0 ? Math.round(wonValue / 1e4).toLocaleString('ko-KR') : ''; if (el.dataset.manOn) readMan(el); }
 
   /** 계산기로 넘어갈 때 주소에 싣지 않는 값(소득·기존 대출)을 이 탭에만 남긴다. 받는 쪽은 app.js setup() */
   function handoff(url, values) {
@@ -835,6 +918,15 @@
       return '<div><dt>' + k + ' 매매 1년</dt><dd>' + p1(indexChange(x.si, 12)) + '</dd><small>최근 3개월 ' + p1(indexChange(x.si, 3)) + '</small><small>전세 1년 ' + p1(indexChange(x.ji, 12)) + '</small></div>';
     }).join('');
   }
+  /** 전국·수도권·서울·경기 지수 변동 표. 홈과 시세 화면이 같이 쓴다. */
+  function wideTable(d) {
+    var p1 = function (v) { return v == null ? '—' : '<span class="' + (v > 0.05 ? 'up' : v < -0.05 ? 'down' : '') + '">' + pct(v, 1) + '</span>'; };
+    return '<table class="sheet"><thead><tr><th scope="col">지역</th><th scope="col" class="num">매매 3개월</th><th scope="col" class="num">매매 1년</th><th scope="col" class="num">전세 1년</th></tr></thead><tbody>'
+      + ['전국', '수도권', '서울', '경기', '인천', '부산'].filter(function (k) { return d.wide[k]; }).slice(0, 5).map(function (k) {
+        var x = d.wide[k];
+        return '<tr><th scope="row">' + k + '</th><td class="num">' + p1(indexChange(x.si, 3)) + '</td><td class="num"><b>' + p1(indexChange(x.si, 12)) + '</b></td><td class="num">' + p1(indexChange(x.ji, 12)) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
   /** 폭이 바뀔 때만 다시 그린다 */
   function onResize(fn) {
     var w = window.innerWidth, t;
@@ -853,11 +945,12 @@
     regulation: regulation, officialFor: officialFor, jeonseFor: jeonseFor, regionUnits: regionUnits, position: position, similar: similar,
     indexChange: indexChange, cycle: cycle, settledMonths: settledMonths, flowRow: flowRow,
     lineChart: lineChart, barChart: barChart, paceChart: paceChart,
-    costs: costs, rentGap: rentGap, breakEven: breakEven, affordable: affordable, maxPrice: maxPrice,
+    costs: costs, rentGap: rentGap, breakEven: breakEven, affordable: affordable, maxPrice: maxPrice, withinBudget: withinBudget, loadBudget: loadBudget, loadBusy: loadBusy,
     RENTERS: RENTERS, loadLease: loadLease, leaseApts: leaseApts, leaseCosts: leaseCosts, leaseable: leaseable, maxDeposit: maxDeposit, facts: facts, searchIndex: searchIndex, attachSearch: attachSearch,
     manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadHistory: loadHistory, loadFinder: loadFinder, unpackFinder: unpackFinder, toApt: toApt, scoreRows: scoreRows, unpackDeals: unpackDeals, loadBond: loadBond,
-    kpis: kpis, handoff: handoff, basket: basket, toggleBasket: toggleBasket, setBasket: function (b) { writeStore(BASKET, b); },
-    buyer: buyer, saveBuyer: function (b) { writeStore(BUYER, b); },
+    kpis: kpis, wideTable: wideTable, handoff: handoff, basket: basket, toggleBasket: toggleBasket, setBasket: function (b) { writeStore(BASKET, b); },
+    buyer: buyer, saveBuyer: saveBuyer, clearBuyer: clearBuyer, recent: recent, addRecent: addRecent,
+    parseMan: parseMan, moneyFields: moneyFields, manValue: manValue, setMan: setMan,
     spark: spark, trendChart: trendChart, distChart: distChart, showTip: showTip, tipFor: tipFor, ticks: ticks, onResize: onResize,
   };
 });

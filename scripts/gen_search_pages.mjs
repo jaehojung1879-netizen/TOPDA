@@ -355,9 +355,9 @@ function head(lang, t) {
 <meta property="og:image" content="https://topda.kr/assets/images/brand/logo.png" />
 <meta property="og:locale" content="${OG[lang]}" />
 ${alts}
-<script defer src="https://topda.kr/assets/analytics.js?v=3e86e8b800"></script>
+<script defer src="https://topda.kr/assets/analytics.js?v=b2a0b193ca"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../../assets/styles.css?v=debb59a079" />
+<link rel="stylesheet" href="../../assets/styles.css?v=e857d57fed" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 ${STYLE}
 </head>
@@ -676,7 +676,7 @@ ${main(lang, t)}
 <script src="../../assets/score.js?v=66c90a8088"></script>
 <script src="../../assets/region.js?v=20260629"></script>
 <script src="../../assets/kmap.js?v=8ea8089138"></script>
-<script src="../../assets/app.js?v=7c4f5afc6c"></script>
+<script src="../../assets/app.js?v=c7cc183711"></script>
 <script>
 var T = ${JSON.stringify(t)};
 var HUB_DISPLAY = ${hubDisplayJson};
