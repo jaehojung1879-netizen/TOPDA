@@ -2,7 +2,7 @@
 // 없는 페이지로 가는 언어 메뉴와 링크를 숨긴다. 번역판을 다시 공개하면 그 스크립트에서 뺀다.
 const LANGS_PUBLISHED = true;
 // 머리말 검색이 필요할 때만 받는 단지 스크립트의 버전. scripts/bump_asset_version.mjs 가 고친다.
-const COMPLEX_V = 'c1bd507b25';
+const COMPLEX_V = '819e6efb27';
 
 // ===== 입력값 보관 =====
 // 계산기에는 소득·보유 현금·기존 대출을 넣는다. 기본은 이 탭(sessionStorage)에만 두고,
@@ -365,20 +365,26 @@ function updateEokHint(input) {
   hint.style.display = text ? '' : 'none';
 }
 
-// Live-format any input with data-format="won"
+// 금액 입력칸의 쉼표. "won"은 원 단위(아래에 한글 금액 표시), "man"은 만원 단위
+// 캡처 단계에서 먼저 정리한다. 계산이 정리 전 값(빼기 기호 등)을 읽으면 화면의 금액과 결과가 달라진다.
 document.addEventListener('input', (e) => {
   const t = e.target;
   if (!(t instanceof HTMLInputElement)) return;
-  if (t.dataset.format !== 'won') return;
+  if (t.dataset.format !== 'won' && t.dataset.format !== 'man') return;
+  const right = t.value.slice(t.selectionStart == null ? t.value.length : t.selectionStart).replace(/[^0-9]/g, '').length;
   const raw = t.value.replace(/[^0-9]/g, '');
   t.value = raw ? Number(raw).toLocaleString('ko-KR') : '';
-  try { t.setSelectionRange(t.value.length, t.value.length); } catch (e) {}
-  updateEokHint(t);
-});
+  // 가운데를 고칠 때 커서가 끝으로 튀지 않게, 커서 오른쪽 숫자 개수를 유지한다
+  let at = t.value.length;
+  for (let n = 0; at > 0 && n < right; at--) if (/[0-9]/.test(t.value[at - 1])) n++;
+  try { t.setSelectionRange(at, at); } catch (err) {}
+  if (t.dataset.format === 'won') updateEokHint(t);
+}, true);
 
 // 페이지 로드 시 기존값에도 적용
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('input[data-format="won"]').forEach(updateEokHint);
+  document.querySelectorAll('input[data-format="man"]').forEach((el) => { const raw = el.value.replace(/[^0-9]/g, ''); if (raw) el.value = Number(raw).toLocaleString('ko-KR'); });
 });
 
 // ===== Checklist persistence =====
@@ -2476,7 +2482,7 @@ function calcDepositSafety(input) {
     set('needSub', r.needPct > 100
       ? '보증금과 앞선 빚이 집값보다 많습니다. 지금 값에 팔려도 보증금을 다 돌려받지 못합니다.'
       : '집이 이 비율, ' + kr(r.deposit + r.ahead) + '보다 싸게 팔리면 보증금을 다 돌려받지 못합니다.');
-    set('verdict', r.pass ? '입력한 값은 HUG 보증 기준 안에 있습니다' : '입력한 값은 HUG 보증 기준을 넘습니다');
+    set('verdict', r.pass ? '입력한 값은 HUG 보증 기준 이내입니다' : '입력한 값은 HUG 보증 기준을 넘습니다');
     out('verdict').className = 'ds-verdict ' + (r.pass ? 'ok' : 'no');
     let h = row(b.limitOk, '보증금 ' + kr(r.deposit), '한도 ' + kr(b.limit) + ' = 주택가격 ' + kr(b.value) + '(' + by + ') × 90%' + (r.ahead ? ' − 앞선 권리 ' + kr(r.ahead) : ''));
     h += row(r.capOk, metro ? '수도권 7억원 이하' : '수도권 밖 5억원 이하', r.converted > r.deposit ? '월세를 ' + r.convRate + '%로 환산하면 ' + kr(r.converted) : '보증금 ' + kr(r.deposit));
@@ -2875,7 +2881,7 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       var opts = OTHER_TYPES.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
       row.innerHTML =
         '<div class="other-loan-head">'
-        + '<select class="ol-type">' + opts + '</select>'
+        + '<select class="ol-type" aria-label="' + L('대출 종류', 'Loan type') + '">' + opts + '</select>'
         + '<button type="button" class="ol-remove" aria-label="' + L('삭제', 'Remove') + '">✕</button>'
         + '</div>'
         + '<div class="field-row" data-row-detail style="display:none;">'
@@ -5396,7 +5402,7 @@ function calcInteriorEstimate({ area, grade, items }) {
       if (els[0].type === 'radio') { const on = els.find((e) => e.checked); return on ? on.value : ''; }
       if (els[0].type === 'checkbox') return els[0].checked && !els[0].disabled ? '1' : '0';
       const v = els[0].value.trim();
-      return els[0].dataset.format === 'won' ? v.replace(/[^\d]/g, '') : v;
+      return els[0].dataset.format ? v.replace(/[^\d]/g, '') : v;
     };
     const urlFor = (href, map) => {
       const p = new URLSearchParams();
@@ -5415,7 +5421,7 @@ function calcInteriorEstimate({ area, grade, items }) {
     }
     box.addEventListener('click', (e) => {
       const a = e.target.closest('a.next-action'); if (!a) return;
-      const base = a.getAttribute('href').split('?')[0], hit = list.find((n) => n[0] + '.html' === base);
+      const base = a.getAttribute('href').split('?')[0].split('/').pop(), hit = list.find((n) => n[0] + '.html' === base);
       if (hit) a.setAttribute('href', urlFor(base, hit[3]));
     }, true);
   }
@@ -6537,6 +6543,7 @@ function calcJeonseLoanByAgency(deposit, opts) {
     var collapsed = window.matchMedia('(max-width: 767px)').matches;
     toc.setAttribute('data-collapsed', collapsed ? 'true' : 'false');
     toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    toggle.textContent = collapsed ? '펼치기' : '접기';
     toggle.addEventListener('click', function () {
       var now = toc.getAttribute('data-collapsed') === 'true';
       toc.setAttribute('data-collapsed', now ? 'false' : 'true');
@@ -6636,7 +6643,7 @@ function calcJeonseLoanByAgency(deposit, opts) {
           '<a class="resume-card" href="checklists/dday-scheduler.html">' +
           '<span class="resume-tag">다음 일정</span>' +
           '<span class="resume-title">' + esc(dLabel + ' · ' + next.title) + '</span>' +
-          '<span class="resume-meta">' + esc(dateStr) + ' · D-Day 스케줄러</span>' +
+          '<span class="resume-meta">' + esc(dateStr) + ' · 거래 일정표</span>' +
           (hint ? '<span class="resume-hint">⚠ ' + esc(hint) + '</span>' : '') +
           '</a>'
         );

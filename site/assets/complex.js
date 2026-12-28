@@ -340,8 +340,8 @@
     var r = E.calcDepositSafety({ type: 'apt', metro: metro, deposit: deposit * 1e4, price: sale * 1e4, date: day });
     if (!r) return null;
     var cap = r.depositCap / 1e8 + '억';
-    return { pass: r.pass, limit: Math.min(r.base.limit, r.depositCap), tag: !r.capOk ? cap + ' 초과' : !r.base.limitOk ? '집값 90% 초과' : '기준 안',
-      text: r.pass ? '근저당이 없다면 HUG 보증 기준 안' : !r.capOk ? '보증금이 ' + cap + '원을 넘어 HUG 보증 대상이 아님' : '보증금이 집값의 90%를 넘어 HUG 보증 기준 밖' };
+    return { pass: r.pass, limit: Math.min(r.base.limit, r.depositCap), tag: !r.capOk ? cap + ' 초과' : !r.base.limitOk ? '집값 90% 초과' : '기준 이내',
+      text: r.pass ? '근저당이 없다면 HUG 보증 기준 이내' : !r.capOk ? '보증금이 ' + cap + '원을 넘어 HUG 보증 대상이 아님' : '보증금이 집값의 90%를 넘어 HUG 보증 기준 밖' };
   }
   /**
    * 맞춤 찾기 목록(loadFinder)을 전세 기준으로. 최근 6개월 신규 전세가 있는 단지만 남고, units 의 가격이 보증금이 된다.
@@ -613,7 +613,7 @@
       loadIndex().then(function (idx) {
         if (my !== seq) return;
         items = searchIndex(idx, q, inForm ? 5 : 8); active = -1;
-        if (inForm && !items.length) { close(); return; }
+        if (inForm && !items.length) { paint('일치하는 단지가 없습니다. 검색을 누르면 계산기와 글에서 찾습니다.'); return; }
         paint(items.length ? '' : '일치하는 단지가 없습니다. 최근 12개월 안에 매매가 신고된 단지만 나옵니다.');
       }).catch(function () { if (my === seq && !inForm) paint('단지 목록을 불러오지 못했습니다. 잠시 후 다시 시도하세요.'); });
     }

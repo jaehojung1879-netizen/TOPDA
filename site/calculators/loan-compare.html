@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://topda.kr/assets/images/brand/logo.png" />
 <script defer src="https://topda.kr/assets/analytics.js?v=b2a0b193ca"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=29b7d5decb" />
+<link rel="stylesheet" href="../assets/styles.css?v=c62259a6b0" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -113,7 +113,7 @@
       <div class="field">
         <label for="principal">대출금</label>
         <div class="input-suffix" data-suffix="만원">
-          <input type="number" id="principal" inputmode="numeric" min="0" step="any" value="30000"/>
+          <input type="text" id="principal" inputmode="numeric" data-format="man" autocomplete="off" maxlength="9" value="30,000"/>
         </div>
       </div>
       <div class="field">
@@ -324,7 +324,7 @@
   </div>
 </footer>
 <script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=b64ffa827f"></script>
+<script src="../assets/app.js?v=185eefd640"></script>
 <script>
 (function () {
   const $ = (id) => document.getElementById(id), won = (v) => Math.round(v).toLocaleString('ko-KR') + '원';
@@ -333,7 +333,7 @@
   const plan = (P, rate, years, kind) => { const total = P * dsrAnnualFactor(rate, years * 12, kind) * years; return { month: total / (years * 12), interest: total - P, total }; };
 
   function recalc() {
-    const P = (+$('principal').value || 0) * 1e4, rate = +$('rate').value, years = +$('years').value || 0, n = years * 12;
+    const P = (+$('principal').value.replace(/\D/g, '') || 0) * 1e4, rate = +$('rate').value, years = +$('years').value || 0, n = years * 12;
     if (!(P > 0) || !(years > 0) || !(rate >= 0) || years > 50 || rate > 30) {
       $('lc-main').textContent = '—'; $('lc-diff').textContent = P > 0 ? '금리는 0~30%, 기간은 1~50년으로 입력하세요.' : '대출금을 입력하세요.';
       ['lc-kinds', 'lc-rates', 'lc-terms'].forEach((id) => body(id, ''));

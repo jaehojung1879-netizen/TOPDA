@@ -1,7 +1,7 @@
 /* 톺다 매거진 전용 화면. 홈은 기존 TOPDA 카드 흐름을 따른다. */
 .editorial-section { padding: 24px 0 32px; }
 .editorial-eyebrow {
-  color: var(--accent); font-size: .7rem; font-weight: 800;
+  color: var(--accent); font-size: .7rem; font-weight: 600;
   letter-spacing: .16em; margin: 0 0 8px;
 }
 .editorial-lead { color: var(--text-muted); font-size: 1rem; line-height: 1.8; margin: 12px 0 0; }
@@ -14,7 +14,7 @@
 }
 .editorial-masthead h2 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.1rem); letter-spacing: -.04em; }
 .editorial-masthead > p { color: #4b5563; font-size: .9rem; line-height: 1.6; margin: 0; }
-.editorial-masthead > a { color: var(--accent); font-size: .86rem; font-weight: 800; }
+.editorial-masthead > a { color: var(--accent); font-size: .86rem; font-weight: 600; }
 .editorial-shell { border: 1px solid var(--border); border-top: 1px solid var(--text); background: #fff; }
 .editorial-home .editorial-shell { border-top-width: 1px; }
 .editorial-layout { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -34,14 +34,14 @@
 .editorial-story-featured h3 { font-size: clamp(1.24rem, 2.3vw, 1.72rem); }
 .editorial-story-media { display: block; aspect-ratio: 16 / 8.4; overflow: hidden; background: #e8edf2; }
 .editorial-story-media img { width: 100%; height: 100%; object-fit: cover; }
-.editorial-label { color: var(--accent); font-size: .72rem; font-weight: 800; letter-spacing: .02em; }
+.editorial-label { color: var(--accent); font-size: .72rem; font-weight: 600; letter-spacing: .02em; }
 .editorial-date { color: var(--text-muted); font-size: .74rem; font-variant-numeric: tabular-nums; }
 
 /* 홈은 최신 포스트 하나와 주간 브리핑 하나만 가볍게 노출한다. */
 .editorial-home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .editorial-home-grid .editorial-story,
 .editorial-weekly-brief {
-  min-width: 0; padding: 22px; border: 1px solid var(--border); border-radius: 16px;
+  min-width: 0; padding: 22px; border: 1px solid var(--border); border-radius: var(--radius-lg);
   background: #fff; color: var(--text); transition: border-color .18s, box-shadow .18s;
 }
 .editorial-home-grid .editorial-story { display: flex; }
@@ -57,29 +57,22 @@
 .editorial-weekly-brief p { color: var(--text-muted); font-size: .86rem; line-height: 1.65; margin: 0 0 18px; }
 .editorial-weekly-brief { display: flex; flex-direction: column; background: #f3f7ff; border-color: #cddcf5; }
 .editorial-brief-period { color: var(--text-muted); font-size: .74rem; margin-top: 8px; font-variant-numeric: tabular-nums; }
-.editorial-brief-link { color: #1e40af; font-size: .82rem; font-weight: 800; margin-top: auto; }
+.editorial-brief-link { color: #1e40af; font-size: .82rem; font-weight: 600; margin-top: auto; }
 .editorial-weekly-brief-empty:hover { border-color: #cddcf5; box-shadow: none; }
 
-/* 주간 리포트는 별도 카드가 아니라 같은 판의 고정 칼럼이다. */
-.editorial-market {
-  display: flex; flex-direction: column; justify-content: space-between; min-width: 0;
-  padding: 24px 22px 0; background: var(--accent); color: #fff; border-top: 1px solid rgba(255,255,255,.28);
-}
-.editorial-market .editorial-eyebrow { color: #b9cbe0; }
-.editorial-market h2 { color: #fff; font-size: 1.32rem; margin: 8px 0 18px; letter-spacing: -.03em; }
-.editorial-market h3 { font-size: 1.17rem; line-height: 1.5; margin: 8px 0 10px; }
-.editorial-market p { color: #d7e1ed; font-size: .86rem; line-height: 1.7; margin: 0 0 14px; }
-.editorial-market a { color: #fff; }
-.editorial-market h3 a:hover,
-.editorial-market-primary:hover { text-decoration: underline; text-underline-offset: 4px; }
-.editorial-market-period { color: #b9cbe0 !important; font-size: .74rem !important; font-variant-numeric: tabular-nums; }
-.editorial-market-primary { display: inline-block; margin: 18px 0 24px; font-size: .82rem; font-weight: 800; }
-.editorial-market .editorial-date { display: block; color: #b9cbe0; margin-top: 16px; }
-.editorial-market-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 12px -22px 0; border-top: 1px solid rgba(255,255,255,.28); }
-.editorial-market-tools a { padding: 15px 14px; border-right: 1px solid rgba(255,255,255,.28); font-size: .79rem; font-weight: 700; }
-.editorial-market-tools a:last-child { border-right: 0; }
-.editorial-market-tools span { display: block; color: #9fb5cd; font-size: .62rem; letter-spacing: .12em; margin-bottom: 3px; }
-.editorial-market .editorial-status { border-top: 1px solid rgba(255,255,255,.28); padding-top: 15px; }
+/* 주간 리포트 — 본문과 같은 흰 바탕에 괘선으로만 구분한다. */
+.editorial-market { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: 20px 20px 0; background: var(--surface-2); border-top: 1px solid var(--border); }
+.editorial-market h2 { font-size: 1rem; margin: 0 0 12px; }
+.editorial-market h3 { font-size: 1.06rem; line-height: 1.5; margin: 4px 0 8px; }
+.editorial-market p { color: var(--text-muted); font-size: .875rem; line-height: 1.65; margin: 0 0 12px; }
+.editorial-market h3 a:hover, .editorial-market-primary:hover { text-decoration: underline; text-underline-offset: 4px; }
+.editorial-market-period { font-size: var(--fs-xs) !important; font-variant-numeric: tabular-nums; }
+.editorial-market-primary { display: inline-block; margin: 12px 0 18px; font-size: .875rem; font-weight: 600; color: var(--accent); }
+.editorial-market .editorial-date { display: block; }
+.editorial-market-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 -20px; border-top: 1px solid var(--border); }
+.editorial-market-tools a { padding: 13px 20px; font-size: .875rem; font-weight: 600; color: var(--accent); }
+.editorial-market-tools a + a { border-left: 1px solid var(--border); }
+.editorial-market .editorial-status { border-top: 1px solid var(--border); padding-top: 12px; }
 
 /* 매거진 허브의 표제와 아카이브 역시 둥근 카드보다 편집 그리드를 따른다. */
 .editorial-archive { margin: 46px 0 60px; }
@@ -87,12 +80,12 @@
 .editorial-series button { min-height: var(--ctl); padding: 0 16px; margin-bottom: -1px; border-bottom: 2px solid transparent; font: inherit; font-size: .9375rem; font-weight: 600; color: var(--text-muted); }
 .editorial-series button[aria-pressed="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 .editorial-hub .post-search { min-width: 0; flex-basis: 100%; }
-.editorial-hub .post-chip { transition: none; }
+.editorial-hub .post-chip { transition: none; border-radius: var(--radius-sm); } .editorial-hub .post-chip.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 .editorial-hub .cards-grid { gap: 0 40px; border-top: 1px solid var(--text); }
 .editorial-hub .card { min-width: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; padding: 14px 0; background: none; }
 .editorial-hub .card .badge { padding: 0; background: none; color: var(--text-muted); font-weight: 500; }
 .editorial-hub .card:hover { border-color: var(--border); transform: none; box-shadow: none; } .editorial-hub .card:hover h3 { color: var(--accent); }
-.editorial-hub .card time { display: none; } .editorial-hub .card time.editorial-date { display: block; margin-top: 6px; color: var(--text-muted); font-size: var(--fs-xs); }
+.editorial-hub .card .card-meta, .editorial-hub .card time { display: none; } .editorial-hub .card time.editorial-date { display: block; margin-top: 6px; color: var(--text-muted); font-size: var(--fs-xs); }
 .editorial-hub .post-empty { border-radius: 0 !important; }
 .editorial-hub [hidden] { display: none !important; }
 .editorial-home a:focus-visible,
@@ -117,7 +110,7 @@
 }
 @media (min-width: 1000px) {
   .editorial-layout { grid-template-columns: minmax(0, 2fr) minmax(285px, .82fr); }
-  .editorial-market { border-top: 0; border-left: 1px solid rgba(255,255,255,.28); }
+  .editorial-market { border-top: 0; border-left: 1px solid var(--border); }
 }
 @media (prefers-reduced-motion: reduce) {
   .editorial-home .cat-tile { transition: none; }

@@ -627,7 +627,10 @@ button.linkish:hover { opacity: 0.8; }
   display: block; font-size: 0.72rem; font-weight: 500; opacity: 0.72; margin-top: 1px;
   letter-spacing: -0.01em;
 }
-.radio-group input[type="radio"] { display: none; }
+/* 숨기되 키보드로 고를 수 있어야 하므로 display:none 을 쓰지 않는다 */
+.radio-group label { position: relative; }
+.radio-group input[type="radio"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.radio-group label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .radio-group label:hover { border-color: var(--text-muted); color: var(--text); }
 .radio-group input[type="radio"]:checked + span,
 .radio-group label:has(input[type="radio"]:checked) { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
@@ -4243,7 +4246,7 @@ ol.rt-list { list-style: decimal; }
   font-size: 0.84rem; font-weight: 600; white-space: nowrap;
 }
 .gjump a:hover { background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.gjump a .gjump-n { color: var(--text-subtle); font-variant-numeric: tabular-nums; margin-left: 3px; }
+.gjump a .gjump-n { color: var(--text-muted); font-variant-numeric: tabular-nums; margin-left: 3px; }
 .gjump a[data-empty] { opacity: 0.4; pointer-events: none; }
 
 /* ── 분야 색 ─────────────────────────────────────────────────────────────
@@ -4634,3 +4637,17 @@ details.explain summary { padding: 13px 0; font-size: 0.9375rem; } details.expla
   main.container-narrow:has(> .g-toc) > * { grid-column: 1; min-width: 0; }
   main.container-narrow:has(> .g-toc) > .g-toc { grid-column: 2; grid-row: 1 / span 80; align-self: start; position: sticky; top: 84px; max-height: calc(100vh - 110px); overflow-y: auto; margin-top: 24px; padding: 0 0 0 16px; border: 0; border-left: 1px solid var(--border); border-radius: 0; background: none; }
 }
+.article-header .block-lead { margin: 0; }
+.article-header:has(+ .article-summary) { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; } .article-header + .article-summary { margin-top: 14px; }
+@media (max-width: 480px) {
+  /* 좁은 화면의 글 표: 3열까지는 밀지 않고 읽힌다 */
+  .prose .table-wrap table.data:not(.cmp) { min-width: 0; }
+  .prose .table-wrap table.data:not(.cmp) th, .prose .table-wrap table.data:not(.cmp) td { padding: 9px 7px; min-width: 0; font-size: .875rem; line-height: 1.5; }
+}
+#journey .radio-group { max-width: 320px; } .cl-list b:empty { display: none; } .cl-list b { text-align: right; }
+/* 손가락 화면: 입력 글자 16px(iOS 확대 방지), 작은 글자 버튼도 누르는 영역은 32px 이상 */
+@media (max-width: 1023px) and (pointer: coarse), (max-width: 599px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
+  .tts-btn, .linkish, .op-toggle, .cx-sort, .cx-basis button, .finder-reach button { position: relative; min-height: 32px; }
+}
+.tip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
