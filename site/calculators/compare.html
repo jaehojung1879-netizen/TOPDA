@@ -10,8 +10,8 @@
 <link rel="canonical" href="https://topda.kr/calculators/compare.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=c62259a6b0" />
-<link rel="stylesheet" href="../assets/complex.css?v=b362db7758" />
+<link rel="stylesheet" href="../assets/styles.css?v=acd19bf790" />
+<link rel="stylesheet" href="../assets/complex.css?v=76f4086f1d" />
 </head>
 <body>
 
@@ -107,8 +107,8 @@
 </footer>
 
 <script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=185eefd640"></script>
-<script src="../assets/complex.js?v=819e6efb27"></script>
+<script src="../assets/app.js?v=7f57fb092d"></script>
+<script src="../assets/complex.js?v=114d090ba0"></script>
 <script src="../assets/score.js?v=66c90a8088"></script>
 <script>
 (function () {
@@ -206,7 +206,7 @@
     var why = { ltv: 'LTV', priceCap: '가격대별 한도', dsr: 'DSR' };
     body.innerHTML = '<div class="cx-table cx-cmp" style="--n:' + items.length + '"><table class="sheet"><thead><tr><th scope="row">단지</th>' + items.map(function (x, i) {
       return '<td><b><a href="' + C.reportUrl(x.id, x.g.key) + '">' + C.esc(C.nameOf(x.rec)) + '</a></b><small>' + C.esc(x.rk + ' ' + x.rec.d) + '</small><select data-i="' + i + '" aria-label="' + C.esc(C.nameOf(x.rec)) + ' 전용면적">'
-        + x.groups.map(function (g) { return '<option value="' + g.key + '"' + (g === x.g ? ' selected' : '') + '>전용 ' + g.label + ' (' + g.n + '건)</option>'; }).join('') + '</select><button type="button" class="cx-x" data-x="' + i + '">빼기</button>' + (i ? '<button type="button" class="cx-x" data-base="' + i + '">기준으로 지정</button>' : '<span class="cx-base">기준 단지</span>') + '</td>';
+        + x.groups.map(function (g) { return '<option value="' + g.key + '"' + (g === x.g ? ' selected' : '') + '>' + g.label + ' (' + g.n + '건)</option>'; }).join('') + '</select><button type="button" class="cx-x" data-x="' + i + '">빼기</button>' + (i ? '<button type="button" class="cx-x" data-base="' + i + '">기준으로 지정</button>' : '<span class="cx-base">기준 단지</span>') + '</td>';
     }).join('') + '</tr></thead><tbody>'
       + group('가격')
       + row('매매 기준가', gap(each(function (x) { return { t: C.man(x.g.price) + '원', s: (x.g.used < 3 ? x.g.used + '건 · ' : '최근 3건 · ') + C.ymd(x.g.last), v: x.g.price }; })), '최저', -1, 'big')

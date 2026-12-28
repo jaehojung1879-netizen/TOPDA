@@ -563,7 +563,7 @@ function render(page) {
 <meta name="twitter:image" content="${image}" />
 <script defer src="https://topda.kr/assets/analytics.js?v=b2a0b193ca"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../../assets/styles.css?v=c62259a6b0" />
+<link rel="stylesheet" href="../../assets/styles.css?v=acd19bf790" />
 <script type="application/ld+json">${jsonLd}</script>
 </head>
 <body>
@@ -607,7 +607,7 @@ function render(page) {
   <div class="callout callout-warn" style="margin-top:32px"><div class="icon">!</div><div class="body"><strong>General information only.</strong> Requirements, rates, market prices, and contract terms change. Verify current official records and consult a qualified Korean professional before making a legal, tax, financial, or contractual decision.</div></div>
 </main>
 <footer class="site-footer"><div class="container"><p class="disclaimer">&copy; TOPDA. General information only, not legal, tax, or financial advice.</p></div></footer>
-<script src="../../assets/app.js?v=185eefd640"></script>
+<script src="../../assets/app.js?v=7f57fb092d"></script>
 </body>
 </html>
 `;

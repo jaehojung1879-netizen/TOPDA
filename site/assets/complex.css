@@ -172,3 +172,5 @@ button.cx-chip[aria-pressed="true"] { background: var(--accent); border-color: v
   .cx-score > div { grid-template-columns: 88px 40px minmax(0, 1fr); }
   .cx-score .t { grid-column: 1 / -1; }
 }
+/* 자료가 오기 전 자리 확보(레이아웃 밀림 방지) */
+#cxPopular:empty { min-height: 420px; } .cx-direct #cxIntro { display: none; } .cx-direct #cxBody { min-height: 1400px; }

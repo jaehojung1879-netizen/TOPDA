@@ -936,14 +936,6 @@
     el.addEventListener('pointerleave', function () { tipFor(box).hidden = true; });
     el.addEventListener('click', function () { if (near) onPick(near.r.key); });
   }
-  /** 전국·수도권·서울·경기의 1년 변화 네 칸(홈과 단지·시세 화면이 같이 쓴다). d: loadFlow() */
-  function kpis(d) {
-    var p1 = function (v) { return pct(v, 1); };
-    return ['전국', '수도권', '서울', '경기'].filter(function (k) { return d.wide[k]; }).map(function (k) {
-      var x = d.wide[k];
-      return '<div><dt>' + k + ' 매매 1년</dt><dd>' + p1(indexChange(x.si, 12)) + '</dd><small>최근 3개월 ' + p1(indexChange(x.si, 3)) + '</small><small>전세 1년 ' + p1(indexChange(x.ji, 12)) + '</small></div>';
-    }).join('');
-  }
   /** 전국·수도권·서울·경기 지수 변동 표. 홈과 시세 화면이 같이 쓴다. */
   function wideTable(d) {
     var p1 = function (v) { return v == null ? '—' : '<span class="' + (v > 0.05 ? 'up' : v < -0.05 ? 'down' : '') + '">' + pct(v, 1) + '</span>'; };
@@ -974,7 +966,7 @@
     costs: costs, rentGap: rentGap, breakEven: breakEven, affordable: affordable, maxPrice: maxPrice, withinBudget: withinBudget, loadBudget: loadBudget, loadBusy: loadBusy,
     RENTERS: RENTERS, loadLease: loadLease, leaseApts: leaseApts, leaseCosts: leaseCosts, leaseable: leaseable, maxDeposit: maxDeposit, facts: facts, searchIndex: searchIndex, attachSearch: attachSearch,
     manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadHistory: loadHistory, loadFinder: loadFinder, unpackFinder: unpackFinder, toApt: toApt, scoreRows: scoreRows, unpackDeals: unpackDeals, loadBond: loadBond,
-    kpis: kpis, wideTable: wideTable, handoff: handoff, basket: basket, toggleBasket: toggleBasket, setBasket: function (b) { writeStore(BASKET, b); },
+    wideTable: wideTable, handoff: handoff, basket: basket, toggleBasket: toggleBasket, setBasket: function (b) { writeStore(BASKET, b); },
     buyer: buyer, saveBuyer: saveBuyer, fundFields: fundFields, readFund: readFund, balance: balance, clearBuyer: clearBuyer, recent: recent, addRecent: addRecent,
     parseMan: parseMan, moneyFields: moneyFields, refreshMan: refreshMan, manValue: manValue, setMan: setMan,
     spark: spark, trendChart: trendChart, distChart: distChart, showTip: showTip, tipFor: tipFor, ticks: ticks, onResize: onResize,

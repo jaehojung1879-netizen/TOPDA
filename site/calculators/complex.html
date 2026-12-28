@@ -10,8 +10,8 @@
 <link rel="canonical" href="https://topda.kr/calculators/complex.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=c62259a6b0" />
-<link rel="stylesheet" href="../assets/complex.css?v=b362db7758" />
+<link rel="stylesheet" href="../assets/styles.css?v=acd19bf790" />
+<link rel="stylesheet" href="../assets/complex.css?v=76f4086f1d" />
 </head>
 <body>
 
@@ -38,6 +38,7 @@
   </div>
 </header>
 
+<script>/* 단지를 지정해 들어오면 첫 화면 높이를 미리 잡아 내용이 밀리지 않게 한다 */ if (/[?&]c=/.test(location.search)) document.documentElement.classList.add('cx-direct');</script>
 <main class="container">
   <div class="cx-head" id="cxHead">
     <div class="breadcrumb"><a href="../index.html">홈</a> / <a href="../market.html">단지·시세</a> / 단지 리포트</div>
@@ -113,9 +114,9 @@
 
 <script src="../assets/kmap.js?v=8ea8089138"></script>
 <script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=185eefd640"></script>
+<script src="../assets/app.js?v=7f57fb092d"></script>
 <script src="../assets/score.js?v=66c90a8088"></script>
-<script src="../assets/complex.js?v=819e6efb27"></script>
+<script src="../assets/complex.js?v=114d090ba0"></script>
 <script>
 (function () {
   'use strict';
@@ -158,7 +159,7 @@
       fail(/^region/.test(e && e.message) ? key.rk + '은(는) 아직 실거래를 모으지 않는 지역입니다. 지금은 79개 시·군·구를 다룹니다.' : '자료를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.');
     });
   }
-  function fail(msg) { S = null; body.innerHTML = '<div class="cx-empty"></div>'; body.firstChild.textContent = msg; $('cxIntro').hidden = $('cxFind').hidden = false; }
+  function fail(msg) { S = null; document.documentElement.classList.remove('cx-direct'); body.innerHTML = '<div class="cx-empty"></div>'; body.firstChild.textContent = msg; $('cxIntro').hidden = $('cxFind').hidden = false; }
 
   function chips() {
     var r = S.rec, out = [], y = r.by && new Date().getFullYear() - r.by;
@@ -469,7 +470,7 @@
     var p = new URLSearchParams(location.search), id = p.get('c');
     paintBar();
     if (id) { go(id, p.get('a'), false); return; }
-    S = null; body.innerHTML = ''; $('cxIntro').hidden = $('cxFind').hidden = false;
+    S = null; document.documentElement.classList.remove('cx-direct'); body.innerHTML = ''; $('cxIntro').hidden = $('cxFind').hidden = false;
     C.loadIndex().then(function (idx) {
       var seen = C.recent();
       $('cxPopular').innerHTML = (seen.length ? pickList('최근 본 단지', seen.map(function (r) { return [r.id, r.name, r.place]; })) : '')

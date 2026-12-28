@@ -2,7 +2,7 @@
 // 없는 페이지로 가는 언어 메뉴와 링크를 숨긴다. 번역판을 다시 공개하면 그 스크립트에서 뺀다.
 const LANGS_PUBLISHED = true;
 // 머리말 검색이 필요할 때만 받는 단지 스크립트의 버전. scripts/bump_asset_version.mjs 가 고친다.
-const COMPLEX_V = '819e6efb27';
+const COMPLEX_V = '114d090ba0';
 
 // ===== 입력값 보관 =====
 // 계산기에는 소득·보유 현금·기존 대출을 넣는다. 기본은 이 탭(sessionStorage)에만 두고,

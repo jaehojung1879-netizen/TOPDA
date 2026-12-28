@@ -4651,3 +4651,4 @@ details.explain summary { padding: 13px 0; font-size: 0.9375rem; } details.expla
   .tts-btn, .linkish, .op-toggle, .cx-sort, .cx-basis button, .finder-reach button { position: relative; min-height: 32px; }
 }
 .tip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.input-suffix input[type="number"] { text-align: right; }
