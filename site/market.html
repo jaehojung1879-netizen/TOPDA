@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>단지·시세 — 톺다</title>
 <meta name="robots" content="noindex,follow" />
-<meta name="description" content="맞춤 내집 찾기 · 실거래가 · 지역 시세를 한 곳에서" />
+<meta name="description" content="전국·지역별 아파트 매매·전세 지수, 단지 실거래가, 조건별 단지 검색" />
 <!-- seo:meta -->
 <link rel="icon" href="https://topda.kr/assets/images/brand/logo-32.png" type="image/png" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -13,35 +13,13 @@
 <link rel="alternate" type="application/rss+xml" title="톺다 RSS" href="https://topda.kr/feed.xml" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="단지·시세 — 톺다" />
-<meta property="og:description" content="맞춤 내집 찾기 · 실거래가 · 지역 시세를 한 곳에서" />
+<meta property="og:description" content="전국·지역별 아파트 매매·전세 지수, 단지 실거래가, 조건별 단지 검색" />
 <meta property="og:url" content="https://topda.kr/market.html" />
 <meta property="og:image" content="https://topda.kr/assets/images/brand/logo.png" />
 <script defer src="https://topda.kr/assets/analytics.js?v=b2a0b193ca"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="assets/styles.css?v=e857d57fed" />
-<style>
-  .market-hero { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 8px 0 28px; }
-  .market-hero-card {
-    display: flex; gap: 16px; align-items: center;
-    padding: 24px; border-radius: 18px;
-    background: linear-gradient(135deg, var(--accent) 0%, #2563eb 100%);
-    color: #fff; box-shadow: 0 16px 32px -14px rgba(30,58,138,0.5);
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-  .market-hero-card:hover { transform: translateY(-2px); }
-  .market-hero-icon { width: 64px; height: 64px; border-radius: 18px; background: rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-  .market-hero-icon svg { width: 32px; height: 32px; color: #fff; }
-  .market-hero-body { flex: 1; min-width: 0; }
-  .market-hero-tag { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-    background: rgba(255,255,255,0.22); display: inline-block; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
-  .market-hero-body h2 { font-size: 1.4rem; color: #fff; margin: 0 0 6px; letter-spacing: -0.02em; }
-  .market-hero-body p { font-size: 0.95rem; color: rgba(255,255,255,0.92); margin: 0; }
-  .market-hero-cta { margin-top: 10px; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
-  .market-asof { font-size: 0.85rem; color: var(--text-muted); margin: 8px 0 0; }
-  .market-asof .em { color: var(--text); font-weight: 700; }
-  @media (min-width: 640px) { .market-hero-body h2 { font-size: 1.6rem; } }
-</style>
-<link rel="stylesheet" href="assets/complex.css?v=8449b9868c" />
+<link rel="stylesheet" href="assets/styles.css?v=29b7d5decb" />
+<link rel="stylesheet" href="assets/complex.css?v=b362db7758" />
 </head>
 <body>
 
@@ -69,74 +47,42 @@
 </header>
 
 <main class="container">
-  <div class="article-header" style="margin-bottom: 4px;">
+  <div class="article-header">
     <div class="breadcrumb"><a href="index.html">홈</a> / 단지·시세</div>
-    <h1 style="margin-bottom: 4px;">단지·시세</h1>
-    <div class="meta"><span>지역별 시세 · 단지 실거래 · 맞춤 추천을 한 곳에서</span></div>
-    <p class="market-asof" id="marketAsof">데이터 기준일 확인 중…</p>
+    <h1>단지·시세</h1>
+    <div class="meta"><span id="marketAsof">자료 기준일 확인 중</span></div>
   </div>
 
-  <section class="mk-start">
+  <div class="mk-start">
     <div class="cx-search">
-      <input id="cxQ" type="search" placeholder="단지명이나 동 이름 (예: 헬리오시티, 광교)" aria-label="단지 검색" autocomplete="off" />
+      <input id="cxQ" type="search" placeholder="단지명 또는 동 이름" aria-label="단지 검색" autocomplete="off" />
       <ul class="cx-sg" id="cxSg" role="listbox" aria-label="검색 결과" hidden></ul>
     </div>
-    <a class="btn btn-primary" href="calculators/search.html">예산·입지 조건으로 찾기</a>
-  </section>
+    <a class="btn btn-secondary" href="calculators/search.html">조건으로 찾기</a>
+  </div>
 
-  <section id="mkNow" hidden style="margin-bottom: 34px;">
-    <div class="mk-head"><h2>지금 시세</h2><a href="calculators/market-trends.html">79개 지역 모두 보기 →</a></div>
-    <dl class="mk-kpis" id="mkKpis"></dl>
-    <div class="mk-tables" id="mkTables"></div>
-    <p class="cx-note" id="mkNote"></p>
-  </section>
+  <div class="mk-cols">
+    <section>
+      <div class="mk-head"><h2>아파트 가격지수</h2><a href="calculators/market-trends.html">전체 지역</a></div>
+      <div id="mkWide" class="mk-hold" style="min-height:275px"></div>
+    </section>
+    <section>
+      <div class="mk-head"><h2>3개월 변동률 상·하위 지역</h2></div>
+      <div id="mkTables" class="mk-tables mk-hold" style="--h:556px"></div>
+    </section>
+  </div>
+  <p class="basis" id="mkNote">한국부동산원 전국주택가격동향조사, 국토교통부 실거래가 기준</p>
 
-  <section class="hub-section">
-    <div class="hub-section-head">
-      <h2>자료별로 보기</h2>
-    </div>
-    <div class="hub-grid">
-      <a class="hub-tool" href="calculators/compare.html">
-        <div class="hub-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M5.5 13h2M16.5 9h2M16.5 13h2"/></svg></div>
-        <div class="hub-tool-body">
-          <h3>단지 비교</h3>
-          <p>후보 네 곳까지 시세·입지·필요 현금·보유세를 나란히</p>
-          <span class="hub-tool-link">비교하기 →</span>
-        </div>
-      </a>
-      <a class="hub-tool" href="calculators/transactions.html">
-        <div class="hub-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
-        <div class="hub-tool-body">
-          <h3>실거래가 조회</h3>
-          <p>단지·평형별 최근 매매 거래</p>
-          <span class="hub-tool-link">조회 →</span>
-        </div>
-      </a>
-      <a class="hub-tool" href="calculators/market-trends.html">
-        <div class="hub-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></div>
-        <div class="hub-tool-body">
-          <h3>지역 시세 흐름</h3>
-          <p>79개 시·군·구의 1년 변화와 최근 속도, 거래량</p>
-          <span class="hub-tool-link">보기 →</span>
-        </div>
-      </a>
-      <a class="hub-tool" href="calculators/jeonse-ratio.html">
-        <div class="hub-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.2-7-11a7 7 0 0114 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
-        <div class="hub-tool-body">
-          <h3>전세가율 지도</h3>
-          <p>지역별 전세가율을 지도·순위로</p>
-          <span class="hub-tool-link">지도 보기 →</span>
-        </div>
-      </a>
-      <a class="hub-tool" href="calculators/commercial-rent.html">
-        <div class="hub-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 9h.01M13 9h.01M9 13h.01M13 13h.01M9 17h.01M13 17h.01"/></svg></div>
-        <div class="hub-tool-body">
-          <h3>오피스·상가 임대시세</h3>
-          <p>오피스·상가 유형별 임대료·공실률·수익률</p>
-          <span class="hub-tool-link">지도 보기 →</span>
-        </div>
-      </a>
-    </div>
+  <section class="mk-links">
+    <h2>시세 자료</h2>
+    <ul class="ch-list">
+      <li><a href="calculators/search.html"><strong>맞춤 내집 찾기</strong><span>보유 현금, 지역, 면적, 역 거리 조건 검색</span></a></li>
+      <li><a href="calculators/compare.html"><strong>단지 비교</strong><span>최대 4개 단지의 기준가, 필요 현금, 월 상환액, 보유세</span></a></li>
+      <li><a href="calculators/transactions.html"><strong>실거래가 조회</strong><span>단지·면적별 최근 매매 신고 내역</span></a></li>
+      <li><a href="calculators/market-trends.html"><strong>지역 시세 흐름</strong><span>시·군·구별 매매·전세 지수와 거래량</span></a></li>
+      <li><a href="calculators/jeonse-ratio.html"><strong>전세가율 지도</strong><span>지역별 매매가 대비 전세가 비율</span></a></li>
+      <li><a href="calculators/commercial-rent.html"><strong>오피스·상가 임대시세</strong><span>상권별 임대료, 공실률, 투자수익률</span></a></li>
+    </ul>
   </section>
 </main>
 
@@ -179,24 +125,24 @@
 </footer>
 
 <script src="assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="assets/app.js?v=c7cc183711"></script>
-<script src="assets/complex.js?v=f8079af583"></script>
+<script src="assets/app.js?v=b64ffa827f"></script>
+<script src="assets/complex.js?v=c1bd507b25"></script>
 <script>
-// 지금 시세: 한국부동산원 월간 지수와 국토교통부 신고 건수. 지역 시세 흐름과 같은 자료·같은 식(C.indexChange).
+// 한국부동산원 월간 지수와 국토교통부 신고 거래. 지역 시세 흐름과 같은 자료·같은 식(C.indexChange).
 TopdaComplex.loadFlow().then(function (d) {
-  var C = TopdaComplex, p1 = function (v) { return C.pct(v, 1); }, $ = function (id) { return document.getElementById(id); };
+  var C = TopdaComplex, $ = function (id) { return document.getElementById(id); };
+  var p1 = function (v) { return '<span class="' + (v > 0.05 ? 'up' : v < -0.05 ? 'down' : '') + '">' + C.pct(v, 1) + '</span>'; };
   var y = function (x) { return C.indexChange(x.si, 12); }, q = function (x) { return C.indexChange(x.si, 3); };
-  $('mkKpis').innerHTML = C.kpis(d);
+  $('mkWide').innerHTML = C.wideTable(d);
   var list = d.regions.filter(function (r) { return q(r) != null; }).sort(function (a, b) { return q(b) - q(a); });
   var table = function (title, rows) {
-    return '<div><h3>' + title + '</h3><table><thead><tr><th scope="col">지역</th><th scope="col">3개월</th><th scope="col">1년</th><th scope="col">84㎡ 중앙값</th></tr></thead><tbody>' + rows.map(function (r) {
-      return '<tr><td><a href="calculators/market-trends.html?r=' + encodeURIComponent(r.k) + '">' + C.esc(r.k) + '</a></td><td><b>' + p1(q(r)) + '</b></td><td>' + p1(y(r)) + '</td><td>' + (r.m84 ? C.shortMan(r.m84) : '거래 적음') + '</td></tr>';
-    }).join('') + '</tbody></table></div>';
+    return '<table class="sheet"><thead><tr><th scope="col">' + title + '</th><th scope="col" class="num">3개월</th><th scope="col" class="num">1년</th><th scope="col" class="num">84㎡</th></tr></thead><tbody>' + rows.map(function (r) {
+      return '<tr><th scope="row"><a href="calculators/market-trends.html?r=' + encodeURIComponent(r.k) + '">' + C.esc(r.k) + '</a></th><td class="num"><b>' + p1(q(r)) + '</b></td><td class="num">' + p1(y(r)) + '</td><td class="num">' + (r.m84 ? C.shortMan(r.m84) : '—') + '</td></tr>';
+    }).join('') + '</tbody></table>';
   };
-  $('mkTables').innerHTML = table('최근 3개월 많이 오른 지역', list.slice(0, 5)) + table('최근 3개월 많이 내린 지역', list.filter(function (r) { return q(r) < 0; }).slice(-5).reverse());
-  $('mkNote').textContent = '한국부동산원 전국주택가격동향조사 아파트 지수 ' + d.index_as_of.replace('-', '년 ') + '월 기준. 84㎡ 중앙값은 최근 3개월 신고 거래 기준입니다.';
-  $('mkNow').hidden = false;
-}).catch(function () {});
+  $('mkTables').innerHTML = table('상승 상위', list.slice(0, 5)) + table('하락 상위', list.filter(function (r) { return q(r) < 0; }).slice(-5).reverse());
+  $('mkNote').textContent = '한국부동산원 전국주택가격동향조사 아파트 지수 ' + d.index_as_of.replace('-', '년 ') + '월 기준. 84㎡는 최근 3개월 신고 거래의 중앙값(국토교통부)이며, 거래가 적은 지역은 비워 둡니다.';
+}).catch(function () { document.getElementById('mkWide').innerHTML = '<p class="basis">지수 자료를 불러오지 못했습니다. 새로고침해 주세요.</p>'; });
 TopdaComplex.attachSearch(document.getElementById('cxQ'), document.getElementById('cxSg'), function (it) { location.href = 'calculators/' + TopdaComplex.reportUrl(it.id); });
 (function () {
   // 이 화면이 쓰는 값은 최신 거래일 하나와 총 건수 하나뿐이다. 그런데 예전에는 그것을
@@ -212,9 +158,9 @@ TopdaComplex.attachSearch(document.getElementById('cxQ'), document.getElementByI
       var tx = (s && s.transactions) || null;
       var ap = (s && s.apartments) || null;
       var parts = [];
-      if (tx && tx.latest_date) parts.push('실거래 최신 <span class="em">' + tx.latest_date + '</span> · 총 ' + (tx.count || 0).toLocaleString() + '건');
-      if (ap && ap.as_of) parts.push('단지 데이터 ' + ap.as_of);
-      el.innerHTML = parts.length ? parts.join(' · ') : '데이터 기준일 정보 없음';
+      if (tx && tx.latest_date) parts.push('실거래 ' + tx.latest_date.replace(/-/g, '.') + ' 신고분까지 ' + (tx.count || 0).toLocaleString() + '건');
+      if (ap && ap.as_of) parts.push('단지 정보 ' + ap.as_of.replace('-', '년 ') + '월');
+      el.innerHTML = parts.length ? parts.join(' · ') : '자료 기준일 정보 없음';
     });
 })();
 </script>

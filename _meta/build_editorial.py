@@ -108,7 +108,7 @@ def market_panel(posts, prefix, root):
                    f'<p>{escape(post["description"])}</p>{stamp(post)}'
                    f'<a class="editorial-market-primary" href="{prefix}index.html?series=market#archiveHeading">리포트 모아보기 →</a>')
     return ('<aside class="editorial-market" aria-label="주간 시장 리포트">'
-            '<div><p class="editorial-eyebrow">WEEKLY MARKET</p><h2>주간 시장 리포트</h2>' + content + '</div>'
+            '<div><h2>주간 시장 리포트</h2>' + content + '</div>'
             '<div class="editorial-market-tools">'
             f'<a href="{root}calculators/market-trends.html"><span>PRICE</span> 지역 시세</a>'
             f'<a href="{root}calculators/transactions.html"><span>DEALS</span> 실거래가</a>'

@@ -11,7 +11,7 @@
 <link rel="canonical" href="https://topda.kr/calculators/loan-limit.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=e857d57fed" />
+<link rel="stylesheet" href="../assets/styles.css?v=29b7d5decb" />
 </head>
 <body>
 
@@ -42,7 +42,7 @@
   <div class="article-header">
     <div class="breadcrumb"><a href="../index.html">홈</a> / <a href="index.html">계산기</a> / 대출 한도 계산기</div>
     <h1>대출 한도 계산기</h1>
-    <div class="meta"><span>주택담보대출은 LTV·가격대별 한도·스트레스 DSR, 전세대출은 보증기관별 한도 · 2025.10.16 시행 규정 기준(2026.12.26 일부 갱신)</span></div>
+    <div class="meta"><span>LTV, 가격대별 한도, 스트레스 DSR을 반영한 대출 가능 금액 · 2025.10.16 시행 규정 기준(2026.12.26 일부 갱신)</span></div>
   </div>
 
   <div class="calc-layout" data-calc="loan-limit">
@@ -56,7 +56,7 @@
     <!-- ========== 주택담보대출 ========== -->
     <div class="calc-form" data-panel="mortgage">
       <div class="field">
-        <label for="m-price">주택가격 — <strong>KB시세·감정가</strong> (매매가 아님)<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="LTV와 가격대별 한도는 매매가가 아니라 '대출 신청일 기준 시가'로 판정합니다. KB부동산 시세 일반평균가·한국부동산원 시세·감정평가액이 기준입니다. 15.65억에 샀어도 신청일 KB시세가 15억이면 15억 이하 구간이라 6억까지 가능합니다.">?</span></label>
+        <label for="m-price">주택가격 (<strong>KB시세·감정가</strong>)<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="LTV와 가격대별 한도는 매매가가 아니라 '대출 신청일 기준 시가'로 판정합니다. KB부동산 시세 일반평균가·한국부동산원 시세·감정평가액이 기준입니다. 15.65억에 샀어도 신청일 KB시세가 15억이면 15억 이하 구간이라 6억까지 가능합니다.">?</span></label>
         <div class="input-suffix" data-suffix="원">
           <input id="m-price" name="price" type="text" inputmode="numeric" data-format="won" value="1,000,000,000" />
         </div>
@@ -283,7 +283,7 @@
   <details class="explain">
     <summary>한도는 이렇게 계산됩니다</summary>
     <div class="explain-body">
-    <h3 style="margin:8px 0 8px; font-size:1rem;">주택담보대출 = ①·②·③ 중 최소값</h3>
+    <h3 style="margin:8px 0 8px; font-size:1rem;">주택담보대출 한도 = LTV·가격대별·DSR 한도 중 최소값</h3>
     <ul class="ref-list">
       <li><strong>기준값은 매매가가 아니라 「시가」</strong> — ①②는 모두 <strong>대출 신청일 기준 시가</strong>(KB부동산 일반평균가·한국부동산원 시세·감정평가액)로 판정합니다. 계약 시점과 신청일 사이에 시세가 바뀌면 한도도 달라집니다.</li>
       <li><strong>① LTV 한도</strong> = 시가 × LTV%.</li>
@@ -317,7 +317,7 @@
     </div>
     <p style="color:var(--text-muted); font-size:0.85rem; margin-top:8px;"><strong>전세대출은 LTV 무관·DSR 원금 제외</strong>(이자만 산입). HF ‘상환능력별 한도’는 인정소득·부채·상환방식에 따라 달라지므로 계산기 값은 <strong>근사치</strong>입니다 — 정확한 금액은 <a href="https://www.hf.go.kr/ko/sub02/sub02_03_01.do" target="_blank" rel="noopener">HF 예상보증금액 조회</a>로 확인하세요. 표는 현행 규정 기준 참고치이며 상품·은행별로 다릅니다.</p>
 
-    <h3 style="margin:18px 0 8px; font-size:1rem;">기금성 전세대출 (버팀목 시리즈) — 소득 상한은 여기에만 있습니다</h3>
+    <h3 style="margin:18px 0 8px; font-size:1rem;">기금 전세대출(버팀목): 소득 상한 적용</h3>
     <p style="color:var(--text-muted); font-size:0.9rem; margin: 0 0 8px;">부부합산 소득 상한은 주택도시기금의 저리 대출(버팀목 시리즈) 요건입니다. 소득이 낮다고 일반 보증(HF·HUG·SGI)이 제한되는 것이 아니라, 반대로 <strong>요건이 맞으면 더 낮은 금리의 기금 대출을 이용할 수 있는 것</strong>입니다.</p>
     <div class="table-wrap">
       <table class="data">
@@ -552,6 +552,6 @@
 </footer>
 
 <script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=c7cc183711"></script>
+<script src="../assets/app.js?v=b64ffa827f"></script>
 </body>
 </html>

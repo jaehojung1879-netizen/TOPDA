@@ -1,7 +1,7 @@
 /* 톺다 매거진 전용 화면. 홈은 기존 TOPDA 카드 흐름을 따른다. */
 .editorial-section { padding: 24px 0 32px; }
 .editorial-eyebrow {
-  color: #365675; font-size: .7rem; font-weight: 800;
+  color: var(--accent); font-size: .7rem; font-weight: 800;
   letter-spacing: .16em; margin: 0 0 8px;
 }
 .editorial-lead { color: var(--text-muted); font-size: 1rem; line-height: 1.8; margin: 12px 0 0; }
@@ -9,19 +9,19 @@
 /* 홈 매거진 표제부와 본문은 하나의 편집면으로 이어진다. */
 .editorial-masthead {
   display: grid; gap: 12px; align-items: end;
-  padding: 22px 20px; border: 1px solid #cfd6df; border-top: 4px solid #182f4f;
-  background: #f5f1e9; margin-bottom: -1px;
+  padding: 22px 20px; border: 1px solid var(--border); border-top: 1px solid var(--text);
+  background: var(--surface-2); margin-bottom: -1px;
 }
 .editorial-masthead h2 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.1rem); letter-spacing: -.04em; }
 .editorial-masthead > p { color: #4b5563; font-size: .9rem; line-height: 1.6; margin: 0; }
-.editorial-masthead > a { color: #182f4f; font-size: .86rem; font-weight: 800; }
-.editorial-shell { border: 1px solid #cfd6df; border-top: 4px solid #182f4f; background: #fff; }
+.editorial-masthead > a { color: var(--accent); font-size: .86rem; font-weight: 800; }
+.editorial-shell { border: 1px solid var(--border); border-top: 1px solid var(--text); background: #fff; }
 .editorial-home .editorial-shell { border-top-width: 1px; }
 .editorial-layout { display: grid; grid-template-columns: minmax(0, 1fr); }
 .editorial-stories { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .editorial-story {
   display: flex; flex-direction: column; min-width: 0; color: var(--text);
-  border-bottom: 1px solid #d7dde5; background: #fff;
+  border-bottom: 1px solid var(--border); background: #fff;
 }
 .editorial-story:hover { background: #f7f8f9; }
 .editorial-story-body { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 21px 20px; }
@@ -34,7 +34,7 @@
 .editorial-story-featured h3 { font-size: clamp(1.24rem, 2.3vw, 1.72rem); }
 .editorial-story-media { display: block; aspect-ratio: 16 / 8.4; overflow: hidden; background: #e8edf2; }
 .editorial-story-media img { width: 100%; height: 100%; object-fit: cover; }
-.editorial-label { color: #365675; font-size: .72rem; font-weight: 800; letter-spacing: .02em; }
+.editorial-label { color: var(--accent); font-size: .72rem; font-weight: 800; letter-spacing: .02em; }
 .editorial-date { color: var(--text-muted); font-size: .74rem; font-variant-numeric: tabular-nums; }
 
 /* 홈은 최신 포스트 하나와 주간 브리핑 하나만 가볍게 노출한다. */
@@ -63,7 +63,7 @@
 /* 주간 리포트는 별도 카드가 아니라 같은 판의 고정 칼럼이다. */
 .editorial-market {
   display: flex; flex-direction: column; justify-content: space-between; min-width: 0;
-  padding: 24px 22px 0; background: #182f4f; color: #fff; border-top: 1px solid #51647b;
+  padding: 24px 22px 0; background: var(--accent); color: #fff; border-top: 1px solid rgba(255,255,255,.28);
 }
 .editorial-market .editorial-eyebrow { color: #b9cbe0; }
 .editorial-market h2 { color: #fff; font-size: 1.32rem; margin: 8px 0 18px; letter-spacing: -.03em; }
@@ -75,36 +75,24 @@
 .editorial-market-period { color: #b9cbe0 !important; font-size: .74rem !important; font-variant-numeric: tabular-nums; }
 .editorial-market-primary { display: inline-block; margin: 18px 0 24px; font-size: .82rem; font-weight: 800; }
 .editorial-market .editorial-date { display: block; color: #b9cbe0; margin-top: 16px; }
-.editorial-market-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 12px -22px 0; border-top: 1px solid #52667d; }
-.editorial-market-tools a { padding: 15px 14px; border-right: 1px solid #52667d; font-size: .79rem; font-weight: 700; }
+.editorial-market-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 12px -22px 0; border-top: 1px solid rgba(255,255,255,.28); }
+.editorial-market-tools a { padding: 15px 14px; border-right: 1px solid rgba(255,255,255,.28); font-size: .79rem; font-weight: 700; }
 .editorial-market-tools a:last-child { border-right: 0; }
 .editorial-market-tools span { display: block; color: #9fb5cd; font-size: .62rem; letter-spacing: .12em; margin-bottom: 3px; }
-.editorial-market .editorial-status { border-top: 1px solid #52667d; padding-top: 15px; }
+.editorial-market .editorial-status { border-top: 1px solid rgba(255,255,255,.28); padding-top: 15px; }
 
 /* 매거진 허브의 표제와 아카이브 역시 둥근 카드보다 편집 그리드를 따른다. */
-.editorial-hub .article-header {
-  margin: 28px 0 -1px; padding: 24px 24px 28px;
-  border: 1px solid #cfd6df; border-top: 4px solid #182f4f; background: #f5f1e9;
-}
-.editorial-hub .article-header h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.7rem); letter-spacing: -.055em; }
-.editorial-hub-title { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
-.editorial-issue { color: #365675; font-size: .68rem; font-weight: 800; letter-spacing: .14em; line-height: 1.6; text-align: right; margin: 0; }
 .editorial-archive { margin: 46px 0 60px; }
-.editorial-series { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 18px; border-bottom: 2px solid #182f4f; }
-.editorial-series button {
-  font: inherit; font-size: .86rem; font-weight: 750; padding: 11px 16px;
-  border: 1px solid #cfd6df; border-bottom: 0; background: #fff;
-  color: var(--text-muted); border-radius: 0; cursor: pointer; margin-right: -1px;
-}
-.editorial-series button[aria-pressed="true"] { color: #fff; background: #182f4f; border-color: #182f4f; }
+.editorial-series { display: flex; flex-wrap: wrap; margin: 0 0 14px; border-bottom: 1px solid var(--border-strong); }
+.editorial-series button { min-height: var(--ctl); padding: 0 16px; margin-bottom: -1px; border-bottom: 2px solid transparent; font: inherit; font-size: .9375rem; font-weight: 600; color: var(--text-muted); }
+.editorial-series button[aria-pressed="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 .editorial-hub .post-search { min-width: 0; flex-basis: 100%; }
-.editorial-hub .post-search input { border-radius: 2px; }
-.editorial-hub .post-chip { border-radius: 2px; transition: none; }
-.editorial-hub .post-chip.active { background: #365675; border-color: #365675; }
-.editorial-hub .cards-grid { gap: 1px; padding: 1px; background: #d7dde5; }
-.editorial-hub .card { min-width: 0; border: 0; border-radius: 0; box-shadow: none; padding: 22px; }
-.editorial-hub .card:hover { background: #f7f8f9; border-color: transparent; transform: none; box-shadow: none; }
-.editorial-hub .card time { display: block; margin-top: 16px; color: var(--text-muted); font-size: .74rem; }
+.editorial-hub .post-chip { transition: none; }
+.editorial-hub .cards-grid { gap: 0 40px; border-top: 1px solid var(--text); }
+.editorial-hub .card { min-width: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; padding: 14px 0; background: none; }
+.editorial-hub .card .badge { padding: 0; background: none; color: var(--text-muted); font-weight: 500; }
+.editorial-hub .card:hover { border-color: var(--border); transform: none; box-shadow: none; } .editorial-hub .card:hover h3 { color: var(--accent); }
+.editorial-hub .card time { display: none; } .editorial-hub .card time.editorial-date { display: block; margin-top: 6px; color: var(--text-muted); font-size: var(--fs-xs); }
 .editorial-hub .post-empty { border-radius: 0 !important; }
 .editorial-hub [hidden] { display: none !important; }
 .editorial-home a:focus-visible,
@@ -116,7 +104,7 @@
   .editorial-masthead { grid-template-columns: minmax(220px, .8fr) minmax(280px, 1.4fr) auto; padding: 24px 26px; }
   .editorial-stories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .editorial-story-featured { grid-column: 1 / -1; }
-  .editorial-story:nth-child(2) { border-right: 1px solid #d7dde5; }
+  .editorial-story:nth-child(2) { border-right: 1px solid var(--border); }
   .editorial-story:nth-child(2), .editorial-story:nth-child(3) { border-bottom: 0; }
 }
 @media (min-width: 768px) {
@@ -129,11 +117,7 @@
 }
 @media (min-width: 1000px) {
   .editorial-layout { grid-template-columns: minmax(0, 2fr) minmax(285px, .82fr); }
-  .editorial-market { border-top: 0; border-left: 1px solid #52667d; }
-}
-@media (max-width: 599px) {
-  .editorial-hub-title { display: block; }
-  .editorial-issue { margin-top: 18px; text-align: left; }
+  .editorial-market { border-top: 0; border-left: 1px solid rgba(255,255,255,.28); }
 }
 @media (prefers-reduced-motion: reduce) {
   .editorial-home .cat-tile { transition: none; }

@@ -716,6 +716,32 @@
   }
   function setMan(el, wonValue) { el.value = wonValue > 0 ? Math.round(wonValue / 1e4).toLocaleString('ko-KR') : ''; if (el.dataset.manOn) readMan(el); }
 
+  // ── 자금 조건 입력 묶음(단지 리포트·비교) ─────────────
+  function fundField(name, label, won, hint) {
+    return '<label class="f"><span class="f-k">' + label + '</span><span data-unit="만원"><input name="' + name + '" type="text" data-man value="' + (won > 0 ? Math.round(won / 1e4).toLocaleString('ko-KR') : '') + '" placeholder="' + hint + '"></span></label>';
+  }
+  /** 입력칸 HTML. 처음 온 사람에게는 빈칸과 예시만 보인다. 넣지 않은 값을 넣은 것처럼 보이지 않게 한다. */
+  function fundFields(b) {
+    return fundField('cash', '보유 현금', b.cash, '예: 30,000') + fundField('income', '연소득 (부부합산)', b.income, '예: 9,000')
+      + '<label class="f"><span class="f-k">주택 보유 현황</span><select name="who">' + Object.keys(BUYERS).map(function (k) { return '<option value="' + k + '"' + (k === b.who ? ' selected' : '') + '>' + BUYERS[k].label + '</option>'; }).join('') + '</select></label>'
+      + fundField('existing', '기존 대출 월 상환액', b.existingMonthly, '없으면 비움')
+      + '<label class="f"><span class="f-k">대출 금리</span><span data-unit="%"><input name="rate" type="text" inputmode="decimal" autocomplete="off" value="' + b.rate + '"></span></label>'
+      + '<label class="f"><span class="f-k">대출 기간</span><span data-unit="년"><input name="term" type="text" inputmode="numeric" autocomplete="off" value="' + b.term + '"></span></label>'
+      + '<label class="calc-keep"><input type="checkbox" data-keep' + (keeping() ? ' checked' : '') + '>입력값을 이 기기에 저장</label>';
+  }
+  /** 화면의 조건을 읽어 저장하고 돌려준다. 잘못 넣은 칸은 없는 값으로 본다. */
+  function readFund(form) {
+    var won = function (n) { var v = manValue(form[n]); return v > 0 ? v * 1e4 : 0; };
+    var pick = function (n, lo, hi, base) { var v = parseFloat(form[n].value), ok = v >= lo && v <= hi; form[n].setAttribute('aria-invalid', String(!ok)); return ok ? v : base; };
+    saveBuyer({ who: form.who.value, cash: won('cash'), income: won('income'), existingMonthly: won('existing'), rate: pick('rate', 0, 20, 4), term: Math.round(pick('term', 1, 50, 30)) });
+    return Object.assign(buyer(), { cash: won('cash') });
+  }
+  /** 보유 현금에서 필요 현금을 뺀 값. 현금을 넣지 않았으면 null. */
+  function balance(b, need) { return b.cash > 0 ? b.cash - need : null; }
+
+  /** 코드로 값을 바꾼 금액 칸의 쉼표와 한글 읽기를 다시 맞춘다 */
+  function refreshMan(root) { Array.prototype.forEach.call(root.querySelectorAll('[data-man]'), function (el) { if (el === document.activeElement) return; var v = manValue(el); if (v != null && !isNaN(v)) el.value = v.toLocaleString('ko-KR'); if (el.dataset.manOn) readMan(el); }); }
+
   /** 계산기로 넘어갈 때 주소에 싣지 않는 값(소득·기존 대출)을 이 탭에만 남긴다. 받는 쪽은 app.js setup() */
   function handoff(url, values) {
     try { sessionStorage.setItem('topda:handoff', JSON.stringify({ url: url, values: values })); } catch (e) { /* 저장 불가 환경 */ }
@@ -949,8 +975,8 @@
     RENTERS: RENTERS, loadLease: loadLease, leaseApts: leaseApts, leaseCosts: leaseCosts, leaseable: leaseable, maxDeposit: maxDeposit, facts: facts, searchIndex: searchIndex, attachSearch: attachSearch,
     manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadHistory: loadHistory, loadFinder: loadFinder, unpackFinder: unpackFinder, toApt: toApt, scoreRows: scoreRows, unpackDeals: unpackDeals, loadBond: loadBond,
     kpis: kpis, wideTable: wideTable, handoff: handoff, basket: basket, toggleBasket: toggleBasket, setBasket: function (b) { writeStore(BASKET, b); },
-    buyer: buyer, saveBuyer: saveBuyer, clearBuyer: clearBuyer, recent: recent, addRecent: addRecent,
-    parseMan: parseMan, moneyFields: moneyFields, manValue: manValue, setMan: setMan,
+    buyer: buyer, saveBuyer: saveBuyer, fundFields: fundFields, readFund: readFund, balance: balance, clearBuyer: clearBuyer, recent: recent, addRecent: addRecent,
+    parseMan: parseMan, moneyFields: moneyFields, refreshMan: refreshMan, manValue: manValue, setMan: setMan,
     spark: spark, trendChart: trendChart, distChart: distChart, showTip: showTip, tipFor: tipFor, ticks: ticks, onResize: onResize,
   };
 });

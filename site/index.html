@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>톺다 | 주택 자금 계산기·아파트 실거래가</title>
-<meta name="description" content="국토교통부 실거래가와 공동주택 공시가격을 취득세·중개보수·등기비용·대출한도 계산기에 연결했습니다. 단지 실거래가에서 실제로 필요한 현금까지 한 번에 확인하세요." />
+<meta name="description" content="보유 현금과 소득으로 매수 가능 금액을 계산하고, 국토교통부 실거래가를 기준으로 단지별 필요 현금, 대출 한도, 취득세를 비교합니다." />
 <!-- seo:meta -->
 <link rel="icon" href="https://topda.kr/assets/images/brand/logo-32.png" type="image/png" />
 <link rel="canonical" href="https://topda.kr/" />
@@ -12,13 +12,13 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="톺다" />
 <meta property="og:title" content="톺다 | 주택 자금 계산기·아파트 실거래가" />
-<meta property="og:description" content="국토교통부 실거래가와 공동주택 공시가격을 취득세·중개보수·등기비용·대출한도 계산기에 연결했습니다. 단지 실거래가에서 실제로 필요한 현금까지 한 번에 확인하세요." />
+<meta property="og:description" content="보유 현금과 소득으로 매수 가능 금액을 계산하고, 국토교통부 실거래가를 기준으로 단지별 필요 현금, 대출 한도, 취득세를 비교합니다." />
 <meta property="og:url" content="https://topda.kr/" />
 <meta property="og:image" content="https://topda.kr/assets/images/brand/logo.png" />
 <meta property="og:locale" content="ko_KR" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="톺다 | 주택 자금 계산기·아파트 실거래가" />
-<meta name="twitter:description" content="국토교통부 실거래가와 공동주택 공시가격을 취득세·중개보수·등기비용·대출한도 계산기에 연결했습니다. 단지 실거래가에서 실제로 필요한 현금까지 한 번에 확인하세요." />
+<meta name="twitter:description" content="보유 현금과 소득으로 매수 가능 금액을 계산하고, 국토교통부 실거래가를 기준으로 단지별 필요 현금, 대출 한도, 취득세를 비교합니다." />
 <meta name="twitter:image" content="https://topda.kr/assets/images/brand/logo.png" />
 <!-- 소유확인 메타 태그는 넣지 않는다.
      네이버는 site/naverad49c771a0767deb237476d745c1ee22.html 파일 방식으로 이미 확인돼 있고,
@@ -28,9 +28,9 @@
 <script defer src="https://topda.kr/assets/analytics.js?v=b2a0b193ca"></script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="assets/styles.css?v=e857d57fed" />
-<link rel="stylesheet" href="assets/complex.css?v=8449b9868c" />
-<link rel="stylesheet" href="assets/editorial.css?v=a2dd2291ca" />
+<link rel="stylesheet" href="assets/styles.css?v=29b7d5decb" />
+<link rel="stylesheet" href="assets/complex.css?v=b362db7758" />
+<link rel="stylesheet" href="assets/editorial.css?v=77184a5ef1" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -328,9 +328,9 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=c7cc183711"></script>
+<script src="assets/app.js?v=b64ffa827f"></script>
 <script src="assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="assets/complex.js?v=f8079af583"></script>
+<script src="assets/complex.js?v=c1bd507b25"></script>
 <script>
 (function () {
   'use strict';
@@ -442,6 +442,8 @@
   function loanLine() { var o = read(FUND[0]); each(document, '.hq-loan', function (el) { el.textContent = '금리 ' + o.rate + '% · ' + o.term + '년' + (o.existingMonthly ? ' · 기존 월 ' + C.won(o.existingMonthly) : ''); }); }
   if (b.set) FUND.forEach(function (p) { fill(p, b); if (b.cash) edited.add(p); });
   loanLine();
+  // 홈에서 단지 찾기로 가면 방금 넣은 보유 현금을 조건으로 건다(찾기 화면에서 풀어 두었더라도)
+  document.addEventListener('click', function (e) { if (e.target.closest('a[href*="calculators/search.html"]')) { try { sessionStorage.removeItem('topda_finder_nocash'); } catch (err) { /* 저장 불가 환경 */ } } });
   function keep(i) {
     if (i > 1) return;
     var o = read(panes[i]); C.saveBuyer(o); fill(panes[1 - i], o); loanLine();   // 두 화면이 같은 사람을 계산한다

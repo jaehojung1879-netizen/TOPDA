@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>단지 비교 — 톺다</title>
 <meta name="robots" content="noindex,follow" />
-<meta name="description" content="아파트 단지를 네 곳까지 나란히 놓고 시세와 입지, 필요한 현금과 보유세를 같은 조건으로 비교합니다." />
+<meta name="description" content="아파트 단지를 최대 4개까지 선택해 매매가, 전세가율, 필요 현금, 월 상환액, 보유세, 입지를 같은 조건으로 비교합니다." />
 <link rel="icon" href="https://topda.kr/assets/images/brand/logo-32.png" type="image/png" />
 <link rel="canonical" href="https://topda.kr/calculators/compare.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=e857d57fed" />
-<link rel="stylesheet" href="../assets/complex.css?v=8449b9868c" />
+<link rel="stylesheet" href="../assets/styles.css?v=29b7d5decb" />
+<link rel="stylesheet" href="../assets/complex.css?v=b362db7758" />
 </head>
 <body>
 
@@ -42,30 +42,25 @@
   <div class="cx-head">
     <div class="breadcrumb"><a href="../index.html">홈</a> / <a href="../market.html">단지·시세</a> / 단지 비교</div>
     <h1>단지 비교</h1>
-    <p class="cx-lead">후보 단지를 네 곳까지 나란히 놓고 시세와 입지, 살 때 필요한 현금과 보유세를 같은 조건으로 견줍니다.</p>
+    <p class="cx-lead">최대 4개 단지의 가격, 필요 현금, 월 상환액, 보유세, 입지를 같은 조건으로 비교합니다. 첫 번째 단지가 기준입니다.</p>
     <div class="cx-search">
       <input id="cxQ" type="search" placeholder="추가할 단지명이나 동 이름" aria-label="비교할 단지 검색" autocomplete="off" />
       <ul class="cx-sg" id="cxSg" role="listbox" aria-label="검색 결과" hidden></ul>
     </div>
     <p class="cx-note" id="cxMsg" role="status"></p>
   </div>
-  <form class="cx-form row" id="cxForm" autocomplete="off" hidden>
-    <label class="wide">지금 내 상황<select name="who"></select></label>
-    <label>부부합산 연소득 (만원)<input name="income" inputmode="numeric" placeholder="예: 9,000"></label>
-    <label>기존 대출 월 상환 (만원)<input name="existing" inputmode="numeric" placeholder="0"></label>
-    <label>대출 금리 (%)<input name="rate" inputmode="decimal"></label>
-    <label>대출 기간 (년)<input name="term" inputmode="numeric"></label>
+  <form class="cx-fundbar" id="cxForm" autocomplete="off" hidden>
   </form>
   <div id="cxBody" aria-live="polite"></div>
   <div class="cx-actions"><button type="button" class="btn btn-secondary" id="cxShare" hidden>비교 링크 복사</button></div>
   <section class="cx-sec">
-    <h2>읽는 법</h2>
+    <details class="cx-fold"><summary>산출 기준</summary>
     <ul class="cx-method">
       <li>시세는 같은 전용면적의 최근 3건 중앙값입니다. 거래 시점이 다르면 그만큼 차이가 섞입니다. 날짜를 함께 보세요.</li>
       <li>면적이 다른 단지를 견줄 때는 총액 대신 ㎡당 시세를 보는 편이 낫습니다.</li>
       <li>지역 순위는 각 단지가 속한 시·군·구 안에서의 가격 위치라, 다른 구에 있는 단지끼리 순위를 바로 비교할 수 없습니다.</li>
       <li>보유세는 그 집 한 채만 놓고 계산합니다. 대출 한도는 소득을 넣어야 DSR까지 반영됩니다.</li>
-    </ul>
+    </ul></details>
     <p class="cx-note">출처: 국토교통부 실거래가, 건축물대장(공동주택가격), K-apt, 카카오 로컬. 세금 근거: 지방세법, 종합부동산세법. 본 계산기는 일반 정보 제공용입니다.</p>
   </section>
 </main>
@@ -112,8 +107,8 @@
 </footer>
 
 <script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=c7cc183711"></script>
-<script src="../assets/complex.js?v=f8079af583"></script>
+<script src="../assets/app.js?v=b64ffa827f"></script>
+<script src="../assets/complex.js?v=c1bd507b25"></script>
 <script src="../assets/score.js?v=66c90a8088"></script>
 <script>
 (function () {
@@ -123,12 +118,8 @@
   var body = $('cxBody'), form = $('cxForm'), items = [], bond = null, latest = '';
   var buyer = C.buyer();
 
-  form.who.innerHTML = Object.keys(C.BUYERS).map(function (k) { return '<option value="' + k + '">' + C.BUYERS[k].label + '</option>'; }).join('');
-  form.who.value = buyer.who; form.rate.value = buyer.rate; form.term.value = buyer.term;
-  form.income.value = buyer.income ? (buyer.income / 1e4).toLocaleString() : '';
-  form.existing.value = buyer.existingMonthly ? (buyer.existingMonthly / 1e4).toLocaleString() : '';
+  form.innerHTML = C.fundFields(buyer); C.moneyFields(form);
 
-  function num(v) { var n = parseFloat(String(v).replace(/[^0-9.]/g, '')); return isFinite(n) ? n : 0; }
   function msg(t) { $('cxMsg').textContent = t; }
 
   // 주소: ?c=지역|단지@면적 을 되풀이한다. 없으면 비교함을 쓴다.
@@ -184,14 +175,24 @@
   function row(label, cells, tag, dir, cls) {
     var b = tag ? best(cells.map(function (c) { return c.v; }), dir) : null;
     return '<tr><th scope="row">' + label + '</th>' + cells.map(function (c) {
-      return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + C.esc(c.t) + (b != null && c.v === b ? '<em>' + tag + '</em>' : '') + (c.s ? '<small>' + C.esc(c.s) + '</small>' : '') + '</td>';
+      var k = [cls, c.c].filter(Boolean).join(' ');
+      return '<td' + (k ? ' class="' + k + '"' : '') + '>' + C.esc(c.t) + (b != null && c.v === b ? '<em>' + tag + '</em>' : '') + (c.d ? '<small class="cx-gap">' + C.esc(c.d) + '</small>' : '') + (c.s ? '<small>' + C.esc(c.s) + '</small>' : '') + '</td>';
     }).join('') + '</tr>';
+  }
+  /** 기준 단지(첫 번째)와의 차이. 기준 단지 칸에는 붙이지 않는다. v 는 만원. */
+  function gap(list) {
+    var b = list[0] && list[0].v;
+    return list.map(function (c, i) {
+      if (!i || b == null || c.v == null || !isFinite(b)) return c;
+      var d = c.v - b, t = !d ? '기준과 같음' : '기준 대비 ' + (d > 0 ? '+' : '−') + C.man(Math.abs(d)) + '원';
+      return Object.assign({}, c, { d: t });
+    });
   }
   function group(t) { return '<tr class="grp"><th scope="colgroup" colspan="' + (items.length + 1) + '">' + t + '</th></tr>'; }
 
   function render() {
     form.hidden = $('cxShare').hidden = !items.length;
-    if (!items.length) { body.innerHTML = '<div class="cx-empty">비교할 단지가 없습니다. 위에서 단지를 찾아 추가하거나 <a href="complex.html" style="color:var(--accent);text-decoration:underline">단지 리포트</a>에서 비교함에 담아 주세요.</div>'; return; }
+    if (!items.length) { body.innerHTML = '<div class="cx-empty">비교할 단지가 없습니다. 단지명을 검색해 추가하세요. 단지 리포트와 맞춤 내집 찾기에서도 비교함에 추가할 수 있습니다.</div>'; return; }
     var none = { t: '자료 없음' };
     var cs = items.map(function (x) {
       var off = C.officialFor(x.rec, x.g.key);
@@ -201,23 +202,29 @@
     var each = function (fn) { return items.map(function (x, i) { return fn(x, cs[i]); }); };
     // 수도권과 지방은 점수 눈금이 달라, 섞여 있으면 어느 쪽이 높은지 표시하지 않는다.
     var mixed = items.some(function (x) { return /^(서울|경기|인천)/.test(x.rk); }) && items.some(function (x) { return !/^(서울|경기|인천)/.test(x.rk); });
+    var wm = function (v) { return Math.round(v / 1e4); }, cash = buyer.cash;
     var why = { ltv: 'LTV', priceCap: '가격대별 한도', dsr: 'DSR' };
-    body.innerHTML = '<div class="cx-table cx-cmp"><table class="data"><thead><tr><th scope="row">단지</th>' + items.map(function (x, i) {
+    body.innerHTML = '<div class="cx-table cx-cmp" style="--n:' + items.length + '"><table class="sheet"><thead><tr><th scope="row">단지</th>' + items.map(function (x, i) {
       return '<td><b><a href="' + C.reportUrl(x.id, x.g.key) + '">' + C.esc(C.nameOf(x.rec)) + '</a></b><small>' + C.esc(x.rk + ' ' + x.rec.d) + '</small><select data-i="' + i + '" aria-label="' + C.esc(C.nameOf(x.rec)) + ' 전용면적">'
-        + x.groups.map(function (g) { return '<option value="' + g.key + '"' + (g === x.g ? ' selected' : '') + '>전용 ' + g.label + ' (' + g.n + '건)</option>'; }).join('') + '</select><button type="button" class="cx-x" data-x="' + i + '">빼기</button></td>';
+        + x.groups.map(function (g) { return '<option value="' + g.key + '"' + (g === x.g ? ' selected' : '') + '>전용 ' + g.label + ' (' + g.n + '건)</option>'; }).join('') + '</select><button type="button" class="cx-x" data-x="' + i + '">빼기</button>' + (i ? '<button type="button" class="cx-x" data-base="' + i + '">기준으로 지정</button>' : '<span class="cx-base">기준 단지</span>') + '</td>';
     }).join('') + '</tr></thead><tbody>'
-      + group('시세')
-      + row('대표 시세', each(function (x) { return { t: C.man(x.g.price) + '원', s: (x.g.used < 3 ? x.g.used + '건뿐 · ' : '최근 3건 · ') + C.ymd(x.g.last), v: x.g.price }; }), '최저', -1, 'big')
-      + row('㎡당 시세', each(function (x) { return { t: Math.round(x.g.unit).toLocaleString() + '만원', v: Math.round(x.g.unit) }; }), '최저', -1)
-      + row('12개월 범위', each(function (x) { return { t: C.man(x.g.lo) + ' ~ ' + C.man(x.g.hi), s: x.g.n + '건 거래' }; }))
-      + row('최근 3개월', each(function (x) { var m = C.momentum(x.g.deals, latest); return m ? { t: C.pct(m.change), s: '이전 거래 중앙값과 비교' } : { t: '비교 불가', s: '앞뒤 3건씩 필요' }; }))
-      + (items.some(function (x) { return (x.rec.j || []).length; }) ? row('전세 시세', each(function (x) { var j = C.jeonseFor(x.rec, x.g.key, x.g.price); return j ? { t: C.man(j.price) + '원', s: '전세가율 ' + j.ratio.toFixed(1) + '% · ' + (j.used < 3 ? j.used + '건뿐' : '최근 3건') } : { t: '자료 없음' }; })) : '')
-      + row('지역 안 위치', each(function (x) { return x.pos ? { t: '상위 ' + x.pos.topPct + '%', s: x.rk.split(' ').slice(1).join(' ') + ' ' + x.pos.total + '개 중 ' + x.pos.rank + '번째' } : none; }))
-      + group('점수')
-      + row('종합점수', each(function (x) { return x.score ? { t: x.score.total + '점', s: mixed ? '수도권과 지방은 눈금이 다름' : '', v: x.score.total } : none; }), mixed ? null : '최고', 1, 'big')
-      + Object.keys(S.WEIGHTS).map(function (k) { return row(S.AREA_NAMES[k], each(function (x) { return !x.score ? none : x.score.missing.indexOf(k) >= 0 ? { t: '자료 부족' } : { t: Math.round(x.score.areas[k]) + '점', v: Math.round(x.score.areas[k]) }; }), mixed ? null : '최고', 1); }).join('')
-      + row('조건 대비 가격', each(function (x) { var b = x.apt && S.valueBand(x.apt.value); return b ? { t: { low: '낮음', mid: '비슷', high: '높음' }[b], s: b === 'mid' ? '비슷한 조건의 단지와 30% 안쪽 차이' : S.valueText(x.apt.value) } : { t: '판단 안 함', s: '거래나 단지 자료가 부족' }; }))
-      + group('단지와 입지')
+      + group('가격')
+      + row('매매 기준가', gap(each(function (x) { return { t: C.man(x.g.price) + '원', s: (x.g.used < 3 ? x.g.used + '건 · ' : '최근 3건 · ') + C.ymd(x.g.last), v: x.g.price }; })), '최저', -1, 'big')
+      + row('㎡당 기준가', each(function (x) { return { t: Math.round(x.g.unit).toLocaleString() + '만원', v: Math.round(x.g.unit) }; }), '최저', -1)
+      + row('전세 기준가', each(function (x) { var j = C.jeonseFor(x.rec, x.g.key, x.g.price); return j ? { t: C.man(j.price) + '원', s: j.used < 3 ? j.used + '건' : '최근 3건' } : none; }))
+      + row('전세가율', each(function (x) { var j = C.jeonseFor(x.rec, x.g.key, x.g.price); return j ? { t: j.ratio.toFixed(1) + '%' } : none; }))
+      + group('필요 자금')
+      + row('필요 현금', gap(each(function (x, c) { return { t: C.won(c.cash), v: wm(c.cash) }; })), '최소', -1, 'big')
+      + (cash > 0 ? row('부족액·잔여액', each(function (x, c) { var l = C.balance(buyer, c.cash); return { t: (l < 0 ? '부족 ' : '잔여 ') + C.won(Math.abs(l)), c: l < 0 ? 'less' : 'more' }; }), null, 0, 'big') : '')
+      + row('예상 대출 가능 금액', gap(each(function (x, c) { return { t: c.limit ? C.won(c.limit) : '없음', s: c.limit ? why[c.binding] + ' 적용' + (c.incomeKnown ? '' : ' · 연소득 미입력') : '', v: wm(c.limit) }; })))
+      + row('월 상환액', gap(each(function (x, c) { return { t: c.limit ? C.won(c.monthly) : '없음', v: wm(c.monthly) }; })), '최소', -1)
+      + row('취득 부대비용', gap(each(function (x, c) { return { t: C.won(c.extra), s: '취득세 ' + C.won(c.acq.total) + ' · 중개 ' + C.won(c.broker.total) + ' · 등기 ' + C.won(c.regi.totalMin), v: wm(c.extra) }; })), '최소', -1)
+      + row('1년 보유세', gap(each(function (x, c) { return c.holding == null ? { t: '산출 불가', s: '공시가격 없음' } : { t: C.won(c.holding), s: '재산세 ' + C.won(c.propertyTax) + ' · 종부세 ' + C.won(c.comprehensiveTax), v: wm(c.holding) }; })), '최소', -1)
+      + group('시세 흐름')
+      + row('12개월 범위', each(function (x) { return { t: C.shortMan(x.g.lo) + '~' + C.shortMan(x.g.hi), s: x.g.n + '건 거래' }; }))
+      + row('최근 3개월', each(function (x) { var m = C.momentum(x.g.deals, latest); return m ? { t: C.pct(m.change), s: '이전 거래 중앙값 대비' } : { t: '산출 불가', s: '전후 3건 이상 필요' }; }))
+      + row('지역 내 가격 순위', each(function (x) { return x.pos ? { t: '상위 ' + x.pos.topPct + '%', s: x.rk.split(' ').slice(1).join(' ') + ' ' + x.pos.total + '개 중 ' + x.pos.rank + '번째' } : none; }))
+      + group('단지·입지')
       + row('준공', each(function (x) { return x.rec.by ? { t: x.rec.by + '년', v: x.rec.by } : none; }), '최신', 1)
       + row('세대수', each(function (x) { return x.rec.hh ? { t: x.rec.hh.toLocaleString() + '세대', v: x.rec.hh } : none; }), '최다', 1)
       + row('가까운 역', each(function (x) { return x.rec.sw ? { t: x.rec.sw[1].toLocaleString() + 'm', s: x.rec.sw[0] + ' · 직선거리', v: x.rec.sw[1] } : { t: x.rec.la ? '1.5km 안에서 못 찾음' : '자료 없음' }; }), '최단', -1)
@@ -225,33 +232,28 @@
       + row('학원', each(function (x) { var a = x.apt && x.apt.around; return a ? { t: a.academy.toLocaleString() + '곳', s: '1km 안 입시·외국어 학원', v: a.academy } : none; }), '최다', 1)
       + row('의원·약국', each(function (x) { var a = x.apt && x.apt.around; return a ? { t: a.care.toLocaleString() + '곳', s: '500m 안', v: a.care } : none; }), '최다', 1)
       + row('공원', each(function (x) { var a = x.apt && x.apt.around, p = a && a.detail.p; return p ? { t: p[1] ? p[1].toLocaleString() + 'm' : '바로 옆', s: p[0] + ' · 직선거리', v: p[1] } : a ? { t: '3km 안에 없음', s: '1만㎡ 이상 기준' } : none; }), '최단', -1)
-      + row('규제', each(function (x) { return x.reg.regulated ? { t: '규제지역', s: '토지거래허가 ~' + x.reg.zone.validUntil.replace(/-/g, '.') } : { t: '비규제' }; }))
-      + group('살 때 드는 돈')
-      + row('취득세', each(function (x, c) { return { t: C.won(c.acq.total), s: c.acq.scenario }; }))
-      + row('중개보수', each(function (x, c) { return { t: C.won(c.broker.total), s: '상한 · 부가세 포함' }; }))
-      + row('등기비용', each(function (x, c) { return { t: C.won(c.regi.totalMin), s: x.off ? '' : '공시가격 없어 추정' }; }))
-      + row('대출 한도', each(function (x, c) { return { t: c.limit ? C.won(c.limit) : '없음', s: c.limit ? '결정 요인 ' + why[c.binding] + (c.incomeKnown ? '' : ' · 소득 미반영') : '' }; }))
-      + row('필요한 현금', each(function (x, c) { return { t: C.won(c.cash), v: Math.round(c.cash / 1e4) }; }), '최소', -1, 'big')
-      + group('갖고 있을 때')
-      + row('매달 상환', each(function (x, c) { return { t: c.limit ? C.won(c.monthly) : '없음', s: c.limit ? '한도까지 빌릴 때' : '' }; }))
-      + row('1년 보유세', each(function (x, c) { return c.holding == null ? { t: '계산 불가', s: '공시가격 없음' } : { t: C.won(c.holding), s: '재산세 ' + C.won(c.propertyTax) + ' · 종부세 ' + C.won(c.comprehensiveTax), v: Math.round(c.holding / 1e4) }; }), '최소', -1)
+      + row('규제', each(function (x) { return x.reg.regulated ? { t: '규제지역', s: '토지거래허가구역 ~' + x.reg.zone.validUntil.replace(/-/g, '.') } : { t: '비규제' }; }))
+      + group('점수')
+      + row('종합점수', each(function (x) { return x.score ? { t: x.score.total + '점', s: mixed ? '수도권과 지방은 눈금이 다름' : '', v: x.score.total } : none; }), mixed ? null : '최고', 1, 'big')
+      + Object.keys(S.WEIGHTS).map(function (k) { return row(S.AREA_NAMES[k], each(function (x) { return !x.score ? none : x.score.missing.indexOf(k) >= 0 ? { t: '자료 부족' } : { t: Math.round(x.score.areas[k]) + '점', v: Math.round(x.score.areas[k]) }; }), mixed ? null : '최고', 1); }).join('')
+      + row('입지 대비 가격', each(function (x) { var b = x.apt && S.valueBand(x.apt.value); return b ? { t: { low: '낮음', mid: '비슷', high: '높음' }[b], s: b === 'mid' ? '비슷한 조건의 단지와 30% 안쪽 차이' : S.valueText(x.apt.value) } : { t: '판단 안 함', s: '거래나 단지 자료가 부족' }; }))
       + '</tbody></table></div>';
   }
 
   body.addEventListener('change', function (e) { if (e.target.dataset.i == null) return; var x = items[+e.target.dataset.i]; x.g = x.groups.filter(function (g) { return g.key === +e.target.value; })[0]; sync(); render(); });
-  body.addEventListener('click', function (e) { if (e.target.dataset.x == null) return; items.splice(+e.target.dataset.x, 1); msg(''); sync(); render(); });
-  form.addEventListener('input', function () {
-    buyer = { who: form.who.value, income: num(form.income.value) * 1e4, existingMonthly: num(form.existing.value) * 1e4, rate: Math.min(20, num(form.rate.value)), term: Math.max(1, Math.min(50, num(form.term.value) || 30)) };
-    C.saveBuyer(buyer); render();
+  body.addEventListener('click', function (e) { if (e.target.dataset.base) { items.unshift(items.splice(+e.target.dataset.base, 1)[0]); sync(); render(); return; } if (e.target.dataset.x == null) return; items.splice(+e.target.dataset.x, 1); msg(''); sync(); render(); });
+  form.addEventListener('input', function (e) {
+    if (e.target.dataset.keep != null) { topdaStore.setKeep(e.target.checked); return; }
+    buyer = C.readFund(form); if (items.length) render();
   });
   form.addEventListener('submit', function (e) { e.preventDefault(); });
   $('cxShare').addEventListener('click', function () {
-    var u = new URL(url(), location.href).href, done = function (ok) { msg(ok ? '비교 링크를 복사했습니다. 소득 같은 입력값은 담기지 않습니다.' : '복사하지 못했습니다. 주소창의 주소를 복사하세요.'); };
+    var u = new URL(url(), location.href).href, done = function (ok) { msg(ok ? '비교 링크를 복사했습니다. 자금 입력값은 포함되지 않습니다.' : '복사하지 못했습니다. 주소창의 주소를 복사하세요.'); };
     if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { done(true); }, function () { done(false); }); else done(false);
   });
   C.attachSearch($('cxQ'), $('cxSg'), function (it) {
-    if (items.length >= C.MAX_COMPARE) { msg('네 곳까지 비교할 수 있습니다. 하나를 빼고 추가해 주세요.'); return; }
-    if (items.some(function (x) { return x.id === it.id; })) { msg('이미 비교 중인 단지입니다.'); return; }
+    if (items.length >= C.MAX_COMPARE) { msg('최대 4개까지 비교할 수 있습니다. 하나를 뺀 뒤 추가하세요.'); return; }
+    if (items.some(function (x) { return x.id === it.id; })) { msg('이미 비교 목록에 있는 단지입니다.'); return; }
     msg(''); load(items.map(function (x) { return { id: x.id, area: x.g.key }; }).concat([{ id: it.id, area: null }]));
   });
   load(wanted());

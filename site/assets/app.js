@@ -2,7 +2,7 @@
 // 없는 페이지로 가는 언어 메뉴와 링크를 숨긴다. 번역판을 다시 공개하면 그 스크립트에서 뺀다.
 const LANGS_PUBLISHED = true;
 // 머리말 검색이 필요할 때만 받는 단지 스크립트의 버전. scripts/bump_asset_version.mjs 가 고친다.
-const COMPLEX_V = 'f8079af583';
+const COMPLEX_V = 'c1bd507b25';
 
 // ===== 입력값 보관 =====
 // 계산기에는 소득·보유 현금·기존 대출을 넣는다. 기본은 이 탭(sessionStorage)에만 두고,
@@ -4680,9 +4680,11 @@ function calcInteriorEstimate({ area, grade, items }) {
     const bar = card.querySelector('[data-cl-hub-bar]');
     const pct = card.querySelector('[data-cl-hub-pct]');
     const stats = card.querySelector('[data-cl-hub-stats]');
+    const track = card.querySelector('[data-cl-hub-track]');
     if (data && bar) bar.style.width = data.pct + '%';
-    if (data && pct) pct.textContent = data.pct + '%';
-    if (data && stats) stats.textContent = `${data.done} / ${data.total} 완료`;
+    if (data && pct) { pct.textContent = data.pct + '%'; pct.hidden = false; }
+    if (data && track) track.hidden = false;
+    if (data && stats) stats.textContent = `${data.total}개 중 ${data.done}개 완료`;
     else if (stats) stats.textContent = '시작 전';
   });
 })();
@@ -6619,16 +6621,16 @@ function calcJeonseLoanByAgency(deposit, opts) {
         var probe = next.title + ' ' + next.tag;
         if (/잔금/.test(probe)) {
           hint = dealType === 'lease'
-            ? '당일 전입신고+확정일자+보증보험까지 — 전세계약 체크리스트로 점검하세요'
-            : '등기·정산 누락 방지 — 잔금일 체크리스트로 최종 점검하세요';
+            ? '잔금 당일 전입신고, 확정일자, 반환보증 신청'
+            : '등기, 정산 항목 최종 점검';
         } else if (/취득세|세금/.test(probe)) {
-          hint = '기한을 넘기면 가산세 — 취득세 계산기에서 납부액을 확인하세요';
+          hint = '취득세 신고 기한 확인. 기한 후 신고는 가산세 부과';
         } else if (/전입|확정/.test(probe)) {
-          hint = '전입신고는 14일 내 — 이사 당일 체크리스트를 참고하세요';
+          hint = '전입 후 14일 이내 전입신고';
         } else if (/계약/.test(probe)) {
-          hint = '계약 전 등기부 재확인 — 체크리스트의 계약 단계를 점검하세요';
+          hint = '계약 전 등기부 재확인';
         } else if (/보증/.test(probe)) {
-          hint = '보증보험은 미루면 조건이 바뀔 수 있어요 — 바로 가입하세요';
+          hint = '반환보증은 가입 기한과 요건이 있으므로 잔금 후 바로 신청';
         }
         cards.push(
           '<a class="resume-card" href="checklists/dday-scheduler.html">' +
@@ -6684,7 +6686,7 @@ function calcJeonseLoanByAgency(deposit, opts) {
     sec.className = 'home-resume';
     sec.innerHTML =
       '<div class="container"><div class="resume-box">' +
-      '<div class="resume-head"><h2>이어서 하기</h2><a href="checklists/index.html#journey">여정 로드맵 →</a></div>' +
+      '<div class="resume-head"><h2>이어서 하기</h2><a href="checklists/index.html#journey">거래 단계 전체</a></div>' +
       '<div class="resume-grid">' + cards.slice(0, 3).join('') + '</div>' +
       '</div></div>';
     intro.insertAdjacentElement('afterend', sec);
@@ -6871,7 +6873,7 @@ function calcJeonseLoanByAgency(deposit, opts) {
       var t = document.createElement('strong');
       t.textContent = '조건에 맞는 가이드가 없습니다';
       empty.appendChild(t);
-      empty.appendChild(document.createTextNode('다른 낱말로 찾아보거나 분야를 넓혀 보세요.'));
+      empty.appendChild(document.createTextNode('다른 검색어를 입력하거나 분야를 전체로 바꾸세요.'));
     } else {
       empty.hidden = true;
     }

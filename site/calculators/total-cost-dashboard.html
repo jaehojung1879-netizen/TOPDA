@@ -5,7 +5,7 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6725359021570843" crossorigin="anonymous"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>부동산 종합 계산기 — 톺다</title>
-<meta name="description" content="매수·매도·전세·상속·증여에 필요한 세금과 부대비용, 대출 한도를 한 화면에서 계산합니다." />
+<meta name="description" content="매수·매도·전세·상속·증여에 필요한 현금, 세금, 부대비용, 대출 한도를 계산합니다." />
 <!-- seo:meta -->
 <link rel="icon" href="https://topda.kr/assets/images/brand/logo-32.png" type="image/png" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -14,17 +14,17 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="톺다" />
 <meta property="og:title" content="부동산 종합 계산기 — 톺다" />
-<meta property="og:description" content="매수·매도·전세·상속·증여에 필요한 세금과 부대비용, 대출 한도를 한 화면에서 계산합니다." />
+<meta property="og:description" content="매수·매도·전세·상속·증여에 필요한 현금, 세금, 부대비용, 대출 한도를 계산합니다." />
 <meta property="og:url" content="https://topda.kr/calculators/total-cost-dashboard.html" />
 <meta property="og:image" content="https://topda.kr/assets/images/brand/logo.png" />
 <meta property="og:locale" content="ko_KR" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="부동산 종합 계산기 — 톺다" />
-<meta name="twitter:description" content="매수·매도·전세·상속·증여에 필요한 세금과 부대비용, 대출 한도를 한 화면에서 계산합니다." />
+<meta name="twitter:description" content="매수·매도·전세·상속·증여에 필요한 현금, 세금, 부대비용, 대출 한도를 계산합니다." />
 <meta name="twitter:image" content="https://topda.kr/assets/images/brand/logo.png" />
 <script defer src="https://topda.kr/assets/analytics.js?v=b2a0b193ca"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=e857d57fed" />
+<link rel="stylesheet" href="../assets/styles.css?v=29b7d5decb" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -57,7 +57,7 @@
   "@type": "WebApplication",
   "name": "부동산 종합 계산기",
   "url": "https://topda.kr/calculators/total-cost-dashboard.html",
-  "description": "매수·매도·전세·상속·증여에 필요한 세금과 부대비용, 대출 한도를 한 화면에서 계산합니다.",
+  "description": "매수·매도·전세·상속·증여에 필요한 현금, 세금, 부대비용, 대출 한도를 계산합니다.",
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "Any",
   "browserRequirements": "Requires JavaScript",
@@ -103,7 +103,7 @@
   <div class="article-header">
     <div class="breadcrumb"><a href="../index.html">홈</a> / <a href="index.html">계산기</a> / 종합 계산기</div>
     <h1>부동산 종합 계산기</h1>
-    <p class="lead">매수·매도·전세·상속·증여 상황별로 필요한 세금·대출·부대비용을 한 화면에서 계산합니다.</p>
+    <p class="lead">거래 유형별 필요 현금, 세금, 대출 한도, 부대비용</p>
   </div>
 
   <!-- 시나리오 탭 -->
@@ -885,13 +885,13 @@
 <section class="calc-meta" aria-labelledby="calc-meta-h">
   <h2 id="calc-meta-h">계산 기준과 준비할 값</h2>
   <h3>확인할 수 있는 내용</h3>
-<p>매수 결정 직전에 &#x27;잔금일까지 현금이 얼마나 필요한가&#x27;를 한 화면에서 확인하려는 사람. 취득세·중개보수·등기비용·대출·인테리어·이사비를 따로 계산하다 빠뜨리는 항목을 막는 것이 목적입니다.</p>
+<p>매수 결정 전 잔금일까지 필요한 현금을 확인하려는 경우. 취득세·중개보수·등기비용·대출·인테리어·이사비를 따로 계산하다 빠뜨리는 항목을 막는 것이 목적입니다.</p>
   <h3>준비할 값</h3>
 <ul><li>매매가, 이 집을 포함한 주택 수, 지역(규제지역·수도권 비규제·지방 비규제)</li><li>전용면적 85㎡ 초과 여부와 감면 요건</li><li>대출 금액·금리·기간·상환 방식</li><li>시가표준액(국민주택채권 매입 기준) — 공시가격 조회 링크를 함께 제공합니다</li><li>계약금·중도금 비율, 인테리어·수리비, 이사비 등 예상 지출</li></ul>
   <h3>계산 기준</h3>
 <ul><li>총비용 = 매매가 + 취득세·지방교육세·농어촌특별세 + 중개보수 + 등기비용(채권 매입·할인 + 법무사 보수 + 인지세) + 부대비용(인테리어·이사 등).</li><li>필요 현금 = 총비용 − 대출금 − (갭투자 시 인수하는 전세보증금).</li><li>월 상환액은 선택한 상환 방식(원리금균등·원금균등)으로 산출합니다.</li><li>각 세목은 개별 계산기와 같은 공통 함수를 씁니다 — 취득세 계산기와 결과가 어긋나지 않도록 로직을 공유합니다.</li></ul>
   <h3>입력 예시</h3>
-<ul><li>매매가 7억·1주택·비조정·전용 84㎡·대출 3억이면 취득세와 등기비용, 대출 실행에 따른 월 상환액이 한 화면에서 합산됩니다.</li><li>계약금 10%·중도금 40%를 넣으면 잔금일에 실제로 준비해야 하는 현금이 매매가에서 대출과 기납부액을 뺀 금액으로 표시됩니다.</li></ul>
+<ul><li>매매가 7억·1주택·비조정·전용 84㎡·대출 3억이면 취득세와 등기비용, 대출 실행에 따른 월 상환액이 함께 합산됩니다.</li><li>계약금 10%·중도금 40%를 넣으면 잔금일에 실제로 준비해야 하는 현금이 매매가에서 대출과 기납부액을 뺀 금액으로 표시됩니다.</li></ul>
   <h3>결과가 달라지는 경우</h3>
 <ul><li>국민주택채권 할인율(고객부담률)은 매일 바뀝니다. 톺다가 자동으로 수집해 채우고 적용 기준일을 함께 표시하지만, 잔금일 당일 값은 「직접 입력」으로 바꿔 넣으세요. 자동 수집이 실패한 날에는 예시값 경고가 대신 표시됩니다.</li><li>중개보수는 상한요율 기준이며 실제로는 협의로 정해집니다.</li><li>대출 실행 가능액은 은행 심사 결과이므로, 여기 입력한 금액이 그대로 나온다는 보장은 없습니다.</li><li>임대사업자 대출·갭투자 조건은 상품별 규제가 달라 별도 확인이 필요합니다.</li><li>종합부동산세는 2027년분부터 6월 1일에 그 집에 거주하는지에 따라 공제액이 달라집니다.</li></ul>
   <h3>계산 순서</h3>
@@ -1037,7 +1037,7 @@
 </footer>
 
 <script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=c7cc183711"></script>
+<script src="../assets/app.js?v=b64ffa827f"></script>
 <script src="../assets/official_price.js?v=dee1e431bc"></script>
 <script src="../assets/calculator_sources.js?v=7d8e2de06e"></script>
 <script>
