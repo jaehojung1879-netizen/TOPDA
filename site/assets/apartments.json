@@ -12,7 +12,7 @@
       "geocode": "도로명주소 API / V-World (주소→좌표)"
     },
     "disclaimer": "예시용 데이터로 실제 시세·거리와 다를 수 있습니다.",
-    "portal_checked_at": "2026-12-29"
+    "portal_checked_at": "2026-12-30"
   },
   "apartments": [
     {
@@ -37398,7 +37398,11 @@
         "여의도": 31,
         "광화문": 17
       },
-      "households": null
+      "households": 320,
+      "hh_src": "address_alias:mixed.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-30",
+      "hh_evidence": []
     },
     {
       "name": "힐스테이트남산",
@@ -73409,7 +73413,11 @@
       "hh_src": "address_alias:recap.hhldCnt",
       "hh_confidence": "high",
       "hh_checked_at": "2026-08-17",
-      "hh_evidence": []
+      "hh_evidence": [],
+      "display_name": "창보아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-30",
+      "name_evidence": "http://place.map.kakao.com/11336673"
     },
     {
       "name": "효행복마을",
@@ -143908,7 +143916,11 @@
         44245
       ],
       "builder": "롯데건설",
-      "households": null
+      "households": 28,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-30",
+      "hh_evidence": []
     },
     {
       "name": "이튼타워리버5차",
@@ -143990,7 +144002,11 @@
         117000
       ],
       "builder": "기타",
-      "households": null
+      "households": 819,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-30",
+      "hh_evidence": []
     },
     {
       "name": "강변에스케이뷰",
@@ -144116,8 +144132,10 @@
       ],
       "builder": "기타",
       "households": 296,
-      "display_name": "신사동 한신 휴 플러스",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)"
+      "display_name": "신사한신휴플러스아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-30",
+      "name_evidence": "http://place.map.kakao.com/11363948"
     },
     {
       "name": "우성,현대아파트",
@@ -144173,7 +144191,14 @@
         144901
       ],
       "builder": "기타",
-      "households": null
+      "households": 222,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-30",
+      "hh_evidence": [],
+      "display_name": "문래동모아미래도아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2026-12-30"
     },
     {
       "name": "서초한신리빙타워",
