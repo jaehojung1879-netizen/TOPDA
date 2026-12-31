@@ -29,8 +29,9 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="assets/styles.css?v=acd19bf790" />
+<link rel="stylesheet" href="assets/hubs.css?v=ddc1db806a" />
 <link rel="stylesheet" href="assets/complex.css?v=76f4086f1d" />
-<link rel="stylesheet" href="assets/editorial.css?v=d9611f7aba" />
+<link rel="stylesheet" href="assets/editorial.css?v=c6434b39d1" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -90,20 +91,89 @@
 
 <main>
 
-<!-- ===== 첫 화면: 자금 계산 + 단지 검색 =====
-     자금 입력 → 매수 가능 금액 → 예산 안 단지로 이어지는 흐름의 시작이다. 네 가지를 여기서 바로 계산하고,
-     자세한 화면으로 값을 넘긴다. 식은 모두 app.js·complex.js 의 공용 함수를 쓴다(여기서 따로 계산하지 않는다).
-     현금·소득은 이 탭에만 두고 주소에 싣지 않는다. -->
-<section class="home-top">
+<section class="home-top" aria-labelledby="homeTitle">
   <div class="container">
     <div class="home-head">
-      <h1>주택 자금 계산과 아파트 실거래가</h1>
+      <h1 id="homeTitle">부동산, <span>하나하나 <em>톺아보다.</em></span></h1>
+      <p>아파트 실거래가부터 대출과 세금 계산까지</p>
       <form class="home-search" action="find.html" method="get" role="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input id="homeQ" name="q" type="search" placeholder="단지명으로 시세·필요 자금 조회" aria-label="단지·계산기·글 검색" autocomplete="off" />
+        <input id="homeQ" name="q" type="search" placeholder="단지명, 계산기, 가이드 검색" aria-label="단지·계산기·글 검색" autocomplete="off" />
         <button type="submit">검색</button>
         <ul class="cx-sg" id="homeSg" role="listbox" aria-label="단지 검색 결과" hidden></ul>
       </form>
+    </div>
+  </div>
+</section>
+
+<nav class="container home-guides" id="categories" aria-label="주제별 바로가기">
+  <div class="cat-tile-grid">
+    <a href="posts/index.html" class="cat-tile cat-tile-editorial">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <path fill="#bdd9ff" d="M6 10h28v24H6a4 4 0 0 1-4-4V10z"/>
+        <path fill="#366ff0" d="M8 5h29v25a4 4 0 0 1-4 4H6q2-1 2-4z"/>
+        <path fill="#fff" d="M13 11h8v9h-8z"/><path stroke="#fff" stroke-width="2.4" d="M24 12h8m-8 6h8m-19 7h19"/>
+      </svg>
+      <h3>매거진</h3>
+    </a>
+    <a href="categories/sale.html" class="cat-tile">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <path fill="#9dc2ff" d="M7 17h26v18H7z"/><path fill="#2e69ed" d="M3 17 18 4q2-2 4 0l15 13-3 4L20 9 6 21z"/>
+        <path fill="#fff" d="M16 23h8v12h-8z"/><path fill="#467df3" d="M18 25h4v10h-4z"/>
+      </svg>
+      <h3>매매</h3>
+    </a>
+    <a href="categories/lease.html" class="cat-tile">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <path fill="#b2d1ff" d="M3 4h23v31H3z"/><path stroke="white" stroke-width="2.5" d="M8 11h13M8 17h9"/>
+        <circle cx="27" cy="22" r="7" fill="white" stroke="#326bef" stroke-width="5"/><path stroke="#326bef" stroke-width="4" d="m22 27-9 9m3-3 3 3"/>
+      </svg>
+      <h3>전세·월세</h3>
+    </a>
+    <a href="categories/loan.html" class="cat-tile">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <path fill="#abcaff" d="M6 15h28v16H6z"/><path stroke="white" stroke-width="3" d="M12 17v14m8-14v14m8-14v14"/>
+        <path fill="#316df1" d="M2 13 20 3l18 10v3H2zm1 18h34v5H3z"/><circle cx="20" cy="11" r="2" fill="white"/>
+      </svg>
+      <h3>대출·금융</h3>
+    </a>
+    <a href="interior/index.html" class="cat-tile">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="6" y="7" width="28" height="20" rx="6" fill="#a5c6ff"/><path stroke="#fff" stroke-width="2" d="M20 9v14"/>
+        <path stroke="#285ada" stroke-width="3" d="M8 30v6m24-6v6"/><path fill="#3875f3" d="M2 20a4 4 0 0 1 8 0v4h20v-4a4 4 0 0 1 8 0v9q0 3-4 3H6q-4 0-4-3z"/>
+      </svg>
+      <h3>인테리어</h3>
+    </a>
+    <a href="categories/moving.html" class="cat-tile">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <path fill="#a4c6ff" d="M22 13h10l6 9v8H22z"/><path fill="#fff" d="M27 16h4l4 6h-8z"/>
+        <path fill="#3774f2" d="M2 8h23v22H2z"/><path stroke="#daeaff" stroke-width="2.4" d="M2 15h12M2 20h8"/><g fill="#254d99"><circle cx="10" cy="30" r="4"/><circle cx="30" cy="30" r="4"/></g>
+      </svg>
+      <h3>이사·입주</h3>
+    </a>
+    <a href="categories/auction.html" class="cat-tile">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <path stroke="#90b8ff" stroke-width="6" d="m20 17 15 15"/><path fill="#326bef" d="m6 18 15-15 11 11-15 15zM3 32h20v5H3z"/>
+        <path stroke="#c8deff" stroke-width="2" d="m9 15 11 11m-2-20 11 11"/>
+      </svg>
+      <h3>경매·공매</h3>
+    </a>
+    <a href="guides.html" class="cat-tile">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <g fill="#427bf1"><rect x="4" y="4" width="14" height="14" rx="4"/><rect x="22" y="22" width="14" height="14" rx="4"/></g>
+        <g fill="#a3c4ff"><rect x="22" y="4" width="14" height="14" rx="4"/><rect x="4" y="22" width="14" height="14" rx="4"/></g>
+      </svg>
+      <h3>전체 가이드</h3>
+    </a>
+  </div>
+</nav>
+
+<!-- 간편 계산과 상세 계산은 같은 자금 조건을 사용한다. 현금·소득은 URL로 넘기지 않는다. -->
+<section class="home-tools quick-calc" aria-labelledby="quickTitle">
+  <div class="container">
+    <div class="strip-head">
+      <h2 id="quickTitle">간편 계산기</h2>
+      <a href="calculators/index.html" class="strip-link">전체 계산기</a>
     </div>
     <div class="home-reach" id="homeCalc">
       <div class="tabs hq-tabs" role="tablist" aria-label="계산 항목">
@@ -165,21 +235,17 @@
         </div>
       </form>
     </div>
-  </div>
-</section>
-
-<!-- ===== 계산기 ===== -->
-<section class="home-tools" id="calculators">
-  <div class="container">
-    <div class="strip-head"><h2>계산기</h2><a href="calculators/index.html" class="strip-link">설명과 함께 보기</a></div>
-    <div class="hc-cols">
-      <div><h3>주택 매수</h3><ul><li><a href="calculators/total-cost-dashboard.html">종합 계산기</a></li><li><a href="calculators/acquisition-tax.html">취득세</a></li><li><a href="calculators/registration-cost.html">등기비용</a></li><li><a href="calculators/housing-subscription.html">청약 가점</a></li><li><a href="calculators/auction-bid.html">경매 입찰가</a></li></ul></div>
-      <div><h3>대출·금융</h3><ul><li><a href="calculators/loan-limit.html">대출 한도</a></li><li><a href="calculators/dsr.html">DSR</a></li><li><a href="calculators/loan-compare.html">상환 방식 비교</a></li><li><a href="calculators/rti-calculator.html">임대업 RTI</a></li></ul></div>
-      <div><h3>전세·월세</h3><ul><li><a href="calculators/deposit-safety.html">전세보증금 위험도</a></li><li><a href="calculators/jeonse-monthly.html">전월세 전환</a></li><li><a href="calculators/loan-limit.html?loanKind=jeonse">전세대출 한도</a></li></ul></div>
-      <div><h3>주택 매도</h3><ul><li><a href="calculators/transfer-tax.html">양도소득세</a></li><li><a href="calculators/balance-settlement.html">잔금일 정산</a></li></ul></div>
-      <div><h3>세금·보유</h3><ul><li><a href="calculators/total-cost-dashboard.html?scn=inherit">상속세</a></li><li><a href="calculators/total-cost-dashboard.html?scn=gift">증여세</a></li></ul></div>
-      <div><h3>기타 비용</h3><ul><li><a href="calculators/brokerage-fee.html">중개보수</a></li><li><a href="calculators/interior-estimate.html">인테리어 견적</a></li></ul></div>
-    </div>
+    <details id="calculators" class="calc-directory">
+      <summary>분야별 계산기 바로가기</summary>
+      <div class="hc-cols">
+        <div><h3>주택 매수</h3><ul><li><a href="calculators/total-cost-dashboard.html">종합 계산기</a></li><li><a href="calculators/acquisition-tax.html">취득세</a></li><li><a href="calculators/registration-cost.html">등기비용</a></li><li><a href="calculators/housing-subscription.html">청약 가점</a></li><li><a href="calculators/auction-bid.html">경매 입찰가</a></li></ul></div>
+        <div><h3>대출·금융</h3><ul><li><a href="calculators/loan-limit.html">대출 한도</a></li><li><a href="calculators/dsr.html">DSR</a></li><li><a href="calculators/loan-compare.html">상환 방식 비교</a></li><li><a href="calculators/rti-calculator.html">임대업 RTI</a></li></ul></div>
+        <div><h3>전세·월세</h3><ul><li><a href="calculators/deposit-safety.html">전세보증금 위험도</a></li><li><a href="calculators/jeonse-monthly.html">전월세 전환</a></li><li><a href="calculators/loan-limit.html?loanKind=jeonse">전세대출 한도</a></li></ul></div>
+        <div><h3>주택 매도</h3><ul><li><a href="calculators/transfer-tax.html">양도소득세</a></li><li><a href="calculators/balance-settlement.html">잔금일 정산</a></li></ul></div>
+        <div><h3>세금·보유</h3><ul><li><a href="calculators/total-cost-dashboard.html?scn=inherit">상속세</a></li><li><a href="calculators/total-cost-dashboard.html?scn=gift">증여세</a></li></ul></div>
+        <div><h3>기타 비용</h3><ul><li><a href="calculators/brokerage-fee.html">중개보수</a></li><li><a href="calculators/interior-estimate.html">인테리어 견적</a></li></ul></div>
+      </div>
+    </details>
   </div>
 </section>
 
@@ -271,22 +337,6 @@
   </div>
 </section>
 <!-- home:issues:end -->
-
-<!-- ===== 주제별 가이드 (매거진은 매매 바로 왼쪽) ===== -->
-<section class="home-tools home-guides" id="categories">
-  <div class="container">
-    <div class="strip-head"><h2>주제별 가이드</h2><a href="guides.html" class="strip-link">가이드 전체</a></div>
-    <div class="cat-tile-grid">
-      <a href="posts/index.html" class="cat-tile cat-tile-editorial"><h3>매거진</h3><p>실용 글, 주간 시장 브리핑</p></a>
-      <a href="categories/sale.html" class="cat-tile"><h3>매매</h3><p>취득세, 잔금 정산, 계약서</p></a>
-      <a href="categories/lease.html" class="cat-tile"><h3>전세·월세</h3><p>대항력, 우선변제권, 보증보험</p></a>
-      <a href="categories/loan.html" class="cat-tile"><h3>대출·금융</h3><p>DSR, LTV, 정책대출</p></a>
-      <a href="interior/index.html" class="cat-tile"><h3>인테리어</h3><p>자재 단가, 견적, 하자보수</p></a>
-      <a href="categories/moving.html" class="cat-tile"><h3>이사·입주</h3><p>업체 선정, 표준약관, 행정 처리</p></a>
-      <a href="categories/auction.html" class="cat-tile"><h3>경매·공매</h3><p>권리분석, 입찰, 명도</p></a>
-    </div>
-  </div>
-</section>
 
 </main>
 

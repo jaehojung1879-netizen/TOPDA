@@ -47,6 +47,20 @@ try {
         assert.equal(await page.locator('.editorial-home-grid .editorial-story').count(), 1, 'Home shows one latest post');
         assert.equal(await page.locator('.editorial-home-grid .editorial-weekly-brief').count(), 1, 'Home shows one weekly brief');
         assert.equal(await page.locator('.editorial-masthead').count(), 0, 'Home magazine masthead stays removed');
+        const topics = page.locator('#categories .cat-tile');
+        assert.equal(await topics.count(), 8);
+        const rows = await topics.evaluateAll(links => new Set(links.map(link => link.offsetTop)).size);
+        assert.equal(rows, width < 768 ? 2 : 1, 'Topic links stay in a compact grid');
+        const search = await page.locator('#homeQ').boundingBox();
+        const categories = await page.locator('#categories').boundingBox();
+        const calculator = await page.locator('#homeCalc').boundingBox();
+        assert(search.y < categories.y && categories.y < calculator.y, 'Search and topics precede the calculator');
+        const directory = page.locator('#calculators');
+        assert(await directory.locator('.hc-cols').isHidden());
+        await directory.locator('summary').click();
+        assert.equal(await directory.locator('a:visible').count(), 18);
+        assert(await directory.evaluate(el => el.scrollWidth <= el.clientWidth), 'Calculator links fit the viewport');
+        await directory.locator('summary').click();
         const magazineHref = await page.locator('.cat-tile').nth(0).getAttribute('href');
         assert.equal(new URL(magazineHref, page.url()).pathname, '/posts/index.html');
         if (width === 360) {
@@ -71,6 +85,13 @@ try {
           assert(Math.abs(bar.height / bar.value - bars[0].height / bars[0].value) < 1, 'Bar heights remain proportional to values');
         }
       }
+    }
+    for (const path of ['/calculators/index.html', '/market.html', '/guides.html', '/checklists/index.html', '/find.html', '/interior/index.html']) {
+      await page.goto(origin + path);
+      assert(await page.locator('main h1').isVisible(), path);
+      const overflow = await page.locator('main, .site-header .nav, .source-grid').evaluateAll(elements =>
+        elements.some(el => el.scrollWidth > el.clientWidth + 1));
+      assert(!overflow, `${path}: content or navigation clipped at ${width}`);
     }
   }
   await page.goto(origin + '/posts/index.html');

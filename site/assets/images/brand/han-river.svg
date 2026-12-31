@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 860 320" fill="none">
+  <defs>
+    <linearGradient id="mist">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".28" stop-color="white"/>
+      <stop offset=".9" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="edges"><path fill="url(#mist)" d="M0 0h860v320H0z"/></mask>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#bcd9ff"/><stop offset="1" stop-color="#e0eeff"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".2" y2="1">
+      <stop stop-color="#7daaf1"/><stop offset="1" stop-color="#437bdb"/>
+    </linearGradient>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#c6e0ff"/>
+    </linearGradient>
+    <pattern id="windows" width="18" height="11" patternUnits="userSpaceOnUse">
+      <path fill="#8db6f7" d="M1 0h12v6H1z"/><path fill="#eff6ff" d="M4 0h1v6H4z"/>
+      <path fill="#6299ed" d="M0 6h14v1H0z"/>
+    </pattern>
+    <pattern id="balcony" width="22" height="11" patternUnits="userSpaceOnUse">
+      <path fill="#477ed2" d="M0 0h22v8H0z"/><path fill="#91baf8" d="M6 0h1v8H6zM16 0h1v8h-1z"/>
+      <path fill="#b3d2ff" d="M0 7h22v2H0z"/>
+    </pattern>
+    <g id="apt">
+      <path fill="#6195e9" d="M6 6V0h34v9h15v189H6z"/>
+      <path fill="#e4efff" d="M6 0h25v8H6z"/>
+      <path fill="url(#wall)" d="M0 6h50v192H0z"/>
+      <path fill="url(#windows)" d="M0 11h33v187H0z"/>
+      <path fill="url(#glass)" d="M48 6h26v192H48z"/>
+      <path fill="#659aec" d="M36 10h6v188h-6z"/>
+      <path fill="url(#balcony)" d="M49 11h22v187H49z"/>
+      <path fill="#accfff" d="M72 32h15v166H72z"/>
+      <path fill="#5284d4" d="M86 32h6v166h-6z"/>
+      <path stroke="#6299eb" stroke-width="4" stroke-dasharray="5 6" d="M78 39v159"/>
+    </g>
+    <g id="city" fill="currentColor">
+      <path d="M0 0v-38h14v-8h8v8h5v18h9v-45h5v-3h10v3h9v36h4v-23h15v18h8v-16h10v-6h12v6h7v25h8v-14h6v-16h16v26h5v-46h8v-3h7v3h5v39h4v-47h19v44h6V0z"/>
+    </g>
+    <g id="tree">
+      <path fill="currentColor" d="M0 0c-12 0-18-10-14-22 2-8 5-22 15-22s13 15 15 25C19-8 12 0 0 0Z"/>
+      <path stroke="#396abe" stroke-width="1.7" d="M1 11v-36M1-10l-7-7m7 4 6-7"/>
+    </g>
+    <g id="trees">
+      <use xlink:href="#tree" transform="translate(0 -5) scale(.75)" color="#86b7fb"/>
+      <use xlink:href="#tree" transform="translate(16 -11) scale(1 1.35)" color="#689af0"/>
+      <use xlink:href="#tree" transform="translate(28 -7) scale(.72 .65)" color="#497dd9"/>
+      <use xlink:href="#tree" transform="translate(51 -10) scale(1.12 1)" color="#80b2f8"/>
+      <use xlink:href="#tree" transform="translate(61 -7) scale(.77)" color="#4776ce"/>
+    </g>
+    <g id="span">
+      <path fill="#96bbf0" d="M0 0h78v5H0zm28 5h22L45 9v16H33V9z"/>
+      <path fill="#6d9ee7" d="M0 0h78v2H0zm38 7h7v18h-7z"/>
+    </g>
+  </defs>
+  <g mask="url(#edges)">
+    <g fill="white" opacity=".88">
+      <path d="M170 108q8-19 36-16c12-29 57-27 65 2 17-1 29 4 33 14zM586 61q5-12 22-12c7-24 42-26 50-3q21-2 29 15zM734 133q8-17 29-16c10-25 45-21 50 3q27-4 34 13z"/>
+      <path stroke="white" stroke-width="4" stroke-linecap="round" d="M231 118h92m9 0h14M566 68h38"/>
+    </g>
+    <path stroke="#79a8f2" stroke-width="2" stroke-linecap="round" d="M316 63q6-1 10 5 2-8 10-9m-39 22q5-1 9 4 1-6 7-7M459 95q5-1 9 4 1-6 7-7"/>
+    <!-- 남산과 한강 너머의 도심 -->
+    <path fill="#d3e6ff" d="M0 225q63 2 105-27t84 0q59-31 110-6l132 18c95-8 123-88 213-67s124-7 216-52v170H0z"/>
+    <path fill="#96bbf2" d="M387 168l3-68h4l3 68zM387 85l4-32h2l3 32z"/>
+    <path stroke="#6394e7" stroke-width="2" d="M392 70V34m-4 16h8"/>
+    <path fill="#5f93e8" d="M381 85h22l-3 15-8 4-8-4z"/>
+    <path stroke="#e2f0ff" stroke-width="3" d="M382 91h20m-18 6h16"/>
+    <path fill="#b9d7ff" d="M84 233q25-26 80-17c76 11 138-62 220-61 45-4 64 35 126 36l185 22v48H84z"/>
+    <g color="#a3c8ff">
+      <use xlink:href="#city" transform="translate(103 253) scale(.97 .65)"/>
+      <use xlink:href="#city" transform="translate(290 253) scale(.93 .83)"/>
+      <use xlink:href="#city" transform="translate(467 253) scale(1.05 1.19)"/>
+      <use xlink:href="#city" transform="translate(662 253) scale(.95 1.46)"/>
+    </g>
+    <g color="#86b4f7">
+      <use xlink:href="#city" transform="translate(254 254) scale(.84 .51)"/>
+      <use xlink:href="#city" transform="translate(404 254) scale(.79 .71)"/>
+    </g>
+    <path fill="#accfff" d="M0 250h860v6H0z"/>
+    <path fill="url(#water)" d="M0 256h860v64H0z"/>
+    <path stroke="#f7fbff" stroke-linecap="round" stroke-width="3" opacity=".85" d="M115 265h109m8 0h31m36 6h40m58-10h57m-170 25h41m9 0h65m-211 13h100m26 11h49m24-9h37m-177-23h18m-109 7h60"/>
+    <g transform="translate(10 258)">
+      <use xlink:href="#span"/><use xlink:href="#span" x="78"/><use xlink:href="#span" x="156"/><use xlink:href="#span" x="234"/><use xlink:href="#span" x="312"/><use xlink:href="#span" x="390"/><use xlink:href="#span" x="468"/>
+      <path stroke="#669bea" stroke-width="1.7" d="M137 0q55-60 116 0 56-60 114 0m-172 0v-30m115 0v-30M166 0v-22m58 0V0m57 0v-22m58 0V0"/>
+    </g>
+    <!-- 강변 아파트와 산책로 -->
+    <use xlink:href="#apt" transform="translate(430 170) scale(.54)"/>
+    <use xlink:href="#apt" transform="translate(647 116) scale(.81)"/>
+    <use xlink:href="#apt" transform="translate(725 151) scale(.67)"/>
+    <use xlink:href="#apt" transform="translate(542 68) scale(1.06)"/>
+    <use xlink:href="#apt" transform="translate(474 122) scale(.82)"/>
+    <use xlink:href="#apt" transform="translate(607 157) scale(.68)"/>
+    <path fill="#7eacf1" d="M416 268h400v52H351z"/>
+    <use xlink:href="#trees" transform="translate(407 273) scale(.53)"/>
+    <use xlink:href="#trees" transform="translate(445 273) scale(.78)"/>
+    <use xlink:href="#trees" transform="translate(499 273) scale(.93)"/>
+    <use xlink:href="#trees" transform="translate(565 273) scale(.82)"/>
+    <use xlink:href="#trees" transform="translate(622 273) scale(1.35)"/>
+    <use xlink:href="#trees" transform="translate(719 273) scale(1.18)"/>
+    <path fill="#568add" d="M412 270h448v50H266z"/>
+    <path fill="#f8fbff" d="M412 270h448v5H419l-118 45h-35z"/>
+    <path fill="#91b9f8" d="M428 280h432v40H333z"/>
+    <path fill="#6799ec" d="M366 320q118-39 219-30l111-6 155-4v40z"/>
+    <use xlink:href="#trees" transform="translate(562 325) scale(1.11)"/>
+    <use xlink:href="#trees" transform="translate(660 322) scale(1.32)"/>
+    <use xlink:href="#trees" transform="translate(748 325) scale(1.65)"/>
+  </g>
+</svg>
