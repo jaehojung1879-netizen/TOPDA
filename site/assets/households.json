@@ -202158,7 +202158,9 @@
       "display_name": "보영아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-19",
-      "name_evidence": "http://place.map.kakao.com/11058280"
+      "name_evidence": "http://place.map.kakao.com/11058280",
+      "households": 100,
+      "hh_src": "units"
     },
     "경기 평택시|한미": {
       "addr": "경기 평택시 비전동 812",
@@ -202601,7 +202603,9 @@
         "name": "서울용두초등학교",
         "distance_m": 609
       },
-      "built_year": 2013
+      "built_year": 2013,
+      "households": 42,
+      "hh_src": "mixed.hhldCnt"
     },
     "인천 부평구|태강플러스": {
       "addr": "인천 부평구 부평동 147-9",
@@ -215689,7 +215693,10 @@
       "display_name": "진주아파트",
       "name_src": "portal.kakao_local",
       "name_checked_at": "2026-08-19",
-      "name_evidence": "http://place.map.kakao.com/11301938"
+      "name_evidence": "http://place.map.kakao.com/11301938",
+      "households": 102,
+      "hh_src": "recap.hhldCnt",
+      "built_year": 1989
     },
     "부산 동래구|수안동신맨션": {
       "addr": "부산 동래구 수안동 35-7",
@@ -236675,7 +236682,9 @@
         "name": "양곡초등학교",
         "distance_m": 304
       },
-      "built_year": 2021
+      "built_year": 2021,
+      "households": 26,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 도봉구|엘리시아": {
       "addr": "서울 도봉구 창동 552-12",
@@ -240462,7 +240471,9 @@
         "name": "심곡초등학교",
         "distance_m": 597
       },
-      "built_year": 2017
+      "built_year": 2017,
+      "households": 28,
+      "hh_src": "mixed.hhldCnt"
     },
     "서울 은평구|새한": {
       "addr": "서울 은평구 신사동 34-6",
@@ -249054,7 +249065,10 @@
       "elementary": {
         "name": "서울언주초등학교",
         "distance_m": 108
-      }
+      },
+      "households": 19,
+      "hh_src": "title.hhldCnt",
+      "built_year": 1995
     },
     "서울 양천구|신목동비바힐스": {
       "addr": "서울 양천구 신월동 981-2",
@@ -249067,7 +249081,10 @@
       "elementary": {
         "name": "서울강월초등학교",
         "distance_m": 306
-      }
+      },
+      "households": 29,
+      "hh_src": "mixed.hhldCnt",
+      "built_year": 2023
     },
     "서울 서초구|한신타운": {
       "households": 190,
@@ -249095,7 +249112,10 @@
       "elementary": {
         "name": "서울안평초등학교",
         "distance_m": 267
-      }
+      },
+      "households": 19,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2010
     }
   },
   "as_of": "2026-12-31",
@@ -259256,7 +259276,10 @@
       "elementary": {
         "name": "인천주안북초등학교",
         "distance_m": 394
-      }
+      },
+      "households": 12,
+      "hh_src": "title.hhldCnt",
+      "built_year": 2002
     },
     "인천 미추홀구|세명|숭의동": {
       "addr": "인천 미추홀구 숭의동 169-9",
@@ -259269,7 +259292,9 @@
       "elementary": {
         "name": "용마루초등학교",
         "distance_m": 703
-      }
+      },
+      "households": 11,
+      "hh_src": "title.hhldCnt"
     }
   }
 }
