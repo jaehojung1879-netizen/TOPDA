@@ -12,7 +12,7 @@
       "geocode": "도로명주소 API / V-World (주소→좌표)"
     },
     "disclaimer": "예시용 데이터로 실제 시세·거리와 다를 수 있습니다.",
-    "portal_checked_at": "2026-12-30"
+    "portal_checked_at": "2026-12-31"
   },
   "apartments": [
     {
@@ -127788,7 +127788,11 @@
         11000
       ],
       "builder": "기타",
-      "households": null
+      "households": 42,
+      "hh_src": "address_alias:mixed.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2026-12-31",
+      "hh_evidence": []
     },
     {
       "name": "브라운스톤창신",
