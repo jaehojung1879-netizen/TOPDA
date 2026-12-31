@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
+import './check_closing.mjs';
 
 const A = join(dirname(fileURLToPath(import.meta.url)), '..', 'site', 'assets');
 const require = createRequire(import.meta.url);
