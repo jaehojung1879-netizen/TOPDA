@@ -10,8 +10,9 @@
 <link rel="canonical" href="https://topda.kr/calculators/compare.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=acd19bf790" />
-<link rel="stylesheet" href="../assets/complex.css?v=76f4086f1d" />
+<link rel="stylesheet" href="../assets/styles.css?v=9b89994e88" />
+<link rel="stylesheet" href="../assets/complex.css?v=14b7c718b2" />
+<link rel="stylesheet" href="../assets/closing.css?v=0e689ff739" />
 </head>
 <body>
 
@@ -51,6 +52,7 @@
   </div>
   <form class="cx-fundbar" id="cxForm" autocomplete="off" hidden>
   </form>
+  <div class="cp-inputs cp-sim" id="cxTiming" hidden></div>
   <div id="cxBody" aria-live="polite"></div>
   <div class="cx-actions"><button type="button" class="btn btn-secondary" id="cxShare" hidden>비교 링크 복사</button></div>
   <section class="cx-sec">
@@ -107,9 +109,10 @@
 </footer>
 
 <script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=7f57fb092d"></script>
-<script src="../assets/complex.js?v=114d090ba0"></script>
-<script src="../assets/score.js?v=66c90a8088"></script>
+<script src="../assets/app.js?v=bde394767e"></script>
+<script src="../assets/complex.js?v=59a5deff9b"></script>
+<script src="../assets/score.js?v=058a767585"></script>
+<script src="../assets/closing.js?v=02d4102c27"></script>
 <script>
 (function () {
   'use strict';
@@ -119,6 +122,8 @@
   var buyer = C.buyer();
 
   form.innerHTML = C.fundFields(buyer); C.moneyFields(form);
+
+  var timing = $('cxTiming'), timingRows = window.TopdaClosing && TopdaClosing.mountCompare(timing, form, render, group, row);
 
   function msg(t) { $('cxMsg').textContent = t; }
 
@@ -192,7 +197,8 @@
 
   function render() {
     form.hidden = $('cxShare').hidden = !items.length;
-    if (!items.length) { body.innerHTML = '<div class="cx-empty">비교할 단지가 없습니다. 단지명을 검색해 추가하세요. 단지 리포트와 맞춤 내집 찾기에서도 비교함에 추가할 수 있습니다.</div>'; return; }
+    timing.hidden = !timingRows || !items.length;
+    if (!items.length) { body.innerHTML = '<div class="cx-empty">단지명을 검색하거나 예시로 시작해 보세요.<br><button type="button" class="cp-sample" id="cxDemo">별내 아파트 두 곳 비교해 보기 →</button></div>'; return; }
     var none = { t: '자료 없음' };
     var cs = items.map(function (x) {
       var off = C.officialFor(x.rec, x.g.key);
@@ -213,9 +219,10 @@
       + row('㎡당 기준가', each(function (x) { return { t: Math.round(x.g.unit).toLocaleString() + '만원', v: Math.round(x.g.unit) }; }), '최저', -1)
       + row('전세 기준가', each(function (x) { var j = C.jeonseFor(x.rec, x.g.key, x.g.price); return j ? { t: C.man(j.price) + '원', s: j.used < 3 ? j.used + '건' : '최근 3건' } : none; }))
       + row('전세가율', each(function (x) { var j = C.jeonseFor(x.rec, x.g.key, x.g.price); return j ? { t: j.ratio.toFixed(1) + '%' } : none; }))
+      + (timingRows ? timingRows(cs) : '')
       + group('필요 자금')
       + row('필요 현금', gap(each(function (x, c) { return { t: C.won(c.cash), v: wm(c.cash) }; })), '최소', -1, 'big')
-      + (cash > 0 ? row('부족액·잔여액', each(function (x, c) { var l = C.balance(buyer, c.cash); return { t: (l < 0 ? '부족 ' : '잔여 ') + C.won(Math.abs(l)), c: l < 0 ? 'less' : 'more' }; }), null, 0, 'big') : '')
+      + (cash > 0 ? row('입금 제외 잔액', each(function (x, c) { var l = C.balance(buyer, c.cash); return { t: (l < 0 ? '부족 ' : '잔여 ') + C.won(Math.abs(l)), c: l < 0 ? 'less' : 'more' }; }), null, 0, 'big') : '')
       + row('예상 대출 가능 금액', gap(each(function (x, c) { return { t: c.limit ? C.won(c.limit) : '없음', s: c.limit ? why[c.binding] + ' 적용' + (c.incomeKnown ? '' : ' · 연소득 미입력') : '', v: wm(c.limit) }; })))
       + row('월 상환액', gap(each(function (x, c) { return { t: c.limit ? C.won(c.monthly) : '없음', v: wm(c.monthly) }; })), '최소', -1)
       + row('취득 부대비용', gap(each(function (x, c) { return { t: C.won(c.extra), s: '취득세 ' + C.won(c.acq.total) + ' · 중개 ' + C.won(c.broker.total) + ' · 등기 ' + C.won(c.regi.totalMin), v: wm(c.extra) }; })), '최소', -1)
@@ -240,6 +247,11 @@
       + '</tbody></table></div>';
   }
 
+  body.addEventListener('click', function (e) {
+    if (e.target.id !== 'cxDemo') return;
+    if (timingRows && !timing.querySelector('[name=proceeds]').value) timing.querySelector('.cp-sample').click();
+    load([{id: '경기 남양주시|별내푸르지오', area: 85}, {id: '경기 남양주시|별내우미린스타포레', area: 85}]);
+  });
   body.addEventListener('change', function (e) { if (e.target.dataset.i == null) return; var x = items[+e.target.dataset.i]; x.g = x.groups.filter(function (g) { return g.key === +e.target.value; })[0]; sync(); render(); });
   body.addEventListener('click', function (e) { if (e.target.dataset.base) { items.unshift(items.splice(+e.target.dataset.base, 1)[0]); sync(); render(); return; } if (e.target.dataset.x == null) return; items.splice(+e.target.dataset.x, 1); msg(''); sync(); render(); });
   form.addEventListener('input', function (e) {

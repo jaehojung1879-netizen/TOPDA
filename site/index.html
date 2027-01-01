@@ -28,10 +28,10 @@
 <script defer src="https://topda.kr/assets/analytics.js?v=b2a0b193ca"></script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="assets/styles.css?v=acd19bf790" />
-<link rel="stylesheet" href="assets/hubs.css?v=ddc1db806a" />
-<link rel="stylesheet" href="assets/complex.css?v=76f4086f1d" />
-<link rel="stylesheet" href="assets/editorial.css?v=c6434b39d1" />
+<link rel="stylesheet" href="assets/styles.css?v=9b89994e88" />
+<link rel="stylesheet" href="assets/hubs.css?v=5470733427" />
+<link rel="stylesheet" href="assets/complex.css?v=14b7c718b2" />
+<link rel="stylesheet" href="assets/editorial.css?v=a0c2b300cd" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -63,6 +63,7 @@
   }
 }
 </script>
+<link rel="stylesheet" href="assets/closing.css?v=0e689ff739" />
 </head>
 <body class="editorial-home">
 
@@ -95,13 +96,18 @@
   <div class="container">
     <div class="home-head">
       <h1 id="homeTitle">부동산, <span>하나하나 <em>톺아보다.</em></span></h1>
-      <p>아파트 실거래가부터 대출과 세금 계산까지</p>
+      <p>이 집을 사려면 언제, 얼마가 필요할까요?</p>
       <form class="home-search" action="find.html" method="get" role="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         <input id="homeQ" name="q" type="search" placeholder="단지명, 계산기, 가이드 검색" aria-label="단지·계산기·글 검색" autocomplete="off" />
         <button type="submit">검색</button>
         <ul class="cx-sg" id="homeSg" role="listbox" aria-label="단지 검색 결과" hidden></ul>
       </form>
+      <nav class="home-paths" aria-label="내 집 마련 도구">
+        <a href="#homeCalc" data-quick="0">매수 예산 계산</a>
+        <a href="#closing" data-quick="1">잔금일 자금 점검</a>
+        <a href="calculators/compare.html">단지 비교</a>
+      </nav>
     </div>
   </div>
 </section>
@@ -178,7 +184,7 @@
     <div class="home-reach" id="homeCalc">
       <div class="tabs hq-tabs" role="tablist" aria-label="계산 항목">
         <button type="button" role="tab" id="hqTab0" aria-controls="hqPane0" aria-selected="true">매수 예산</button>
-        <button type="button" role="tab" id="hqTab1" aria-controls="hqPane1" aria-selected="false" tabindex="-1">필요 현금</button>
+        <button type="button" role="tab" id="hqTab1" aria-controls="hqPane1" aria-selected="false" tabindex="-1">잔금 계획</button>
         <button type="button" role="tab" id="hqTab2" aria-controls="hqPane2" aria-selected="false" tabindex="-1">대출 상환</button>
         <button type="button" role="tab" id="hqTab3" aria-controls="hqPane3" aria-selected="false" tabindex="-1">전세보증금</button>
       </div>
@@ -198,14 +204,16 @@
 
       <form class="hq-pane" id="hqPane1" role="tabpanel" aria-labelledby="hqTab1" autocomplete="off" novalidate hidden>
         <div class="hq-inputs">
-          <div class="hq-heading"><h2>매수 시 필요 현금</h2><span class="hq-example">예시 금액</span></div>
+          <div class="hq-heading"><h2>매수 자금 계획</h2><span class="hq-example">예시 금액</span></div>
           <div class="hq-in">
             <label class="f wide"><span class="f-k">매매가</span><span data-unit="만원"><input name="price" type="text" data-man value="80,000" /></span></label><label class="f"><span class="f-k">지역</span><select name="region"><option value="regulated">규제지역</option><option value="metroNonRegulated" selected>수도권 비규제지역</option><option value="provincialNonRegulated">지방</option></select></label><label class="f"><span class="f-k">주택 보유 현황</span><select name="who" data-fund="who"><option value="none">무주택</option><option value="first">생애최초 구입</option><option value="replace">1주택, 기존 주택 처분</option><option value="keep1">1주택, 기존 주택 유지</option><option value="multi">2주택 이상</option></select></label><label class="f"><span class="f-k">보유 현금</span><span data-unit="만원"><input name="cash" type="text" data-man data-fund="cash" value="30,000" /></span></label><label class="f"><span class="f-k">연소득</span><span data-unit="만원"><input name="income" type="text" data-man data-fund="income" value="9,000" /></span></label><details class="hq-more wide"><summary>대출 조건 <span class="hq-loan"></span></summary><div class="hq-in"><label class="f"><span class="f-k">대출 금리</span><span data-unit="%"><input name="rate" type="number" inputmode="decimal" step="any" min="0" max="20" data-fund="rate" value="4" /></span></label><label class="f"><span class="f-k">상환 기간</span><span data-unit="년"><input name="term" type="number" inputmode="decimal" step="any" min="1" max="50" data-fund="term" value="30" /></span></label><label class="f wide"><span class="f-k">기존 대출 월 상환액</span><span data-unit="만원"><input name="existing" type="text" data-man data-fund="existingMonthly" value="" /></span></label></div></details>
           </div>
+          <div class="cp-inputs" id="planInputs"></div>
         </div>
         <div class="hq-results">
+          <div class="cp-output" id="planOutput" aria-live="polite"></div>
           <div class="home-reach-out" aria-live="polite"></div>
-          <div class="hq-foot"><a class="btn btn-primary home-reach-go" href="calculators/total-cost-dashboard.html">세금·비용 상세 계산</a><p class="home-reach-note basis"></p></div>
+          <div class="hq-foot"><a class="btn btn-primary home-reach-go" href="calculators/total-cost-dashboard.html">한도 기준 상세 계산</a><p class="home-reach-note basis"></p></div>
         </div>
       </form>
 
@@ -378,9 +386,10 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=7f57fb092d"></script>
+<script src="assets/app.js?v=bde394767e"></script>
 <script src="assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="assets/complex.js?v=114d090ba0"></script>
+<script src="assets/complex.js?v=59a5deff9b"></script>
+<script src="assets/closing.js?v=02d4102c27"></script>
 <script>
 (function () {
   'use strict';
@@ -393,6 +402,7 @@
   var FUND = panes.slice(0, 2);   // '내 자금'을 함께 쓰는 두 화면
   function each(root, sel, fn) { Array.prototype.forEach.call(root.querySelectorAll(sel), fn); }
   each(document, '#homeCalc form', C.moneyFields);
+  var closing = window.TopdaClosing && TopdaClosing.mount($('planInputs'), $('planOutput'), '');
 
   function out(p, html, note) {
     p.querySelector('.home-reach-out').innerHTML = html;
@@ -400,10 +410,11 @@
   }
   /** 칸 값(만원) → 원. 비었으면 0 */
   var wonOf = function (el) { return (C.manValue(el) || 0) * 1e4; };
-  function invalid(p) { return !!p.querySelector(':invalid, [aria-invalid="true"]'); }
+  function invalid(p) { return !!p.querySelector('.hq-in :invalid, .hq-in [aria-invalid="true"]'); }
   function render(i) {
     var p = panes[i], go = p.querySelector('.home-reach-go');
     p.querySelector('.hq-example').hidden = edited.has(p);
+    if (i === 1 && closing) $('planOutput').hidden = invalid(p) || !(wonOf(p.elements.price) > 0);
     if (invalid(p)) out(p, '<p class="hq-empty">입력값을 확인하세요.</p>'); else paint[i](p);
     // 잘못된 입력에서 이전 계산의 링크가 남지 않게 한다.
     go.hidden = !!p.querySelector('.hq-empty');
@@ -443,7 +454,8 @@
         + [['규제지역', '서울, 경기 일부', 'regulated'], ['수도권 비규제지역', '인천, 경기 대부분', 'metroNonRegulated'], ['지방', '광역시 기준', 'provincialNonRegulated']].map(function (r) {
           var reg = C.regulation(PLACE[r[2]], '', R), top = C.maxPrice(buy, reg, window);
           var k = top ? C.costs(Object.assign({}, buy, { price: top, area: 84, regulation: reg }), window) : null;
-          return '<tr><th scope="row">' + r[0] + '<small>' + r[1] + '</small></th><td class="num"><b>' + (top ? C.won(top) : '계산 범위 밖') + '</b><small class="narrow">' + (k && k.limit ? '대출 ' + C.won(k.limit) + ' · 월 ' + C.won(k.monthly) : '대출 없음') + '</small></td>'
+          return '<tr><th scope="row">' + r[0] + '<small>' + r[1] + '</small></th><td class="num"><b>'
+            + (top ? '<button class="budget-plan" type="button" data-price="' + top + '" data-region="' + r[2] + '" aria-label="' + r[0] + ' ' + C.won(top) + '으로 잔금 계획 보기">' + C.won(top) + '</button>' : '계산 범위 밖') + '</b><small class="narrow">' + (k && k.limit ? '대출 ' + C.won(k.limit) + ' · 월 ' + C.won(k.monthly) : '대출 없음') + '</small></td>'
             + '<td class="num wide">' + (k && k.limit ? C.won(k.limit) : '없음') + '</td><td class="num wide">' + (k && k.limit ? C.won(k.monthly) : '없음') + '</td><td class="num wide">' + (k ? C.won(k.extra) : '—') + '</td></tr>';
         }).join('') + '</tbody></table><div class="hq-stock" id="hqStock"></div>', terms(buy));
       paintStock(buy);
@@ -452,11 +464,13 @@
       var f = p.elements, o = own(f), price = wonOf(f.price);
       if (!(price > 0)) return out(p, '<p class="hq-empty">매매가를 입력하세요.</p>');
       var k = C.costs(Object.assign({}, o, { price: price, area: 84, regulation: C.regulation(PLACE[f.region.value], '', R) }), window), gap = o.cash - k.cash;
-      out(p, head('필요 현금', C.won(k.cash)) + '<table class="sheet"><tbody>'
+      if (closing) closing(k, f.cash.value.trim() ? o.cash : null);
+      var isOpen = p.querySelector('.cp-cost[open]');
+      out(p, (closing ? '<details class="cp-cost"' + (isOpen ? ' open' : '') + '><summary>대출 한도 기준 필요 현금 · ' + C.won(k.cash) + '</summary>' : head('필요 현금', C.won(k.cash))) + '<table class="sheet"><tbody>'
         + tr('매매가', '', C.won(k.price))
         + tr('세금·부대비용', '취득세 ' + C.won(k.acq.total) + ' · 중개보수 ' + C.won(k.broker.total) + ' · 등기 ' + C.won(k.regi.totalMin), '+' + C.won(k.extra))
         + tr('대출 한도', k.limit ? '월 상환액 ' + C.won(k.monthly) : '', k.limit ? '−' + C.won(k.limit) : '0원')
-        + (o.cash ? tr(gap < 0 ? '부족한 현금' : '남는 현금', '보유 현금 ' + C.won(o.cash) + ' 기준', '<span class="' + (gap < 0 ? 'less' : 'more') + '">' + C.won(Math.abs(gap)) + '</span>', 'sum') : '') + '</tbody></table>', '중개보수는 상한요율 기준. ' + terms(o));
+        + (!closing && o.cash ? tr(gap < 0 ? '부족한 현금' : '남는 현금', '보유 현금 ' + C.won(o.cash) + ' 기준', '<span class="' + (gap < 0 ? 'less' : 'more') + '">' + C.won(Math.abs(gap)) + '</span>', 'sum') : '') + '</tbody></table>' + (closing ? '</details>' : ''), '중개보수는 상한요율 기준. ' + terms(o));
       var home = C.BUYERS[f.who.value];
       link(p, 'total-cost-dashboard', { price: k.price, loan: k.limit, rate: o.rate, term: o.term, loanRegion: f.region.value, homes: home.homes, firstHome: home.firstHome ? 1 : 0, tempTwoHome: home.tempTwoHome ? 1 : 0 });
     },
@@ -496,10 +510,16 @@
   document.addEventListener('click', function (e) { if (e.target.closest('a[href*="calculators/search.html"]')) { try { sessionStorage.removeItem('topda_finder_nocash'); } catch (err) { /* 저장 불가 환경 */ } } });
   function keep(i) {
     if (i > 1) return;
-    var o = read(panes[i]); C.saveBuyer(o); fill(panes[1 - i], o); loanLine();   // 두 화면이 같은 사람을 계산한다
+    var o = read(panes[i]), other = panes[1 - i];
+    C.saveBuyer(o);
+    fill(other, o);
+    if (panes[i].elements.cash.value.trim() && o.cash === 0) {
+      other.elements.cash.value = '0';
+    }
+    loanLine();   // 두 화면이 같은 사람을 계산한다
   }
   panes.forEach(function (p, i) {
-    p.addEventListener('input', function (e) { edited.add(p); render(i); if (e.target.dataset.fund && !invalid(p)) keep(i); });
+    p.addEventListener('input', function (e) { if (e.target.closest('.cp-inputs')) return; edited.add(p); render(i); if (e.target.dataset.fund && !invalid(p)) keep(i); });
     var go = p.querySelector('.home-reach-go'), leave = function () {
       keep(i);
       if (i === 1 && wonOf(p.elements.income) > 0) C.handoff(go.href, { annualIncome: wonOf(p.elements.income) });
@@ -519,7 +539,33 @@
       if (to != null) { e.preventDefault(); show(to, true); }
     });
   });
-  show(0);
+  function openQuick(i) {
+    show(i);
+    tabs[i].focus({ preventScroll: true });
+    box.scrollIntoView({ block: 'start' });
+  }
+  each(document, '[data-quick]', function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      openQuick(+a.dataset.quick);
+    });
+  });
+  panes[0].addEventListener('click', function (e) {
+    var action = e.target.closest('.budget-plan');
+    if (!action) return;
+    var target = panes[1].elements;
+    C.setMan(target.price, +action.dataset.price);
+    target.region.value = action.dataset.region;
+    if (edited.has(panes[0])) edited.add(panes[1]);
+    openQuick(1);
+  });
+  window.addEventListener('hashchange', function () {
+    if (location.hash === '#closing') openQuick(1);
+    if (location.hash === '#homeCalc') openQuick(0);
+  });
+  if (location.hash === '#closing') openQuick(1);
+  else show(0);
   // 단지 리포트와 같은 채권 할인율로 등기비용을 맞춘다
   C.loadBond(window).then(function (r) { if (r && r.rate != null) { bond = r.rate; panes.forEach(function (p, i) { if (!p.hidden) render(i); }); } }).catch(function () {});
 
@@ -527,6 +573,14 @@
   var load = function () {
     C.loadFlow().then(function (d) { $('homeKpis').innerHTML = C.wideTable(d); $('homeKpiNote').textContent = '한국부동산원 전국주택가격동향조사, ' + d.index_as_of.replace('-', '년 ') + '월 지수 기준'; }).catch(function () { $('homeKpiNote').textContent = '시세 자료를 불러오지 못했습니다.'; });
     var mine = C.recent(), row = function (id, name, place, v, sub) { return '<tr><th scope="row"><a href="calculators/' + C.reportUrl(id) + '">' + C.esc(name) + '</a><small>' + C.esc(place) + '</small></th><td class="num">' + v + (sub ? '<small>' + sub + '</small>' : '') + '</td></tr>'; };
+    if (C.saved().length) {
+      $('homeListTitle').textContent = '관심 단지';
+      C.loadIndex().then(function (idx) {
+        $('homeList').innerHTML = C.savedTable(idx, 'calculators/', 5);
+        $('homeListNote').innerHTML = '국토교통부 실거래가, 최근 3건 중앙값' + (C.saved().length > 5 ? ' · <a href="calculators/complex.html">' + C.saved().length + '곳 모두 보기</a>' : '');
+      }).catch(function () { $('homeListNote').textContent = '단지 목록을 불러오지 못했습니다.'; });
+      return;
+    }
     if (mine.length >= 3) {
       $('homeListTitle').textContent = '최근 본 단지';
       $('homeList').innerHTML = '<table class="sheet"><tbody>' + mine.slice(0, 5).map(function (x) { return row(x.id, x.name, x.place, '<a href="calculators/' + C.reportUrl(x.id) + '">리포트</a>'); }).join('') + '</tbody></table>';
@@ -534,7 +588,7 @@
     }
     C.loadBusy().then(function (rows) {
       $('homeList').innerHTML = '<table class="sheet"><tbody>' + rows.slice(0, 5).map(function (x) { return row(x[0], x[1], x[2] + ' · 전용 ' + x[3] + '㎡', '<b>' + C.man(x[4]) + '원</b>', '1년 ' + x[5] + '건'); }).join('') + '</tbody></table>';
-      $('homeListNote').textContent = '국토교통부 실거래가, 최근 3건 중앙값';
+      $('homeListNote').textContent = '국토교통부 실거래가, 최근 3건 중앙값 · 전용 33㎡ 이상';
     }).catch(function () { $('homeListNote').textContent = '단지 목록을 불러오지 못했습니다.'; });
   };
   if (!('IntersectionObserver' in window)) load();

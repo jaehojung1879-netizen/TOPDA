@@ -2,7 +2,7 @@
 // 없는 페이지로 가는 언어 메뉴와 링크를 숨긴다. 번역판을 다시 공개하면 그 스크립트에서 뺀다.
 const LANGS_PUBLISHED = true;
 // 머리말 검색이 필요할 때만 받는 단지 스크립트의 버전. scripts/bump_asset_version.mjs 가 고친다.
-const COMPLEX_V = '114d090ba0';
+const COMPLEX_V = '59a5deff9b';
 
 // ===== 입력값 보관 =====
 // 계산기에는 소득·보유 현금·기존 대출을 넣는다. 기본은 이 탭(sessionStorage)에만 두고,
@@ -662,7 +662,7 @@ function calcAcquisitionTax(input) {
     }
     notes.push({ kind: 'info', text: '이 감면은 사업주체로부터 최초로 유상취득하는 수도권 밖 준공 후 미분양 주택(실제 입주 사실 없음·전용 85㎡ 이하·취득가 6억 이하·개인 취득)에만 적용됩니다. 법인·단체 취득은 대상이 아닙니다.', en: 'This relief applies only to a first paid acquisition from the developer of a completed-but-unsold home outside the capital region, never actually occupied, 85 m² or less, priced at KRW 600M or less, acquired by an individual. Corporations and other entities are not eligible.' });
   } else if (unsold2026) {
-    if (!reliefInForce) notes.push({ kind: 'skip', text: '미분양 감면 미적용 — 현행 감면은 ' + relief.validUntil + '까지 취득한 주택이 대상입니다. 1년 연장 개정안의 본회의 통과·시행이 확인되면 반영합니다. 취득 전 시·군·구 세무과에 확인하세요.', en: 'Unsold-unit relief not applied — the current relief covers acquisitions through ' + relief.validUntil + '. An extension bill is pending; check with the local tax office.' });
+    if (!reliefInForce) notes.push({ kind: 'skip', text: '미분양 감면 미적용 — 현행 감면은 ' + relief.validUntil + '까지 취득한 주택이 대상입니다. 2027년 말까지 연장하는 개정안은 공포된 법률에서 감면율과 한도를 확인한 뒤 반영합니다. 취득 전 시·군·구 세무과에 확인하세요.', en: 'Unsold-unit relief not applied — the current relief covers acquisitions through ' + relief.validUntil + '. An extension bill is pending; check with the local tax office.' });
     else if (!isPaidTransfer) notes.push({ kind: 'skip', text: '미분양 감면 미적용 — 유상거래(매매·분양) 취득이 아닙니다.', en: 'Unsold-unit relief not applied — this is not a paid transfer.' });
     else if (areaOver85) notes.push({ kind: 'skip', text: '미분양 감면 미적용 — 전용 85㎡를 초과합니다.', en: 'Unsold-unit relief not applied — the floor area exceeds 85 m².' });
     else notes.push({ kind: 'skip', text: '미분양 감면 미적용 — 취득가액이 6억원을 초과합니다.', en: 'Unsold-unit relief not applied — the acquisition price exceeds KRW 600M.' });
@@ -3181,26 +3181,26 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       setText('quick3', fmt.won(broker + reg.total));
 
       renderChart([
-        { label: L('매매가 중 자기 자금', 'Down payment'), value: equity, color: '#1e3a8a' },
-        { label: L('대출 원금', 'Loan principal'), value: loan, color: '#3b82f6' },
+        { label: L('매매가 중 자기 자금', 'Down payment'), value: equity, color: '#215de2' },
+        { label: L('대출 원금', 'Loan principal'), value: loan, color: '#0e9f8e' },
         { label: L('전세보증금 인수', 'Assumed Jeonse deposit'), value: jeonseDeposit, color: '#60a5fa' },
-        { label: L('취득세 합계', 'Total acquisition tax'), value: acq.total, color: '#f59e0b' },
-        { label: L('중개수수료', 'Brokerage fee'), value: broker, color: '#ef4444' },
-        { label: L('등기·법무사', 'Registration & scrivener'), value: reg.total, color: '#a855f7' },
+        { label: L('취득세 합계', 'Total acquisition tax'), value: acq.total, color: '#e08a00' },
+        { label: L('중개수수료', 'Brokerage fee'), value: broker, color: '#d6336c' },
+        { label: L('등기·법무사', 'Registration & scrivener'), value: reg.total, color: '#7c4dce' },
       ]);
       renderDetail([
-        { label: L('매매가 중 자기 자금', 'Down payment'), value: equity, color: '#1e3a8a' },
-        { label: L('대출 원금', 'Loan principal'), value: loan, color: '#3b82f6' },
+        { label: L('매매가 중 자기 자금', 'Down payment'), value: equity, color: '#215de2' },
+        { label: L('대출 원금', 'Loan principal'), value: loan, color: '#0e9f8e' },
         { label: L('총 이자 (만기까지)', 'Total interest (to maturity)'), value: totalInterest, sub: true },
         ...(purpose === 'gap' ? [{ label: L('전세보증금 인수', 'Assumed Jeonse deposit'), value: jeonseDeposit, color: '#60a5fa' }] : []),
-        { label: L('취득세 (감면 후)', 'Acquisition tax (after relief)'), value: acq.acquisition, color: '#f59e0b', sub: true },
+        { label: L('취득세 (감면 후)', 'Acquisition tax (after relief)'), value: acq.acquisition, color: '#e08a00', sub: true },
         ...(acq.firstHomeDeduct > 0 ? [{ label: L('생애최초 감면', 'First-home relief'), value: '−' + fmt.won(acq.firstHomeDeduct), sub: true }] : []),
         ...(acq.unsoldDeduct > 0 ? [{ label: L('2026 미분양 감면', '2026 unsold-unit relief'), value: '−' + fmt.won(acq.unsoldDeduct), sub: true }] : []),
         ...(!nonhouse ? [{ label: L('취득세 자동 판정', 'Acquisition-tax rule'), value: scenarioText(acq, isEn ? 'en' : 'ko'), sub: true }] : []),
         { label: L('농어촌특별세', 'Rural special tax'), value: acq.ruralTax, sub: true },
         { label: L('지방교육세', 'Local education tax'), value: acq.localEduTax, sub: true },
-        { label: L('중개수수료(VAT 포함)', 'Brokerage fee (incl. VAT)'), value: broker, color: '#ef4444' },
-        { label: L('등기·법무사', 'Registration & scrivener'), value: reg.total, color: '#a855f7' },
+        { label: L('중개수수료(VAT 포함)', 'Brokerage fee (incl. VAT)'), value: broker, color: '#d6336c' },
+        { label: L('등기·법무사', 'Registration & scrivener'), value: reg.total, color: '#7c4dce' },
         { label: L('인지세', 'Stamp duty'), value: reg.stamp, sub: true },
         { label: L('등기신청 수수료', 'Registration filing fee'), value: reg.regFee, sub: true },
         // 할인율은 자동 조회값이라 소수 둘째 자리까지 온다(예 15.0162%). 한 자리로 줄이면
@@ -3312,8 +3312,8 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       setText('quick3', effective.toFixed(2) + '%');
 
       renderChart([
-        { label: L('국세 양도소득세', 'National capital gains tax'), value: incomeTax, color: '#1e3a8a' },
-        { label: L('지방소득세 (10%)', 'Local income tax (10%)'), value: localTax, color: '#3b82f6' },
+        { label: L('국세 양도소득세', 'National capital gains tax'), value: incomeTax, color: '#215de2' },
+        { label: L('지방소득세 (10%)', 'Local income tax (10%)'), value: localTax, color: '#0e9f8e' },
         { label: L('장기보유 공제분', 'Long-term holding deduction'), value: r.ltDeduct, color: '#047857' },
       ]);
       renderDetail([
@@ -3323,7 +3323,7 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
           label: L('└ 증여재산 이월과세 — 증여자 취득가액 적용', '└ Carry-over basis — donor’s acquisition price applied'),
           value: L('양도차익 +' + fmt.won(r.carryoverExtraGain), 'gain +' + fmt.won(r.carryoverExtraGain)), sub: true,
         }] : []),
-        { label: L('양도차익', 'Capital gain'), value: r.rawGain, color: '#1e3a8a' },
+        { label: L('양도차익', 'Capital gain'), value: r.rawGain, color: '#215de2' },
         ...(r.taxableGainRatio < 1 && r.taxableGainRatio > 0 ? [{ label: L('과세 비율 (12억 초과)', 'Taxable ratio (over KRW 1.2B)'), value: (r.taxableGainRatio*100).toFixed(1)+'%', sub: true }] : []),
         { label: L('장기보유특별공제 (' + (r.ltDeductRate*100).toFixed(0) + '%)', 'Long-term holding deduction (' + (r.ltDeductRate*100).toFixed(0) + '%)'), value: '−' + fmt.won(r.ltDeduct), sub: true },
         { label: L('기본공제', 'Basic deduction'), value: '−' + fmt.won(basicDeduct), sub: true },
@@ -3340,8 +3340,8 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
           { label: L('단독명의 예상세액', 'Sole-owner estimate'), value: r.total, sub: true },
           { label: L(r.jointOwners + '인 공동명의 절세액', r.jointOwners + '-owner estimated savings'), value: '−' + fmt.won(r.jointSavings), sub: true },
         ] : []),
-        { label: L('산출세액 (국세)', 'Calculated tax (national)'), value: incomeTax, color: '#1e3a8a' },
-        { label: L('지방소득세', 'Local income tax'), value: localTax, color: '#3b82f6' },
+        { label: L('산출세액 (국세)', 'Calculated tax (national)'), value: incomeTax, color: '#215de2' },
+        { label: L('지방소득세', 'Local income tax'), value: localTax, color: '#0e9f8e' },
         { divider: true, label: L('총 부담세액', 'Total tax'), value: total },
       ]);
     }
@@ -3366,14 +3366,14 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       setText('quick3', fmt.won(broker));
 
       renderChart([
-        { label: L('자기자본', 'Equity'), value: equity, color: '#1e3a8a' },
-        { label: L('전세자금대출', 'Jeonse loan'), value: loan, color: '#3b82f6' },
-        { label: L('중개수수료', 'Brokerage fee'), value: broker, color: '#ef4444' },
+        { label: L('자기자본', 'Equity'), value: equity, color: '#215de2' },
+        { label: L('전세자금대출', 'Jeonse loan'), value: loan, color: '#0e9f8e' },
+        { label: L('중개수수료', 'Brokerage fee'), value: broker, color: '#d6336c' },
       ]);
       renderDetail([
-        { label: L('자기자본', 'Equity'), value: equity, color: '#1e3a8a' },
-        { label: L('전세자금대출 (DSR 산정 제외)', 'Jeonse loan (excluded from DSR)'), value: loan, color: '#3b82f6' },
-        { label: L('중개수수료(VAT 포함)', 'Brokerage fee (incl. VAT)'), value: broker, color: '#ef4444' },
+        { label: L('자기자본', 'Equity'), value: equity, color: '#215de2' },
+        { label: L('전세자금대출 (DSR 산정 제외)', 'Jeonse loan (excluded from DSR)'), value: loan, color: '#0e9f8e' },
+        { label: L('중개수수료(VAT 포함)', 'Brokerage fee (incl. VAT)'), value: broker, color: '#d6336c' },
         { divider: true, label: L('총 임차 비용 (보증금 + 부대)', 'Total lease cost (deposit + fees)'), value: deposit + broker },
       ]);
     }
@@ -3447,10 +3447,10 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       }
 
       renderChart([
-        { label: L('순 상속재산', 'Net estate'), value: netAssets, color: '#1e3a8a' },
+        { label: L('순 상속재산', 'Net estate'), value: netAssets, color: '#215de2' },
         { label: L('공제 합계', 'Total deductions'), value: totalDeduct, color: '#047857' },
-        { label: L('상속세', 'Inheritance tax'), value: tax, color: '#ef4444' },
-        { label: L('부동산 취득세', 'Property acquisition tax'), value: acq.total, color: '#f59e0b' },
+        { label: L('상속세', 'Inheritance tax'), value: tax, color: '#d6336c' },
+        { label: L('부동산 취득세', 'Property acquisition tax'), value: acq.total, color: '#e08a00' },
       ]);
       renderDetail([
         { label: L('부동산 평가액', 'Property value'), value: propValue, sub: true },
@@ -3468,8 +3468,8 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
         ] : []),
         { label: L('과세표준', 'Tax base'), value: isRange ? rangeText(lowTax.taxBase, highTax.taxBase) : fmt.won(taxBase) },
         { label: L('예상 상속세', 'Estimated inheritance tax'),
-          value: isRange ? rangeText(lowTax.tax, highTax.tax) : fmt.won(tax), color: '#ef4444' },
-        { label: L('상속 취득세', 'Inheritance acquisition tax'), value: acq.total, color: '#f59e0b' },
+          value: isRange ? rangeText(lowTax.tax, highTax.tax) : fmt.won(tax), color: '#d6336c' },
+        { label: L('상속 취득세', 'Inheritance acquisition tax'), value: acq.total, color: '#e08a00' },
         { label: L('취득세 자동 판정', 'Acquisition-tax rule'), value: scenarioText(acq, isEn ? 'en' : 'ko'), sub: true },
         { divider: true, label: L('예상 총 부담', 'Estimated total burden'),
           value: isRange ? rangeText(totalBurden, totalBurdenHigh) : fmt.won(totalBurden) },
@@ -3555,11 +3555,11 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       setText('quick3', fmt.won(g.aggregatedBase));
 
       renderChart([
-        { label: L('이번 증여 평가액', 'Current gift value'), value: value, color: '#1e3a8a' },
+        { label: L('이번 증여 평가액', 'Current gift value'), value: value, color: '#215de2' },
         { label: L('과거 10년 증여액', 'Prior gifts (10-yr)'), value: prev, color: '#60a5fa' },
         { label: L('증여재산공제', 'Gift deduction'), value: g.totalDeduct, color: '#047857' },
-        { label: L('증여세', 'Gift tax'), value: tax, color: '#ef4444' },
-        { label: L('취득세 (부동산)', 'Acquisition tax (property)'), value: acq.total, color: '#f59e0b' },
+        { label: L('증여세', 'Gift tax'), value: tax, color: '#d6336c' },
+        { label: L('취득세 (부동산)', 'Acquisition tax (property)'), value: acq.total, color: '#e08a00' },
       ]);
       renderDetail([
         { label: L('이번 증여 평가액', 'Current gift value'), value: value, sub: true },
@@ -3571,9 +3571,9 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
         { label: L('산출세액 (합산 누진)', 'Calculated tax (aggregated, progressive)'), value: g.grossTax, sub: true },
         ...(g.surcharge > 0 ? [{ label: L('세대생략 할증 (' + Math.round(surchargeRate * 100) + '%)', 'Generation-skipping surcharge (' + Math.round(surchargeRate * 100) + '%)'), value: '+' + fmt.won(g.surcharge), sub: true }] : []),
         ...(g.priorCredit > 0 ? [{ label: L('기납부 증여세액공제', 'Credit for gift tax already paid'), value: '−' + fmt.won(g.priorCredit), sub: true }] : []),
-        { label: L('증여세', 'Gift tax'), value: tax, color: '#ef4444' },
+        { label: L('증여세', 'Gift tax'), value: tax, color: '#d6336c' },
         ...(g.aggregationEffect > 0 ? [{ label: L('└ 10년 합산으로 늘어난 세액', '└ Increase from 10-yr aggregation'), value: '+' + fmt.won(g.aggregationEffect), sub: true }] : []),
-        { label: L('부동산 취득세', 'Property acquisition tax'), value: acq.total, color: '#f59e0b' },
+        { label: L('부동산 취득세', 'Property acquisition tax'), value: acq.total, color: '#e08a00' },
         { label: L('취득세 자동 판정', 'Acquisition-tax rule'), value: scenarioText(acq, isEn ? 'en' : 'ko'), sub: true },
         { divider: true, label: L('예상 총 부담 (증여세 + 취득세)', 'Estimated total (gift tax + acquisition tax)'), value: totalBurden },
       ]);
@@ -3676,11 +3676,11 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       }
 
       renderChart([
-        { label: L('자기자본', 'Equity'), value: Math.max(0, ownEquity), color: '#1e3a8a' },
-        { label: L('주택담보대출', 'Mortgage'), value: loan, color: '#3b82f6' },
+        { label: L('자기자본', 'Equity'), value: Math.max(0, ownEquity), color: '#215de2' },
+        { label: L('주택담보대출', 'Mortgage'), value: loan, color: '#0e9f8e' },
         { label: L('신용대출', 'Credit loan'), value: creditLoan, color: '#60a5fa' },
         { label: L('임차보증금 승계', 'Assumed lease deposit'), value: assumedDeposit, color: '#93c5fd' },
-        { label: L('부족자금', 'Shortfall'), value: Math.max(0, shortfall), color: '#ef4444' },
+        { label: L('부족자금', 'Shortfall'), value: Math.max(0, shortfall), color: '#d6336c' },
       ]);
 
       renderDetail([

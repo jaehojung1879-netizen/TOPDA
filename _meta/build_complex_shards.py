@@ -88,6 +88,12 @@ def rep_price(deals):
     return math.floor(statistics.median(last) + 0.5) if last else None
 
 
+def nominal(area):
+    """면적 통칭. complex.js nominal 과 같다(84.9~85.0㎡ → 84, 59.9~60.0㎡ → 59)."""
+    r = round(area, 1)
+    return {85: 84, 60: 59}.get(r, math.floor(r))
+
+
 def main_area(deals):
     """대표 면적 = 거래가 가장 많은 묶음. 같으면 넓은 쪽."""
     groups = collections.defaultdict(list)
@@ -341,9 +347,11 @@ def budget_rows(regions, order):
 
 
 def busy_rows(index, order):
-    """홈의 '거래가 많은 단지'. index 는 거래가 많은 순으로 놓여 있다. [주소 키, 이름, 지역, 전용㎡, 시세(만원), 1년 거래 수]"""
-    return [[order[r[0]] + "|" + r[1] + (f"|{r[3]}" if r[9] else ""), r[2] or r[1], f"{order[r[0]]} {r[3]}", r[6], r[7], r[8]]
-            for r in index[:8]]
+    """홈의 '거래가 많은 단지'. index 는 거래가 많은 순으로 놓여 있다.
+    청년주택처럼 원룸이 한꺼번에 신고된 단지가 윗자리를 차지하지 않도록 대표 면적 33㎡ 미만은 뺀다.
+    면적은 통칭(84.9㎡ → 84)으로 적는다. [주소 키, 이름, 지역, 전용㎡, 시세(만원), 1년 거래 수]"""
+    return [[order[r[0]] + "|" + r[1] + (f"|{r[3]}" if r[9] else ""), r[2] or r[1], f"{order[r[0]]} {r[3]}", r[10], r[7], r[8]]
+            for r in [x for x in index if x[6] >= 33][:8]]
 
 
 def write(name, obj):
@@ -503,7 +511,8 @@ def main():
             if r["t"]:
                 area, group = main_area(r["t"])
                 index.append([ri, r["n"], r.get("dn") or 0, r["d"], r.get("by") or 0, r.get("hh") or 0,
-                              area, rep_price(group), len(r["t"]), 1 if r.get("s") else 0])
+                              area, rep_price(group), len(r["t"]), 1 if r.get("s") else 0,
+                              nominal(statistics.median(d[1] for d in group))])
         recent = [p for mon in months[-3:] for p in per84.get(mon, [])]
         entry = {"k": rk, "n": len(rows), "v": [vol.get(mon, 0) for mon in months], "x": xvol}
         if len(recent) >= 5:
@@ -523,7 +532,7 @@ def main():
         flow.append(entry)
 
     index.sort(key=lambda r: -r[8])
-    index_file, index_size = write("index", {"regions": order, "rows": index})
+    index_file, index_size = write("index", {"regions": order, "rows": [r[:10] for r in index]})
     # 같은 종류의 값이 이어지면 gzip 이 더 잘 줄인다 — 단지별이 아니라 열별로 담는다.
     finder_file, finder_size = write("finder", {"regions": order, "n": len(finder),
                                                 "cols": {c: [r[i] for r in finder] for i, c in enumerate(FINDER_COLS)}})

@@ -11,8 +11,8 @@
 <link rel="canonical" href="https://topda.kr/calculators/search.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=acd19bf790" />
-<link rel="stylesheet" href="../assets/complex.css?v=76f4086f1d" />
+<link rel="stylesheet" href="../assets/styles.css?v=9b89994e88" />
+<link rel="stylesheet" href="../assets/complex.css?v=14b7c718b2" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <style>
   .finder-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; margin-top: 14px; align-items: start; }
@@ -58,18 +58,19 @@
   .finder-reach button { font: inherit; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .finder-results { min-height: 60vh; }
   /* 결과 표. 넓은 화면은 표, 좁은 화면은 같은 칸을 세 줄로 접는다. */
-  .ft { width: 100%; border-collapse: collapse; border-spacing: 0; font-size: var(--fs-md); font-variant-numeric: tabular-nums; border-top: 1px solid var(--text); }
-  .ft th { position: sticky; top: 60px; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--border-strong); padding: 0 8px; height: 40px; text-align: right; font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+  .ft { width: 100%; border-collapse: collapse; border-spacing: 0; font-size: 0.9rem; font-variant-numeric: tabular-nums; border-top: 1px solid var(--border); }
+  .ft th { position: sticky; top: 70px; z-index: 2; background: var(--surface-2); border-bottom: 1px solid var(--border); padding: 0 6px; height: 40px; text-align: right; font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); white-space: nowrap; }
   .ft th:first-child, .ft td:first-child { padding-left: 4px; text-align: left; }
   .ft th button { font: inherit; color: inherit; font-weight: inherit; min-height: 40px; }
   .ft th button:hover { color: var(--accent); }
   .ft th[aria-sort] button { color: var(--accent); font-weight: 700; }
-  .ft td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; white-space: nowrap; }
+  .ft td { padding: 11px 6px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; white-space: nowrap; }
   .ft tbody tr { cursor: pointer; }
   .ft tbody tr:hover { background: var(--surface-2); }
   .ft td small { display: block; font-size: var(--fs-xs); font-weight: 400; color: var(--text-muted); margin-top: 1px; }
-  .ft .c-name { white-space: normal; min-width: 140px; overflow-wrap: anywhere; }
+  .ft .c-name { white-space: normal; min-width: 150px; word-break: keep-all; overflow-wrap: anywhere; }
   .ft .c-sub small, .ft .c-elem small { max-width: 104px; margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
+  @media (min-width: 1280px) { .ft .c-sub small, .ft .c-elem small { max-width: 128px; } }
   .ft .c-name a { font-weight: 700; font-size: 0.9375rem; }
   .ft .c-name a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
   .ft .c-price b, .ft .c-cash b { font-size: 0.9375rem; font-weight: 700; }
@@ -140,7 +141,7 @@
   .kmap-label-anchor { overflow: visible; }
   .kmap-label-anchor .kmap-label { position: absolute; left: 0; bottom: 0; transform: translateX(-50%); }
   .kmap-label-anchor.is-dot .kmap-label { bottom: auto; top: 0; transform: translate(-50%, -50%); }
-  .kmap-label { display: block; padding: 5px 9px; border: 1px solid #fff; border-radius: 8px; background: #1e3a8a; color: #fff; font: 700 12px/1.2 var(--font-sans, sans-serif); white-space: nowrap; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .kmap-label { display: block; padding: 5px 9px; border: 1px solid #fff; border-radius: 8px; background: #215de2; color: #fff; font: 700 12px/1.2 var(--font-sans, sans-serif); white-space: nowrap; cursor: pointer; font-variant-numeric: tabular-nums; }
   .kmap-label:hover, .kmap-label:focus-visible { background: #18181b; }
   .kmap-label.area { padding: 8px 12px; border-radius: 999px; font-size: 13px; }
   .kmap-label.dot { width: 14px; height: 14px; padding: 0; border-width: 2px; border-radius: 50%; }
@@ -232,6 +233,8 @@
     .apt-modal-body { padding: 14px 16px 20px; }
     .apt-headline .v { font-size: 1.65rem; }
   }
+  /* 열이 9개인 표라 이 화면만 본문을 넓게 쓴다. */
+  @media (min-width: 1200px) { .page-wide .container { max-width: 1280px !important; } }
 </style>
 </head>
 <body class="page-wide">
@@ -465,10 +468,10 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="../assets/kmap.js?v=8ea8089138"></script>
 <script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/complex.js?v=114d090ba0"></script>
-<script src="../assets/score.js?v=66c90a8088"></script>
+<script src="../assets/complex.js?v=59a5deff9b"></script>
+<script src="../assets/score.js?v=058a767585"></script>
 <script src="../assets/region.js?v=20260629"></script>
-<script src="../assets/app.js?v=7f57fb092d"></script>
+<script src="../assets/app.js?v=bde394767e"></script>
 <script>
 (function () {
   'use strict';
@@ -529,7 +532,7 @@
       : [['규제지역', '서울 송파구'], ['수도권 비규제', '경기 파주시'], ['지방 광역시', '부산 해운대구']].map(function (x) { return [x[0], C.maxPrice(buy, C.regulation(x[1], '', window.TOPDA_RATES), window)]; });
     reachEl.innerHTML = '<p class="finder-hint" style="margin:4px 0 6px">보유 현금 ' + C.won(buy.cash) + ' 기준 ' + (lease ? '계약 가능 보증금' : '매수 가능 금액') + '</p><dl class="cx-kv" style="grid-template-columns:repeat(' + cells.length + ',minmax(0,1fr))">' + cells.map(function (x) { return '<div><dt>' + x[0] + (lease ? ' 보증금' : ' 매매가') + '</dt><dd>' + C.won(x[1]) + '</dd></div>'; }).join('') + '</dl>'
       + '<details class="basis"><summary>계산 기준' + (buy.income ? '' : ' (연소득 미입력, 실제 한도는 더 낮을 수 있음)') + '</summary>' + (lease
-        ? (buy.who === 'multi' ? '2주택 이상은 전세대출 보증이 제한되어 대출 없이 계산했습니다.' : '주택금융공사·HUG·서울보증 중 가장 높은 한도, 금리 ' + buy.rate + '% 기준입니다.' + (buy.who === 'one' ? ' 1주택자는 2027년 1월부터 요건이 강화됩니다.' : '')) + ' 보증료와 이사비는 제외했습니다. <a class="finder-howto-toggle" href="loan-limit.html?loanKind=jeonse">보증기관별 한도</a>'
+        ? (buy.who === 'multi' ? '2주택 이상은 전세대출 보증이 제한되어 대출 없이 계산했습니다.' : '주택금융공사·HUG·서울보증 중 가장 높은 한도, 금리 ' + buy.rate + '% 기준입니다.' + (buy.who === 'one' ? ' 1주택자는 2027년 1월부터 강화된 요건이 적용되며 이 계산에는 반영하지 않았습니다.' : '')) + ' 보증료와 이사비는 제외했습니다. <a class="finder-howto-toggle" href="loan-limit.html?loanKind=jeonse">보증기관별 한도</a>'
         : '전용 85㎡ 이하, 금리 ' + buy.rate + '%, ' + buy.term + '년 원리금균등' + (buy.existingMonthly ? ', 기존 대출 월 ' + C.won(buy.existingMonthly) + ' 상환' : '') + ' 기준입니다. 이사비와 수리비는 제외했습니다. 규제지역 아파트는 토지거래허가와 실거주 의무가 적용됩니다. 금리와 기존 대출은 단지 리포트에서 변경할 수 있습니다.') + '</details>';
   }
 

@@ -210,7 +210,10 @@
       const trends = by[k].map((a) => annualTrend(a.price_history)).filter((v) => v != null);
       const base = trends.length >= 10 ? middle(trends) : null;
       const res = by[k].map((a) => residual(a, y)), known = res.filter((v) => v != null);
-      const mid = known.length >= VALUE_MIN_PEERS ? middle(known) : null;
+      // 반값 아래는 자료 오류일 가능성이 커서 판정에서 뺀다. 가운데도 그것을 뺀 단지들로 잡아야
+      // 남은 단지가 모두 조금씩 비싼 것처럼 보이지 않는다.
+      const first = known.length >= VALUE_MIN_PEERS ? middle(known) : null;
+      const mid = first == null ? null : middle(known.filter((v) => Math.exp(v - first) - 1 >= VALUE_FLOOR));
       by[k].forEach((a, i) => {
         a._trendBase = base;
         const gap = mid == null || res[i] == null ? null : Math.exp(res[i] - mid) - 1;
