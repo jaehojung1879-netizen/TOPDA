@@ -12,7 +12,7 @@
       "geocode": "도로명주소 API / V-World (주소→좌표)"
     },
     "disclaimer": "예시용 데이터로 실제 시세·거리와 다를 수 있습니다.",
-    "portal_checked_at": "2026-12-31"
+    "portal_checked_at": "2027-01-01"
   },
   "apartments": [
     {
@@ -72771,7 +72771,11 @@
         "name": "부천덕산초등학교",
         "distance_m": 198,
         "in_zone": false
-      }
+      },
+      "display_name": "삼두아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2027-01-01",
+      "name_evidence": "http://place.map.kakao.com/11339822"
     },
     {
       "name": "부천동도센트리움까치울숲",
@@ -143520,7 +143524,11 @@
         68000
       ],
       "builder": "기타",
-      "households": null
+      "households": 18,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2027-01-01",
+      "hh_evidence": []
     },
     {
       "name": "롯데미도파광화문빌딩",
@@ -143540,7 +143548,14 @@
         87000
       ],
       "builder": "기타",
-      "households": null
+      "households": 166,
+      "hh_src": "address_alias:mixed.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2027-01-01",
+      "hh_evidence": [],
+      "display_name": "미도파아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2027-01-01"
     },
     {
       "name": "휘경베스트빌현대",
@@ -143572,7 +143587,10 @@
         63559
       ],
       "builder": "기타",
-      "households": 464
+      "households": 464,
+      "display_name": "휘경베스트빌현대아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2027-01-01"
     },
     {
       "name": "용마한신2",
@@ -143660,7 +143678,14 @@
         164633
       ],
       "builder": "삼성물산",
-      "households": null
+      "households": 977,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2027-01-01",
+      "hh_evidence": [],
+      "display_name": "길음뉴타운6단지래미안아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2027-01-01"
     },
     {
       "name": "미륭",
@@ -143711,7 +143736,9 @@
       "builder": "기타",
       "households": 324,
       "display_name": "신성아파트",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)"
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2027-01-01",
+      "name_evidence": "http://place.map.kakao.com/11351361"
     },
     {
       "name": "풍림2",
@@ -143739,8 +143766,10 @@
       ],
       "builder": "기타",
       "households": 390,
-      "display_name": "홍은풍림2차",
-      "name_src": "K-apt 단지목록(주소/법정동 검증)"
+      "display_name": "풍림2차아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2027-01-01",
+      "name_evidence": "http://place.map.kakao.com/11221162"
     },
     {
       "name": "신촌포스빌",
@@ -143798,7 +143827,14 @@
         67465
       ],
       "builder": "기타",
-      "households": null
+      "households": 387,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2027-01-01",
+      "hh_evidence": [],
+      "display_name": "장미아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2027-01-01"
     },
     {
       "name": "태영",
@@ -143830,7 +143866,14 @@
         92019
       ],
       "builder": "기타",
-      "households": null
+      "households": 277,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2027-01-01",
+      "hh_evidence": [],
+      "display_name": "태영송화아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2027-01-01"
     },
     {
       "name": "성락",
@@ -143857,7 +143900,11 @@
         43947
       ],
       "builder": "기타",
-      "households": null
+      "households": 132,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2027-01-01",
+      "hh_evidence": []
     },
     {
       "name": "금강",
@@ -143883,7 +143930,11 @@
         55339
       ],
       "builder": "기타",
-      "households": null
+      "households": 185,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2027-01-01",
+      "hh_evidence": []
     },
     {
       "name": "비즈트위트바이올렛5차",
@@ -143905,7 +143956,11 @@
         6800
       ],
       "builder": "기타",
-      "households": null
+      "households": 299,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2027-01-01",
+      "hh_evidence": []
     },
     {
       "name": "문래두산위브",
@@ -143931,7 +143986,10 @@
         116186
       ],
       "builder": "두산건설",
-      "households": 766
+      "households": 766,
+      "display_name": "문래두산위브아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2027-01-01"
     },
     {
       "name": "래미안영등포프레비뉴",
@@ -143958,7 +144016,14 @@
         177500
       ],
       "builder": "삼성물산",
-      "households": null
+      "households": 949,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2027-01-01",
+      "hh_evidence": [],
+      "display_name": "래미안프레비뉴아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2027-01-01"
     },
     {
       "name": "관악중앙하이츠포레",
@@ -143985,7 +144050,11 @@
         70000
       ],
       "builder": "기타",
-      "households": null
+      "households": 82,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2027-01-01",
+      "hh_evidence": []
     },
     {
       "name": "신반포27",
@@ -144007,7 +144076,11 @@
         223000
       ],
       "builder": "기타",
-      "households": null
+      "households": 156,
+      "hh_src": "address_alias:title.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2027-01-01",
+      "hh_evidence": []
     },
     {
       "name": "현대힐스테이트2단지",
@@ -144039,7 +144112,14 @@
         320000
       ],
       "builder": "현대건설",
-      "households": null
+      "households": 926,
+      "hh_src": "address_alias:recap.hhldCnt",
+      "hh_confidence": "high",
+      "hh_checked_at": "2027-01-01",
+      "hh_evidence": [],
+      "display_name": "삼성힐스테이트2단지아파트",
+      "name_src": "portal.kakao_local",
+      "name_checked_at": "2027-01-01"
     },
     {
       "name": "강남 더샵 포레스트",
@@ -144099,7 +144179,11 @@
         127497
       ],
       "builder": "기타",
-      "households": null
+      "households": 526,
+      "hh_src": "address_alias:기존 자료",
+      "hh_confidence": "high",
+      "hh_checked_at": "2027-01-01",
+      "hh_evidence": []
     }
   ]
 }
