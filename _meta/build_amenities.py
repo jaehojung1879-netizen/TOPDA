@@ -35,6 +35,10 @@ FILES = {"shop.zip": "15083033", "hira.zip": "15051059"}
 PARK_PK = "15012890"
 PARK_MIN = 10_000          # ㎡. 어린이공원·소공원은 거의 모든 단지 옆에 있어 가려지지 않는다
 MARGIN = 13, 16            # 칸 수(위도, 경도). 약 1.4km
+# 실거래가 아직 안 들어와 단지 좌표가 없는 구. 칸이 없으면 첫 수집 뒤 학원·의원이 0곳으로 나온다.
+# [남, 서, 북, 동] 행정구역 경계. 단지가 수집되고 나면 지워도 된다.
+PENDING = {"광주 서구": (35.091, 126.800, 35.179, 126.910), "광주 남구": (35.052, 126.753, 35.152, 126.930),
+           "인천 검단구": (37.559, 126.573, 37.640, 126.725)}
 
 ACADEMY = {"입시·교과학원", "외국어학원"}
 NOT_CARE = {"방사선 진단/병리 검사 의원", "성형외과 의원"}
@@ -119,6 +123,8 @@ def wanted_cells():
         cols = json.load(f)["cols"]
     seen = {(int(la * 1000), int(ln * 1000)) for la, ln in zip(cols["la"], cols["ln"]) if la}
     dy, dx = MARGIN
+    for s, w, n, e in PENDING.values():
+        seen |= {(y, x) for y in range(int(s * 1000), int(n * 1000) + 1, dy) for x in range(int(w * 1000), int(e * 1000) + 1, dx)}
     return {(y + a) * 1_000_000 + x + b for y, x in seen for a in range(-dy, dy + 1) for b in range(-dx, dx + 1)}
 
 

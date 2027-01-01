@@ -221,7 +221,7 @@ def load_existing(months):
         if not rk or ym not in keep:
             continue
         pairs.setdefault((rk, ym), []).append(d)
-    return pairs, (data.get("_fetched") or {})
+    return pairs, (data.get("_fetched") or {}), (data.get("_codes") or {})
 
 
 def dongs_without_address(pairs, by_dong):
@@ -248,6 +248,19 @@ def dongs_without_address(pairs, by_dong):
     return out
 
 
+def refresh_codes(saved, fetched, service_key, months):
+    """개편된 지역이 지금 쓰는 코드 {지역: [코드]}. 코드가 는 지역은 받은 기록을 지워 옛 달까지 다시 받게 한다."""
+    codes = {}
+    for region in L.LAWD_CANDIDATES:
+        codes[region], grew = L.merge_codes(
+            L.resolve_lawd_codes(region, L.LAWD[region], service_key, months[:2]), saved.get(region))
+        if grew:
+            print(f"[LAWD] {region}: {saved.get(region) or '기록 없음'} → {codes[region]} · 지난 달도 다시 받음")
+            for ym in months:
+                fetched.pop(f"{region}|{ym}", None)
+    return codes
+
+
 def plan(months, pairs, fetched, today, first=()):
     """수집할 (region, ym) 순서. 최근 RECENT_REFRESH_MONTHS개월 전 지역이 먼저,
     그 다음 과거 월(미보유 우선 → 마지막 수집이 오래된 순). 지역 순서는 날짜로 회전시켜
@@ -269,14 +282,17 @@ def main():
     service_key = L.key(L.DATA_GO_KEYS, required=True)
     today = dt.date.today()
     months = recent_months(MONTHS_BACK)
-    pairs, fetched = load_existing(months)
+    pairs, fetched, saved_codes = load_existing(months)
     fetched = {k: v for k, v in fetched.items() if k.split("|")[-1] in set(months)}
     print(f"수집 창 {months[-1]}~{months[0]} · 기존 보유 (지역,월) {len(pairs)}쌍 "
           f"/ 목표 {len(L.LAWD) * len(months)}쌍")
 
     deadline = L.deadline_from_env()
     known = (L.load_json(COMPLEX_ADDR_JSON, default=None) or {}).get("by_dong") or {}
-    first = dongs_without_address(pairs, known)
+    codes = refresh_codes(saved_codes, fetched, service_key, months)
+    # 새 코드로 아직 받지 않은 달을 먼저 받는다. 옛 코드로 받은 거래가 있어도 절반만 찬 상태다.
+    first = [(r, ym) for r in codes for ym in months if f"{r}|{ym}" not in fetched]
+    first += dongs_without_address(pairs, known)
     jobs = plan(months, pairs, fetched, today, first)
     ok = fail = 0
     touched_regions = set()
@@ -289,7 +305,7 @@ def main():
         lawd = L.LAWD[region]
         got = []
         failed = False
-        for code in L.resolve_lawd_codes(region, lawd, service_key, months[:2]):
+        for code in codes.get(region) or [lawd]:
             try:
                 got += fetch(code, region, ym, service_key)
             except Exception as e:  # noqa: BLE001
@@ -408,6 +424,7 @@ def main():
         "coverage": {"pairs": len(pairs), "target": len(L.LAWD) * len(months),
                      "months": len(months), "regions": len(live)},
         "_fetched": fetched,
+        "_codes": codes,
         "deals": all_deals,
     }
     # 원장은 사람이 diff로 읽는 파일이 아니고 크기가 지배적이라 최소 포맷으로 저장한다
