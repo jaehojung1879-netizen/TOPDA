@@ -1,6 +1,7 @@
 // Run against the built site. No network requests except our local HTTP server.
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import { existsSync } from 'node:fs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -132,6 +133,26 @@ try {
     const text = await page.locator(`#hqPane${i} .home-reach-out`).innerText();
     assert(/\d/.test(text) && !/NaN|undefined|Infinity/.test(text), `Home calculator tab ${i}: ${text}`);
   }
+  await page.locator('[data-quick="1"]').click();
+  assert(await page.locator('#hqPane1').isVisible());
+  const original = await page.locator('.cp-summary strong').innerText();
+  await page.locator('.cp-sample').click();
+  assert.equal(await page.locator('.cp-compare b').count(), 2);
+  assert.equal(await page.locator('.cp-compare b').first().innerText(), '부족 없음');
+  assert.equal(await page.locator('.cp-short').count(), 0);
+  await page.locator('#planInputs [name=when]').selectOption('later');
+  assert.equal(await page.locator('.cp-short strong').innerText(), original);
+  await page.locator('.cp-sample').click();
+  assert.equal(await page.locator('.cp-compare').count(), 0);
+  await page.locator('[data-quick="0"]').click();
+  const budget = page.locator('.budget-plan[data-region="regulated"]');
+  const price = Number(await budget.getAttribute('data-price'));
+  await budget.click();
+  assert.equal(await page.locator('#hqPane1 [name=region]').inputValue(), 'regulated');
+  assert.equal(await page.locator('#hqPane1 [name=price]').inputValue(), (price / 1e4).toLocaleString('ko-KR'));
+  await page.locator('#hqPane1 [name=price]').fill('');
+  assert(await page.locator('#planOutput').isHidden(), 'Invalid price must hide the previous plan');
+  await page.reload();
   await page.locator('#hqTab2').click();
   const rate = page.locator('#hqPane2 [name=rate]');
   await rate.fill('3.75');
@@ -150,13 +171,34 @@ try {
   assert(!/income|70000000/i.test(page.url()), 'Income must not be put in the URL');
   await page.waitForFunction(() => document.querySelector('#td-income').value === '70,000,000');
   assert(!/한도를 [\d,]+원 (넘|초과)/.test(await page.locator('main').innerText()), `Handed loan ${handedLoan} must fit the dashboard limit`);
+  // 단지 조각까지 빌드한 환경에서 실제 두 단지의 입금 시점과 면적 변경을 확인한다.
+  if (existsSync(resolve(site, 'assets/cx/manifest.json'))) {
+    await page.goto(origin + '/calculators/compare.html');
+    await page.locator('#cxDemo').click();
+    await page.locator('.cx-cmp').waitFor();
+    await page.locator('#cxForm [name=cash]').fill('30000');
+    const comparison = page.locator('.cx-cmp');
+    assert.equal(await comparison.locator('thead td').count(), 2);
+    assert.match(await comparison.innerText(), /입금 시점별 최대 부족액/);
+    await page.locator('#cxTiming [name=proceeds]').fill('23456');
+    await comparison.locator('[data-base]').first().click();
+    assert.match(await comparison.innerText(), /2억 3,456만원/);
+    assert(!page.url().includes('23456'));
+    await page.goto(origin + '/calculators/complex.html?c=' + encodeURIComponent('서울 송파구|헬리오시티') + '#closing');
+    await page.locator('#planInputs .cp-sample').click();
+    await page.locator('#planInputs [name=when]').selectOption('later');
+    const area = page.locator('#cxArea');
+    await area.selectOption({ index: (await area.evaluate(el => el.selectedIndex)) ? 0 : 1 });
+    assert.equal(await page.locator('#planInputs [name=when]').inputValue(), 'later');
+    assert.equal(await page.locator('#planInputs [name=proceeds]').inputValue(), '10,000');
+  }
   const nojs = await browser.newContext({ javaScriptEnabled: false });
   await nojs.route('**/*', route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
   const staticPage = await nojs.newPage();
   await staticPage.goto(origin + '/posts/index.html');
   assert.equal(await staticPage.locator('#postGrid .card:visible').count(), total);
   assert.deepEqual(errors, []);
-  console.log('Browser checks passed: 4 widths, magazine left of sale, weekly report charts, filters, deep links, mobile menu, no-JS archive.');
+  console.log('Browser checks passed: 4 widths, magazine left of sale, weekly report charts, filters, deep links, mobile menu, closing plan, no-JS archive.');
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));

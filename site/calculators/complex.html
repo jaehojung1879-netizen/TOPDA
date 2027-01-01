@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="../assets/styles.css?v=acd19bf790" />
 <link rel="stylesheet" href="../assets/complex.css?v=76f4086f1d" />
+<link rel="stylesheet" href="../assets/closing.css?v=ec0fc28ef6" />
 </head>
 <body>
 
@@ -45,7 +46,7 @@
   </div>
   <div id="cxIntro">
     <h1>단지 리포트</h1>
-    <p class="cx-lead">단지별 실거래 기준가, 필요 현금, 월 상환액, 전세가율을 조회합니다. 최근 12개월 안에 매매가 신고된 전국 79개 시·군·구 단지가 대상입니다.</p>
+    <p class="cx-lead">실거래가를 기준으로 계약금부터 잔금까지 필요한 현금과 월 상환액을 확인하세요. 최근 12개월 안에 매매가 신고된 전국 79개 시·군·구 단지가 대상입니다.</p>
     <div class="cx-search" id="cxFind">
       <input id="cxQ" type="search" placeholder="단지명이나 동 이름 (예: 헬리오시티)" aria-label="단지 검색" autocomplete="off" />
       <ul class="cx-sg" id="cxSg" role="listbox" aria-label="검색 결과" hidden></ul>
@@ -117,6 +118,7 @@
 <script src="../assets/app.js?v=7f57fb092d"></script>
 <script src="../assets/score.js?v=66c90a8088"></script>
 <script src="../assets/complex.js?v=114d090ba0"></script>
+<script src="../assets/closing.js?v=02d4102c27"></script>
 <script>
 (function () {
   'use strict';
@@ -153,6 +155,7 @@
       S.g = groups.filter(function (g) { return g.key === +area; })[0] || C.mainGroup(groups);
       render();
       if (push) window.scrollTo({ top: 0 });
+      else if (location.hash === '#closing' && $('closing')) $('closing').scrollIntoView();
       if (window.topdaTrack) window.topdaTrack('complex_report_view', { region: key.rk });
     }).catch(function (e) {
       if (window.console) console.error(e);
@@ -184,8 +187,12 @@
     S.pos = C.position(S.units, g.unit, r.d);
     html += '<div class="cx-price-row"><div>' + areaPicker() + '<div class="k">최근 실거래 기준가</div><div class="cx-price">' + C.man(g.price) + '원</div><div class="cx-price-basis">전용 ' + g.label + ' · ' + basis(g) + '</div></div><dl class="cx-kv flat">' + summary() + '</dl></div>'
       + (g.used < 3 ? '<p class="cx-note">거래가 ' + g.used + '건이라 층과 상태에 따라 실제 시세와 차이가 클 수 있습니다.</p>' : '');
-    html += '<nav class="cx-jump" aria-label="리포트 목차">' + [['fund', '필요 자금'], ['price', '시세'], ['lease', '전세'], ['rank', '지역 비교'], ['site', '입지·단지'], ['deals', '실거래']].map(function (x) { return '<a href="#' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>';
+    html += '<nav class="cx-jump" aria-label="리포트 목차">' + [['fund', '자금'], ['closing', '잔금'], ['price', '시세'], ['lease', '전세'], ['rank', '지역 비교'], ['site', '입지·단지'], ['deals', '실거래']].filter(function (x) { return x[0] !== 'closing' || window.TopdaClosing; }).map(function (x) { return '<a href="#' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>';
     html += sec('필요 자금', '', costHtml(), 'fund');
+    if (window.TopdaClosing) {
+      html += sec('잔금일 자금 점검', '위 매매가와 대출 조건으로 계산합니다. 계약금과 중도금은 대출 실행 전에 지급하는 것으로 봅니다.',
+        '<div class="cp-panel"><div class="cp-inputs" id="planInputs"></div><div class="cp-output" id="planOutput" aria-live="polite"></div></div>', 'closing');
+    }
     html += sec('조건별 필요 현금과 월 상환액', '', '<div id="cxWhatIf" aria-live="polite"></div>');
     html += sec('시세 추이', '전용 ' + g.label + ' 매매 ' + g.n + '건',
       '<div class="cx-legend"><span><i class="dot" style="background:' + C.INK.line + ';opacity:.35"></i>거래 1건</span><span><i class="ln" style="background:' + C.INK.line + '"></i>월 중앙값</span></div><div class="cx-chart" id="cxTrend"></div>' + monthTable(), 'price');
@@ -197,7 +204,11 @@
     html += sec('입지와 단지 정보', '', '<div class="cx-two"><div>' + infoHtml() + '</div><div>' + siteHtml() + '</div></div>', 'site');
     if (S.score) html += sec('입지·단지 점수', '맞춤 내집 찾기와 같은 기준으로 계산합니다.', scoreHtml());
     html += sec('실거래 내역', '전용 ' + g.label + ' · 취소선은 해제 신고된 거래', '<div id="cxDeals"></div>', 'deals');
+    // 같은 단지에서 면적만 바꿀 때는 입금 시점과 금액을 유지한다.
+    var panel = S.closing && body.querySelector('.cp-panel');
     body.innerHTML = html;
+    if (panel) body.querySelector('.cp-panel').replaceWith(panel);
+    else if (window.TopdaClosing) S.closing = TopdaClosing.mount($('planInputs'), $('planOutput'), '../');
     C.trendChart($('cxTrend'), g, S.months);
     if (S.pos) C.distChart($('cxDist'), S.units, g.unit);
     C.moneyFields(body); C.addRecent(S.id, name, S.rk + ' ' + r.d);
@@ -273,6 +284,10 @@
   function paintCost() {
     var f = readForm(), out = $('cxCost'), off = S.off = C.officialFor(S.rec, S.g.key);
     var c = costOf(f.price * 1e4, f.buyer);
+    if (S.closing) {
+      var form = $('cxForm');
+      S.closing(form.querySelector('[aria-invalid="true"]') ? null : c, form.cash.value.trim() ? f.buyer.cash : null);
+    }
     if (!c) { out.innerHTML = '<div class="cx-empty">매매가를 입력하세요.</div>'; $('cxWhatIf').innerHTML = ''; S.cost = null; paintRent(); return; }
     var why = { ltv: 'LTV ' + c.ltvPercent + '%', priceCap: '가격대별 한도', dsr: '스트레스 DSR 40%' }[c.binding] || '', left = C.balance(f.buyer, c.cash);
     var html = '<div class="cx-fund-top"><div><div class="k">필요 현금</div><div class="cx-cash">' + C.won(c.cash) + '</div></div>'
@@ -289,7 +304,7 @@
         : tr('1년 보유세', C.won(c.holding), '재산세 ' + C.won(c.propertyTax) + ' · 종부세 ' + C.won(c.comprehensiveTax) + ' · 공시가격 중앙값 ' + C.won(off.value))) + '</tbody></table>'
       + '<p class="cx-note">대출 가능 금액은 규정상 한도 추정치이며 실제 금액은 은행 심사로 정해집니다. 이사비와 수리비는 제외했습니다.</p>'
       + (S.reg.regulated ? '<details class="basis"><summary>규제지역·토지거래허가 요건</summary><p>' + C.esc(S.reg.asOf) + ' 확인 기준입니다. 아파트 매수에는 토지거래허가가 필요하고 허가 후 2년간 실거주해야 합니다. 임차인이 있는 주택은 계속 무주택이던 매수자에 한해 입주를 미룰 수 있으며 2027년 12월 31일 신청분까지 적용됩니다. 세부 요건은 구청에서 확인하세요.</p></details>' : '')
-      + '<div class="cx-links"><a href="total-cost-dashboard.html?' + q({ price: c.price, homes: C.BUYERS[c.who].homes, regulated: S.reg.regulated ? 1 : 0, areaOver85: S.g.area > 85 ? 1 : 0, firstHome: c.who === 'first' ? 1 : 0, tempTwoHome: c.who === 'replace' ? 1 : 0, loan: c.limit, loanRegion: S.reg.loanRegion, regStd: off ? off.value : '', source: 'apt', complex: C.nameOf(S.rec), area_m2: S.g.area, back: '/calculators/' + C.reportUrl(S.id, S.g.key) }) + '">종합 계산기에서 상세 계산</a>'
+      + '<div class="cx-links">' + (S.closing ? '<a href="#closing">잔금일 자금 점검</a>' : '') + '<a href="total-cost-dashboard.html?' + q({ price: c.price, homes: C.BUYERS[c.who].homes, regulated: S.reg.regulated ? 1 : 0, areaOver85: S.g.area > 85 ? 1 : 0, firstHome: c.who === 'first' ? 1 : 0, tempTwoHome: c.who === 'replace' ? 1 : 0, loan: c.limit, loanRegion: S.reg.loanRegion, regStd: off ? off.value : '', source: 'apt', complex: C.nameOf(S.rec), area_m2: S.g.area, back: '/calculators/' + C.reportUrl(S.id, S.g.key) }) + '">종합 계산기에서 상세 계산</a>'
       + '<a href="transfer-tax.html?' + q({ buyPrice: c.price, sellPrice: c.price, regulated: S.reg.regulated ? 1 : 0 }) + '">매도 시 양도세</a></div>';
     out.innerHTML = html;
     S.cost = c; S.buyer = f.buyer; paintWhatIf(c, f.buyer); paintRent();
