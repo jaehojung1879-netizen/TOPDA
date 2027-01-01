@@ -10,9 +10,9 @@
 <link rel="canonical" href="https://topda.kr/calculators/complex.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=acd19bf790" />
-<link rel="stylesheet" href="../assets/complex.css?v=76f4086f1d" />
-<link rel="stylesheet" href="../assets/closing.css?v=ec0fc28ef6" />
+<link rel="stylesheet" href="../assets/styles.css?v=9b89994e88" />
+<link rel="stylesheet" href="../assets/complex.css?v=14b7c718b2" />
+<link rel="stylesheet" href="../assets/closing.css?v=0e689ff739" />
 </head>
 <body>
 
@@ -115,9 +115,9 @@
 
 <script src="../assets/kmap.js?v=8ea8089138"></script>
 <script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=7f57fb092d"></script>
-<script src="../assets/score.js?v=66c90a8088"></script>
-<script src="../assets/complex.js?v=114d090ba0"></script>
+<script src="../assets/app.js?v=bde394767e"></script>
+<script src="../assets/score.js?v=058a767585"></script>
+<script src="../assets/complex.js?v=59a5deff9b"></script>
 <script src="../assets/closing.js?v=02d4102c27"></script>
 <script>
 (function () {
@@ -177,7 +177,7 @@
     var r = S.rec, name = C.nameOf(r), g = S.g;
     document.title = name + ' 단지 리포트 — 톺다';
     var html = '<div class="cx-title"><div><h1>' + C.esc(name) + '</h1><div class="place">' + C.esc(r.ad || S.rk + ' ' + r.d)
-      + (r.dn ? ' · 신고명 ' + C.esc(r.n) : '') + '</div></div><div class="cx-actions"><button type="button" class="btn btn-primary" id="cxAdd"></button><button type="button" class="btn btn-secondary" id="cxShare">링크 복사</button></div></div>'
+      + (r.dn ? ' · 신고명 ' + C.esc(r.n) : '') + '</div></div><div class="cx-actions"><button type="button" class="btn btn-secondary" id="cxSave"></button><button type="button" class="btn btn-primary" id="cxAdd"></button><button type="button" class="btn btn-secondary" id="cxShare">링크 복사</button></div></div>'
       + '<div class="cx-facts">' + chips() + '</div><p class="cx-note" id="cxMsg" role="status"></p>';
     if (!g) {
       body.innerHTML = html + '<div class="cx-empty">최근 12개월 안에 유효한 매매가 없습니다' + (r.xc ? '(해제 신고 ' + r.xc + '건).' : '.') + ' 기준가와 비용은 계산하지 않습니다.</div>';
@@ -185,15 +185,15 @@
       return;
     }
     S.pos = C.position(S.units, g.unit, r.d);
-    html += '<div class="cx-price-row"><div>' + areaPicker() + '<div class="k">최근 실거래 기준가</div><div class="cx-price">' + C.man(g.price) + '원</div><div class="cx-price-basis">전용 ' + g.label + ' · ' + basis(g) + '</div></div><dl class="cx-kv flat">' + summary() + '</dl></div>'
+    html += '<div class="cx-price-row"><div>' + areaPicker() + '<div class="k">최근 실거래 기준가</div><div class="cx-price">' + C.man(g.price) + '원</div><div class="cx-price-basis">전용 ' + g.label + ' · ' + basis(g) + '</div><div class="cx-price-basis" id="cxSince"></div></div><dl class="cx-kv flat">' + summary() + '</dl></div>'
       + (g.used < 3 ? '<p class="cx-note">거래가 ' + g.used + '건이라 층과 상태에 따라 실제 시세와 차이가 클 수 있습니다.</p>' : '');
-    html += '<nav class="cx-jump" aria-label="리포트 목차">' + [['fund', '자금'], ['closing', '잔금'], ['price', '시세'], ['lease', '전세'], ['rank', '지역 비교'], ['site', '입지·단지'], ['deals', '실거래']].filter(function (x) { return x[0] !== 'closing' || window.TopdaClosing; }).map(function (x) { return '<a href="#' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>';
+    html += '<nav class="cx-jump" aria-label="리포트 목차">' + [['fund', '자금'], ['closing', '잔금'], ['whatif', '조건 비교'], ['price', '시세'], ['lease', '전세'], ['rank', '순위'], ['site', '입지'], ['deals', '실거래']].filter(function (x) { return x[0] !== 'closing' || window.TopdaClosing; }).map(function (x) { return '<a href="#' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>';
     html += sec('필요 자금', '', costHtml(), 'fund');
     if (window.TopdaClosing) {
       html += sec('잔금일 자금 점검', '위 매매가와 대출 조건으로 계산합니다. 계약금과 중도금은 대출 실행 전에 지급하는 것으로 봅니다.',
         '<div class="cp-panel"><div class="cp-inputs" id="planInputs"></div><div class="cp-output" id="planOutput" aria-live="polite"></div></div>', 'closing');
     }
-    html += sec('조건별 필요 현금과 월 상환액', '', '<div id="cxWhatIf" aria-live="polite"></div>');
+    html += sec('조건별 필요 현금과 월 상환액', '', '<div id="cxWhatIf" aria-live="polite"></div>' + altHtml(), 'whatif');
     html += sec('시세 추이', '전용 ' + g.label + ' 매매 ' + g.n + '건',
       '<div class="cx-legend"><span><i class="dot" style="background:' + C.INK.line + ';opacity:.35"></i>거래 1건</span><span><i class="ln" style="background:' + C.INK.line + '"></i>월 중앙값</span></div><div class="cx-chart" id="cxTrend"></div>' + monthTable(), 'price');
     html += sec('면적별 기준가', '', areaTable());
@@ -234,6 +234,15 @@
   function paintAdd() {
     var on = C.basket().indexOf(S.id) >= 0, b = $('cxAdd');
     b.setAttribute('aria-pressed', on); b.textContent = on ? '비교함에서 빼기' : '비교함에 추가';
+    var mine = C.savedOf(S.id), s = $('cxSave');
+    s.hidden = !S.g; s.setAttribute('aria-pressed', !!mine); s.textContent = mine ? '관심 해제' : '관심 단지';
+    if ($('cxSince')) $('cxSince').textContent = sinceSaved(mine);
+  }
+  /** 관심 단지로 저장한 때의 기준가와 지금 기준가. 같은 면적을 보고 있을 때만 */
+  function sinceSaved(x) {
+    if (!x || !x.price || x.area !== S.g.key) return '';
+    var d = (S.g.price / x.price - 1) * 100;
+    return C.ymd(x.at) + ' 저장 당시 ' + C.man(x.price) + '원' + (Math.abs(d) < 0.05 ? ' · 변동 없음' : ' · ' + C.pct(d));
   }
   function sec(t, sub, inner, id) { return '<section class="cx-sec"' + (id ? ' id="' + id + '"' : '') + '><h2>' + C.esc(t) + '</h2>' + (sub ? '<p class="sub">' + C.esc(sub) + '</p>' : '') + inner + '</section>'; }
   function basis(x) {
@@ -309,17 +318,38 @@
     out.innerHTML = html;
     S.cost = c; S.buyer = f.buyer; paintWhatIf(c, f.buyer); paintRent();
   }
+  // ── 조건 직접 비교: 비운 칸은 위 입력값을 그대로 쓴다. 값은 이 화면에만 두고 저장하지 않는다 ──
+  function altHtml() {
+    var man = function (n, k) { return '<label class="f"><span class="f-k">' + k + '</span><span data-unit="만원"><input type="text" name="' + n + '" data-man placeholder="현재 조건"></span></label>'; };
+    var num = function (n, k, u, max) { return '<label class="f"><span class="f-k">' + k + '</span><span data-unit="' + u + '"><input type="number" name="' + n + '" min="' + (n === 'term' ? 1 : 0) + '" max="' + max + '" step="any" inputmode="decimal" placeholder="현재 조건"></span></label>'; };
+    return '<form id="cxAlt" class="cx-alt" autocomplete="off"><div class="cx-alt-head"><strong>직접 비교할 조건</strong><button type="reset" class="cp-sample">지우기</button></div>' + man('price', '매매가') + man('cash', '보유 현금') + num('rate', '대출 금리', '%', 20) + num('term', '대출 기간', '년', 50)
+      + '<label class="f"><span class="f-k">주택 보유 현황</span><select name="who"><option value="">현재 조건</option>' + Object.keys(C.BUYERS).map(function (k) { return '<option value="' + k + '">' + C.esc(C.BUYERS[k].label) + '</option>'; }).join('') + '</select></label></form>';
+  }
+  function paintAlt() { if (S && S.cost) paintWhatIf(S.cost, S.buyer); }
+  /** 직접 넣은 조건. 하나도 안 바꿨으면 null */
+  function altOf(c, b) {
+    var f = $('cxAlt'), note = [], price = c.price, next = Object.assign({}, b);
+    if (!f || f.querySelector('[aria-invalid="true"], :invalid')) return null;
+    if (C.manValue(f.price) > 0) { price = C.manValue(f.price) * 1e4; note.push('매매가 ' + C.won(price)); }
+    if (f.cash.value.trim()) { next.cash = C.manValue(f.cash) * 1e4; note.push('보유 현금 ' + C.won(next.cash)); }
+    if (f.rate.value !== '') { next.rate = +f.rate.value; note.push('금리 ' + next.rate + '%'); }
+    if (f.term.value !== '') { next.term = +f.term.value; note.push(next.term + '년'); }
+    if (f.who.value) { next.who = f.who.value; note.push(C.BUYERS[next.who].label); }
+    var cost = note.length && costOf(price, next);
+    return cost ? ['직접 입력', cost, note.join(' · '), next] : null;
+  }
   /** 조건을 하나씩만 바꿔 다시 계산한다. 나머지는 위 입력값 그대로다. */
   function paintWhatIf(c, b) {
     var other = { replace: 'keep1', keep1: 'replace' }[b.who], up = Math.min(20, b.rate + 1);
     var rows = [['현재 조건', c]].concat([0.95, 1.05].map(function (k) { return ['매매가 ' + (k < 1 ? '−5%' : '+5%'), costOf(Math.round(c.price * k), b)]; }),
       [['대출 금리 ' + up + '%', costOf(c.price, Object.assign({}, b, { rate: up }))]],
       other ? [[C.BUYERS[other].label, costOf(c.price, Object.assign({}, b, { who: other }))]] : []);
-    var has = b.cash > 0;
+    var mine = altOf(c, b); if (mine) rows.splice(1, 0, mine);
+    var has = b.cash > 0 || !!(mine && mine[3].cash > 0);
     $('cxWhatIf').innerHTML = '<div class="cx-table"><table class="sheet cx-whatif"><thead><tr><th>조건</th><th class="num wide">대출 가능 금액</th><th class="num">필요 현금</th>' + (has ? '<th class="num">부족액·잔여액</th>' : '') + '<th class="num">월 상환액</th></tr></thead><tbody>' + rows.map(function (r, i) {
-      var x = r[1], left = C.balance(b, x.cash), d = x.cash - c.cash;
-      return '<tr' + (i ? '' : ' class="on"') + '><th scope="row">' + C.esc(r[0]) + '</th><td class="num wide">' + (x.limit ? C.won(x.limit) : '없음') + '</td><td class="num">' + C.won(x.cash) + (i ? '<small>' + (Math.abs(d) < 5e3 ? '변화 없음' : (d > 0 ? '+' : '−') + C.won(Math.abs(d))) + '</small>' : '') + '</td>'
-        + (has ? '<td class="num ' + (left < 0 ? 'less' : 'more') + '">' + (left < 0 ? '−' : '+') + C.won(Math.abs(left)) + '</td>' : '') + '<td class="num">' + (x.limit ? C.won(x.monthly) : '없음') + '</td></tr>';
+      var x = r[1], left = C.balance(r[3] || b, x.cash), d = x.cash - c.cash;
+      return '<tr' + (i ? '' : ' class="on"') + '><th scope="row">' + C.esc(r[0]) + (r[2] ? '<small>' + C.esc(r[2]) + '</small>' : '') + '</th><td class="num wide">' + (x.limit ? C.won(x.limit) : '없음') + '</td><td class="num">' + C.won(x.cash) + (i ? '<small>' + (Math.abs(d) < 5e3 ? '변화 없음' : (d > 0 ? '+' : '−') + C.won(Math.abs(d))) + '</small>' : '') + '</td>'
+        + (has ? '<td class="num ' + (left < 0 ? 'less' : 'more') + '">' + (left == null ? '–' : (left < 0 ? '−' : '+') + C.won(Math.abs(left))) + '</td>' : '') + '<td class="num">' + (x.limit ? C.won(x.monthly) : '없음') + '</td></tr>';
     }).join('') + '</tbody></table></div>' + (c.incomeKnown ? '' : '<p class="cx-note">연소득을 입력하면 금리에 따라 달라지는 DSR 한도까지 반영합니다.</p>');
   }
   // ── 매수·전세 비교 ──
@@ -408,9 +438,9 @@
   function similarHtml() {
     var list = C.similar(S.all, S.rec, S.g, 6);
     if (!list.length) return '<div class="cx-empty">조건에 맞는 단지가 없습니다.</div>';
-    return '<div class="cx-table"><table class="sheet"><thead><tr><th>단지</th><th class="num">기준가</th><th class="num">세대수</th><th class="num">준공</th><th>역</th></tr></thead><tbody>' + list.map(function (x) {
+    return '<div class="cx-table"><table class="sheet"><thead><tr><th>단지</th><th class="num">기준가</th><th class="num">세대수</th><th class="num">준공</th><th class="wide">역</th></tr></thead><tbody>' + list.map(function (x) {
       var r = x.rec;
-      return '<tr><td><a href="' + C.reportUrl(C.idOf(S.rk, r), x.g.key) + '">' + C.esc(C.nameOf(r)) + '</a><br><small>' + C.esc(r.d) + ' · 전용 ' + x.g.label + '</small></td><td class="num">' + C.man(x.g.price) + '원</td><td class="num">' + (r.hh ? r.hh.toLocaleString() : '자료 없음') + '</td><td class="num">' + (r.by || '자료 없음') + '</td><td>' + (r.sw ? C.esc(r.sw[0]) + ' ' + r.sw[1] + 'm' : '1.5km 안에서 못 찾음') + '</td></tr>';
+      return '<tr><td><a href="' + C.reportUrl(C.idOf(S.rk, r), x.g.key) + '">' + C.esc(C.nameOf(r)) + '</a><br><small>' + C.esc(r.d) + ' · 전용 ' + x.g.label + '</small></td><td class="num">' + C.man(x.g.price) + '원</td><td class="num">' + (r.hh ? r.hh.toLocaleString() : '자료 없음') + '</td><td class="num">' + (r.by || '자료 없음') + '</td><td class="wide">' + (r.sw ? C.esc(r.sw[0]) + ' ' + r.sw[1] + 'm' : '1.5km 안에서 못 찾음') + '</td></tr>';
     }).join('') + '</tbody></table></div>';
   }
   function paintDeals() {
@@ -438,7 +468,7 @@
       var start = function () {
         window.TopdaKMap.init('cxMap', { center: [S.rec.la, S.rec.ln], level: 4, zoom: 15 }, function (m) {
           if (!m) { $('cxMap').textContent = '지도를 불러오지 못했습니다.'; return; }
-          m.addCircle(S.rec.la, S.rec.ln, { fillColor: '#1e3a8a', radius: 9, title: C.nameOf(S.rec), popupHtml: C.esc(C.nameOf(S.rec)) });
+          m.addCircle(S.rec.la, S.rec.ln, { fillColor: '#215de2', radius: 9, title: C.nameOf(S.rec), popupHtml: C.esc(C.nameOf(S.rec)) });
         });
       };
       // 카카오 지도가 막힌 환경에서만 쓰는 대체 지도라 펼칠 때 받는다.
@@ -467,6 +497,12 @@
       $('cxMsg').textContent = r.full ? '비교함은 ' + C.MAX_COMPARE + '개까지 추가할 수 있습니다. 비교 화면에서 하나를 빼 주세요.' : '';
       paintAdd(); paintBar(); return;
     }
+    if (e.target.id === 'cxSave') {
+      var t = new Date(), day = (t.getFullYear() % 100) * 1e4 + (t.getMonth() + 1) * 100 + t.getDate();
+      var k = C.toggleSaved({ id: S.id, name: C.nameOf(S.rec), place: S.rk + ' ' + S.rec.d, area: S.g.key, label: S.g.label, price: S.g.price, at: day });
+      $('cxMsg').textContent = k.full ? '관심 단지는 30곳까지 저장할 수 있습니다.' : k.on ? '이 기기에 저장했습니다. 홈과 단지 리포트 첫 화면에서 저장 이후 기준가 변동을 볼 수 있습니다.' : '관심 단지에서 뺐습니다.';
+      paintAdd(); return;
+    }
     if (e.target.id === 'cxShare') {
       var url = location.origin + location.pathname + C.reportUrl(S.id, S.g.key).slice('complex.html'.length);
       var done = function (ok) { $('cxMsg').textContent = ok ? '링크를 복사했습니다. 자금 입력값은 포함되지 않습니다.' : '복사하지 못했습니다. 주소창의 주소를 복사하세요.'; };
@@ -474,7 +510,8 @@
     }
   });
   // 글자 칸의 change 는 칸을 떠날 때 온다. 그때 다시 그리면 방금 누른 링크가 바뀌어 클릭이 사라진다.
-  ['input', 'change'].forEach(function (ev) { body.addEventListener(ev, function (e) { if (e.target.dataset.keep != null) { if (ev === 'change') topdaStore.setKeep(e.target.checked); return; } if (e.target.id === 'cxArea') { if (ev === 'change') pickArea(+e.target.value); return; } if (ev === 'change' && e.target.tagName !== 'SELECT') return; if (e.target.closest('#cxForm')) paintCost(); else if (e.target.closest('#cxRent')) paintRent(); }); });
+  ['input', 'change'].forEach(function (ev) { body.addEventListener(ev, function (e) { if (e.target.dataset.keep != null) { if (ev === 'change') topdaStore.setKeep(e.target.checked); return; } if (e.target.id === 'cxArea') { if (ev === 'change') pickArea(+e.target.value); return; } if (ev === 'change' && e.target.tagName !== 'SELECT') return; if (e.target.closest('#cxForm')) paintCost(); else if (e.target.closest('#cxAlt')) paintAlt(); else if (e.target.closest('#cxRent')) paintRent(); }); });
+  body.addEventListener('reset', function (e) { if (e.target.id === 'cxAlt') setTimeout(function () { C.moneyFields(body); e.target.querySelectorAll('.man-read').forEach(function (x) { x.textContent = ''; }); paintAlt(); }); });
   body.addEventListener('submit', function (e) { e.preventDefault(); });
   C.onResize(function () { if (S && S.g) { C.trendChart($('cxTrend'), S.g, S.months); if ($('cxDist')) C.distChart($('cxDist'), S.units, S.g.unit); } });
 
@@ -488,8 +525,9 @@
     S = null; document.documentElement.classList.remove('cx-direct'); body.innerHTML = ''; $('cxIntro').hidden = $('cxFind').hidden = false;
     C.loadIndex().then(function (idx) {
       var seen = C.recent();
-      $('cxPopular').innerHTML = (seen.length ? pickList('최근 본 단지', seen.map(function (r) { return [r.id, r.name, r.place]; })) : '')
-        + pickList('거래가 많은 단지', idx.rows.slice(0, 10).map(function (r) { return [idx.regions[r[0]] + '|' + r[1] + (r[9] ? '|' + r[3] : ''), r[2] || r[1], idx.regions[r[0]] + ' ' + r[3]]; }));
+      var mine = C.saved().length ? '<div class="cx-picks-wide"><h2>관심 단지</h2>' + C.savedTable(idx) + '</div>' : '';
+      $('cxPopular').innerHTML = mine + (seen.length ? pickList('최근 본 단지', seen.map(function (r) { return [r.id, r.name, r.place]; })) : '')
+        + pickList('거래가 많은 단지', idx.rows.filter(function (r) { return r[6] >= 33; }).slice(0, 10).map(function (r) { return [idx.regions[r[0]] + '|' + r[1] + (r[9] ? '|' + r[3] : ''), r[2] || r[1], idx.regions[r[0]] + ' ' + r[3]]; }));
     }).catch(function () { fail('단지 목록을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.'); });
   }
   window.addEventListener('popstate', start);

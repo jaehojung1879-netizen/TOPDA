@@ -1,42 +1,4 @@
 /* 홈, 도구 목록, 가이드에 공통으로 쓰는 탐색 영역 */
-:root {
-  --container: 1160px;
-  --text: #15243d;
-  --accent: #215de2;
-  --accent-hover: #154abf;
-  --accent-text: #1b54cd;
-  --accent-soft: #edf4ff;
-  --surface-2: #f5f8fc;
-  --border: #e0e7f0;
-  --border-strong: #c9d4e3;
-  --radius: 8px;
-  --radius-lg: 16px;
-}
-.site-header .brand { font-weight: 800; }
-.site-header .nav a.active, .site-header .nav a:hover { color: var(--accent); }
-@media (min-width: 768px) {
-  .site-header .row { min-height: 70px; }
-  .site-header .brand { font-size: 1.45rem; }
-  .site-header .brand-mark { width: 32px; height: 32px; }
-  .site-header .nav { gap: clamp(20px, 3vw, 40px); padding-left: 36px; }
-  .site-header .nav a { font-size: 1rem; color: #34435c; }
-  .site-header .hd-search { background: var(--surface-2); border-color: var(--border); height: 40px; }
-}
-@media (max-width: 520px) {
-  .site-header .nav a[href$="checklists/index.html"] { display: none; }
-}
-@media (max-width: 420px) {
-  .site-header .row { gap: 6px; }
-  .site-header .nav { padding-left: 4px; }
-  .site-header .nav a { padding-inline: 0; }
-  .site-header:has(.hd-search-btn) .nav a[href$="guides.html"] { display: none; }
-}
-
-@media (max-width: 340px) {
-  .site-header .nav { gap: 5px; padding-left: 0; }
-  .site-header .row { gap: 4px; }
-}
-
 /* 목록 페이지의 표제와 구분선 */
 .article-header:has(h1) { padding-block: 28px; margin-bottom: 28px; }
 .article-header h1, .g-hero h1 { font-size: clamp(1.6rem, 3vw, 2rem); letter-spacing: -.04em; }

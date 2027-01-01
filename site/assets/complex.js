@@ -678,6 +678,34 @@
     writeStore(RECENT, [{ id: id, name: name, place: place }].concat(recent().filter(function (x) { return x.id !== id; })).slice(0, 8));
   }
 
+  // ── 관심 단지(단지 이름과 저장 당시 기준가, 이 기기) ─────
+  var SAVED = 'topda:saved', MAX_SAVED = 30;
+  function saved() { var r = readStore(SAVED, []); return Array.isArray(r) ? r.filter(function (x) { return x && parseId(x.id); }).slice(0, MAX_SAVED) : []; }
+  function savedOf(id) { return saved().filter(function (x) { return x.id === id; })[0] || null; }
+  /** entry: {id, name, place, area, label, price(만원), at(YYMMDD 숫자)}. 이미 있으면 뺀다 */
+  function toggleSaved(entry) {
+    var list = saved(), on = !list.some(function (x) { return x.id === entry.id; });
+    if (on && list.length >= MAX_SAVED) return { full: true, on: false };
+    writeStore(SAVED, on ? [entry].concat(list) : list.filter(function (x) { return x.id !== entry.id; }));
+    return { full: false, on: on };
+  }
+  /** 저장 당시 기준가와 지금 기준가. 면적이 다르면 비교하지 않는다(now = null). 목록의 기준가는 거래가 가장 많은 면적 것이다 */
+  function savedRows(idx) {
+    var at = {};
+    idx.rows.forEach(function (r) { at[idx.regions[r[0]] + '|' + r[1] + (r[9] ? '|' + r[3] : '')] = r; });
+    return saved().map(function (x) {
+      var r = at[x.id], same = r && Math.round(r[6]) === Math.round(x.area);
+      return Object.assign({ now: same ? r[7] : null, change: same && x.price ? (r[7] / x.price - 1) * 100 : null, gone: !r }, x);
+    });
+  }
+  function savedTable(idx, prefix, limit) {
+    return '<table class="sheet saved-table"><tbody>' + savedRows(idx).slice(0, limit || MAX_SAVED).map(function (x) {
+      var d = x.change, moved = d != null && Math.abs(d) >= 0.05;
+      return '<tr><th scope="row"><a href="' + (prefix || '') + reportUrl(x.id, x.area) + '">' + esc(x.name) + '</a><small>' + esc(x.place) + ' · 전용 ' + esc(x.label || x.area + '㎡') + '</small></th><td class="num"><b>' + man(x.now || x.price) + '원</b><small>'
+        + (x.gone ? '최근 12개월 거래 없음' : d == null ? ymd(x.at) + ' 저장 당시' : ymd(x.at) + ' 저장 · ' + (moved ? '<span class="' + (d > 0 ? 'up' : 'down') + '">' + pct(d) + '</span>' : '변동 없음')) + '</small></td></tr>';
+    }).join('') + '</tbody></table>';
+  }
+
   // ── 금액 입력칸 ───────────────────────────────────────
   //  단지·홈 화면의 금액은 모두 만원으로 받는다. '3억 2,500'처럼 써도 읽는다.
   /** 글자 → 만원. 읽을 수 없거나 비었으면 null, 음수는 NaN. */
@@ -967,7 +995,7 @@
     RENTERS: RENTERS, loadLease: loadLease, leaseApts: leaseApts, leaseCosts: leaseCosts, leaseable: leaseable, maxDeposit: maxDeposit, facts: facts, searchIndex: searchIndex, attachSearch: attachSearch,
     manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadHistory: loadHistory, loadFinder: loadFinder, unpackFinder: unpackFinder, toApt: toApt, scoreRows: scoreRows, unpackDeals: unpackDeals, loadBond: loadBond,
     wideTable: wideTable, handoff: handoff, basket: basket, toggleBasket: toggleBasket, setBasket: function (b) { writeStore(BASKET, b); },
-    buyer: buyer, saveBuyer: saveBuyer, fundFields: fundFields, readFund: readFund, balance: balance, clearBuyer: clearBuyer, recent: recent, addRecent: addRecent,
+    buyer: buyer, saveBuyer: saveBuyer, fundFields: fundFields, readFund: readFund, balance: balance, clearBuyer: clearBuyer, recent: recent, addRecent: addRecent, saved: saved, savedOf: savedOf, toggleSaved: toggleSaved, savedRows: savedRows, savedTable: savedTable,
     parseMan: parseMan, moneyFields: moneyFields, refreshMan: refreshMan, manValue: manValue, setMan: setMan,
     spark: spark, trendChart: trendChart, distChart: distChart, showTip: showTip, tipFor: tipFor, ticks: ticks, onResize: onResize,
   };

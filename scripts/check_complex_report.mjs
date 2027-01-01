@@ -163,7 +163,10 @@ ok(C.esc('<img src=x onerror="a">\'').search(/[<>"']/) < 0, 'HTML 이스케이�
 ok(C.parseId('abc') === null && C.parseId('') === null && C.parseId(null) === null, '잘못된 식별자');
 
 // 5) 지역 흐름
-ok(flow.months.length === 12 && flow.regions.length === Object.keys(man.files).length, '흐름 지역 수');
+// 수집 창은 이번 달을 포함한 12개월이다. 달이 막 바뀌어 이번 달 신고가 아직 없으면 11개월이 된다.
+const turned = man.latest_date.slice(0, 7) < man.updated.slice(0, 7);
+ok((flow.months.length === 12 || (turned && flow.months.length === 11)) && flow.months.at(-1) === man.latest_date.slice(0, 7)
+  && flow.regions.length === Object.keys(man.files).length, '흐름 지역 수');
 ok(C.settledMonths(['2026-10', '2026-11', '2026-12'], '2026-12-24') === 1, '신고 기한이 끝난 달만 센다');
 ok(C.settledMonths(['2026-10', '2026-11'], '2026-12-30') === 2, '11월은 12월 30일에 끝난다');
 ok(Math.abs(C.indexChange([100, 101, 102], 2) - 2) < 1e-9 && C.indexChange([100], 12) === null, '지수 변화');

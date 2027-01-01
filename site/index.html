@@ -28,10 +28,10 @@
 <script defer src="https://topda.kr/assets/analytics.js?v=b2a0b193ca"></script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="assets/styles.css?v=acd19bf790" />
-<link rel="stylesheet" href="assets/hubs.css?v=ddc1db806a" />
-<link rel="stylesheet" href="assets/complex.css?v=76f4086f1d" />
-<link rel="stylesheet" href="assets/editorial.css?v=c6434b39d1" />
+<link rel="stylesheet" href="assets/styles.css?v=9b89994e88" />
+<link rel="stylesheet" href="assets/hubs.css?v=5470733427" />
+<link rel="stylesheet" href="assets/complex.css?v=14b7c718b2" />
+<link rel="stylesheet" href="assets/editorial.css?v=a0c2b300cd" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -63,7 +63,7 @@
   }
 }
 </script>
-<link rel="stylesheet" href="assets/closing.css?v=ec0fc28ef6" />
+<link rel="stylesheet" href="assets/closing.css?v=0e689ff739" />
 </head>
 <body class="editorial-home">
 
@@ -386,9 +386,9 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=7f57fb092d"></script>
+<script src="assets/app.js?v=bde394767e"></script>
 <script src="assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="assets/complex.js?v=114d090ba0"></script>
+<script src="assets/complex.js?v=59a5deff9b"></script>
 <script src="assets/closing.js?v=02d4102c27"></script>
 <script>
 (function () {
@@ -573,6 +573,14 @@
   var load = function () {
     C.loadFlow().then(function (d) { $('homeKpis').innerHTML = C.wideTable(d); $('homeKpiNote').textContent = '한국부동산원 전국주택가격동향조사, ' + d.index_as_of.replace('-', '년 ') + '월 지수 기준'; }).catch(function () { $('homeKpiNote').textContent = '시세 자료를 불러오지 못했습니다.'; });
     var mine = C.recent(), row = function (id, name, place, v, sub) { return '<tr><th scope="row"><a href="calculators/' + C.reportUrl(id) + '">' + C.esc(name) + '</a><small>' + C.esc(place) + '</small></th><td class="num">' + v + (sub ? '<small>' + sub + '</small>' : '') + '</td></tr>'; };
+    if (C.saved().length) {
+      $('homeListTitle').textContent = '관심 단지';
+      C.loadIndex().then(function (idx) {
+        $('homeList').innerHTML = C.savedTable(idx, 'calculators/', 5);
+        $('homeListNote').innerHTML = '국토교통부 실거래가, 최근 3건 중앙값' + (C.saved().length > 5 ? ' · <a href="calculators/complex.html">' + C.saved().length + '곳 모두 보기</a>' : '');
+      }).catch(function () { $('homeListNote').textContent = '단지 목록을 불러오지 못했습니다.'; });
+      return;
+    }
     if (mine.length >= 3) {
       $('homeListTitle').textContent = '최근 본 단지';
       $('homeList').innerHTML = '<table class="sheet"><tbody>' + mine.slice(0, 5).map(function (x) { return row(x.id, x.name, x.place, '<a href="calculators/' + C.reportUrl(x.id) + '">리포트</a>'); }).join('') + '</tbody></table>';
@@ -580,7 +588,7 @@
     }
     C.loadBusy().then(function (rows) {
       $('homeList').innerHTML = '<table class="sheet"><tbody>' + rows.slice(0, 5).map(function (x) { return row(x[0], x[1], x[2] + ' · 전용 ' + x[3] + '㎡', '<b>' + C.man(x[4]) + '원</b>', '1년 ' + x[5] + '건'); }).join('') + '</tbody></table>';
-      $('homeListNote').textContent = '국토교통부 실거래가, 최근 3건 중앙값';
+      $('homeListNote').textContent = '국토교통부 실거래가, 최근 3건 중앙값 · 전용 33㎡ 이상';
     }).catch(function () { $('homeListNote').textContent = '단지 목록을 불러오지 못했습니다.'; });
   };
   if (!('IntersectionObserver' in window)) load();
