@@ -28,6 +28,30 @@ const topdaStore = (function () {
     remove: (k) => { write('sessionStorage', k, null); write('localStorage', k, null); },
   };
 })();
+// 복사. 카카오톡·네이버 앱 안의 브라우저처럼 clipboard API 가 없거나 막힌 곳에서는 예전 방식으로 다시 시도한다.
+// 결과(true/false)를 돌려주므로 부르는 쪽은 실패도 알려야 한다.
+function topdaCopy(text) {
+  const old = () => {
+    const ta = document.createElement('textarea'), back = document.activeElement;
+    ta.value = text; ta.readOnly = true; ta.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { /* 아래에서 false */ }
+    ta.remove();
+    if (back && back.focus) back.focus({ preventScroll: true });
+    return ok;
+  };
+  if (!navigator.clipboard || !navigator.clipboard.writeText) return Promise.resolve(old());
+  return navigator.clipboard.writeText(text).then(() => true, old);
+}
+// 누른 단추의 글자로 복사 결과를 잠깐 알린다.
+function topdaCopyFrom(btn, text, done) {
+  const label = btn.dataset.label || (btn.dataset.label = btn.textContent);
+  topdaCopy(text).then((ok) => {
+    btn.textContent = ok ? done : (isEn ? 'Copy failed' : '복사하지 못했습니다');
+    setTimeout(() => { btn.textContent = label; }, 2000);
+  });
+}
 // 공유 링크와 접속 통계에 싣지 않는 입력칸. analytics.js 의 목록과 같아야 한다.
 const TOPDA_PRIVATE_FIELD = /income|existing|equity|credit|inherit|prevgift|cash/i;
 
@@ -1359,6 +1383,8 @@ function calcRegistrationCost(input) {
     bondBuy: 0, bondSelfPay: 0, bondRate: 0, scrivenerBase: 0,
     agencyFeeMin: 0, agencyFeeMax: 0, fieldworkFee: 0, vatMin: 0, vatMax: 0,
     stdValue: 0, stdValueEstimated: false, agencyFeeItems: [], notes,
+    filingMethod: { label: '방문(서면) 신청' }, scrivenerTotalMin: 0, scrivenerTotalMax: 0, extraExpense: 0,
+    scrivenerBaseIsQuote: false, isRange: false, self,
   };
   if (!price || price <= 0) return empty;
 
@@ -2333,8 +2359,8 @@ function calcBalanceSettlement(input) {
   const setText = (sel, txt) => { const el = root.querySelector('[data-out="'+sel+'"]'); if (el) el.textContent = txt; };
   const recalc = () => {
     const monthlyFee = fmt.parseWon(root.querySelector('[name="monthlyFee"]').value);
-    const daysInMonth = Number(root.querySelector('[name="daysInMonth"]').value || 30);
-    const daysOccupiedBySeller = Number(root.querySelector('[name="daysOccupiedBySeller"]').value || 0);
+    const daysInMonth = Math.min(31, Math.max(28, Number(root.querySelector('[name="daysInMonth"]').value) || 30));
+    const daysOccupiedBySeller = Math.min(daysInMonth, Math.max(0, Number(root.querySelector('[name="daysOccupiedBySeller"]').value) || 0));
     const prepaidFee = fmt.parseWon(root.querySelector('[name="prepaidFee"]').value);
     const accumLongRepair = fmt.parseWon(root.querySelector('[name="accumLongRepair"]').value);
     const gasCost = fmt.parseWon(root.querySelector('[name="gasCost"]').value);
@@ -2652,7 +2678,7 @@ function calcSubscriptionScore({ noHomeYears, dependents, accountYears, spouseAc
       if (!principal || annualRate <= 0 || years <= 0) return 0;
       const i = annualRate / 100 / 12;
       const n = years * 12;
-      return principal * i * Math.pow(1+i, n) / (Math.pow(1+i, n) - 1);
+      return principal * i / (1 - Math.pow(1+i, -n));   // 아주 큰 값을 넣어도 NaN 이 되지 않는 꼴
     }
 
     // 원금균등: 첫 달 상환액(원금 균등 + 잔액 이자) — 매월 줄어들며 첫 달이 가장 크다.
@@ -4269,20 +4295,12 @@ function withExcel(run) {
         } catch (e) { /* 실패 시 아래 클립보드 복사로 대체 */ }
       }
       // 카카오 SDK를 쓸 수 없으면(도메인 미등록·로컬 환경 등) 텍스트를 복사해 대신 붙여넣게 한다.
-      navigator.clipboard?.writeText(text + '\n' + url).then(() => {
-        if (!btn) return;
-        const original = btn.textContent;
-        btn.textContent = '복사됨 — 카톡에 붙여넣기 ✓';
-        setTimeout(() => { btn.textContent = original; }, 2000);
-      });
+      topdaCopyFrom(btn, text + '\n' + url, '복사했습니다. 카톡에 붙여넣으세요');
     });
   }
   root.querySelector('[data-dday-kakao]')?.addEventListener('click', shareKakao);
   root.querySelector('[data-dday-link]')?.addEventListener('click', (e) => {
-    const btn = e.currentTarget, label = btn.textContent;
-    navigator.clipboard?.writeText(shareUrl(!!root.querySelector('[data-dday-amount]')?.checked)).then(() => {
-      btn.textContent = '복사했습니다'; setTimeout(() => { btn.textContent = label; }, 1800);
-    });
+    topdaCopyFrom(e.currentTarget, shareUrl(!!root.querySelector('[data-dday-amount]')?.checked), '복사했습니다');
   });
 
   root.querySelector('[data-cal-prev]')?.addEventListener('click', () => { calCursor.setMonth(calCursor.getMonth()-1); renderCalendar(); });
@@ -4653,11 +4671,7 @@ function calcInteriorEstimate({ area, grade, items }) {
             const text = row.querySelector('.cl-text')?.textContent.trim().split('\n')[0] || '';
             lines.push(`${cb?.checked ? '✅' : '⬜'} ${text}`);
           });
-          navigator.clipboard?.writeText(lines.join('\n')).then(() => {
-            const original = btn.textContent;
-            btn.textContent = '복사됨 ✓';
-            setTimeout(() => { btn.textContent = original; }, 1500);
-          });
+          topdaCopyFrom(btn, lines.join('\n'), isEn ? 'Copied' : '복사했습니다');
         }
       });
     });
@@ -5657,25 +5671,11 @@ function calcInteriorEstimate({ area, grade, items }) {
   }
 
   function copyToClipboard(text, trimmed) {
-    const done = () => toast(trimmed ? T.copiedPrivate : T.copied);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text));
-    } else {
-      fallbackCopy(text);
-    }
-  }
-  function fallbackCopy(text) {
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      toast(T.copied);
-    } catch (e) {
+    topdaCopy(text).then((ok) => {
+      if (ok) { toast(trimmed ? T.copiedPrivate : T.copied); return; }
       toast(T.copyFail);
       window.prompt(T.copyFail, text);
-    }
+    });
   }
 
   function init() {
@@ -5812,7 +5812,7 @@ function dsrAnnualFactor(annualRatePercent, months, repayType) {
     const totalInterest = i * (months + 1) / 2;  // 원금 1원당 총이자(잔액 선형 감소)
     return (1 + totalInterest) / (months / 12);
   }
-  const m = i > 0 ? i * Math.pow(1 + i, months) / (Math.pow(1 + i, months) - 1) : 1 / months;
+  const m = i > 0 ? i / (1 - Math.pow(1 + i, -months)) : 1 / months;
   return m * 12;
 }
 

@@ -3412,15 +3412,9 @@ table.data.cmp th:first-child, table.data.cmp td:first-child { min-width: 116px;
 }
 
 /* ===== 게시판 — 커뮤니티형 목록 · 에디터 · 상세 (2026-07) ===== */
-/* [hidden] 은 display 를 선언한 규칙에 밀린다(UA 의 [hidden]{display:none} 이 약하다).
-   JS 로 .hidden 을 토글하는 요소는 여기서 명시적으로 눌러 준다.
-   — .board-post-related 와 상세 화면의 .btn(수정·삭제)은 이 규칙이 없어서
-     지금까지 숨겨지지 않고 있었다(권한 없는 사람에게도 삭제 버튼이 보였다). */
-.admin-panel[hidden],
-.board-secret-option[hidden],
-.board-post-related[hidden],
-.board-post-actions .btn[hidden],
-.bl-pager[hidden] { display: none; }
+/* [hidden] 은 display 를 선언한 규칙에 밀려(UA 의 [hidden]{display:none} 이 약하다) 숨긴 줄이 그대로 보인다.
+   화면마다 막다가 계속 빠뜨렸으므로 한 번에 막는다. 숨김을 풀 때는 hidden 속성을 지운다. */
+[hidden] { display: none !important; }
 
 .board-page { padding-top: 48px; padding-bottom: 64px; }
 .board-hero {
