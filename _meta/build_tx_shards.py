@@ -128,14 +128,14 @@ def pack_sido(name, rows, pyeong):
     q 는 면적만으로 계산한 평수가 원장과 다른 거래다(원장은 반올림 전 면적으로 계산했다).
     """
     regions = sorted({rk for rk, _ in rows})
-    cols = {k: [] for k in ("r", "n", "dn", "d", "s", "by", "hh", "la", "ln", "sw", "swm", "el", "elm", "c")}
+    cols = {k: [] for k in ("r", "n", "dn", "d", "s", "by", "hh", "ho", "la", "ln", "sw", "swm", "el", "elm", "c")}
     t, x, q = {"d": [], "a": [], "p": [], "f": []}, [], {}
     for rk, rec in rows:
         deals = [(d, 0) for d in rec["t"]] + [(d, 1) for d in rec.get("x", [])]
         deals.sort(key=lambda v: (v[0][1], -v[0][0], v[0][2], v[0][3] or 0, v[1]))
         sw, el = rec.get("sw") or [0, 0], rec.get("el") or [0, 0]
         for k, v in (("r", regions.index(rk)), ("n", rec["n"]), ("dn", rec.get("dn") or 0), ("d", rec["d"]),
-                     ("s", rec.get("s", 0)), ("by", rec.get("by") or 0), ("hh", rec.get("hh") or 0),
+                     ("s", rec.get("s", 0)), ("by", rec.get("by") or 0), ("hh", rec.get("hh") or 0), ("ho", rec.get("ho") or 0),
                      ("la", round(rec["la"], 5) if rec.get("la") else 0),
                      ("ln", round(rec["ln"], 5) if rec.get("ln") else 0),
                      ("sw", sw[0]), ("swm", sw[1]), ("el", el[0]), ("elm", el[1]), ("c", len(deals))):

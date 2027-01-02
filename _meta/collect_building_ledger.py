@@ -165,6 +165,13 @@ def build_year_of(items):
     return min(years) if years else None
 
 
+def once(recap_items):
+    """한 지번에 같은 총괄표제부가 겹쳐 실린 줄을 하나만 남긴다. 그대로 더하면 세대수가 2배, 10배가 된다
+    (2027-01-02: 수지삼성2차 840 = 420×2, 안성 동신 4,960 = 496×10). 이름이 다르면 다른 단지다."""
+    seen = {(it.get("bldNm"), it.get("hhldCnt"), it.get("fmlyCnt"), it.get("useAprDay")): it for it in reversed(recap_items)}
+    return list(seen.values())[::-1]
+
+
 def households_of(recap_items, title_items):
     """(세대수, 출처필드) — 총괄표제부 우선, 없으면 주거용 표제부 합산. 못 구하면 (0, '').
 
@@ -173,6 +180,7 @@ def households_of(recap_items, title_items):
     (호수 hoCnt는 쓰지 않는다. 오피스텔·도시형생활주택에서 세대수와 어긋난다.)
     """
     residential = [it for it in title_items if is_residential(it)]
+    recap_items = once(recap_items)
     # 세대수 칸을 두 대장에서 먼저 찾는다. 총괄표제부의 가구수를 앞세우면 상가 위 단독 가구
     # 몇 개가 단지 세대수로 둔갑한다(2026-12-26: 청량리롯데캐슬하이루체 4세대).
     for field in ("hhldCnt", "fmlyCnt"):

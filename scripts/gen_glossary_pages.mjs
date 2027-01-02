@@ -121,7 +121,7 @@ ${categories}
   </div>
 </footer>
 
-<script src="../assets/app.js?v=8dc89fc412"></script>
+<script src="../assets/app.js?v=1e8b6c64cb"></script>
 <script>
 (function () {
   const input = document.getElementById('gl-search');
