@@ -8,8 +8,13 @@ on:
       - 'site/assets/styles.css'
       - 'site/assets/app.js'
       - 'site/assets/complex.js'
-      - 'site/calculators/transactions.html'
+      - 'site/assets/score.js'
+      - 'site/assets/xlsx.js'
+      - 'site/assets/rates.js'
+      - 'site/calculators/**'
+      - 'site/checklists/**'
       - 'scripts/check_editorial_browser.mjs'
+      - 'scripts/check_interactions_browser.mjs'
       - '_meta/*editorial*'
       - '.github/workflows/check-editorial.yml'
       - '.github/workflows/deploy-pages.yml'
@@ -47,6 +52,10 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/topda-browser/node_modules/playwright/index.mjs
         run: node scripts/check_editorial_browser.mjs
+      - name: Check calculator inputs and core flows
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/topda-browser/node_modules/playwright/index.mjs
+        run: node scripts/check_interactions_browser.mjs
       - name: Upload layout screenshots
         if: always()
         uses: actions/upload-artifact@v4

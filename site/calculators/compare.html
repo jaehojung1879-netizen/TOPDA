@@ -10,7 +10,7 @@
 <link rel="canonical" href="https://topda.kr/calculators/compare.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=d2d8355b4f" />
+<link rel="stylesheet" href="../assets/styles.css?v=77ba9223dd" />
 <link rel="stylesheet" href="../assets/complex.css?v=3ac4b9b144" />
 <link rel="stylesheet" href="../assets/closing.css?v=0395239c1e" />
 </head>
@@ -112,7 +112,7 @@
 </footer>
 
 <script src="../assets/rates.js?v=e19bb85581"></script>
-<script src="../assets/app.js?v=1e8b6c64cb"></script>
+<script src="../assets/app.js?v=5c225471f1"></script>
 <script src="../assets/complex.js?v=8b662779e0"></script>
 <script src="../assets/score.js?v=fe9883fd60"></script>
 <script src="../assets/closing.js?v=02d4102c27"></script>
@@ -265,7 +265,7 @@
   form.addEventListener('submit', function (e) { e.preventDefault(); });
   $('cxShare').addEventListener('click', function () {
     var u = new URL(url(), location.href).href, done = function (ok) { msg(ok ? '비교 링크를 복사했습니다. 자금 입력값은 포함되지 않습니다.' : '복사하지 못했습니다. 주소창의 주소를 복사하세요.'); };
-    if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { done(true); }, function () { done(false); }); else done(false);
+    topdaCopy(u).then(done);
   });
   C.attachSearch($('cxQ'), $('cxSg'), function (it) {
     if (items.length >= C.MAX_COMPARE) { msg('최대 4개까지 비교할 수 있습니다. 하나를 뺀 뒤 추가하세요.'); return; }
