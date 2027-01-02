@@ -59,7 +59,7 @@ ${alts}
 <link rel="alternate" hreflang="x-default" href="https://topda.kr/en/glossary.html" />
 <script defer src="https://topda.kr/assets/analytics.js?v=b2a0b193ca"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=0aa88f2347" />
+<link rel="stylesheet" href="../assets/styles.css?v=d2d8355b4f" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"${u.home}","item":"https://topda.kr/${lang}/index.html"},{"@type":"ListItem","position":2,"name":"${u.title}","item":"${canon}"}]}
 </script>
@@ -121,7 +121,7 @@ ${categories}
   </div>
 </footer>
 
-<script src="../assets/app.js?v=9c7d1d1fcd"></script>
+<script src="../assets/app.js?v=7b59f0c783"></script>
 <script>
 (function () {
   const input = document.getElementById('gl-search');

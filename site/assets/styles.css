@@ -4573,21 +4573,21 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .calc-fold[data-input-fold] + .calc-fold { margin-top: 8px; }
 .calc-fold[data-input-fold] > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; padding: 12px 14px; text-transform: none; letter-spacing: -.01em; }
 /* 펼치기 단추: 접힌 묶음이 누를 수 있는 것임을 글자로 보인다 */
-:is(.calc-fold, .hq-more, .finder-more-filters) > summary { list-style: none; }
-:is(.calc-fold, .hq-more, .finder-more-filters) > summary::-webkit-details-marker { display: none; }
-:is(.calc-fold, .hq-more, .finder-more-filters) > summary::before { display: none; }
-:is(.calc-fold, .hq-more, .finder-more-filters) > summary::after {
+:is(.calc-fold, .hq-more, .finder-more-filters, .cx-limit > details) > summary { list-style: none; }
+:is(.calc-fold, .hq-more, .finder-more-filters, .cx-limit > details) > summary::-webkit-details-marker { display: none; }
+:is(.calc-fold, .hq-more, .finder-more-filters, .cx-limit > details) > summary::before { display: none; }
+:is(.calc-fold, .hq-more, .finder-more-filters, .cx-limit > details) > summary::after {
   content: "펼치기"; flex: none; display: inline-flex; align-items: center; min-height: 34px; padding: 0 30px 0 12px;
   border-radius: 8px; font-size: var(--fs-sm); font-weight: 700; letter-spacing: -.01em; color: var(--accent);
   background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%231f5fe0' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") no-repeat right 11px center / 12px;
 }
-:is(.calc-fold, .hq-more, .finder-more-filters)[open] > summary::after {
+:is(.calc-fold, .hq-more, .finder-more-filters, .cx-limit > details)[open] > summary::after {
   content: "접기"; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%231f5fe0' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M2.5 7.5 6 4l3.5 3.5'/%3E%3C/svg%3E");
 }
 .calc-fold[data-input-fold] > summary::after { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
 .calc-fold.result-fold > summary { padding: 6px 8px 6px 12px; color: var(--text); font-size: var(--fs-md); letter-spacing: -.01em; }
 .calc-fold.result-fold .cf-title { flex: 1; }
-@media print { :is(.calc-fold, .hq-more, .finder-more-filters) > summary::after, .fold-head button { display: none; } }
+@media print { :is(.calc-fold, .hq-more, .finder-more-filters, .cx-limit > details) > summary::after, .fold-head button { display: none; } }
 .calc-fold[data-input-fold] > summary:hover { background: #fafcff; border-radius: var(--radius); }
 .calc-fold[data-input-fold] .cf-title { font-size: .9375rem; color: var(--text); }
 .calc-fold[data-input-fold] .cf-hint { font-size: var(--fs-sm); font-weight: 400; line-height: 1.45; color: var(--text-muted); word-break: keep-all; }

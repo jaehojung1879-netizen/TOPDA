@@ -10,8 +10,8 @@
 <link rel="canonical" href="https://topda.kr/calculators/compare.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=0aa88f2347" />
-<link rel="stylesheet" href="../assets/complex.css?v=e5430b38c4" />
+<link rel="stylesheet" href="../assets/styles.css?v=d2d8355b4f" />
+<link rel="stylesheet" href="../assets/complex.css?v=3ac4b9b144" />
 <link rel="stylesheet" href="../assets/closing.css?v=0395239c1e" />
 </head>
 <body>
@@ -111,10 +111,10 @@
   </div>
 </footer>
 
-<script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=9c7d1d1fcd"></script>
-<script src="../assets/complex.js?v=8dd1988ab6"></script>
-<script src="../assets/score.js?v=226f3e1a2c"></script>
+<script src="../assets/rates.js?v=e19bb85581"></script>
+<script src="../assets/app.js?v=7b59f0c783"></script>
+<script src="../assets/complex.js?v=8a0b632179"></script>
+<script src="../assets/score.js?v=7f1a36d64d"></script>
 <script src="../assets/closing.js?v=02d4102c27"></script>
 <script>
 (function () {
@@ -156,7 +156,7 @@
       var rec = C.find(d.complexes, key);
       if (!rec) return null;
       var groups = C.groupByArea(rec.t), units = C.regionUnits(d.complexes), apt = aptOf(key.rk, d, C.idOf(key.rk, rec));
-      return { id: C.idOf(key.rk, rec), rk: key.rk, rec: rec, groups: groups, units: units, apt: apt, score: apt && S.evaluate(apt, {}), reg: C.regulation(key.rk, rec.d, RATES),
+      return { id: C.idOf(key.rk, rec), rk: key.rk, rec: rec, zone: C.recZone(rec), groups: groups, units: units, apt: apt, score: apt && S.evaluate(apt, {}), reg: C.regulation(key.rk, rec.d, RATES),
         g: groups.filter(function (g) { return g.key === w.area; })[0] || C.mainGroup(groups) };
     });
   }
@@ -237,6 +237,7 @@
       + group('단지·입지')
       + row('준공', each(function (x) { return x.rec.by ? { t: x.rec.by + '년', v: x.rec.by } : none; }), '최신', 1)
       + row('세대수', each(function (x) { return x.rec.hh ? { t: x.rec.hh.toLocaleString() + '세대', v: x.rec.hh } : none; }), '최다', 1)
+      + (items.some(function (x) { return x.zone; }) ? row('정비사업', each(function (x) { var m = C.memberLimit(x.zone, x.reg.regulated, RATES.redevMembership); return x.zone ? { t: x.zone.label, s: m && m.now ? '조합원 지위가 넘어오는지 확인 필요' : m ? '인가가 더 진행되면 조합원 지위 양도 제한' : '' } : { t: '자료상 해당 없음' }; })) : '')
       + row('가까운 역', each(function (x) { return x.rec.sw ? { t: x.rec.sw[1].toLocaleString() + 'm', s: x.rec.sw[0] + ' · 직선거리', v: x.rec.sw[1] } : { t: x.rec.la ? '1.5km 안에서 못 찾음' : '자료 없음' }; }), '최단', -1)
       + row('초등학교', each(function (x) { return x.rec.el ? { t: x.rec.el[1].toLocaleString() + 'm', s: x.rec.el[0] + ' · 직선거리', v: x.rec.el[1] } : none; }), '최단', -1)
       + row('학원', each(function (x) { var a = x.apt && x.apt.around; return a ? { t: a.academy.toLocaleString() + '곳', s: '1km 안 입시·외국어 학원', v: a.academy } : none; }), '최다', 1)
@@ -246,7 +247,7 @@
       + group('점수')
       + row('종합점수', each(function (x) { return x.score ? { t: x.score.total + '점', s: mixed ? '수도권과 지방은 눈금이 다름' : '', v: x.score.total } : none; }), mixed ? null : '최고', 1, 'big')
       + Object.keys(S.WEIGHTS).map(function (k) { return row(S.AREA_NAMES[k], each(function (x) { return !x.score ? none : x.score.missing.indexOf(k) >= 0 ? { t: '자료 부족' } : { t: Math.round(x.score.areas[k]) + '점', v: Math.round(x.score.areas[k]) }; }), mixed ? null : '최고', 1); }).join('')
-      + row('입지 대비 가격', each(function (x) { var b = x.apt && S.valueBand(x.apt.value); return b ? { t: { low: '낮음', mid: '비슷', high: '높음' }[b], s: b === 'mid' ? '비슷한 조건의 단지와 30% 안쪽 차이' : S.valueText(x.apt.value) } : { t: '판단 안 함', s: '거래나 단지 자료가 부족' }; }))
+      + row('입지 대비 가격', each(function (x) { var b = x.apt && S.valueBand(x.apt.value); return b ? { t: S.valueWord(x.apt.value, x.zone), s: b === 'mid' && !x.zone ? '비슷한 조건의 단지와 30% 안쪽 차이' : S.valueText(x.apt.value, x.zone) + (x.rec.rb && !x.zone && b === 'high' ? '. 재건축 기대가 포함됐을 수 있음' : '') } : { t: '판단 안 함', s: '거래나 단지 자료가 부족' }; }))
       + '</tbody></table></div>';
   }
 
