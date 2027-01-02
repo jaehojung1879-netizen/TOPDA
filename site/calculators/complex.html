@@ -10,8 +10,8 @@
 <link rel="canonical" href="https://topda.kr/calculators/complex.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=0aa88f2347" />
-<link rel="stylesheet" href="../assets/complex.css?v=e5430b38c4" />
+<link rel="stylesheet" href="../assets/styles.css?v=d2d8355b4f" />
+<link rel="stylesheet" href="../assets/complex.css?v=3ac4b9b144" />
 <link rel="stylesheet" href="../assets/closing.css?v=0395239c1e" />
 </head>
 <body>
@@ -117,10 +117,10 @@
 </footer>
 
 <script src="../assets/kmap.js?v=8ea8089138"></script>
-<script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=9c7d1d1fcd"></script>
-<script src="../assets/score.js?v=226f3e1a2c"></script>
-<script src="../assets/complex.js?v=8dd1988ab6"></script>
+<script src="../assets/rates.js?v=e19bb85581"></script>
+<script src="../assets/app.js?v=7b59f0c783"></script>
+<script src="../assets/score.js?v=7f1a36d64d"></script>
+<script src="../assets/complex.js?v=8a0b632179"></script>
 <script src="../assets/closing.js?v=02d4102c27"></script>
 <script>
 (function () {
@@ -177,12 +177,20 @@
     return out.map(function (t) { return '<span>' + C.esc(t) + '</span>'; }).join('');
   }
 
+  /** 투기과열지구 정비사업은 사더라도 조합원이 되지 못할 수 있다 */
+  function limitHtml() {
+    var m = C.memberLimit(S.zone, S.reg.regulated, RATES.redevMembership);
+    if (!m) return S.rec.rb && !S.zone ? '<p class="cx-note">준공 30년이 넘고 전세가율이 지역보다 낮아 재건축 기대가 매매가에 반영된 단지로 추정합니다. ' + (S.reg.regulated ? '정비사업이 진행 중이면 사더라도 조합원이 되지 못할 수 있으니 사업 단계를 확인하세요.' : '정비사업 단계는 구청이나 조합에서 확인하세요.') + '</p>' : '';
+    return '<div class="cx-limit" id="cxLimit"><b>' + C.esc(m.title) + '</b><p>' + C.esc(m.text) + '</p><details><summary>예외로 인정되는 주요 경우</summary><ul>' + m.except.map(function (t) { return '<li>' + C.esc(t) + '</li>'; }).join('')
+      + '</ul><small>상속이나 이혼으로 넘겨받는 경우는 제한하지 않습니다. 근거: <a href="' + C.esc(m.url) + '" target="_blank" rel="noopener">' + C.esc(m.source) + '</a>. <a href="../posts/reconstruction-invest.html">재건축 투자 가이드</a></small></details></div>';
+  }
+
   function render() {
     var r = S.rec, name = C.nameOf(r), g = S.g;
     document.title = name + ' 단지 리포트 — 톺다';
     var html = '<div class="cx-title"><div><h1>' + C.esc(name) + '</h1><div class="place">' + C.esc(r.ad || S.rk + ' ' + r.d)
       + (r.dn ? ' · 신고명 ' + C.esc(r.n) : '') + '</div></div><div class="cx-actions"><button type="button" class="btn btn-secondary" id="cxSave"></button><button type="button" class="btn btn-primary" id="cxAdd"></button><button type="button" class="btn btn-secondary" id="cxShare">링크 복사</button></div></div>'
-      + '<div class="cx-facts">' + chips() + '</div>' + (S.zone ? '<p class="cx-note">' + C.esc(C.zoneNote(S.zone, (S.man.redev || {})[S.rk.split(' ')[0]])) + '</p>' : '') + '<p class="cx-note" id="cxMsg" role="status"></p>';
+      + '<div class="cx-facts">' + chips() + '</div>' + (S.zone ? '<p class="cx-note">' + C.esc(C.zoneNote(S.zone, (S.man.redev || {})[S.rk.split(' ')[0]])) + '</p>' : '') + limitHtml() + '<p class="cx-note" id="cxMsg" role="status"></p>';
     if (!g) {
       body.innerHTML = html + '<div class="cx-empty">최근 12개월 안에 유효한 매매가 없습니다' + (r.xc ? '(해제 신고 ' + r.xc + '건).' : '.') + ' 기준가와 비용은 계산하지 않습니다.</div>';
       paintAdd();
@@ -427,7 +435,7 @@
   function scoreHtml() {
     var v = S.apt.value, b = SC.valueBand(v);
     return '<dl class="cx-kv">' + kv('종합점수', S.score.total + '점', S.gu + ' ' + S.peers + '곳 중 ' + S.rank + '번째')
-      + kv('입지 대비 가격', b ? { low: '낮은 편', mid: '비슷함', high: '높은 편' }[b] : '비교 불가', b ? SC.valueText(v) + ' · 전용 ' + Math.floor(v.area + 0.05) + '㎡ 기준' : '최근 거래가 적거나 자료가 부족함') + '</dl>'
+      + kv('입지 대비 가격', b ? S.zone ? '비교 어려움' : { low: '낮은 편', mid: '비슷함', high: '높은 편' }[b] : '비교 불가', b ? SC.valueText(v, S.zone) + (S.rec.rb && !S.zone && b === 'high' ? '. 재건축 기대가 포함됐을 수 있음' : '') + ' · 전용 ' + Math.floor(v.area + 0.05) + '㎡ 기준' : '최근 거래가 적거나 자료가 부족함') + '</dl>'
       + C.scoreRows(SC.explain(S.apt))
       + '<p class="cx-note">입지 대비 가격은 같은 시·군·구에서 연식, 세대수, 역 거리, 학군, 학원, 공원이 비슷하다고 놓고 견준 값입니다. 중앙 오차가 수도권 16%, 지방 20%라 30% 안쪽 차이는 비슷한 것으로 봅니다. 같은 시·군·구 안의 외곽 여부, 경사, 소음, 조망, 재건축 기대는 들어 있지 않습니다. <a href="search.html#finderHowto">점수 산정 방식</a></p>';
   }

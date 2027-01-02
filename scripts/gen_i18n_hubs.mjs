@@ -138,7 +138,7 @@ function head(lang, page, title, desc, extraStyle, alts) {
 ${alts}
 <script defer src="https://topda.kr/assets/analytics.js?v=b2a0b193ca"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=0aa88f2347" />${extraStyle || ''}
+<link rel="stylesheet" href="../assets/styles.css?v=d2d8355b4f" />${extraStyle || ''}
 </head>
 <body>`;
 }
@@ -275,7 +275,7 @@ ${g.ref.map(cardHtml).join('\n')}
 
 ${footer(c)}
 
-<script src="../assets/app.js?v=9c7d1d1fcd"></script>
+<script src="../assets/app.js?v=7b59f0c783"></script>
 </body>
 </html>
 `;
@@ -454,7 +454,7 @@ ${m.tools.map(toolHtml).join('\n')}
 
 ${footer(c)}
 
-<script src="../assets/app.js?v=9c7d1d1fcd"></script>
+<script src="../assets/app.js?v=7b59f0c783"></script>
 <script>
 (function () {
   Promise.all([

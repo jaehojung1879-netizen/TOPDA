@@ -97,6 +97,20 @@ ok(reg('경기 화성시', '오산동').regulated && !reg('경기 화성시', '�
 ok(!reg('경기 용인시 처인구', '역북동').regulated && !reg('부산 해운대구', '우동').regulated && !reg('인천 연수구', '송도동').regulated, '비규제');
 for (const rk of RATES.regulatedAreas.regions) ok(man.files[rk], '규제지역 이름이 자료에 없음 ' + rk);
 
+// 2-1) 정비사업 조합원 지위 양도 제한(도시정비법 제39조): 재건축은 조합설립인가, 재개발은 관리처분인가부터
+{
+  const rule = RATES.redevMembership, z = (type, stage) => ({ type, stage });
+  const now = (type, stage) => C.memberLimit(z(type, stage), true, rule).now;
+  ok(!now('재건축', '구역지정') && !now('재건축', '추진위') && ['조합설립', '건축심의', '사업시행', '관리처분', '착공'].every((s) => now('재건축', s)), '재건축 제한 시점');
+  ok(['구역지정', '추진위', '조합설립', '건축심의', '사업시행'].every((s) => !now('재개발', s)) && now('재개발', '관리처분') && now('재개발', '착공'), '재개발 제한 시점');
+  ok(C.memberLimit(z('재건축', '조합설립'), false, rule) === null && C.memberLimit(null, true, rule) === null, '비규제지역이나 정비사업이 아니면 안내하지 않는다');
+  const text = JSON.stringify(C.memberLimit(z('재건축', '조합설립'), true, rule));
+  ok(text.includes('10년 이상 소유, 5년 이상 거주') && !/undefined|NaN/.test(text), '예외 문구');
+  const zoned = finder.filter((a) => a.zone && a.value);
+  ok(zoned.length > 80 && zoned.every((a) => S.valueWord(a.value, a.zone) === '비교 어려움' && /비교하기 어려움/.test(S.valueText(a.value, a.zone))), '정비사업 단지를 일반 단지처럼 판정함');
+  ok(finder.filter((a) => !a.zone && a.value).every((a) => S.valueWord(a.value) !== '비교 어려움'), '일반 단지 판정');
+}
+
 // 3) 비용은 계산기와 같은 함수에서 나온다
 for (const price of [1e8, 3.99e8, 6e8, 9e8, 15e8, 15.01e8, 25e8, 28.7e8, 60e8]) for (const area of [59, 84.9, 85.1]) for (const who of Object.keys(C.BUYERS)) for (const rk of ['서울 송파구', '부산 해운대구']) {
   const c = C.costs({ price, area, official: price * 0.69, regulation: reg(rk, '가락동'), who, income: 1.2e8, existingMonthly: 0, rate: 4, term: 30, bondDiscountPct: 10 }, E);

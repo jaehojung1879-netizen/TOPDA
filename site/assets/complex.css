@@ -57,6 +57,15 @@ button.cx-chip[aria-pressed="true"] { background: var(--accent); border-color: v
 .cx-sec > .sub { color: var(--text-muted); font-size: var(--fs-md); margin: -8px 0 14px; max-width: 60em; }
 .cx-note { color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.6; margin-top: 10px; max-width: 68em; }
 .cx-note:empty { margin: 0; }
+/* 사기 전에 확인할 제한. 본문보다 먼저 보이되 상자는 왼쪽 선 하나로 */
+.cx-limit { margin-top: 14px; padding: 12px 16px; border-left: 3px solid var(--warning); background: var(--warning-soft); max-width: 68em; font-size: var(--fs-md); line-height: 1.65; }
+.cx-limit > b { display: block; }
+.cx-limit p { margin: 2px 0 0; }
+.cx-limit summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 30em; padding: 10px 0 2px; font-weight: 600; }
+.cx-limit ul { margin: 6px 0 8px; padding-left: 1.2em; list-style: disc; }
+.cx-limit li + li { margin-top: 2px; }
+.cx-limit small a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.cx-limit small { display: block; color: var(--text-muted); font-size: var(--fs-sm); }
 .cx-chart { position: relative; }
 .cx-chart svg { max-width: 100%; touch-action: pan-y; }
 .cx-chart svg text { font-size: 12px; fill: var(--text-muted); font-family: inherit; }

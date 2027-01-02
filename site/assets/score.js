@@ -452,9 +452,12 @@
     };
     return Object.keys(w).map((k) => ({ key: k, name: AREA_NAMES[k], score: Math.round(a.score[k]), weight: Math.round(w[k]), lines: LINES[k].filter(Boolean), missing: a.missing.indexOf(k) >= 0 }));
   }
-  function valueText(value) {
+  // 정비사업 단지는 앞으로 지을 새 아파트의 기대가 가격에 들어 있을 수 있어 일반 단지와 같은 말로 판정하지 않는다.
+  function valueWord(value, zone) { const b = valueBand(value); return !b ? null : zone ? '비교 어려움' : { low: '낮음', mid: '비슷', high: '높음' }[b]; }
+  function valueText(value, zone) {
     const b = valueBand(value);
     if (!b) return null;
+    if (zone) return `${zone.type} 기대가 가격에 포함될 수 있어 일반 단지와 비교하기 어려움${b === 'high' ? ` (조건만 보면 ${Math.round(value.gap * 100)}% 높음)` : ''}`;
     return b === 'mid' ? '비슷한 조건의 단지와 비슷한 가격' : `비슷한 조건의 단지보다 ${Math.round(Math.abs(value.gap) * 100)}% ${b === 'high' ? '높은' : '낮은'} 가격`;
   }
 
@@ -495,7 +498,7 @@
   return {
     WEIGHTS, LEASE_WEIGHTS, AREA_NAMES, UNKNOWN, AREA_BANDS, FILTER_LABELS, VALUE_BAND, bandOf, walkMin, curve, weightsFor,
     scoreSubway, scoreAccess, accessMinutes, cityCenter, scoreSchool, scoreDemand, scoreAcademy, scoreCare, scorePark, scoreNight, scoreScale, scoreAge, scoreStability, scoreMomentum, scoreLiquidity, scoreSafety,
-    annualTrend, relativeTrend, calibrate, valueBand, valueText, topPct, areas, explain,
+    annualTrend, relativeTrend, calibrate, valueBand, valueWord, valueText, topPct, areas, explain,
     candidateUnits, representativeUnit, failedFilters, unverifiedFilters, passesFilters, estimateCommute,
     evaluate, search, nearMatches, formatEok,
   };

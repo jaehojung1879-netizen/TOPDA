@@ -559,6 +559,25 @@
       + (z.from ? ' 이주 기간은 ' + ymKo(z.from) + (z.to && z.to !== z.from ? '부터 ' + (z.to.slice(0, 4) === z.from.slice(0, 4) ? ymKo(z.to).slice(6) : ymKo(z.to)) + '까지입니다.' : '부터입니다.') : '')
       + (forLease ? ' 이주가 시작되면 계약 기간을 채우지 못할 수 있으니 이주 시기를 확인하세요.' : z.late ? (z.from ? '' : ' 이주를 앞두었거나 시작한 단계입니다.') + ' 입주할 수 있는지 먼저 확인하세요.' : '');
   }
+  /**
+   * 투기과열지구 정비사업의 조합원 지위 양도 제한. 해당 없으면 null. rule = rates.js redevMembership
+   * now: 이미 제한되는 단계인지, text: 한 줄 안내, except: 예외(법 제39조제2항 단서, 시행령 제37조)
+   */
+  function memberLimit(z, regulated, rule) {
+    if (!z || !regulated || !rule || !rule.from[z.type]) return null;
+    var order = Object.keys(ZONE_STAGE), now = order.indexOf(z.stage) >= order.indexOf(rule.from[z.type]), rebuild = z.type === '재건축';
+    var gate = ZONE_STAGE[rule.from[z.type]] + (rebuild ? '(신탁 방식은 사업시행자 지정)' : '');
+    return {
+      now: now,
+      title: now ? '지금 사면 조합원이 되지 못할 수 있습니다' : ZONE_STAGE[rule.from[z.type]] + ' 뒤에는 조합원 지위를 넘겨받기 어렵습니다',
+      text: '투기과열지구에서 ' + gate + ' 뒤에 산 사람은 원칙적으로 조합원이 될 수 없고, 새 아파트 대신 손실보상 대상이 됩니다. '
+        + (now ? '계약 전에 조합과 구청에서 이 매물의 조합원 지위가 넘어오는지 확인하세요.' : '자료 기준일 이후 인가가 났는지, 언제 날 예정인지 계약 전에 확인하세요.'),
+      except: ['판 사람이 1세대 1주택자이고 ' + rule.ownYears + '년 이상 소유, ' + rule.liveYears + '년 이상 거주', '근무나 생업, 1년 이상 치료, 취학, 결혼으로 판 사람의 세대 전원이 다른 시·군으로 이사', '상속받은 집으로 세대 전원이 이사하거나, 해외 이주 또는 2년 이상 해외 체류']
+        .concat(rebuild ? ['조합설립인가 뒤 3년 넘게 사업시행인가 신청이 없는 사업에서, 3년 이상 소유한 사람이 신청 전에 파는 경우'] : [])
+        .concat(rebuild ? ['사업시행인가 뒤 3년 안에 착공하지 못한 사업에서, 3년 이상 소유한 사람이 착공 전에 파는 경우'] : []),
+      source: rule.source, url: rule.url,
+    };
+  }
   /** 주변 자료(_meta/lib_amenity.py). 맞춤 찾기 목록의 값(build_complex_shards.py amenity_cols)과 같아야 한다. */
   function aroundOf(am) {
     return am ? { academy: am.a, care: am.c, night: Math.round(am.n / (am.s + am.n + 10) * 100), park_m: am.p ? am.p[1] : 9999, detail: am } : null;
@@ -575,7 +594,7 @@
       if (dateOf(d[0]) >= cut) r6 += 1;
     });
     return {
-      id: idOf(rk, rec), region_key: rk, built_year: rec.by || null, households: rec.hh || null, lat: rec.la || null, lng: rec.ln || null,
+      id: idOf(rk, rec), region_key: rk, zone: recZone(rec), built_year: rec.by || null, households: rec.hh || null, lat: rec.la || null, lng: rec.ln || null,
       subway: rec.sw ? { station: rec.sw[0], distance_m: rec.sw[1] } : null, elementary: rec.el ? { name: rec.el[0], distance_m: rec.el[1] } : null,
       school: rec.sc ? { index: rec.sc.i, detail: rec.sc } : null, around: aroundOf(rec.am), commute: rec.cm || null, recent_tx_count: r6,
       units: groupByArea(rec.t).map(function (g) { return { area_m2: Math.round(g.area * 10) / 10, recent_price: g.price }; }),
@@ -1010,7 +1029,7 @@
     lineChart: lineChart, barChart: barChart, paceChart: paceChart,
     costs: costs, rentGap: rentGap, breakEven: breakEven, affordable: affordable, maxPrice: maxPrice, withinBudget: withinBudget, loadBudget: loadBudget, loadBusy: loadBusy,
     RENTERS: RENTERS, loadLease: loadLease, leaseApts: leaseApts, leaseCosts: leaseCosts, leaseable: leaseable, maxDeposit: maxDeposit, facts: facts, searchIndex: searchIndex, attachSearch: attachSearch,
-    manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadHistory: loadHistory, loadFinder: loadFinder, unpackFinder: unpackFinder, recZone: recZone, zoneNote: zoneNote, toApt: toApt, scoreRows: scoreRows, unpackDeals: unpackDeals, loadBond: loadBond,
+    manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadHistory: loadHistory, loadFinder: loadFinder, unpackFinder: unpackFinder, recZone: recZone, zoneNote: zoneNote, memberLimit: memberLimit, toApt: toApt, scoreRows: scoreRows, unpackDeals: unpackDeals, loadBond: loadBond,
     wideTable: wideTable, handoff: handoff, basket: basket, toggleBasket: toggleBasket, setBasket: function (b) { writeStore(BASKET, b); },
     buyer: buyer, saveBuyer: saveBuyer, fundFields: fundFields, readFund: readFund, balance: balance, clearBuyer: clearBuyer, recent: recent, addRecent: addRecent, saved: saved, savedOf: savedOf, toggleSaved: toggleSaved, savedRows: savedRows, savedTable: savedTable,
     parseMan: parseMan, moneyFields: moneyFields, refreshMan: refreshMan, manValue: manValue, setMan: setMan,
