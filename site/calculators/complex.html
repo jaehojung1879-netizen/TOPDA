@@ -10,8 +10,8 @@
 <link rel="canonical" href="https://topda.kr/calculators/complex.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=9b89994e88" />
-<link rel="stylesheet" href="../assets/complex.css?v=14b7c718b2" />
+<link rel="stylesheet" href="../assets/styles.css?v=02d961bb6a" />
+<link rel="stylesheet" href="../assets/complex.css?v=e5430b38c4" />
 <link rel="stylesheet" href="../assets/closing.css?v=0e689ff739" />
 </head>
 <body>
@@ -115,7 +115,7 @@
 
 <script src="../assets/kmap.js?v=8ea8089138"></script>
 <script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=bde394767e"></script>
+<script src="../assets/app.js?v=edb1a1a39b"></script>
 <script src="../assets/score.js?v=058a767585"></script>
 <script src="../assets/complex.js?v=59a5deff9b"></script>
 <script src="../assets/closing.js?v=02d4102c27"></script>
@@ -226,9 +226,9 @@
     return '<div class="tabs cx-tabs" role="tablist" aria-label="전용면적">' + S.groups.map(function (x) { return '<button type="button" role="tab" data-area="' + x.key + '" aria-selected="' + (x === S.g) + '">' + x.label + '<small>' + x.pyeong + '평 · ' + x.n + '건</small></button>'; }).join('') + '</div>';
   }
   function areaTable() {
-    return '<div class="cx-table"><table class="sheet"><thead><tr><th>전용면적</th><th class="num">기준가</th><th class="num wide">㎡당</th><th class="num">12개월 범위</th><th class="num">거래</th><th class="num">전세가율</th><th class="sp">추이</th></tr></thead><tbody>' + S.groups.map(function (x) {
+    return '<div class="cx-table"><table class="sheet"><thead><tr><th>전용면적</th><th class="num">기준가</th><th class="num wide">㎡당</th><th class="num">12개월 범위</th><th class="num wide">거래</th><th class="num">전세가율</th><th class="sp">추이</th></tr></thead><tbody>' + S.groups.map(function (x) {
       var j = C.jeonseFor(S.rec, x.key, x.price);
-      return '<tr' + (x === S.g ? ' class="on"' : '') + '><th scope="row"><button type="button" class="cx-pick" data-area="' + x.key + '" aria-pressed="' + (x === S.g) + '">' + x.label + '</button> <small style="display:inline">' + x.pyeong + '평</small></th><td class="num"><b>' + C.man(x.price) + '원</b></td><td class="num wide">' + Math.round(x.unit).toLocaleString() + '만원</td><td class="num">' + C.shortMan(x.lo) + '~' + C.shortMan(x.hi) + '</td><td class="num">' + x.n + '건</td><td class="num">' + (j ? j.ratio.toFixed(1) + '%' : '–') + '</td><td class="sp">' + C.spark(C.monthly(x.deals, S.months)) + '</td></tr>';
+      return '<tr' + (x === S.g ? ' class="on"' : '') + '><th scope="row"><button type="button" class="cx-pick" data-area="' + x.key + '" aria-pressed="' + (x === S.g) + '">' + x.label + '</button> <small style="display:inline">' + x.pyeong + '평</small></th><td class="num"><b>' + C.man(x.price) + '원</b></td><td class="num wide">' + Math.round(x.unit).toLocaleString() + '만원</td><td class="num">' + C.shortMan(x.lo) + '~' + C.shortMan(x.hi) + '</td><td class="num wide">' + x.n + '건</td><td class="num">' + (j ? j.ratio.toFixed(1) + '%' : '–') + '</td><td class="sp">' + C.spark(C.monthly(x.deals, S.months)) + '</td></tr>';
     }).join('') + '</tbody></table></div>';
   }
   function paintAdd() {

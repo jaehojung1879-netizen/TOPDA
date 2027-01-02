@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-<link rel="stylesheet" href="../assets/styles.css?v=9b89994e88" />
+<link rel="stylesheet" href="../assets/styles.css?v=02d961bb6a" />
 <style>
   .jr-controls { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:18px; }
   .jr-field label { display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px; color:var(--text-muted); }
@@ -22,13 +22,13 @@
   .jr-legend .row { display:flex; align-items:center; gap:6px; }
   .jr-legend .dot { width:11px; height:11px; border-radius:50%; flex-shrink:0; }
   .jr-table-wrap { overflow-x:auto; margin-top:22px; }
-  @media (max-width:600px){ table.jr .hide-sm { display:none; } table.jr td, table.jr th { padding:8px 8px; font-size:0.85rem; } }
   table.jr { width:100%; border-collapse:collapse; font-size:0.9rem; }
   table.jr th, table.jr td { padding:10px 12px; text-align:right; border-bottom:1px solid var(--border,#eee); white-space:nowrap; }
   table.jr th { font-weight:700; color:var(--text-muted); text-align:right; background:var(--surface-2,#f8fafc); }
   table.jr th:first-child, table.jr td:first-child { text-align:left; }
   table.jr td.ratio { font-weight:800; font-variant-numeric:tabular-nums; }
   .jr-bar { display:inline-block; height:8px; border-radius:4px; vertical-align:middle; margin-left:8px; }
+  @media (max-width:600px){ table.jr .hide-sm, table.jr .jr-bar { display:none; } table.jr td, table.jr th { padding:10px 4px; font-size:0.85rem; letter-spacing:-.02em; } table.jr td:first-child { white-space:normal; min-width:96px; word-break:keep-all; } }
   .leaflet-popup-content { font-family:inherit; margin:10px 12px !important; }
   .leaflet-popup-content .pop-name { font-weight:800; font-size:0.95rem; margin-bottom:4px; }
   .leaflet-popup-content .pop-stat { font-size:0.82rem; line-height:1.6; }
@@ -167,7 +167,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="../assets/kmap.js?v=8ea8089138"></script>
-<script src="../assets/app.js?v=bde394767e"></script>
+<script src="../assets/app.js?v=edb1a1a39b"></script>
 <script>
 (function () {
   var MAP = null;   // TopdaKMap 어댑터 (Kakao 우선, Leaflet 폴백)

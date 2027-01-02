@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';
-import { readFile, mkdir } from 'node:fs/promises';
+import { readFile, readdir, mkdir } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -192,13 +192,26 @@ try {
     assert.equal(await page.locator('#planInputs [name=when]').inputValue(), 'later');
     assert.equal(await page.locator('#planInputs [name=proceeds]').inputValue(), '10,000');
   }
+  // 글의 표는 휴대폰 폭에서 옆으로 밀지 않고 읽혀야 한다(자동 생성 글 포함).
+  await page.setViewportSize({ width: 360, height: 800 });
+  const posts = (await readdir(resolve(site, 'posts'))).filter(name => name.endsWith('.html') && name !== 'index.html');
+  for (const name of posts) {
+    await page.goto(`${origin}/posts/${name}`);
+    const wide = await page.evaluate(async () => {
+      await document.fonts.ready;
+      document.querySelectorAll('main details').forEach(box => { box.open = true; });
+      await new Promise(done => setTimeout(done, 60));
+      return [...document.querySelectorAll('main .table-wrap')].filter(box => box.scrollWidth > box.clientWidth + 1).map(box => box.innerText.slice(0, 40));
+    });
+    assert.deepEqual(wide, [], `${name}: table wider than a phone`);
+  }
   const nojs = await browser.newContext({ javaScriptEnabled: false });
   await nojs.route('**/*', route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
   const staticPage = await nojs.newPage();
   await staticPage.goto(origin + '/posts/index.html');
   assert.equal(await staticPage.locator('#postGrid .card:visible').count(), total);
   assert.deepEqual(errors, []);
-  console.log('Browser checks passed: 4 widths, magazine left of sale, weekly report charts, filters, deep links, mobile menu, closing plan, no-JS archive.');
+  console.log('Browser checks passed: 4 widths, magazine left of sale, weekly report charts, filters, deep links, mobile menu, closing plan, phone tables, no-JS archive.');
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));

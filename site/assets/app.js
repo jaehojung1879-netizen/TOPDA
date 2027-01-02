@@ -387,6 +387,56 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('input[data-format="man"]').forEach((el) => { const raw = el.value.replace(/[^0-9]/g, ''); if (raw) el.value = Number(raw).toLocaleString('ko-KR'); });
 });
 
+// ===== 휴대폰 폭의 표 =====
+// 값이 짧은 표는 화면 폭에 맞추고(t-fit), 열이 많거나 설명이 긴 표는 행마다 '항목: 내용'으로 펼친다(t-stack).
+// 모양은 styles.css 의 640px 이하 규칙에서만 바뀐다. 표 구조를 읽는 보조기기를 위해 역할을 적어 둔다.
+(function () {
+  const text = (el) => { const c = el.cloneNode(true); c.querySelectorAll('.tip').forEach((t) => t.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); };
+  const narrow = window.matchMedia('(max-width: 640px)'), rest = [];
+
+  function stack({ table, heads, rows, labels }) {
+    table.classList.remove('t-fit'); table.classList.add('t-stack');
+    table.setAttribute('role', 'table');
+    [table.tHead, ...table.tBodies].forEach((g) => g.setAttribute('role', 'rowgroup'));
+    [...table.rows].forEach((r) => r.setAttribute('role', 'row'));
+    heads.forEach((h) => h.setAttribute('role', 'columnheader'));
+    rows.forEach((r) => [...r.cells].forEach((c, i) => {
+      c.setAttribute('role', i ? 'cell' : 'rowheader');
+      if (!i) return;
+      c.dataset.label = labels[i];
+      const box = document.createElement('div');
+      box.append(...c.childNodes); c.append(box);
+    }));
+  }
+  // 맞춰 봐도 넘치는 표는 펼친다. 접힌 구역은 열릴 때 잰다.
+  function settle() {
+    if (!narrow.matches) return;
+    for (let i = rest.length - 1; i >= 0; i -= 1) {
+      const box = rest[i].table.parentElement;
+      if (box.clientWidth && box.scrollWidth > box.clientWidth + 1) stack(rest.splice(i, 1)[0]);
+    }
+  }
+
+  document.querySelectorAll('.table-wrap:not(.compact) > table').forEach((table) => {
+    const heads = table.tHead && table.tHead.rows.length === 1 ? [...table.tHead.rows[0].cells] : [];
+    const rows = [...table.tBodies].flatMap((b) => [...b.rows]);
+    if (heads.length < 3 || !rows.length) return;
+    const labels = heads.map(text), item = { table, heads, rows, labels };
+    // 칸을 합친 표와, 같은 머리글이 되풀이되는 점수표는 펼치면 짝을 알아볼 수 없다.
+    const able = new Set(labels).size === labels.length && !table.querySelector('[colspan],[rowspan]') && rows.every((r) => r.cells.length === heads.length);
+    const longest = Math.max(...rows.flatMap((r) => [...r.cells].slice(1).map((c) => text(c).length)));
+    const short = heads.length === 3 || (heads.length <= 5 && longest <= (heads.length === 4 ? 14 : 9));
+    if (able && !short) { stack(item); return; }
+    if (heads.length > 3) table.classList.add('t-fit');
+    if (able) rest.push(item);
+  });
+  if (!rest.length) return;
+  settle();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(settle);
+  window.addEventListener('resize', settle);
+  document.addEventListener('toggle', settle, true);
+})();
+
 // ===== Checklist persistence =====
 (function () {
   const lists = document.querySelectorAll('[data-checklist]');

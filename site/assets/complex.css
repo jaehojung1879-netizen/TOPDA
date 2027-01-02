@@ -101,7 +101,7 @@ button.cx-chip[aria-pressed="true"] { background: var(--accent); border-color: v
 .cx-fundbar .calc-keep { grid-column: 1 / -1; }
 @media (min-width: 768px) { .cx-fundbar { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .cx-fundbar { grid-template-columns: 1.2fr 1.2fr 1.3fr 1.2fr .8fr .8fr; } }
-@media (max-width: 767px) { .cx-cmp th[scope="row"] { width: 86px; } .cx-cmp thead th { font-size: var(--fs-xs); } .cx-cmp .sheet { min-width: max(100%, calc(76px + 140px * var(--n, 2))); } .cx-cmp th[scope="row"] { width: 76px; font-size: var(--fs-xs); } .cx-cmp .big { font-size: var(--fs-md); } .cx-cmp em { display: block; margin: 0; } .cx-cmp .sheet th, .cx-cmp .sheet td { word-break: keep-all; } }
+@media (max-width: 767px) { .cx-cmp th[scope="row"] { width: 86px; } .cx-cmp thead th { font-size: var(--fs-xs); } .cx-cmp .sheet { min-width: max(100%, calc(76px + 126px * var(--n, 2))); } .cx-cmp th[scope="row"] { width: 76px; font-size: var(--fs-xs); } .cx-cmp .big { font-size: var(--fs-md); } .cx-cmp em { display: block; margin: 0; } .cx-cmp .sheet th, .cx-cmp .sheet td { word-break: keep-all; } }
 .cx-x { margin: 8px 12px 0 0; font-size: 0.82rem; color: var(--text-muted); text-decoration: underline; padding: 4px 0; }
 
 .cx-sort { font: inherit; font-weight: 600; color: inherit; padding: 4px 0; }
@@ -140,7 +140,14 @@ button.cx-chip[aria-pressed="true"] { background: var(--accent); border-color: v
   .cx-table .sheet th, .cx-table .sheet td { padding: 11px 5px; }
   .cx-table .sheet td b { font-size: var(--fs-md); }
   .cx-spark { width: 72px; }
+  /* 지역별 순위: 지역 + 고른 묶음의 세 열만 보인다 */
+  [data-view] .v { display: none; }
+  [data-view="sale"] .v.v-sale, [data-view="lease"] .v.v-lease, [data-view="deal"] .v.v-deal { display: table-cell; }
 }
+@media (max-width: 374px) { .cx-table .sheet th, .cx-table .sheet td { padding-inline: 3px; letter-spacing: -.02em; } }
+@media (max-width: 340px) { .cx-table .sheet { font-size: var(--fs-xs); } .cx-table .sheet td b { font-size: var(--fs-sm); } .cx-cmp .sheet { min-width: max(100%, calc(70px + 110px * var(--n, 2))); } .cx-cmp th[scope="row"] { width: 70px; } }
+.cx-view { display: none; }
+@media (max-width: 767px) { .cx-view { display: flex; gap: 6px; margin: 0 0 12px; } .cx-view button { flex: 1; min-height: 40px; justify-content: center; text-align: center; } }
 @media (min-width: 768px) {
   .cx-jump { top: 70px; } .cx-jump a { flex: none; padding: 0 16px; }
   .cx-price-row { grid-template-columns: minmax(230px, 0.8fr) 3fr; gap: 32px; align-items: end; }
