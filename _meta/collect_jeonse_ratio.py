@@ -108,11 +108,12 @@ def measured(store, months):
     지역 전세 중위가를 매매 중위가로 바로 나누면 거래된 면적이 서로 달라 비율이 틀어진다(소형은 전세가,
     중형은 매매가 많은 식). 짝이 MIN_PAIRS 보다 적은 지역은 여기서 내지 않고 추정치에 맡긴다.
     """
-    from build_complex_shards import attach_rents, group_complexes, jeonse_pairs
+    from build_complex_shards import attach_rents, drop_capped_rents, group_complexes, jeonse_pairs
 
     deals = (L.load_json(os.path.join(L.SITE_ASSETS, "transactions.json"), default=None) or {}).get("deals") or []
     groups = group_complexes(deals)
     attach_rents(groups, store)
+    drop_capped_rents(groups)   # 임대주택 보증금은 시세가 아니다
     out = []
     for rk, by_month in store.items():
         pairs = [p for rec in groups.get(rk, ()) for p in jeonse_pairs(rec).values()]

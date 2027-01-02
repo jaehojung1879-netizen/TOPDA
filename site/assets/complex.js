@@ -345,20 +345,23 @@
   }
   /**
    * 맞춤 찾기 목록(loadFinder)을 전세 기준으로. 최근 6개월 신규 전세가 있는 단지만 남고, units 의 가격이 보증금이 된다.
-   * 평형마다 n(6개월 건수), sale(매매 시세, 없으면 null), ratio(전세가율), guard 를 붙인다. lease 의 줄 순서는 apts 와 같아야 한다.
+   * 평형마다 n(6개월 건수), sale(매매 시세, 없으면 null), ratio(전세가율), guard, low(지역보다 크게 낮은 전세)를 붙인다.
+   * 단지에는 rebuild(재건축 추정)와 mixed(임대주택 계약을 뺀 단지)를 붙인다. lease 의 줄 순서는 apts 와 같아야 한다.
    */
   function leaseApts(apts, lease, day, E) {
     if (!lease || lease.n !== apts.length) return [];
-    var out = [];
+    var out = [], has = function (list) { var m = {}; (list || []).forEach(function (i) { m[i] = true; }); return m; };
+    var old = has(lease.rb), mixed = has(lease.jp), low = {}, lo = lease.lo || [];
+    for (var k = 0; k < lo.length; k += 2) low[lo[k] + '/' + lo[k + 1]] = true;
     apts.forEach(function (a, i) {
       var row = lease.u[i], units = [], metro = METRO.indexOf(a.region_key.split(' ')[0]) >= 0, latest = 0;
       for (var j = 0; j < row.length; j += 5) {
         var s = row[j + 4] >= 0 ? a.units[row[j + 4]].recent_price : null;
         units.push({ area_m2: row[j], recent_price: row[j + 1], last: row[j + 2], n: row[j + 3], sale: s,
-          ratio: s ? row[j + 1] / s * 100 : null, guard: s ? guardOf(row[j + 1], s, metro, day, E) : null });
+          ratio: s ? row[j + 1] / s * 100 : null, guard: s ? guardOf(row[j + 1], s, metro, day, E) : null, low: !!low[i + '/' + j / 5] });
         latest = Math.max(latest, row[j + 2]);
       }
-      if (units.length) out.push(Object.assign({}, a, { units: labelUnits(units), latest: latest, value: null, jeonse_ratio: null, metro: metro }));
+      if (units.length) out.push(Object.assign({}, a, { units: labelUnits(units), latest: latest, value: null, jeonse_ratio: null, metro: metro, rebuild: !!old[i], mixed: !!mixed[i] }));
     });
     return out;
   }

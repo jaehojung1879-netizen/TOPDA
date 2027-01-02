@@ -343,7 +343,8 @@
       appreciation: scoreMomentum(apt), stability: scoreStability(apt.price_history),
       liquidity: scoreLiquidity(apt),
     };
-    if (f.lease) sub.safety = scoreSafety(unit && unit.ratio);
+    // 지역보다 크게 낮은 전세는 임대주택이나 가족 간 계약일 수 있어 안전한 것으로 치지 않는다.
+    if (f.lease) sub.safety = scoreSafety(unit && !unit.low ? unit.ratio : null);
     const PARTS = {
       transit: [['access', 0.55], ['subway', 0.45]],
       school: [['demand', 0.5], ['academy', 0.35], ['school', 0.15]], complex: [['scale', 0.55], ['age', 0.45]],
@@ -447,7 +448,7 @@
       ] : ['위치 자료 없음'],
       trend: own == null || apt._trendBase == null ? ['1년 흐름을 볼 만큼 거래가 없음'] : [`1년 흐름 ${pct(own)}, 시·군·구 중간값 ${pct(apt._trendBase)}`, rel == null ? null : `거래한 달 ${points(apt.price_history).length}개월`],
       deal: [`최근 6개월 ${n(apt.recent_tx_count || 0)}건`, apt.households ? `연 회전율 ${((apt.recent_tx_count || 0) * 2 / apt.households * 100).toFixed(1)}%` : null],
-      safety: unit && unit.ratio != null ? [`이 면적 전세가율 ${unit.ratio.toFixed(1)}% (매매 시세 ${formatEok(unit.sale)})`, unit.guard && unit.guard.text] : ['이 면적은 1년 안에 매매가 없어 전세가율을 모름'],
+      safety: unit && unit.low ? [`이 면적 전세가율 ${unit.ratio.toFixed(1)}%. 지역보다 크게 낮아 점수에서 제외`] : unit && unit.ratio != null ? [`이 면적 전세가율 ${unit.ratio.toFixed(1)}% (매매 시세 ${formatEok(unit.sale)})`, unit.guard && unit.guard.text] : ['이 면적은 1년 안에 매매가 없어 전세가율을 모름'],
     };
     return Object.keys(w).map((k) => ({ key: k, name: AREA_NAMES[k], score: Math.round(a.score[k]), weight: Math.round(w[k]), lines: LINES[k].filter(Boolean), missing: a.missing.indexOf(k) >= 0 }));
   }

@@ -65,6 +65,13 @@ MAX_CANCELED = 8
 RENT_AREA_MAX = 400    # 전용면적 오입력(78,666㎡ 같은 신고)을 거른다
 RENT_LOW = 0.5         # 같은 단지의 다른 전세보다 ㎡당 이 비율 아래면 시세로 보지 않는다
 RENT_LONE_LOW = 0.4    # 견줄 계약이 없는 단지는 전세가율이 지역 중앙값의 이 비율 아래일 때
+CAPPED_LOW = 0.85      # 끝자리가 남는 보증금이 같은 단지의 일반 전세보다 이 비율 아래면 임대주택 계약으로 본다
+CAPPED_LONE = 0.6      # 되풀이되지 않는 한 건은 더 뚜렷하게 쌀 때만
+CAPPED_MANY = 5        # 같은 보증금이 이만큼 되풀이되면 견줄 값이 없거나 조금만 싸도 임대주택 계약으로 본다
+CAPPED_MANY_LOW = 0.95
+REBUILD_AGE = 30       # 조례로 정하는 재건축 노후 연한(20~30년)의 상한
+REBUILD_LOW = 0.75     # 전세가율이 지역 중앙값의 이 비율 아래면 매매가에 재건축 기대가 섞였다고 본다
+LOW_RENT = 0.6         # 재건축 추정이 아닌데 전세가율이 지역 중앙값의 이 비율 아래면 '저가 계약'으로 표시한다
 JEONSE_KEEP = 3   # 면적마다 싣는 최근 전세 수. 시세가 최근 3건 중앙값이라 그 이상은 쓰지 않는다
 WIDE = ("전국", "수도권", "서울", "경기", "인천", "부산", "대구", "대전", "울산", "세종")
 
@@ -239,6 +246,99 @@ def attach_rents(regions, store):
             if deals:
                 r["j"] = deals
     return total, hit
+
+
+def capped_deposit(v):
+    """시장에서 잘 나오지 않는 보증금인가. 일반 전세는 100만원 단위로 떨어지고, 임대주택은 49,920만원처럼 남는다.
+
+    5% 올린 재계약(45,000 → 47,250)도 끝자리가 남는다. 500만원 단위 금액의 1.05배는 임대주택으로 보지 않는다.
+    """
+    return v % 100 != 0 and not (round(v / 1.05) % 500 == 0 and abs(round(v / 1.05) * 1.05 - v) < 1)
+
+
+def drop_capped_rents(regions):
+    """공공임대·장기전세처럼 정해진 보증금으로 맺은 계약을 뺀다. {(지역, 동, 단지): 뺀 건수}
+
+    분양과 임대가 섞인 단지(마곡엠밸리 등)는 이런 계약이 일반 전세보다 많아 최근 3건 중앙값이 통째로 임대 보증금이 된다.
+    자격이 있어야 들어갈 수 있는 금액이므로 전세 시세가 아니다. 유형을 알려 주는 항목이 없어 금액으로 가려낸다.
+      · 끝자리가 남는 같은 보증금이 2건 이상 되풀이되고, 같은 단지의 일반 전세(없으면 지역 전세가율)보다 15% 넘게 싸다
+      · 견줄 일반 전세가 없어도 같은 금액이 5건 이상이면 뺀다. 견줄 값이 있으면 5% 넘게 쌀 때만
+      · 되풀이되지 않는 한 건은 40% 넘게 쌀 때만
+    보증보험 한도(공시가격의 126%)에 맞춘 소형 단지도 끝자리가 남지만 일반 전세보다 싸지 않아 남는다.
+    """
+    dropped = {}
+    for rk, rows in regions.items():
+        sale = {}
+        for r in rows:
+            if r.get("j"):
+                g = collections.defaultdict(list)
+                for d in r["t"]:
+                    g[area_key(d[1])].append(d)
+                sale[id(r)] = {k: rep_price(v) for k, v in g.items()}
+        ratios = [d[2] / sale[id(r)][area_key(d[1])] for r in rows for d in r.get("j") or []
+                  if area_key(d[1]) in sale[id(r)] and not capped_deposit(d[2])]
+        usual = statistics.median(ratios) if ratios else None
+        for r in rows:
+            deals = r.get("j")
+            if not deals or not any(capped_deposit(d[2]) for d in deals):
+                continue
+            plain = [d for d in deals if d[2] % 500 == 0]
+
+            def times(d):
+                """일반 전세와 견준 배수. 같은 면적 → 같은 단지 → 지역 전세가율 순서로 견줄 값을 찾는다."""
+                peers = [x for x in plain if area_key(x[1]) == area_key(d[1])] or plain
+                if peers:
+                    return d[2] / d[1] / statistics.median(x[2] / x[1] for x in peers)
+                price = sale[id(r)].get(area_key(d[1]))
+                return d[2] / price / usual if price and usual else None
+
+            same = collections.Counter(d[2] for d in deals if capped_deposit(d[2]))
+            out, mixed = [], False
+            for d in deals:
+                n, t = same.get(d[2], 0), times(d) if capped_deposit(d[2]) else None
+                if n >= CAPPED_MANY and (t is None or t < CAPPED_MANY_LOW) or n >= 2 and t is not None and t < CAPPED_LOW:
+                    mixed = True
+                    out.append(d)
+                elif n and t is not None and t < CAPPED_LONE:
+                    out.append(d)
+            if mixed:
+                # 임대가 섞인 것이 확인된 단지에서는 한 건뿐이거나 100만원 단위인 임대 보증금(62,400만원)도 뺀다.
+                out += [d for d in deals if d not in out and d[2] % 500 != 0 and (times(d) or 1) < CAPPED_LOW]
+            if out:
+                dropped[(rk, r["d"], r["n"])] = len(out)
+                if mixed:
+                    r["jp"] = len(out)
+                r["j"] = [d for d in deals if d not in out]
+                if not r["j"]:
+                    del r["j"]
+    return dropped
+
+
+def mark_caution(regions, year):
+    """전세가율이 지역보다 크게 낮아 그대로 믿기 어려운 곳에 표시한다. (재건축 추정 단지 수, 저가 계약 면적 수)
+
+      · rb = 1: 준공 30년이 넘고 전세가율이 지역 중앙값의 75% 이하인 면적이 있다. 매매가에 재건축 기대가 섞였을 가능성이
+        크다. 정비구역 지정 현황이 아니라 연식과 가격으로 추정한 것이다.
+      · lo = [면적 묶음]: 그 밖에 전세가율이 지역 중앙값의 60%에 못 미치는 면적. 임대주택이나 가족 간 계약이 남았을 수 있다.
+    """
+    old = low = 0
+    for rows in regions.values():
+        pairs = {id(r): {k: rent / price for k, (price, rent) in jeonse_pairs(r).items()} for r in rows if r.get("j")}
+        ratios = [v for vs in pairs.values() for v in vs.values()]
+        if not ratios:
+            continue
+        usual = statistics.median(ratios)
+        for r in rows:
+            mine = pairs.get(id(r), {})
+            if r.get("by") and year - r["by"] >= REBUILD_AGE and any(v <= usual * REBUILD_LOW for v in mine.values()):
+                r["rb"] = 1
+                old += 1
+                continue
+            cheap = sorted(k for k, v in mine.items() if v < usual * LOW_RENT)
+            if cheap:
+                r["lo"] = cheap
+                low += len(cheap)
+    return old, low
 
 
 def prune_rents(regions):
@@ -480,15 +580,29 @@ def main():
     store = load_store()
     if store:
         rents, hit = attach_rents(regions, store)
+        capped = drop_capped_rents(regions)
+        print(f"[전세] 임대주택 보증금으로 보이는 {sum(capped.values()):,}건 제외({len(capped)}개 단지)")
         print(f"[전세] {len(store)}개 지역 신규 전세 {rents:,}건 중 {hit:,}건을 단지에 이음({hit / max(rents, 1):.0%}) · 시세로 볼 수 없는 {prune_rents(regions):,}건 제외")
+        print("[전세] 재건축 추정 단지 {:,}곳 · 저가 계약 면적 {:,}개 표시".format(*mark_caution(regions, int(max(d.get("date") or "" for d in deals)[:4]))))
 
     shutil.rmtree(OUT_DIR, ignore_errors=True)
     os.makedirs(OUT_DIR)
     files, index, finder, leases, flow, order, total = {}, [], [], [], [], sorted(regions), 0
+    # 전세 찾기 표시. rb·jp 는 줄 번호, lo 는 [줄 번호, 그 줄의 몇 번째 면적] 을 이어 붙인 것
+    marks = {"rb": [], "jp": [], "lo": []}
     latest = dt.date.fromisoformat(max(d.get("date") or "" for d in deals))
     for ri, rk in enumerate(order):
         rows = sorted(regions[rk], key=lambda r: (-len(r["t"]), r["n"], r["d"]))
         finder += [finder_row(ri, r, latest) for r in rows if r["t"]]
+        for i, r in enumerate((r for r in rows if r["t"]), len(leases)):
+            if not r.get("j"):
+                continue
+            for key in ("rb", "jp"):
+                if r.get(key):
+                    marks[key].append(i)
+            order_of = sorted({area_key(d[1]) for d in r["j"]})
+            for k in r.get("lo") or []:
+                marks["lo"] += [i, order_of.index(k)]
         leases += [jeonse_row(r) for r in rows if r["t"]]
         for r in rows:
             r.pop("cm_fixed", None)
@@ -538,7 +652,7 @@ def main():
                                                 "cols": {c: [r[i] for r in finder] for i, c in enumerate(FINDER_COLS)}})
     budget_file, budget_size = write("budget", {"rows": budget_rows(regions, order), "busy": busy_rows(index, order)})
     # 전세 찾기를 켤 때만 받는다. 줄 순서는 finder 와 같다.
-    lease_file, lease_size = write("lease", {"n": len(leases), "u": leases}) if any(leases) else (None, 0)
+    lease_file, lease_size = write("lease", {"n": len(leases), "u": leases, **marks}) if any(leases) else (None, 0)
     wide = {k: {"si": [s.get("sale_index") for s in rone[k]], "ji": [s.get("jeonse_index") for s in rone[k]],
                 "im": rone[k][0]["month"]}
             for k in WIDE if k in rone}

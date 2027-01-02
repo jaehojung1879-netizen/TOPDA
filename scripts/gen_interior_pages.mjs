@@ -544,7 +544,7 @@ ${sched}
 
 ${footer(c)}
 
-<script src="../../assets/app.js?v=edb1a1a39b"></script>
+<script src="../../assets/app.js?v=75c8a6a87c"></script>
 </body>
 </html>
 `;

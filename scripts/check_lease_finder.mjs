@@ -79,6 +79,25 @@ check('전세 시세와 전세가율이 단지 리포트와 같다', () => {
   }
   console.log(`    대조 ${seen}건`); assert.ok(seen > 300);
 });
+check('재건축 추정·저가 계약·임대 제외 표시가 단지 자료와 같고, 저가 계약은 안전 점수를 받지 않는다', () => {
+  const recs = new Map();
+  for (const [rk, file] of Object.entries(man.files)) for (const r of json('cx/' + file).complexes) recs.set(C.idOf(rk, r), r);
+  let old = 0, mixed = 0, low = 0;
+  for (const a of L) {
+    const r = recs.get(a.id); assert.ok(r, a.id);
+    assert.equal(a.rebuild, !!r.rb, a.id); assert.equal(a.mixed, !!r.jp, a.id);
+    if (a.rebuild) { old += 1; assert.ok(2027 - a.built_year >= 30, a.id); }
+    mixed += a.mixed;
+    for (const u of a.units) {
+      assert.equal(u.low, (r.lo || []).includes(C.areaKey(u.area_m2)), a.id);
+      if (!u.low) continue;
+      low += 1; assert.ok(!a.rebuild && u.ratio != null, a.id);
+      const s = S.explain(a, { lease: true }, 2026, u).find((x) => x.key === 'safety');
+      assert.ok(s.missing && s.score === 40, a.id + s.score);
+    }
+  }
+  console.log(`    재건축 추정 ${old} · 임대 제외 ${mixed} · 저가 계약 ${low}`); assert.ok(old > 200 && old < 1500 && low < 400);
+});
 check('HUG 기준: 매매 시세의 90%와 수도권 7억·그 밖 5억을 함께 지킨 면적만', () => {
   let pass = 0, over = 0;
   for (const a of L) for (const u of a.units) if (u.guard) {

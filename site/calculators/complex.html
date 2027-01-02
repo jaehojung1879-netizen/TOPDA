@@ -115,9 +115,9 @@
 
 <script src="../assets/kmap.js?v=8ea8089138"></script>
 <script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=edb1a1a39b"></script>
-<script src="../assets/score.js?v=058a767585"></script>
-<script src="../assets/complex.js?v=59a5deff9b"></script>
+<script src="../assets/app.js?v=75c8a6a87c"></script>
+<script src="../assets/score.js?v=226f3e1a2c"></script>
+<script src="../assets/complex.js?v=418456df3b"></script>
 <script src="../assets/closing.js?v=02d4102c27"></script>
 <script>
 (function () {
@@ -264,7 +264,10 @@
       + kv('매매가와 전세가 차이', (j.gap < 0 ? '−' : '') + C.man(Math.abs(j.gap)) + '원', j.gap < 0 ? '전세가 매매보다 높음' : '');
     else if (S.man.rents) out = kv('전세 기준가', '자료 없음', '최근 6개월 신규 전세 신고 없음');
     if (S.flow && S.flow.jr != null) out += kv(S.gu + ' 평균 전세가율', S.flow.jr + '%', S.flow.je ? '한국부동산원 통계' : '전월세 실거래');
-    return out ? '<dl class="cx-kv">' + out + '</dl>' : '';
+    var low = (S.rec.lo || []).indexOf(g.key) >= 0, note = !j ? '' : S.rec.rb ? '준공 30년이 넘고 전세가율이 지역보다 낮아 재건축 기대가 매매가에 반영된 단지로 추정합니다. 전세로 계약한다면 정비사업 단계와 이주 시기를 확인하세요.'
+      : low ? '전세가율이 지역 중간값의 60%에 못 미칩니다. 임대주택이나 가족 간 계약이 섞였을 수 있습니다.' : '';
+    if (S.rec.jp) note += (note ? ' ' : '') + '임대주택으로 보이는 전세 계약 ' + S.rec.jp + '건은 시세에서 제외했습니다.';
+    return out ? '<dl class="cx-kv">' + out + '</dl>' + (note ? '<p class="cx-note">' + note + '</p>' : '') : '';
   }
   function siteHtml() {
     var rows = C.facts({ rec: S.rec, group: null, pos: null, gu: S.gu }).rows.filter(function (f) { return f.k !== '규모'; });
