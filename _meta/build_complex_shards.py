@@ -47,6 +47,7 @@ import statistics
 from collect_apartments import estimate_commute  # 통근 추정식은 한 곳에만 둔다
 
 import lib_amenity
+import lib_redevelopment
 import lib_school
 import lib_slug
 from build_tx_shards import dump, window_of
@@ -58,6 +59,8 @@ ASSETS = os.path.abspath(os.path.join(HERE, "..", "site", "assets"))
 OUT_DIR = os.path.join(ASSETS, "cx")
 SCHOOLS = os.path.join(HERE, "..", "data", "schools.json")
 AMENITIES = os.path.join(HERE, "..", "data", "amenities.json")
+REDEV = os.path.join(HERE, "..", "data", "redevelopment.json")
+ADDR = os.path.join(HERE, "..", "site", "assets", "complex_addr.json")
 
 # 여러 광역시에 같은 이름의 구가 있어 R-ONE 이름만으로 도시를 가릴 수 없다.
 AMBIGUOUS_GU = {"중구", "동구", "서구", "남구", "북구", "강서구"}
@@ -577,6 +580,10 @@ def main():
     for label, path, lib in (("학군", SCHOOLS, lib_school), ("주변", AMENITIES, lib_amenity)):
         with open(path, encoding="utf-8") as f:
             print(f"[{label}] {lib.attach(every, json.load(f)):,}곳에 붙임")
+    with open(REDEV, encoding="utf-8") as f:
+        redev = json.load(f)
+    with open(ADDR, encoding="utf-8") as f:
+        print("[정비사업] {:,}개 단지를 {:,}개 구역에 이음".format(*lib_redevelopment.attach(regions, redev, json.load(f))))
     store = load_store()
     if store:
         rents, hit = attach_rents(regions, store)
@@ -590,11 +597,14 @@ def main():
     files, index, finder, leases, flow, order, total = {}, [], [], [], [], sorted(regions), 0
     # 전세 찾기 표시. rb·jp 는 줄 번호, lo 는 [줄 번호, 그 줄의 몇 번째 면적] 을 이어 붙인 것
     marks = {"rb": [], "jp": [], "lo": []}
+    zones = []          # 정비사업 구역 안 단지: 찾기 목록의 [줄 번호, 재건축·재개발, 단계, 이주 시작월, 이주 종료월]
     latest = dt.date.fromisoformat(max(d.get("date") or "" for d in deals))
     for ri, rk in enumerate(order):
         rows = sorted(regions[rk], key=lambda r: (-len(r["t"]), r["n"], r["d"]))
         finder += [finder_row(ri, r, latest) for r in rows if r["t"]]
         for i, r in enumerate((r for r in rows if r["t"]), len(leases)):
+            if r.get("rz"):
+                zones.append([i, *r["rz"][:2], *r["rz"][3:]])
             if not r.get("j"):
                 continue
             for key in ("rb", "jp"):
@@ -648,7 +658,7 @@ def main():
     index.sort(key=lambda r: -r[8])
     index_file, index_size = write("index", {"regions": order, "rows": [r[:10] for r in index]})
     # 같은 종류의 값이 이어지면 gzip 이 더 잘 줄인다 — 단지별이 아니라 열별로 담는다.
-    finder_file, finder_size = write("finder", {"regions": order, "n": len(finder),
+    finder_file, finder_size = write("finder", {"regions": order, "n": len(finder), "rz": zones,
                                                 "cols": {c: [r[i] for r in finder] for i, c in enumerate(FINDER_COLS)}})
     budget_file, budget_size = write("budget", {"rows": budget_rows(regions, order), "busy": busy_rows(index, order)})
     # 전세 찾기를 켤 때만 받는다. 줄 순서는 finder 와 같다.
@@ -683,6 +693,7 @@ def main():
             "source": (ledger.get("_meta") or {}).get("source"),
             "jeonse_as_of": ratio.get("as_of"),
             **({"rents": 1} if store else {}),
+            "redev": {sido: [src["name"], src["as_of"]] for sido, src in redev["sources"].items()},
             "index": index_file, "flow": flow_file, "finder": finder_file, "budget": budget_file,
             **({"lease": lease_file} if lease_file else {}),
             **({"history": history_file} if history_file else {}), "files": files,

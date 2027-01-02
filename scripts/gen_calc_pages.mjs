@@ -141,7 +141,7 @@ function chrome(lang, bodyMain) {
 ${bodyMain}
 <footer class="site-footer"><div class="container"><p class="disclaimer">&copy; TOPDA. ${u.disc}</p></div></footer>
 <script src="../../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../../assets/app.js?v=75c8a6a87c"></script>
+<script src="../../assets/app.js?v=9c7d1d1fcd"></script>
 </body>
 </html>
 `;
