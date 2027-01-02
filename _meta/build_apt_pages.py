@@ -21,6 +21,7 @@ import re
 import urllib.parse
 from collections import defaultdict
 
+import lib_households as HH
 import lib_pdata as L
 
 SITE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "site"))
@@ -50,6 +51,9 @@ def fmt_price(manwon):
     if eok:
         return f"{eok}억"
     return f"{man:,}만원"
+
+
+HH_FIX = HH.by_name(HH.load())
 
 
 def load():
@@ -111,7 +115,7 @@ def build_region_rows(deals, apts, hh_map):
             last = ds[-1]
             cur = apt_info.get((rk, name), {})
             extra = hh_map.get(f"{rk}|{name}", {})
-            households = cur.get("households") or extra.get("households")
+            households = HH_FIX.get(f"{rk}|{name}") or cur.get("households") or extra.get("households")
             built = cur.get("built_year") or extra.get("built_year") or last.get("build_year")
             # 월별 ㎡당가 평균 → 첫달 대비 마지막달 변화율 (평형 혼합 왜곡 방지)
             months = defaultdict(list)

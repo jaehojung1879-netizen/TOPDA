@@ -51,6 +51,7 @@ import re
 import sys
 from collections import defaultdict
 
+import lib_households as HH
 import lib_pdata as L
 import lib_slug as SL
 # 기존 지역 페이지 생성기의 스타일·헤더·포맷터를 그대로 재사용한다(구조 중복 방지).
@@ -149,13 +150,16 @@ def aggregate(deals, hh_map, since):
             "name_src": info.get("name_src"),
             "deals": valid, "canceled": canceled,
             "n": len(valid),
-            "households": info.get("households"),
-            "hh_src": info.get("hh_src"),
+            "households": HH_FIX.get(f"{rk}|{name}") or info.get("households"),
+            "hh_src": "registry" if f"{rk}|{name}" in HH_FIX else info.get("hh_src"),
             "built_year": info.get("built_year") or last.get("build_year"),
             "last": last,
             "areas": sorted({round(d["area_m2"], 1) for d in valid}),
         })
     return out
+
+
+HH_FIX = HH.by_name(HH.load())
 
 
 def eligible(c):
@@ -505,6 +509,8 @@ def hh_source_name(hh_src):
     src = str(hh_src or "")
     if src.startswith(("recap.", "title.", "mixed.", "name.", "units")):
         return "국토교통부 건축HUB 건축물대장정보"
+    if src == "registry":
+        return "한국부동산원 공동주택 단지 식별정보"
     if src.startswith("portal."):
         return "주소 검증을 거친 부동산 포털 검색 결과"
     if src.startswith("address_alias:"):

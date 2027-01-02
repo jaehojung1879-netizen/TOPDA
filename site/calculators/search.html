@@ -120,6 +120,7 @@
     .ft.is-lease .c-price small { max-width: none; }
     .ft .c-cash { grid-column: 1 / -1; order: 5; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
     .ft .c-cash::before { content: '필요 현금'; color: var(--text-muted); } .ft .c-cash small { margin: 0; }
+    .ft .c-hh .ho { display: none; }
     .ft .c-sub, .ft .c-year, .ft .c-hh { order: 6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ft .c-sub { grid-column: span 6; } .ft .c-sub small { max-width: none; margin: 0 0 0 4px; } .ft .c-year, .ft .c-hh { grid-column: span 3; text-align: right; } .ft .c-year small { display: none; }
     .ft.is-more.is-lease .c-year { display: block; }
@@ -371,10 +372,10 @@
         <tbody>
           <tr><td>교통</td><td>28%</td><td>업무지구까지 추정 시간(강남 40, 광화문 25, 판교 20, 여의도 15) 55%와 역까지 직선거리 45%. 직장을 고르면 그곳까지의 시간만 봅니다. 지방은 도심까지의 시간입니다. 역은 500m 안이면 거의 같은 점수이고 그 뒤로 빠르게 줄어듭니다.</td></tr>
           <tr><td>학군</td><td>20%</td><td>학군 수요 50%, 1km 안 입시·외국어 학원 수 35%, 통학거리 15%. 학군 수요는 가까운 초등학교에 고학년이 얼마나 몰리고 전입이 전출보다 많은지, 가까운 중학교 학급이 얼마나 찼는지로 잽니다.</td></tr>
-          <tr><td>단지</td><td>22%</td><td>세대수 55%와 준공 뒤 햇수 45%. 세대수는 500세대까지 점수가 빠르게 오르고 1,500세대부터는 거의 늘지 않습니다. 재건축 기대는 넣지 않습니다.</td></tr>
+          <tr><td>단지</td><td>22%</td><td>세대수 55%와 준공 뒤 햇수 45%. 세대수는 500세대까지 점수가 빠르게 오르고 1,500세대부터는 거의 늘지 않습니다. 한 대지를 1단지, 2단지로 나눈 곳은 전체 세대수로 봅니다. 재건축 기대는 넣지 않습니다.</td></tr>
           <tr><td>생활</td><td>12%</td><td>500m 안 의원·약국 수 35%, 1만㎡ 이상 공원까지 거리 35%, 주변 가게 가운데 주점·노래방·모텔의 비중 30%(낮을수록 높은 점수). 의원·약국은 25곳, 공원은 300m 안이면 그보다 많거나 가까워도 차이가 작습니다.</td></tr>
           <tr><td>가격 흐름</td><td>10%</td><td>1년 가격 변화가 같은 시·군·구 중간값보다 나은지 70%, 거래마다 가격이 들쭉날쭉하지 않은지 30%. 지난 1년의 성적이며 앞으로의 가격이 아닙니다.</td></tr>
-          <tr><td>거래</td><td>8%</td><td>최근 6개월 거래 건수와 세대수 대비 회전율을 반씩 봅니다.</td></tr>
+          <tr><td>거래</td><td>8%</td><td>최근 6개월 거래 건수와 세대수 대비 회전율을 반씩 봅니다. 회전율은 나뉜 단지면 그 단지 세대수로 나눕니다.</td></tr>
         </tbody>
       </table>
     </div>
@@ -388,7 +389,7 @@
     <p class="fh-p">전세 시세는 면적별 최근 3건의 중앙값입니다. 가족 간 계약이나 오입력으로 보이는 신고는 뺐습니다. 같은 단지의 전세 중앙값보다 ㎡당 절반이 안 되거나, 견줄 계약이 없는데 전세가율이 지역 중간값의 40%가 안 되는 경우입니다.</p>
     <p class="fh-p">공공임대와 장기전세는 실거래 자료에 구분 항목이 없어 보증금으로 가려냅니다. 4억 9,920만원처럼 100만원 단위로 떨어지지 않는 같은 금액이 한 단지에서 되풀이되고 일반 전세보다 15% 넘게 싸면 시세에서 뺍니다. 준공 30년이 넘고 전세가율이 지역 중간값의 75% 이하인 단지는 "재건축 추정"으로 표시합니다. 연식과 가격으로 추정한 것이라 실제 정비구역 지정 여부와 다를 수 있습니다. 서울·인천·경기·부산·대구는 시와 국토교통부의 정비사업 자료를 단지와 대조해 확인된 단지에 사업 단계와 자료 기준월을 적습니다. 기준월 뒤에 단계가 바뀌었을 수 있습니다. 여러 단지를 묶은 구역이나 단지 이름이 적히지 않은 구역은 일부 단지가 추정으로 남습니다. 그 밖에 전세가율이 지역 중간값의 60%에 못 미치는 면적은 "저가 계약 확인"으로 표시하고 보증금 안전 점수를 매기지 않습니다.</p>
     <h3 class="fh-h">자료의 한계</h3>
-    <p class="fh-p">가게와 음식점 수는 많을수록 좋다고 보기 어려워 점수에 넣지 않았고, 종합병원까지의 거리는 수도권에서 가격과 관계가 없어 보여 주기만 합니다. 공원 거리는 면적만으로 어림해 길쭉한 하천 공원은 실제와 다를 수 있습니다. 한강공원이나 산처럼 공원 목록에 없는 곳, 단지 품질과 조망은 들어 있지 않습니다. 자료가 없는 항목은 40점으로 두고 "자료 부족"이라고 적습니다. 서울과 지방의 점수는 눈금이 달라 서로 비교하기보다 같은 생활권 안에서 비교하는 편이 맞습니다. 자료: 국토교통부 실거래가, 학교알리미 공개용 데이터(2025·2026년 공시), 건축물대장, 카카오 로컬, 소상공인시장진흥공단 상가(상권)정보(2026년 9월), 건강보험심사평가원 병의원 현황(2026년 9월), 전국도시공원정보표준데이터, 서울특별시 도시정비사업 통계.</p>
+    <p class="fh-p">가게와 음식점 수는 많을수록 좋다고 보기 어려워 점수에 넣지 않았고, 종합병원까지의 거리는 수도권에서 가격과 관계가 없어 보여 주기만 합니다. 공원 거리는 면적만으로 어림해 길쭉한 하천 공원은 실제와 다를 수 있습니다. 한강공원이나 산처럼 공원 목록에 없는 곳, 단지 품질과 조망은 들어 있지 않습니다. 자료가 없는 항목은 40점으로 두고 "자료 부족"이라고 적습니다. 서울과 지방의 점수는 눈금이 달라 서로 비교하기보다 같은 생활권 안에서 비교하는 편이 맞습니다. 자료: 국토교통부 실거래가, 학교알리미 공개용 데이터(2025·2026년 공시), 건축물대장, 한국부동산원 공동주택 단지 식별정보(2026년 8월), 카카오 로컬, 소상공인시장진흥공단 상가(상권)정보(2026년 9월), 건강보험심사평가원 병의원 현황(2026년 9월), 전국도시공원정보표준데이터, 서울특별시 도시정비사업 통계.</p>
   </details>
 
   <p class="finder-sample-note">거리는 모두 직선거리이고 통근시간은 추정값입니다. 계약 전에는 실거래가와 현장, 권리관계를 직접 확인하세요.</p>
@@ -474,10 +475,10 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="../assets/kmap.js?v=8ea8089138"></script>
 <script src="../assets/rates.js?v=e19bb85581"></script>
-<script src="../assets/complex.js?v=f688f64501"></script>
-<script src="../assets/score.js?v=7f1a36d64d"></script>
+<script src="../assets/complex.js?v=8b662779e0"></script>
+<script src="../assets/score.js?v=fe9883fd60"></script>
 <script src="../assets/region.js?v=20260629"></script>
-<script src="../assets/app.js?v=8dc89fc412"></script>
+<script src="../assets/app.js?v=1e8b6c64cb"></script>
 <script>
 (function () {
   'use strict';
@@ -668,7 +669,7 @@
       sub: a.subway && a.subway.distance_m != null ? a.subway.distance_m.toLocaleString() + 'm<small title="' + esc(a.subway.station || '') + '">' + esc(a.subway.station || '') + '</small>' : a.lat != null ? '<span class="none">1.5km 밖</span>' : NONE,
       elem: (a.school ? '상위 ' + S.topPct(a.school.index) + '%' : NONE) + (a.elementary && a.elementary.distance_m != null ? '<small title="' + esc(a.elementary.name || '') + '">' + esc((a.elementary.name || '').replace('초등학교', '초')) + ' ' + a.elementary.distance_m.toLocaleString() + 'm</small>' : ''),
       year: a.built_year ? a.built_year + '년<small>' + r.ageYears + '년차</small>' : NONE,
-      hh: a.households ? a.households.toLocaleString() + '<small>세대</small>' : NONE,
+      hh: a.households ? a.households.toLocaleString() + '<small>' + (a.own_households ? '<span class="ho">중 ' + a.own_households.toLocaleString() + '</span>' : '') + '세대</small>' : NONE,
       ratio: a.jeonse_ratio != null ? a.jeonse_ratio + '%<small>' + (a._jr_region ? '지역 평균' : '이 단지') + '</small>' : NONE,
       guard: guardCell(r.rep, r.apt),
       score: '<b>' + r.total + '</b>',
@@ -941,7 +942,7 @@
   // 거래 유무와 무관한 단지 팩트 (준공·세대수·역·학교·전세가율·주차)
   function pushCommonFacts(facts, a, maxFloor, canceled, canceledTotal) {
     if (a.built_year) facts.push({ k: '준공', v: a.built_year + '년' });
-    if (a.households) facts.push({ k: '세대수', v: a.households.toLocaleString() + '세대' });
+    if (a.households) facts.push({ k: '세대수', v: C.sizeText(a.households, a.own_households) });
     if (a.zone) facts.push({ k: '정비사업', v: esc(a.zone.label) + (redevOf(a) ? ' <small>' + (a.zone.by || redevOf(a))[1].replace('-', '.') + ' 기준</small>' : '') });
     if (maxFloor) facts.push({ k: '거래 최고층', v: maxFloor + '층' });
     if (a.subway && a.subway.station) {
@@ -970,7 +971,7 @@
     document.getElementById('aptModalSub').textContent = a.region || '';
     var pills = [];
     if (a.built_year) pills.push(a.built_year + '년 준공 · ' + (new Date().getFullYear() - a.built_year) + '년차');
-    if (a.households) pills.push(a.households.toLocaleString() + '세대');
+    if (a.households) pills.push(C.sizeText(a.households, a.own_households));
     if (a.subway && a.subway.distance_m != null) pills.push('역 도보 약 ' + S.walkMin(a.subway.distance_m) + '분');
     document.getElementById('aptModalPills').innerHTML =
       pills.map(function (p) { return '<span class="apt-pill">' + esc(p) + '</span>'; }).join('');
@@ -1144,7 +1145,7 @@
     var cols = [['순위', 6], ['단지', 26], ['지역', 24], ['전용면적(㎡)', 12], [lease ? '전세 시세(원)' : '시세(원)', 16], ['마지막 거래일', 13]]
       .concat(lease ? [['전세 계약(6개월, 건)', 15], ['매매 시세(원)', 16], ['HUG 보증 기준', 14], ['확인 사항', 15], ['보증 기준 보증금(원)', 18]] : [])
       .concat(buy ? [['필요 현금(원)', 16], ['대출(원)', 16], [lease ? '월 이자(원)' : '월 상환(원)', 13]] : []).concat(curHub ? [[curHub + ' 통근(분, 추정)', 16]] : [])
-      .concat([['가까운 역', 18], ['역 거리(m)', 10], ['초등학교', 18], ['학교 거리(m)', 11], ['학군 수요(상위 %)', 14], ['학원(1km, 곳)', 12], ['의원·약국(500m, 곳)', 16], ['공원 거리(m)', 11], ['준공', 8], ['세대수', 9], ['정비사업', 18], ['전세가율(%)', 11], ['전세가율 기준', 13], ['종합점수', 9]].concat(areaKeys.map(function (k) { return [S.AREA_NAMES[k] + ' 점수', 11]; })).concat([['조건 대비 가격', 15], ['단지 리포트', 60]]));
+      .concat([['가까운 역', 18], ['역 거리(m)', 10], ['초등학교', 18], ['학교 거리(m)', 11], ['학군 수요(상위 %)', 14], ['학원(1km, 곳)', 12], ['의원·약국(500m, 곳)', 16], ['공원 거리(m)', 11], ['준공', 8], ['세대수(전체)', 12], ['세대수(이 단지)', 13], ['정비사업', 18], ['전세가율(%)', 11], ['전세가율 기준', 13], ['종합점수', 9]].concat(areaKeys.map(function (k) { return [S.AREA_NAMES[k] + ' 점수', 11]; })).concat([['조건 대비 가격', 15], ['단지 리포트', 60]]));
     var rows = [cols.map(function (c) { return { v: c[0], s: 'head' }; })].concat(list.map(function (r, i) {
       var a = r.apt, u = r.rep || {}, b = u.buy, jr = lease ? u.ratio && Math.round(u.ratio * 10) / 10 : a.jeonse_ratio;
       return [i + 1, displayName(a), a.region, num0(u.area_m2), { v: r.price ? r.price * 10000 : null, s: 'won' }, u.last ? new Date(C.dateOf(u.last)) : null]
@@ -1152,7 +1153,7 @@
         .concat(buy ? [{ v: b && b.cash, s: 'won' }, { v: b && b.limit, s: 'won' }, { v: b && Math.round(b.monthly), s: 'won' }] : []).concat(curHub ? [num0(a.commute && a.commute[curHub])] : [])
         .concat([a.subway ? a.subway.station : null, num0(a.subway && a.subway.distance_m), a.elementary ? a.elementary.name : null, num0(a.elementary && a.elementary.distance_m), num0(a.school && S.topPct(a.school.index)),
           num0(a.around && a.around.academy), num0(a.around && a.around.care), num0(a.around && a.around.park_m < 9999 ? a.around.park_m : null),
-          a.built_year || null, num0(a.households), a.zone ? a.zone.label : null, jr, jr == null ? null : lease ? '이 면적' : a._jr_region ? '지역 평균' : '이 단지', r.total].concat(areaKeys.map(function (k) { return Math.round(r.areas[k]); })).concat([S.valueWord(a.value, a.zone), new URL(C.reportUrl(a.id, u.area_m2 && C.areaKey(u.area_m2)), location.href).href]));
+          a.built_year || null, num0(a.households), num0(a.own_households || a.households), a.zone ? a.zone.label : null, jr, jr == null ? null : lease ? '이 면적' : a._jr_region ? '지역 평균' : '이 단지', r.total].concat(areaKeys.map(function (k) { return Math.round(r.areas[k]); })).concat([S.valueWord(a.value, a.zone), new URL(C.reportUrl(a.id, u.area_m2 && C.areaKey(u.area_m2)), location.href).href]));
     }));
     var info = [[{ v: '톺다 단지 찾기', s: 'title' }], [{ v: '만든 날', s: 'bold' }, new Date()],
       [{ v: '조건', s: 'bold' }, applied.map(function (x) { return x[1]; }).join(' · ') || '없음'], [{ v: '정렬', s: 'bold' }, sortSel.options[sortSel.selectedIndex].text],

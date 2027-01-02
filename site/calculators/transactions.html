@@ -312,6 +312,7 @@
     <h3 style="font-size:0.92rem; margin:16px 0 6px;">출처와 갱신</h3>
     <p style="font-size:0.86rem; line-height:1.75; color:var(--text-muted); margin:0;">
       국토교통부 <strong>아파트 매매 실거래가 공개시스템</strong>의 공개 API에서 받은 신고 자료입니다.
+      세대수는 K-apt와 건축물대장 자료를 한국부동산원 공동주택 단지 식별정보와 대조했습니다.
       매매 신고분만 담고 있으며 전세·월세 임대차 신고는 포함하지 않습니다.
       매일 자정(KST) 무렵 다시 수집해 그날 새벽 반영합니다. 화면 위쪽 &lsquo;실거래 최신 갱신&rsquo;에
       적힌 날짜가 <strong>수집한 날이 아니라 자료가 실제로 담고 있는 가장 최근 계약일</strong>입니다.
@@ -432,8 +433,8 @@
 </footer>
 
 <script src="../assets/region.js?v=20260629"></script>
-<script src="../assets/app.js?v=8dc89fc412"></script>
-<script src="../assets/complex.js?v=f688f64501"></script>
+<script src="../assets/app.js?v=1e8b6c64cb"></script>
+<script src="../assets/complex.js?v=8b662779e0"></script>
 <script defer src="../assets/rates.js?v=e19bb85581"></script>
 <script>
 (function () {
@@ -649,7 +650,7 @@
     // 헤더 pill — 단지 정체성(준공·세대수·평형 수)을 이름 바로 밑에서 한눈에
     var pills = [];
     if (built) pills.push(built + '년 준공 · ' + (new Date().getFullYear() - built) + '년차');
-    if (apt.households) pills.push(apt.households.toLocaleString() + '세대');
+    if (apt.households) pills.push(C.sizeText(apt.households, apt.own_households));
     var pyeongSet = {};
     base.forEach(function (d) { pyeongSet[d.pyeong] = true; });
     pills.push(Object.keys(pyeongSet).length + '개 평형 거래');
@@ -692,7 +693,7 @@
       { k: '㎡당 평균', v: Math.round(base.reduce(function (s, d) { return s + d.price / d.area_m2; }, 0) / base.length).toLocaleString() + '만원' },
     ];
     if (built) facts.push({ k: '준공', v: built + '년' });
-    if (apt.households) facts.push({ k: '세대수', v: apt.households.toLocaleString() + '세대' });
+    if (apt.households) facts.push({ k: '세대수', v: C.sizeText(apt.households, apt.own_households) });
     if (maxFloor) facts.push({ k: '거래 최고층', v: maxFloor + '층' });
     if (apt.subway && apt.subway.station) {
       facts.push({ k: '가까운 역', v: escapeHtml(apt.subway.station) + ' ' + apt.subway.distance_m + 'm' });
@@ -709,7 +710,7 @@
     // 한 번에 계산하게 한다. (단지를 보다가 "이 가격이면 총비용이 얼마지?"로 자연스럽게 이어지는 흐름)
     var calcUrl = 'total-cost-dashboard.html?price=' + (last.price * 10000) +
       '&apt=' + encodeURIComponent(aptName) +
-      (window.TOPDA_RATES ? '&loanRegion=' + TopdaComplex.regulation(last.region_key, last.region.slice(last.region_key.length).trim(), window.TOPDA_RATES).loanRegion : '');
+      (window.TOPDA_RATES ? '&loanRegion=' + TopdaComplex.regulation(apt.region_key, apt.region.slice(apt.region_key.length).trim(), window.TOPDA_RATES).loanRegion : '');
     document.getElementById('txModalCalc').innerHTML =
       '<a href="' + calcUrl + '">' + won(last.price) + '으로 총 매수비용 계산 →</a>' +
       '<a href="complex.html?c=' + encodeURIComponent(id) + '">단지 리포트 열기 →</a>' +

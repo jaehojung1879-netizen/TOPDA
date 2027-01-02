@@ -115,6 +115,10 @@
   }
 
   // ── 단지 식별 ─────────────────────────────────────────
+  /** 세대수 표기. 한 대지를 나눈 단지면 전체(whole)와 그 단지(own)를 함께 적는다. */
+  function sizeText(whole, own) {
+    return (own ? '전체 ' + whole.toLocaleString() + '세대 중 ' + own.toLocaleString() : whole.toLocaleString()) + '세대';
+  }
   function idOf(rk, rec) { return rk + '|' + rec.n + (rec.s ? '|' + rec.d : ''); }
   function parseId(id) {
     var p = String(id || '').split('|');
@@ -422,7 +426,7 @@
       out.push({ k: '지역 안 가격', v: '㎡당 ' + Math.round(g.unit).toLocaleString() + '만원',
         s: ctx.gu + ' 중앙값보다 ' + Math.abs(diff).toFixed(0) + '% ' + (diff >= 0 ? '높음' : '낮음') + ' · ' + ctx.pos.total + '개 단지 중 ' + ctx.pos.rank + '번째' });
     }
-    if (r.hh) out.push({ k: '규모', v: r.hh.toLocaleString() + '세대', s: r.pk ? '세대당 주차 ' + r.pk + '대' : '' });
+    if (r.hh) out.push({ k: '규모', v: sizeText(r.hh, r.ho), s: r.pk ? '세대당 주차 ' + r.pk + '대' : '' });
     else miss.push('세대수');
     if (!r.op) miss.push(r.s ? '공시가격(같은 이름의 단지가 있어 연결하지 않음)' : '공시가격');
     return { rows: out, missing: miss };
@@ -498,7 +502,7 @@
     function iso(v) { v = String(v); return '20' + v.slice(0, 2) + '-' + v.slice(2, 4) + '-' + v.slice(4); }
     c.n.forEach(function (n, a) {
       var rk = j.regions[c.r[a]], rec = { n: n, d: c.d[a], s: c.s[a] };
-      var apt = { id: idOf(rk, rec), name: c.dn[a] || n, region_key: rk, region: (rk + ' ' + c.d[a]).trim(), built_year: c.by[a] || null, households: c.hh[a] || null,
+      var apt = { id: idOf(rk, rec), name: c.dn[a] || n, region_key: rk, region: (rk + ' ' + c.d[a]).trim(), built_year: c.by[a] || null, households: c.hh[a] || null, own_households: (c.ho && c.ho[a]) || null,
         lat: c.la[a] || null, lng: c.ln[a] || null, subway: c.sw[a] ? { station: c.sw[a], distance_m: c.swm[a] } : null, elementary: c.el[a] ? { name: c.el[a], distance_m: c.elm[a] } : null };
       // 검색은 신고 이름과 보여 주는 이름 양쪽으로 된다.
       apt.hay = (n + ' ' + apt.name + ' ' + apt.region).toLowerCase();
@@ -533,7 +537,7 @@
         id: rk + '|' + c.n[i] + (c.s[i] ? '|' + c.d[i] : ''),
         name: c.n[i], display_name: c.dn[i] || '', region: (rk + ' ' + c.d[i]).trim(), region_key: rk,
         sido: parts[0], sigungu: parts.slice(1).join(' '),
-        built_year: c.by[i] || null, households: c.hh[i] || null,
+        built_year: c.by[i] || null, households: c.hh[i] || null, own_households: (c.ho && c.ho[i]) || null,
         lat: c.la[i] || null, lng: c.ln[i] || null,
         subway: c.sw[i] ? { station: c.sw[i], line: '', distance_m: c.swm[i] } : null,
         elementary: c.el[i] ? { name: c.el[i], distance_m: c.elm[i] } : null,
@@ -595,7 +599,7 @@
       if (dateOf(d[0]) >= cut) r6 += 1;
     });
     return {
-      id: idOf(rk, rec), region_key: rk, zone: recZone(rec), built_year: rec.by || null, households: rec.hh || null, lat: rec.la || null, lng: rec.ln || null,
+      id: idOf(rk, rec), region_key: rk, zone: recZone(rec), built_year: rec.by || null, households: rec.hh || null, own_households: rec.ho || null, lat: rec.la || null, lng: rec.ln || null,
       subway: rec.sw ? { station: rec.sw[0], distance_m: rec.sw[1] } : null, elementary: rec.el ? { name: rec.el[0], distance_m: rec.el[1] } : null,
       school: rec.sc ? { index: rec.sc.i, detail: rec.sc } : null, around: aroundOf(rec.am), commute: rec.cm || null, recent_tx_count: r6,
       units: groupByArea(rec.t).map(function (g) { return { area_m2: Math.round(g.area * 10) / 10, recent_price: g.price }; }),
@@ -1024,7 +1028,7 @@
     esc: esc, man: man, won: won, shortMan: shortMan, pct: pct, ymd: ymd, dateOf: dateOf, monthOf: monthOf, median: median,
     areaKey: areaKey, repPrice: repPrice, nominal: nominal, groupByArea: groupByArea, mainGroup: mainGroup,
     monthly: monthly, monthList: monthList, momentum: momentum,
-    idOf: idOf, parseId: parseId, find: find, nameOf: nameOf, reportUrl: reportUrl,
+    sizeText: sizeText, idOf: idOf, parseId: parseId, find: find, nameOf: nameOf, reportUrl: reportUrl,
     regulation: regulation, officialFor: officialFor, jeonseFor: jeonseFor, regionUnits: regionUnits, position: position, similar: similar,
     indexChange: indexChange, cycle: cycle, settledMonths: settledMonths, flowRow: flowRow,
     lineChart: lineChart, barChart: barChart, paceChart: paceChart,

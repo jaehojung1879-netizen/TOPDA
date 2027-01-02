@@ -673,10 +673,10 @@ ${header(lang, c)}
 ${main(lang, t)}
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../../assets/score.js?v=7f1a36d64d"></script>
+<script src="../../assets/score.js?v=fe9883fd60"></script>
 <script src="../../assets/region.js?v=20260629"></script>
 <script src="../../assets/kmap.js?v=8ea8089138"></script>
-<script src="../../assets/app.js?v=8dc89fc412"></script>
+<script src="../../assets/app.js?v=1e8b6c64cb"></script>
 <script>
 var T = ${JSON.stringify(t)};
 var HUB_DISPLAY = ${hubDisplayJson};

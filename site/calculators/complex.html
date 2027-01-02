@@ -69,7 +69,7 @@
       <li><strong>점수</strong>는 교통 28, 학군 20, 단지 22, 생활 12, 가격 흐름 10, 거래 8로 합칩니다. 지난 1년 자료로 매긴 값이며 앞으로의 가격을 말하지 않습니다.</li>
       <li><strong>학군 수요</strong>는 고학년 쏠림과 전입·전출, 중학교 학급당 학생 수로 잰 값입니다. 학교의 우열이 아니며, 가까운 학교 기준이라 배정 학교와 다를 수 있습니다.</li>
     </ul></details>
-    <p class="cx-note">출처: 국토교통부 실거래가 공개시스템, 건축물대장(공동주택가격), K-apt 공동주택관리정보시스템, 한국부동산원, 학교알리미, 카카오 로컬, 서울특별시 도시정비사업 통계. 세금 근거: 지방세법, 지방세법 시행령, 종합부동산세법, 주택도시기금법 시행령.</p>
+    <p class="cx-note">출처: 국토교통부 실거래가 공개시스템, 건축물대장(공동주택가격), K-apt 공동주택관리정보시스템, 한국부동산원(공동주택 단지 식별정보 등), 학교알리미, 카카오 로컬, 서울특별시 도시정비사업 통계. 세금 근거: 지방세법, 지방세법 시행령, 종합부동산세법, 주택도시기금법 시행령.</p>
     <p class="cx-note">본 계산기는 일반 정보 제공용입니다. 계약 전 등기부등본과 현장, 대출 한도와 세액은 반드시 따로 확인하세요.</p>
   </section>
 </main>
@@ -118,9 +118,9 @@
 
 <script src="../assets/kmap.js?v=8ea8089138"></script>
 <script src="../assets/rates.js?v=e19bb85581"></script>
-<script src="../assets/app.js?v=8dc89fc412"></script>
-<script src="../assets/score.js?v=7f1a36d64d"></script>
-<script src="../assets/complex.js?v=f688f64501"></script>
+<script src="../assets/app.js?v=1e8b6c64cb"></script>
+<script src="../assets/score.js?v=fe9883fd60"></script>
+<script src="../assets/complex.js?v=8b662779e0"></script>
 <script src="../assets/closing.js?v=02d4102c27"></script>
 <script>
 (function () {
@@ -170,7 +170,7 @@
   function chips() {
     var r = S.rec, out = [], y = r.by && new Date().getFullYear() - r.by;
     if (r.by) out.push(r.by + '년 준공 (' + (y < 1 ? '1년 미만' : y + '년차') + ')');
-    if (r.hh) out.push(r.hh.toLocaleString() + '세대');
+    if (r.hh) out.push(C.sizeText(r.hh, r.ho));
     if (S.zone) out.push(S.zone.label);
     if (r.sw && r.sw[1] <= 1000) out.push(r.sw[0] + ' 직선 ' + r.sw[1] + 'm');
     if (S.reg.regulated) out.push('규제지역', '토지거래허가구역 ~' + S.reg.zone.validUntil.replace(/-/g, '.'));
@@ -468,7 +468,7 @@
   }
   function infoHtml() {
     var r = S.rec, off = C.officialFor(r, S.g.key), f = C.facts({ rec: r, group: null, pos: null, gu: S.gu });
-    var rows = [['준공', r.by ? r.by + '년' : null], ['세대수', r.hh ? r.hh.toLocaleString() + '세대' : null], ['정비사업', S.zone ? S.zone.label + ' (' + r.rz[2] + ')' : null], ['시공사', r.bl], ['세대당 주차', r.pk ? r.pk + '대' : null],
+    var rows = [['준공', r.by ? r.by + '년' : null], ['세대수', r.hh ? C.sizeText(r.hh, r.ho) : null], ['정비사업', S.zone ? S.zone.label + ' (' + r.rz[2] + ')' : null], ['시공사', r.bl], ['세대당 주차', r.pk ? r.pk + '대' : null],
       ['관리비', r.mf ? '평당 월 ' + r.mf.toLocaleString() + '원' : null], ['공시가격', off ? C.won(off.value) + ' (전용 ' + S.g.label + ' 중앙값, ' + String(off.day).replace(/(\d{4})(\d\d)(\d\d)/, '$1.$2.$3') + ')' : null],
       ['12개월 거래', r.t.length + '건' + (r.xc ? ' · 해제 ' + r.xc + '건' : '')]].filter(function (x) { return x[1]; });
     return '<div><table class="sheet"><tbody>' + rows.map(function (x) { return '<tr><th scope="row">' + x[0] + '</th><td>' + C.esc(x[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>'

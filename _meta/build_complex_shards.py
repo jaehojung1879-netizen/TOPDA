@@ -47,6 +47,7 @@ import statistics
 from collect_apartments import estimate_commute  # 통근 추정식은 한 곳에만 둔다
 
 import lib_amenity
+import lib_households as HH
 import lib_redevelopment
 import lib_school
 import lib_slug
@@ -161,11 +162,11 @@ def finder_row(ri, rec, latest):
             sw[0], sw[1], el[0], el[1], sum(1 for d in rec["t"] if d[0] >= cut),
             units, [round(v / mean * 1000) for v in flow],
             0 if rec.get("bl") in (None, "기타") else rec["bl"], rec.get("pk") or 0, rec.get("cm_fixed") or 0,
-            jeonse_ratio_of(rec), (rec.get("sc") or {}).get("i", 0), *amenity_cols(rec.get("am"))]
+            jeonse_ratio_of(rec), (rec.get("sc") or {}).get("i", 0), *amenity_cols(rec.get("am")), rec.get("ho") or 0]
 
 
 FINDER_COLS = ["r", "n", "dn", "d", "s", "by", "hh", "la", "ln", "sw", "swm", "el", "elm", "r6",
-               "u", "ph", "bl", "pk", "cm", "jr", "sc", "ac", "cl", "nr", "pm"]
+               "u", "ph", "bl", "pk", "cm", "jr", "sc", "ac", "cl", "nr", "pm", "ho"]
 
 
 def pack_history(history, order, others):
@@ -475,8 +476,10 @@ def rone_series(regions, key):
     return regions.get(last)
 
 
-def group_complexes(deals):
+def group_complexes(deals, fixes=None):
     """거래를 단지별로 묶고 위치·세대수를 붙인다. {시·군·구: [단지]}. 실거래 조회 조각도 이것을 쓴다."""
+    if fixes is None:
+        fixes = HH.load()
     hh_file = load("households.json")
     households, hh_dong = hh_file.get("map") or {}, hh_file.get("by_dong") or {}
     official = load("official_price.json").get("map") or {}
@@ -532,6 +535,7 @@ def group_complexes(deals):
         # 1년 거래 수나 최고 거래층보다 적은 세대수는 다른 건물 값이다(예: 15층 단지에 4세대). 모르는 것으로 둔다.
         if rec.get("hh") and rec["hh"] < max([len(valid)] + [r[3] or 0 for r in valid]):
             del rec["hh"]
+        HH.apply(rec, fixes, rk)
         if rec.get("cm") and cur.get("id"):
             rec["cm_fixed"] = rec["cm"]
         # 수동 입력(id 있음)이 아니면 좌표로 다시 추정한다. 좌표가 고쳐진 뒤 남은 옛 값이 있다.

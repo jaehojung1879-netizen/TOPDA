@@ -149,10 +149,12 @@
   // 거래: 최근 6개월 건수와 회전율(세대수 대비)을 반씩. 건수만 보면 세대수를 두 번 세게 된다.
   const COUNT = [[0, 0], [1, 22], [3, 45], [6, 64], [12, 84], [25, 100]];
   const TURNOVER = [[0, 0], [1.5, 40], [3, 60], [5, 80], [9, 100]];
+  // 한 대지를 나눈 단지는 거래도 그 단지 것만 모이므로 전체가 아니라 그 단지 세대수로 나눈다.
+  function turnover(apt) { return (apt.recent_tx_count || 0) * 2 / (apt.own_households || apt.households) * 100; }
   function scoreLiquidity(apt) {
     if (apt.recent_tx_count == null) return null;
     const count = curve(COUNT, apt.recent_tx_count);
-    return apt.households ? (count + curve(TURNOVER, apt.recent_tx_count * 2 / apt.households * 100)) / 2 : count;
+    return apt.households ? (count + curve(TURNOVER, turnover(apt))) / 2 : count;
   }
 
   // ── 조건 대비 가격 ──
@@ -439,7 +441,7 @@
         d ? `${d.m[0]} 학급당 ${d.m[2]}명` : null,
         apt.elementary ? `통학거리: ${apt.elementary.name || '가장 가까운 초등학교'} 직선 ${n(apt.elementary.distance_m)}m` : null,
       ],
-      complex: [apt.households ? `${n(apt.households)}세대` : '세대수 자료 없음', apt.built_year ? `${apt.built_year}년 준공(${Math.max(0, y - apt.built_year)}년차)` : '준공 연도 자료 없음'],
+      complex: [apt.households ? `${apt.own_households ? `전체 ${n(apt.households)}세대 중 ${n(apt.own_households)}` : n(apt.households)}세대` : '세대수 자료 없음', apt.built_year ? `${apt.built_year}년 준공(${Math.max(0, y - apt.built_year)}년차)` : '준공 연도 자료 없음'],
       living: near ? [
         `500m 안 의원·약국 ${n(near.care)}곳${at ? `, 가게·음식점 ${n(at.s)}곳` : ''}`,
         near.park_m >= 9999 ? '3km 안에 1만㎡ 이상 공원 없음' : `1만㎡ 이상 공원: ${at && at.p ? at.p[0] + ' ' : ''}${far(near.park_m)}`,
@@ -447,7 +449,7 @@
         at ? (at.h ? `종합병원: ${at.h[0]} ${far(at.h[1])}(점수에는 넣지 않음)` : '5km 안에 종합병원 없음(점수에는 넣지 않음)') : null,
       ] : ['위치 자료 없음'],
       trend: own == null || apt._trendBase == null ? ['1년 흐름을 볼 만큼 거래가 없음'] : [`1년 흐름 ${pct(own)}, 시·군·구 중간값 ${pct(apt._trendBase)}`, rel == null ? null : `거래한 달 ${points(apt.price_history).length}개월`],
-      deal: [`최근 6개월 ${n(apt.recent_tx_count || 0)}건`, apt.households ? `연 회전율 ${((apt.recent_tx_count || 0) * 2 / apt.households * 100).toFixed(1)}%` : null],
+      deal: [`최근 6개월 ${n(apt.recent_tx_count || 0)}건`, apt.households ? `연 회전율 ${turnover(apt).toFixed(1)}%` : null],
       safety: unit && unit.low ? [`이 면적 전세가율 ${unit.ratio.toFixed(1)}%. 지역보다 크게 낮아 점수에서 제외`] : unit && unit.ratio != null ? [`이 면적 전세가율 ${unit.ratio.toFixed(1)}% (매매 시세 ${formatEok(unit.sale)})`, unit.guard && unit.guard.text] : ['이 면적은 1년 안에 매매가 없어 전세가율을 모름'],
     };
     return Object.keys(w).map((k) => ({ key: k, name: AREA_NAMES[k], score: Math.round(a.score[k]), weight: Math.round(w[k]), lines: LINES[k].filter(Boolean), missing: a.missing.indexOf(k) >= 0 }));
@@ -498,7 +500,7 @@
   return {
     WEIGHTS, LEASE_WEIGHTS, AREA_NAMES, UNKNOWN, AREA_BANDS, FILTER_LABELS, VALUE_BAND, bandOf, walkMin, curve, weightsFor,
     scoreSubway, scoreAccess, accessMinutes, cityCenter, scoreSchool, scoreDemand, scoreAcademy, scoreCare, scorePark, scoreNight, scoreScale, scoreAge, scoreStability, scoreMomentum, scoreLiquidity, scoreSafety,
-    annualTrend, relativeTrend, calibrate, valueBand, valueWord, valueText, topPct, areas, explain,
+    turnover, annualTrend, relativeTrend, calibrate, valueBand, valueWord, valueText, topPct, areas, explain,
     candidateUnits, representativeUnit, failedFilters, unverifiedFilters, passesFilters, estimateCommute,
     evaluate, search, nearMatches, formatEok,
   };
