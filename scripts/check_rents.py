@@ -154,6 +154,33 @@ only = rec((59.9, 40000), (59.9, 41000))
 B.prune_rents({"가": [only]})
 ok(B.jeonse_row(only)[4] == -1, "매매가 없는 면적은 -1")
 
+# 6) 임대주택 보증금은 빼고, 끝자리가 남아도 일반 전세인 것은 남긴다
+def both(*rents, sale=100000, by=2014):
+    return {"n": "가", "d": "나", "by": by, **rec(*[(84.9, d) for d in rents], sale=sale)}
+
+
+plain = [both(60000, 61000, 59000) for _ in range(5)]
+cases = [
+    ("되풀이되는 임대 보증금", both(49920, 49920, 49920, 85000, 87000), [85000, 87000], 3),
+    ("임대가 섞인 단지의 100만원 단위 임대 보증금", both(57096, 57096, 62400, 100000, 110000), [100000, 110000], 3),
+    ("일반 전세와 비슷한 금액은 되풀이돼도 남긴다", both(58270, 58270, 60000, 61000), [58270, 58270, 60000, 61000], None),
+    ("5% 올린 재계약은 남긴다", both(47250, 47250, 60000, 62000), [47250, 47250, 60000, 62000], None),
+    ("한 건뿐이면 40% 넘게 쌀 때만 빼고 섞인 단지로 적지 않는다", both(18522, 50010, 60000, 61000), [50010, 60000, 61000], None),
+    ("모두 임대 보증금이면 전세가 없는 단지가 된다", both(21409, 21409, 21409), [], 3),
+]
+regions = {"가": plain + [r for _, r, _, _ in cases]}
+B.drop_capped_rents(regions)
+for name, r, want, mixed in cases:
+    ok(left(r) == want and r.get("jp") == mixed, f"{name}: {left(r)} {r.get('jp')}")
+ok(all(len(r["j"]) == 3 for r in plain), "일반 단지는 그대로")
+ok(B.capped_deposit(49920) and not B.capped_deposit(47250) and not B.capped_deposit(50000), "끝자리 판정")
+
+# 7) 지역보다 크게 낮은 전세가율 표시: 30년 넘은 단지는 재건축 추정, 그 밖은 저가 계약
+old, edge, young, fine = both(40000, by=1990), both(40000, by=1997), both(30000, by=2015), both(45500, by=1990)
+count = B.mark_caution({"가": plain + [old, edge, young, fine]}, 2027)
+ok(count == (2, 1) and old.get("rb") == edge.get("rb") == 1 and young.get("lo") == [85] and "rb" not in fine and "lo" not in fine,
+   f"주의 표시 {count} {young.get('lo')}")
+
 for m in bad[:20]:
     print("✗ " + m)
 print(f"{'실패 ' + str(len(bad)) if bad else '통과'} · 전세 {made:,}건 · 단지·면적 {len(pairs):,}쌍 · 연결 {hit / total:.1%}")

@@ -184,6 +184,19 @@ try {
     await comparison.locator('[data-base]').first().click();
     assert.match(await comparison.innerText(), /2억 3,456만원/);
     assert(!page.url().includes('23456'));
+    // 전세 찾기: 조건 하나만 바꿔도 목록이 바로 줄어야 한다.
+    if (JSON.parse(await readFile(resolve(site, 'assets/cx/manifest.json'), 'utf8')).lease) {
+      await page.goto(origin + '/calculators/search.html?deal=jeonse');
+      await page.locator('.ft tr[data-id]').first().waitFor();
+      const found = async () => Number((await page.locator('#finderCount').innerText()).replace(/\D/g, ''));
+      let before = await found();
+      for (const id of ['f-guard', 'f-caution']) {
+        await page.evaluate(key => { const box = document.getElementById(key); box.value = '1'; box.dispatchEvent(new Event('change', { bubbles: true })); }, id);
+        const after = await found();
+        assert(after > 0 && after < before, `${id}: ${before} → ${after}`);
+        before = after;
+      }
+    }
     await page.goto(origin + '/calculators/complex.html?c=' + encodeURIComponent('서울 송파구|헬리오시티') + '#closing');
     await page.locator('#planInputs .cp-sample').click();
     await page.locator('#planInputs [name=when]').selectOption('later');
