@@ -39,6 +39,8 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/topda-browser" playwright@1.51.1
           node "$RUNNER_TEMP/topda-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Build complex shards (home finder check)
+        run: cd _meta && python build_complex_shards.py
       - name: Check desktop and mobile reading surfaces
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/topda-browser/node_modules/playwright/index.mjs

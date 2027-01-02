@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://topda.kr/assets/images/brand/logo.png" />
 <script defer src="https://topda.kr/assets/analytics.js?v=b2a0b193ca"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=02d961bb6a" />
+<link rel="stylesheet" href="../assets/styles.css?v=0aa88f2347" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -81,7 +81,8 @@
     <a href="../index.html" class="brand"><span class="brand-mark"></span>톺다</a>
     <nav class="nav">
       <a href="../calculators/index.html" data-nav class="active">계산기</a>
-      <a href="../market.html" data-nav>단지·시세</a>
+      <a href="../calculators/search.html" data-nav>단지 찾기</a>
+      <a href="../market.html" data-nav>시세</a>
       <a href="../guides.html" data-nav>가이드</a>
       <a href="../checklists/index.html" data-nav>체크리스트</a>
     </nav>
@@ -91,7 +92,8 @@
   </div>
   <div class="mobile-menu" data-mobile-menu>
     <a href="../calculators/index.html">계산기</a>
-    <a href="../market.html">단지·시세</a>
+    <a href="../calculators/search.html">단지 찾기</a>
+    <a href="../market.html">시세</a>
     <a href="../guides.html">가이드</a>
     <a href="../checklists/index.html">체크리스트</a>
     <a href="../board.html">게시판</a>
@@ -120,13 +122,22 @@
 
     <div class="calc-form">
 
-      <!-- 먼저 묻는 값: 매매가·지역·주택 수·대출·소득. 나머지는 접고, 지금 값을 제목 줄에 보여 준다. -->
+      <!-- 먼저 묻는 값: 매매가·자산 유형·지역·주택 수·구매 목적·대출·소득. 나머지는 접고, 들어 있는 항목과 지금 값을 제목 아래에 보여 준다. -->
         <div class="field" data-show-on="sale">
           <label for="td-price">매매가</label>
           <div class="input-suffix" data-suffix="원">
             <input id="td-price" name="price" type="text" inputmode="numeric" data-format="won" value="800,000,000" />
           </div>
         </div>
+
+        <!-- 자산 유형에 따라 아래 지역·주택 수 칸이 바뀌므로 먼저 묻는다 -->
+      <div class="field" data-show-on="sale,plan,transfer">
+        <label>자산 유형<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="주택(아파트·빌라·단독 등)과 비주택(상가·오피스텔(업무용)·토지 등)은 취득세율과 양도세 규정이 다릅니다. 비주택은 취득세 4.6%(농특·교육세 포함), 양도 시 단기세율 50/40%가 적용되고 1세대1주택 비과세·다주택 중과 같은 주택 전용 규정은 적용되지 않습니다.">?</span></label>
+        <div class="radio-group">
+          <label><input type="radio" name="assetType" value="house" checked/><span>주택</span></label>
+          <label><input type="radio" name="assetType" value="nonhouse"/><span>비주택(상가·토지 등)</span></label>
+        </div>
+      </div>
 
         <div class="field" data-show-on="sale,plan,transfer" data-house-only>
           <label>지역<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="취득세·양도세 중과는 조정대상지역 여부로, 대출은 세 지역으로 나눠 판정합니다. 지금은 조정대상지역과 투기과열지구가 같은 범위라 한 번만 고르면 됩니다. 수도권 비규제지역은 LTV 70%지만 가격대별 한도와 스트레스 3.0%p가 그대로 붙고, 지방 비규제지역은 가격대별 한도가 없고 스트레스가 0.75%p입니다.">?</span></label>
@@ -148,6 +159,39 @@
           <label><input type="radio" name="homes" value="2"/><span>2주택</span></label>
           <label><input type="radio" name="homes" value="3"/><span>3주택</span></label>
           <label><input type="radio" name="homes" value="4"/><span>4주택 이상</span></label>
+        </div>
+      </div>
+
+      <!-- ===== 거래 방식 ===== -->
+      <div data-show-on="sale">
+        <div class="field">
+          <label data-purpose-label>구매 목적</label>
+          <div class="radio-group">
+            <label><input type="radio" name="purpose" value="own" checked/><span data-purpose-own>실거주</span></label>
+            <label><input type="radio" name="purpose" value="gap"/><span data-purpose-gap>갭투자</span></label>
+          </div>
+        </div>
+
+        <div class="field" data-purpose="gap" style="display:none;">
+          <label for="td-jeonse" data-jeonse-label>예상 전세 보증금 인수</label>
+          <div class="input-suffix" data-suffix="원">
+            <input id="td-jeonse" name="jeonseDeposit" type="text" inputmode="numeric" data-format="won" value="500,000,000" />
+          </div>
+        </div>
+
+        <!-- 임대 목적(갭투자/임대)일 때만 노출: 임대사업자 대출 여부를 명시적으로 구분 -->
+        <div class="field" data-lease-biz-field style="display:none;">
+          <label class="check-item" style="padding: 0; cursor: pointer;">
+            <input type="checkbox" name="leaseBiz" data-lease-biz />
+            <span class="text">임대사업자 대출로 진행<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="임대사업자 등록을 하고 임대 목적으로 담보대출을 받으면 가계 DSR이 아니라 RTI(임대업이자상환비율)로 심사됩니다. 상가·오피스텔 등 비주택은 기본 체크되어 있고(대부분 사업자 대출), 주택은 실거주 갭투자가 흔해 기본 미체크입니다 — 직접 조정하세요.">?</span></span>
+          </label>
+        </div>
+        <div class="field" data-rti-input style="display:none;">
+          <label for="td-saleRent">예상 월 임대료<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="RTI = 연 임대수입 ÷ 연 이자비용. 주택 1.25배, 비주택 1.5배 이상을 요구합니다.">?</span></label>
+          <div class="input-suffix" data-suffix="원">
+            <input id="td-saleRent" name="saleRent" type="text" inputmode="numeric" data-format="won" value="3,000,000" />
+          </div>
+          <span class="hint">임대사업자 대출은 DSR이 아니라 RTI로 심사됩니다. 위 ‘대출 금액·금리’를 기준으로 RTI를 함께 계산합니다.</span>
         </div>
       </div>
 
@@ -195,9 +239,11 @@
           </div>
         </div>
 
-        <details class="calc-fold" data-house-only>
+        <div class="fold-head"><strong>추가 조건</strong><button type="button" data-fold-all aria-expanded="false">모두 펼치기</button></div>
+        <details class="calc-fold" data-input-fold data-house-only>
           <summary>
             <span class="cf-title">취득세 감면</span>
+            <span class="cf-hint">일시적 2주택, 출산·양육, 지방 미분양</span>
             <span class="cf-sum cf-note" data-out="foldRelief"></span>
           </summary>
           <div class="calc-fold-body">
@@ -242,9 +288,10 @@
           </div>
         </details>
 
-        <details class="calc-fold">
+        <details class="calc-fold" data-input-fold>
           <summary>
             <span class="cf-title">대출 세부 조건</span>
+            <span class="cf-hint">KB시세, 금리 유형, 상환 방식, 기존 대출</span>
             <span class="cf-sum cf-note" data-out="foldLoan"></span>
           </summary>
           <div class="calc-fold-body">
@@ -297,9 +344,10 @@
              제목 줄에 그대로 보이므로 "얼마인지"는 열지 않아도 알 수 있다.
              ⚠ 채권 할인율 자동 적용이 실패하면 아래 스크립트가 이 <details>를 강제로 편다 —
                 사용자가 직접 확인해야 하는 상태를 접힌 채로 숨기지 않기 위해서다. -->
-        <details class="calc-fold" data-reg-fold>
+        <details class="calc-fold" data-input-fold data-reg-fold>
           <summary>
-            <span class="cf-title">등기·법무사</span>
+            <span class="cf-title">등기·법무사 비용</span>
+            <span class="cf-hint">공시가격, 채권 할인율, 셀프 등기</span>
             <span class="cf-sum" data-out="foldRegTotal">—</span>
           </summary>
           <div class="calc-fold-body">
@@ -724,56 +772,6 @@
         </div>
       </div>
 
-      <!-- ===== 자산 유형·거래 방식 ===== -->
-      <div data-show-on="sale,plan,transfer">
-        <details class="calc-fold">
-          <summary>
-            <span class="cf-title">자산 유형·거래 방식</span>
-            <span class="cf-sum cf-note" data-out="foldDeal"></span>
-          </summary>
-          <div class="calc-fold-body">
-      <div class="field">
-        <label>자산 유형<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="주택(아파트·빌라·단독 등)과 비주택(상가·오피스텔(업무용)·토지 등)은 취득세율과 양도세 규정이 다릅니다. 비주택은 취득세 4.6%(농특·교육세 포함), 양도 시 단기세율 50/40%가 적용되고 1세대1주택 비과세·다주택 중과 같은 주택 전용 규정은 적용되지 않습니다.">?</span></label>
-        <div class="radio-group">
-          <label><input type="radio" name="assetType" value="house" checked/><span>주택</span></label>
-          <label><input type="radio" name="assetType" value="nonhouse"/><span>비주택(상가·토지 등)</span></label>
-        </div>
-      </div>
-            <div data-show-on="sale">
-        <div class="field">
-          <label data-purpose-label>구매 목적</label>
-          <div class="radio-group">
-            <label><input type="radio" name="purpose" value="own" checked/><span data-purpose-own>실거주</span></label>
-            <label><input type="radio" name="purpose" value="gap"/><span data-purpose-gap>갭투자</span></label>
-          </div>
-        </div>
-
-        <div class="field" data-purpose="gap" style="display:none;">
-          <label for="td-jeonse" data-jeonse-label>예상 전세 보증금 인수</label>
-          <div class="input-suffix" data-suffix="원">
-            <input id="td-jeonse" name="jeonseDeposit" type="text" inputmode="numeric" data-format="won" value="500,000,000" />
-          </div>
-        </div>
-
-        <!-- 임대 목적(갭투자/임대)일 때만 노출: 임대사업자 대출 여부를 명시적으로 구분 -->
-        <div class="field" data-lease-biz-field style="display:none;">
-          <label class="check-item" style="padding: 0; cursor: pointer;">
-            <input type="checkbox" name="leaseBiz" data-lease-biz />
-            <span class="text">임대사업자 대출로 진행<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="임대사업자 등록을 하고 임대 목적으로 담보대출을 받으면 가계 DSR이 아니라 RTI(임대업이자상환비율)로 심사됩니다. 상가·오피스텔 등 비주택은 기본 체크되어 있고(대부분 사업자 대출), 주택은 실거주 갭투자가 흔해 기본 미체크입니다 — 직접 조정하세요.">?</span></span>
-          </label>
-        </div>
-        <div class="field" data-rti-input style="display:none;">
-          <label for="td-saleRent">예상 월 임대료<span class="tip" tabindex="0" role="button" aria-label="도움말" data-tip="RTI = 연 임대수입 ÷ 연 이자비용. 주택 1.25배, 비주택 1.5배 이상을 요구합니다.">?</span></label>
-          <div class="input-suffix" data-suffix="원">
-            <input id="td-saleRent" name="saleRent" type="text" inputmode="numeric" data-format="won" value="3,000,000" />
-          </div>
-          <span class="hint">임대사업자 대출은 DSR이 아니라 RTI로 심사됩니다. 위 ‘대출 금액·금리’를 기준으로 RTI를 함께 계산합니다.</span>
-        </div>
-            </div>
-          </div>
-        </details>
-
-      </div>
     </div>
 
     <!-- ===== 결과 영역 ===== -->
@@ -1009,7 +1007,8 @@
         <h4>도구</h4>
         <ul>
           <li><a href="../calculators/index.html">계산기</a></li>
-          <li><a href="../market.html">단지·시세</a></li>
+          <li><a href="../calculators/search.html">단지 찾기</a></li>
+          <li><a href="../market.html">시세</a></li>
           <li><a href="../apt/">지역별 아파트 실거래</a></li>
           <li><a href="../checklists/index.html">체크리스트</a></li>
         </ul>
@@ -1089,6 +1088,15 @@
       },
     });
   }
+
+  // ── 추가 조건: 한 번에 펼치고 접는다 ──
+  var foldAll = document.querySelector('[data-fold-all]'), folds = Array.prototype.slice.call(document.querySelectorAll('[data-input-fold]'));
+  var foldLabel = () => {
+    var open = folds.every((d) => d.open);
+    foldAll.textContent = open ? '모두 접기' : '모두 펼치기'; foldAll.setAttribute('aria-expanded', String(open));
+  };
+  foldAll.addEventListener('click', () => { var open = !folds.every((d) => d.open); folds.forEach((d) => { d.open = open; }); });
+  folds.forEach((d) => d.addEventListener('toggle', foldLabel));
 })();
 </script>
 </body>

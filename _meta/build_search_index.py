@@ -22,14 +22,14 @@ SECTIONS = [
     ("categories", "카테고리", "categories/"),
 ]
 
-# 단지·시세로 분류할 계산기(맞춤찾기·실거래가·지역시세)
+# 단지·시세로 분류할 계산기(단지 찾기·실거래가·지역시세)
 MARKET_TOOLS = {"search.html", "transactions.html", "market-trends.html", "complex.html", "compare.html"}
 
 # 루트/허브 단독 페이지
 HUBS = [
     ("index.html", "톺다 — 부동산 가이드와 도구", "부동산 거래의 모든 단계를 가이드와 도구로", "홈", "index.html"),
     ("guides.html", "가이드", "매매·전세·대출·인테리어·이사·경매 단계별 가이드", "가이드", "guides.html"),
-    ("market.html", "단지·시세", "맞춤 내집 찾기·실거래가·지역 시세", "단지·시세", "market.html"),
+    ("market.html", "시세", "아파트 가격지수·실거래가·전세가율·지역 시세", "단지·시세", "market.html"),
     ("calculators/index.html", "계산기 전체", "취득세·양도세·DSR·대출한도 등 계산기 모음", "계산기", "calculators/index.html"),
     ("checklists/index.html", "체크리스트 전체", "거래 단계별 체크리스트 모음", "체크리스트", "checklists/index.html"),
     ("interior/index.html", "인테리어 가이드", "공정별 자재·단가·견적·하자보수", "인테리어", "interior/index.html"),

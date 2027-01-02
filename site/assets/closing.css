@@ -6,6 +6,8 @@
   transform: rotate(45deg); opacity: .72;
 }
 .home-paths a:hover, .cp-links a:hover, .budget-plan:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+.home-paths .hp-main { min-height: 40px; padding: 0 16px; border-radius: 10px; background: var(--accent); color: #fff; }
+.home-paths .hp-main:hover { background: var(--accent-hover, #1d4ed8); color: #fff; text-decoration: none; }
 .budget-plan { color: inherit; font: inherit; letter-spacing: inherit; min-height: 34px; }
 #homeCalc { scroll-margin-top: 82px; }
 .home-head { padding-block: clamp(30px, 4vw, 50px); }

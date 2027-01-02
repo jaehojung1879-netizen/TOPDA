@@ -106,7 +106,7 @@ ${alts}
 <link rel="alternate" hreflang="x-default" href="https://topda.kr/calculators/${calc}.html" />
 <script defer src="https://topda.kr/assets/analytics.js?v=b2a0b193ca"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../../assets/styles.css?v=02d961bb6a" />
+<link rel="stylesheet" href="../../assets/styles.css?v=0aa88f2347" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"${UI[lang].home}","item":"https://topda.kr/${lang}/index.html"},{"@type":"ListItem","position":2,"name":"${UI[lang].calc}","item":"https://topda.kr/${lang}/calculators/index.html"},{"@type":"ListItem","position":3,"name":"${t.title}","item":"${canon}"}]}
 </script>
@@ -444,7 +444,7 @@ ${alts}
 <link rel="alternate" hreflang="x-default" href="https://topda.kr/calculators/index.html" />
 <script defer src="https://topda.kr/assets/analytics.js?v=b2a0b193ca"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../../assets/styles.css?v=02d961bb6a" />
+<link rel="stylesheet" href="../../assets/styles.css?v=0aa88f2347" />
 </head>`;
 }
 function indexBody(lang, calcList) {
