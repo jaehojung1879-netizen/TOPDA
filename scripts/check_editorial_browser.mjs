@@ -225,6 +225,13 @@ try {
     assert.equal(await page.locator('#planInputs [name=when]').inputValue(), 'later');
     assert.equal(await page.locator('#planInputs [name=proceeds]').inputValue(), '10,000');
   }
+  // 실거래가 조회: 단지를 누르면 상세 창이 열려야 한다(2026-12-26~2027-01-02에 열리지 않았다).
+  if (existsSync(resolve(site, 'assets/tx/manifest.json'))) {
+    await page.goto(origin + '/calculators/transactions.html?q=' + encodeURIComponent('헬리오시티'));
+    await page.locator('tr[data-apt]').first().click();
+    await page.locator('#txModal.open #txModalCalc a').first().waitFor();
+    assert.match(await page.locator('#txModalCalc a').first().getAttribute('href'), /loanRegion=\w+/);
+  }
   // 글의 표는 휴대폰 폭에서 옆으로 밀지 않고 읽혀야 한다(자동 생성 글 포함).
   await page.setViewportSize({ width: 360, height: 800 });
   const posts = (await readdir(resolve(site, 'posts'))).filter(name => name.endsWith('.html') && name !== 'index.html');
@@ -244,7 +251,7 @@ try {
   await staticPage.goto(origin + '/posts/index.html');
   assert.equal(await staticPage.locator('#postGrid .card:visible').count(), total);
   assert.deepEqual(errors, []);
-  console.log('Browser checks passed: 4 widths, magazine left of sale, weekly report charts, filters, deep links, mobile menu, closing plan, phone tables, no-JS archive.');
+  console.log('Browser checks passed: 4 widths, magazine left of sale, weekly report charts, filters, deep links, mobile menu, closing plan, deal popup, phone tables, no-JS archive.');
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));

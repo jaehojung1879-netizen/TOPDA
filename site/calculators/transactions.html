@@ -710,7 +710,7 @@
     // 한 번에 계산하게 한다. (단지를 보다가 "이 가격이면 총비용이 얼마지?"로 자연스럽게 이어지는 흐름)
     var calcUrl = 'total-cost-dashboard.html?price=' + (last.price * 10000) +
       '&apt=' + encodeURIComponent(aptName) +
-      (window.TOPDA_RATES ? '&loanRegion=' + TopdaComplex.regulation(last.region_key, last.region.slice(last.region_key.length).trim(), window.TOPDA_RATES).loanRegion : '');
+      (window.TOPDA_RATES ? '&loanRegion=' + TopdaComplex.regulation(apt.region_key, apt.region.slice(apt.region_key.length).trim(), window.TOPDA_RATES).loanRegion : '');
     document.getElementById('txModalCalc').innerHTML =
       '<a href="' + calcUrl + '">' + won(last.price) + '으로 총 매수비용 계산 →</a>' +
       '<a href="complex.html?c=' + encodeURIComponent(id) + '">단지 리포트 열기 →</a>' +
