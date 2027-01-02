@@ -126,6 +126,26 @@ try {
   assert.equal(await page.locator('[data-nav-toggle]').getAttribute('aria-expanded'), 'false');
   await page.locator('.cat-tile-editorial').click();
   assert(page.url().endsWith('/posts/index.html'));
+  // 홈 단지 찾기: 첫 화면에서 한 번에 들어가고, 계산기에 저장한 현금이 조건으로 걸리지 않으며, 고른 조건은 그대로 넘어간다.
+  await page.goto(origin + '/');
+  const direct = await page.locator('.home-paths .hp-main').boundingBox();
+  assert(direct.y + direct.height < 800, 'Finder entry sits in the first mobile screen');
+  await page.locator('#hqPane0 [name="cash"]').fill('25000');
+  await page.locator('.home-paths .hp-main').click();
+  await page.waitForURL(/calculators\/search\.html$/);
+  await page.waitForFunction(() => /^전체 단지/.test(document.getElementById('finderCount').textContent.trim()));
+  assert.equal(await page.locator('#f-cash').inputValue(), '', 'Direct entry applies no cash filter');
+  await page.goto(origin + '/');
+  await page.locator('#homeFinder [value="jeonse"]').check();
+  await page.locator('#homeFinder [name="sido"]').selectOption('경기');
+  await page.locator('#homeFinder [name="budget"]').selectOption('3');
+  await page.waitForFunction(() => /\d곳 보기$/.test(document.getElementById('hfGo').textContent));
+  const expected = (await page.locator('#hfGo').textContent()).replace(/\D/g, '');
+  await page.locator('#hfGo').click();
+  await page.waitForURL(/search\.html\?/);
+  await page.waitForFunction(() => /\d곳$/.test(document.getElementById('finderCount').textContent.trim()));
+  assert.equal((await page.locator('#finderCount .em').textContent()).replace(/\D/g, ''), expected, 'Home count matches the finder');
+  await page.evaluate(() => sessionStorage.clear());
   // 홈 첫 화면 계산기: 네 탭이 모두 값을 내고, 넘어간 종합 계산기가 같은 소득으로 같은 대출 한도를 낸다.
   await page.goto(origin + '/');
   for (let i = 0; i < 4; i += 1) {

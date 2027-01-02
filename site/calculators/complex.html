@@ -10,9 +10,9 @@
 <link rel="canonical" href="https://topda.kr/calculators/complex.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=02d961bb6a" />
+<link rel="stylesheet" href="../assets/styles.css?v=0aa88f2347" />
 <link rel="stylesheet" href="../assets/complex.css?v=e5430b38c4" />
-<link rel="stylesheet" href="../assets/closing.css?v=0e689ff739" />
+<link rel="stylesheet" href="../assets/closing.css?v=0395239c1e" />
 </head>
 <body>
 
@@ -21,7 +21,8 @@
     <a href="../index.html" class="brand"><span class="brand-mark"></span>톺다</a>
     <nav class="nav">
       <a href="../calculators/index.html" data-nav>계산기</a>
-      <a href="../market.html" data-nav class="active">단지·시세</a>
+      <a href="../calculators/search.html" data-nav class="active">단지 찾기</a>
+      <a href="../market.html" data-nav>시세</a>
       <a href="../guides.html" data-nav>가이드</a>
       <a href="../checklists/index.html" data-nav>체크리스트</a>
     </nav>
@@ -31,7 +32,8 @@
   </div>
   <div class="mobile-menu" data-mobile-menu>
     <a href="../calculators/index.html">계산기</a>
-    <a href="../market.html">단지·시세</a>
+    <a href="../calculators/search.html">단지 찾기</a>
+    <a href="../market.html">시세</a>
     <a href="../guides.html">가이드</a>
     <a href="../checklists/index.html">체크리스트</a>
     <a href="../board.html">게시판</a>
@@ -42,7 +44,7 @@
 <script>/* 단지를 지정해 들어오면 첫 화면 높이를 미리 잡아 내용이 밀리지 않게 한다 */ if (/[?&]c=/.test(location.search)) document.documentElement.classList.add('cx-direct');</script>
 <main class="container">
   <div class="cx-head" id="cxHead">
-    <div class="breadcrumb"><a href="../index.html">홈</a> / <a href="../market.html">단지·시세</a> / 단지 리포트</div>
+    <div class="breadcrumb"><a href="../index.html">홈</a> / <a href="search.html">단지 찾기</a> / 단지 리포트</div>
   </div>
   <div id="cxIntro">
     <h1>단지 리포트</h1>
@@ -86,7 +88,8 @@
         <h4>도구</h4>
         <ul>
           <li><a href="../calculators/index.html">계산기</a></li>
-          <li><a href="../market.html">단지·시세</a></li>
+          <li><a href="../calculators/search.html">단지 찾기</a></li>
+          <li><a href="../market.html">시세</a></li>
           <li><a href="../apt/">지역별 아파트 실거래</a></li>
           <li><a href="../checklists/index.html">체크리스트</a></li>
         </ul>
@@ -203,7 +206,7 @@
     html += sec(S.gu + ' 내 가격 순위', '거래 3건 이상인 ' + S.units.length + '개 단지의 ㎡당 기준가 분포', positionHtml(), 'rank');
     html += sec('조건이 비슷한 단지', S.gu + ' · 전용면적 차이 6㎡, 가격 차이 7% 이내 · 세대수 순', similarHtml());
     html += sec('입지와 단지 정보', '', '<div class="cx-two"><div>' + infoHtml() + '</div><div>' + siteHtml() + '</div></div>', 'site');
-    if (S.score) html += sec('입지·단지 점수', '맞춤 내집 찾기와 같은 기준으로 계산합니다.', scoreHtml());
+    if (S.score) html += sec('입지·단지 점수', '단지 찾기와 같은 기준으로 계산합니다.', scoreHtml());
     html += sec('실거래 내역', '전용 ' + g.label + ' · 취소선은 해제 신고된 거래', '<div id="cxDeals"></div>', 'deals');
     // 같은 단지에서 면적만 바꿀 때는 입금 시점과 금액을 유지한다.
     var panel = S.closing && body.querySelector('.cp-panel');

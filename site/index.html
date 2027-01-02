@@ -28,10 +28,10 @@
 <script defer src="https://topda.kr/assets/analytics.js?v=b2a0b193ca"></script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="assets/styles.css?v=02d961bb6a" />
+<link rel="stylesheet" href="assets/styles.css?v=0aa88f2347" />
 <link rel="stylesheet" href="assets/hubs.css?v=5470733427" />
 <link rel="stylesheet" href="assets/complex.css?v=e5430b38c4" />
-<link rel="stylesheet" href="assets/editorial.css?v=a0c2b300cd" />
+<link rel="stylesheet" href="assets/editorial.css?v=a5890bf835" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -63,7 +63,7 @@
   }
 }
 </script>
-<link rel="stylesheet" href="assets/closing.css?v=0e689ff739" />
+<link rel="stylesheet" href="assets/closing.css?v=0395239c1e" />
 </head>
 <body class="editorial-home">
 
@@ -72,7 +72,8 @@
     <a href="index.html" class="brand"><span class="brand-mark"></span>톺다</a>
     <nav class="nav">
       <a href="calculators/index.html" data-nav>계산기</a>
-      <a href="market.html" data-nav>단지·시세</a>
+      <a href="calculators/search.html" data-nav>단지 찾기</a>
+      <a href="market.html" data-nav>시세</a>
       <a href="guides.html" data-nav>가이드</a>
       <a href="checklists/index.html" data-nav>체크리스트</a>
     </nav>
@@ -82,7 +83,8 @@
   </div>
   <div class="mobile-menu" data-mobile-menu>
     <a href="calculators/index.html">계산기</a>
-    <a href="market.html">단지·시세</a>
+    <a href="calculators/search.html">단지 찾기</a>
+    <a href="market.html">시세</a>
     <a href="guides.html">가이드</a>
     <a href="checklists/index.html">체크리스트</a>
     <a href="board.html">게시판</a>
@@ -104,8 +106,9 @@
         <ul class="cx-sg" id="homeSg" role="listbox" aria-label="단지 검색 결과" hidden></ul>
       </form>
       <nav class="home-paths" aria-label="내 집 마련 도구">
-        <a href="#homeCalc" data-quick="0">매수 예산 계산</a>
-        <a href="#closing" data-quick="1">잔금일 자금 점검</a>
+        <a class="hp-main" href="calculators/search.html" data-open-finder>단지 찾기</a>
+        <a href="#homeCalc" data-quick="0">매수 예산</a>
+        <a href="#closing" data-quick="1">잔금일 자금</a>
         <a href="calculators/compare.html">단지 비교</a>
       </nav>
     </div>
@@ -173,6 +176,30 @@
     </a>
   </div>
 </nav>
+
+<!-- ===== 단지 찾기: 자금 조건 없이 바로 들어간다. 이름과 값은 calculators/search.html 의 조건과 같다 ===== -->
+<section class="home-finder" id="finder" aria-labelledby="finderTitle">
+  <div class="container">
+    <div class="strip-head">
+      <h2 id="finderTitle">단지 찾기</h2>
+      <a class="strip-link" href="calculators/search.html" data-open-finder>전체 단지 보기</a>
+    </div>
+    <form class="hf" id="homeFinder" action="calculators/search.html" method="get" autocomplete="off">
+      <div class="hf-deal" role="radiogroup" aria-label="거래 유형">
+        <label><input type="radio" name="deal" value="" checked /><span>매매</span></label>
+        <label><input type="radio" name="deal" value="jeonse" /><span>전세</span></label>
+      </div>
+      <div class="hf-fields">
+        <label class="f"><span class="f-k">시·도</span><select name="sido"><option value="">전국</option><option>서울</option><option>경기</option><option>인천</option><option>부산</option><option>대구</option><option>광주</option><option>대전</option><option>울산</option><option>세종</option><option>강원</option><option>충북</option><option>충남</option><option>전북</option><option>전남</option><option>경북</option><option>경남</option><option>제주</option></select></label>
+        <label class="f"><span class="f-k">시·군·구</span><select name="gu" disabled><option value="">전체</option></select></label>
+        <label class="f"><span class="f-k" id="hfPriceName">매매가</span><select name="budget"><option value="">제한 없음</option><option value="3">3억원 이하</option><option value="4">4억원 이하</option><option value="5">5억원 이하</option><option value="6">6억원 이하</option><option value="7">7억원 이하</option><option value="8">8억원 이하</option><option value="9">9억원 이하</option><option value="10">10억원 이하</option><option value="12">12억원 이하</option><option value="15">15억원 이하</option><option value="20">20억원 이하</option><option value="30">30억원 이하</option></select></label>
+        <label class="f"><span class="f-k">전용면적</span><select name="area_type"><option value="">전체</option><option value="small">60㎡ 이하</option><option value="medium-small">60~85㎡</option><option value="medium">85~102㎡</option><option value="large">102㎡ 초과</option></select></label>
+        <button type="submit" class="btn btn-primary" id="hfGo">단지 보기</button>
+      </div>
+      <p class="hf-quick" id="hfQuick"><span>조건 예시</span><a href="calculators/search.html?budget=6&amp;subway_distance_max=500&amp;min_households=500">6억원 이하 역 500m</a><a href="calculators/search.html?budget=10&amp;area_type=medium-small&amp;commute_hub=%EA%B0%95%EB%82%A8&amp;commute_max=40">강남 40분·10억원 이하</a><a href="calculators/search.html?min_households=500&amp;school_top=10&amp;priority=school">학군 수요 상위 10%</a><a href="calculators/search.html?budget=15&amp;area_type=medium-small&amp;max_age_years=10">준공 10년 이내</a></p>
+    </form>
+  </div>
+</section>
 
 <!-- 간편 계산과 상세 계산은 같은 자금 조건을 사용한다. 현금·소득은 URL로 넘기지 않는다. -->
 <section class="home-tools quick-calc" aria-labelledby="quickTitle">
@@ -257,7 +284,7 @@
   </div>
 </section>
 
-<!-- ===== 단지·시세 ===== -->
+<!-- ===== 시세 ===== -->
 <section class="home-tools" id="market">
   <div class="container home-two">
     <div>
@@ -359,7 +386,8 @@
         <h4>도구</h4>
         <ul>
           <li><a href="calculators/index.html">계산기</a></li>
-          <li><a href="market.html">단지·시세</a></li>
+          <li><a href="calculators/search.html">단지 찾기</a></li>
+          <li><a href="market.html">시세</a></li>
           <li><a href="apt/">지역별 아파트 실거래</a></li>
           <li><a href="checklists/index.html">체크리스트</a></li>
         </ul>
@@ -389,6 +417,7 @@
 <script src="assets/app.js?v=9c7d1d1fcd"></script>
 <script src="assets/rates.js?v=7d8b1fc0e3"></script>
 <script src="assets/complex.js?v=8dd1988ab6"></script>
+<script src="assets/score.js?v=226f3e1a2c" defer></script>
 <script src="assets/closing.js?v=02d4102c27"></script>
 <script>
 (function () {
@@ -506,8 +535,59 @@
   function loanLine() { var o = read(FUND[0]); each(document, '.hq-loan', function (el) { el.textContent = '금리 ' + o.rate + '% · ' + o.term + '년' + (o.existingMonthly ? ' · 기존 월 ' + C.won(o.existingMonthly) : ''); }); }
   if (b.set) FUND.forEach(function (p) { fill(p, b); if (b.cash) edited.add(p); });
   loanLine();
-  // 홈에서 단지 찾기로 가면 방금 넣은 보유 현금을 조건으로 건다(찾기 화면에서 풀어 두었더라도)
-  document.addEventListener('click', function (e) { if (e.target.closest('a[href*="calculators/search.html"]')) { try { sessionStorage.removeItem('topda_finder_nocash'); } catch (err) { /* 저장 불가 환경 */ } } });
+  // 계산기에서 단지 찾기로 가면 넣은 보유 현금을 조건으로 걸고, 단지 찾기 구역에서 가면 걸지 않는다(저장한 현금은 그대로 둔다).
+  function withCash(on) { try { if (on) sessionStorage.removeItem('topda_finder_nocash'); else sessionStorage.setItem('topda_finder_nocash', '1'); } catch (err) { /* 저장 불가 환경 */ } }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href*="calculators/search.html"]'); if (!a) return;
+    if (a.closest('#homeCalc')) withCash(true); else if (a.closest('#finder, .home-paths')) withCash(false);
+  });
+
+  // ── 단지 찾기: 조건을 고르면 찾기 화면과 같은 목록으로 단지 수를 센다. 목록(약 0.9MB)은 조건을 처음 고를 때 받고, 찾기 화면이 이어서 쓴다.
+  (function () {
+    var f = $('homeFinder'), go = $('hfGo'), quick = $('hfQuick'), SALE = quick.innerHTML, list = {}, turn = 0;
+    var LEASE = [['3억원 이하 역 500m', 'budget=3&subway_distance_max=500&guarantee=1'], ['강남 40분·6억원 이하', 'budget=6&area_type=medium-small&commute_hub=강남&commute_max=40&guarantee=1'], ['학군 수요 상위 10%', 'school_top=10&priority=school&guarantee=1'], ['준공 10년 이내', 'area_type=medium-small&max_age_years=10&guarantee=1']];
+    var fillGu = function () {
+      var sido = f.sido.value, gu = f.gu; gu.innerHTML = '<option value="">전체</option>'; gu.disabled = !sido;
+      if (sido) C.loadBudget().then(function (rows) {
+        if (f.sido.value !== sido || gu.options.length > 1) return;
+        var keys = rows.map(function (r) { return r[0]; }).filter(function (k, i, all) { return k.split(' ')[0] === sido && all.indexOf(k) === i; });
+        keys.sort(function (x, y) { return x.localeCompare(y, 'ko'); }).forEach(function (k) { gu.add(new Option(k.split(' ').slice(1).join(' ') || k, k)); });
+      }).catch(function () { /* 시·도만으로 찾는다 */ });
+    };
+    var load = function (lease) {
+      if (!list.sale) list.sale = C.loadFinder();
+      if (lease && !list.lease) list.lease = Promise.all([list.sale, C.loadLease()]).then(function (r) { return C.leaseApts(r[0], r[1], new Date().toLocaleDateString('sv-SE'), window); });
+      return lease ? list.lease : list.sale;
+    };
+    var count = function () {
+      var my = ++turn, lease = f.deal.value === 'jeonse', cap = +f.budget.value;
+      var q = { region: f.gu.value || f.sido.value || undefined, area_type: f.area_type.value || undefined, budget_max: cap ? cap * 1e4 : undefined };
+      load(lease).then(function (apts) {
+        if (my !== turn || !apts.length || !window.TopdaScore) return;
+        go.textContent = TopdaScore.search(apts, q).length.toLocaleString() + '곳 보기';
+      }).catch(function () { list = {}; go.textContent = '단지 보기'; });
+    };
+    var paint = function (lease) {
+      var was = f.budget.value, caps = lease ? [1, 2, 3, 4, 5, 6, 8, 10] : [3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 30];
+      $('hfPriceName').textContent = lease ? '전세보증금' : '매매가';
+      f.budget.innerHTML = '<option value="">제한 없음</option>' + caps.map(function (v) { return '<option value="' + v + '">' + v + '억원 이하</option>'; }).join('');
+      f.budget.value = caps.indexOf(+was) >= 0 ? was : '';
+      quick.innerHTML = lease ? '<span>조건 예시</span>' + LEASE.map(function (x) { return '<a href="calculators/search.html?deal=jeonse&amp;' + encodeURI(x[1]).replace(/&/g, '&amp;') + '">' + x[0] + '</a>'; }).join('') : SALE;
+      document.querySelector('#finder .strip-link').href = 'calculators/search.html' + (lease ? '?deal=jeonse' : '');
+    };
+    f.addEventListener('change', function (e) {
+      if (e.target.name === 'deal') paint(f.deal.value === 'jeonse');
+      if (e.target.name === 'sido') fillGu();
+      count();
+    });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); withCash(false);
+      var p = new URLSearchParams(); new FormData(f).forEach(function (v, k) { if (v) p.set(k, v); });
+      location.href = f.action + (p.toString() ? '?' + p : '');
+    });
+    // 뒤로 돌아오면 브라우저가 고른 값을 되살리므로 화면을 그 값에 맞춘다.
+    window.addEventListener('pageshow', function () { if (f.deal.value) paint(true); if (f.sido.value && f.gu.options.length < 2) fillGu(); });
+  })();
   function keep(i) {
     if (i > 1) return;
     var o = read(panes[i]), other = panes[1 - i];

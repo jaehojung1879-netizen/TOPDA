@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>맞춤 내집 찾기 — 톺다</title>
+<title>아파트 단지 찾기 — 톺다</title>
 <meta name="robots" content="noindex,follow" />
 <meta name="description" content="보유 현금, 연소득, 지역, 면적, 역 거리 조건에 맞는 아파트를 대출 한도와 취득 부대비용을 반영해 검색합니다." />
 <!-- seo:meta -->
@@ -11,7 +11,7 @@
 <link rel="canonical" href="https://topda.kr/calculators/search.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=02d961bb6a" />
+<link rel="stylesheet" href="../assets/styles.css?v=0aa88f2347" />
 <link rel="stylesheet" href="../assets/complex.css?v=e5430b38c4" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <style>
@@ -25,7 +25,8 @@
   .finder-hint { font-size: var(--fs-xs); line-height: 1.5; color: var(--text-muted); display: block; font-weight: 400; }
   .f > .finder-hint { margin-top: 4px; }
   .finder-more-filters { border-top: 1px solid var(--border); padding: 12px 0 4px; }
-  .finder-more-filters summary { font-weight: 700; font-size: var(--fs-md); cursor: pointer; }
+  .finder-more-filters summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; font-size: var(--fs-md); line-height: 1.4; cursor: pointer; }
+  .finder-more-filters summary small { display: block; margin-top: 1px; font-size: var(--fs-xs); font-weight: 400; color: var(--text-muted); }
   .finder-more-filters[open] summary { margin-bottom: 12px; }
   .finder-actions { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 8px; margin: 0 -16px; padding: 10px 16px; background: var(--surface-2); border-top: 1px solid var(--border); }
   .finder-actions .btn { min-height: var(--ctl); } .finder-actions .btn-primary { flex: 1; }
@@ -244,7 +245,8 @@
     <a href="../index.html" class="brand"><span class="brand-mark"></span>톺다</a>
     <nav class="nav">
       <a href="../calculators/index.html" data-nav>계산기</a>
-      <a href="../market.html" data-nav class="active">단지·시세</a>
+      <a href="../calculators/search.html" data-nav class="active">단지 찾기</a>
+      <a href="../market.html" data-nav>시세</a>
       <a href="../guides.html" data-nav>가이드</a>
       <a href="../checklists/index.html" data-nav>체크리스트</a>
     </nav>
@@ -254,7 +256,8 @@
   </div>
   <div class="mobile-menu" data-mobile-menu>
     <a href="../calculators/index.html">계산기</a>
-    <a href="../market.html">단지·시세</a>
+    <a href="../calculators/search.html">단지 찾기</a>
+    <a href="../market.html">시세</a>
     <a href="../guides.html">가이드</a>
     <a href="../checklists/index.html">체크리스트</a>
     <a href="../board.html">게시판</a>
@@ -264,8 +267,8 @@
 
 <main class="container">
   <div class="article-header">
-    <div class="breadcrumb"><a href="../index.html">홈</a> / <a href="../market.html">단지·시세</a> / 맞춤 내집 찾기</div>
-    <h1>맞춤 내집 찾기</h1>
+    <div class="breadcrumb"><a href="../index.html">홈</a> / 단지 찾기</div>
+    <h1>단지 찾기</h1>
   </div>
 
   <div class="finder-top">
@@ -298,7 +301,7 @@
         <label class="f half"><span class="f-k">역까지 거리</span><span data-unit="m"><input id="f-subway" name="subway_distance_max" type="number" min="0" step="50" inputmode="numeric" placeholder="500" /></span></label>
       </fieldset>
       <details class="finder-more-filters" id="finderMoreFilters">
-        <summary>상세 조건</summary>
+        <summary><span>상세 조건<small>통근 시간, 준공, 세대수, 학군, 주차</small></span></summary>
         <div class="fg">
         <label class="f"><span class="f-k">단지명</span><input id="f-search" name="search" type="search" placeholder="예: 래미안" /></label>
         <label class="f"><span class="f-k">점수 우선순위</span><select id="f-priority" name="priority"><option value="">기본 비중</option><option value="transit">교통</option><option value="school">학군</option><option value="complex">연식·세대수</option><option value="living">생활 편의</option><option value="trend" data-for="sale">가격 흐름</option><option value="safety" data-for="jeonse">보증금 안전</option></select><span class="finder-hint">선택한 항목의 비중이 45%로 올라갑니다.</span></label>
@@ -425,7 +428,7 @@
   </div>
 </div>
 
-<section class="content-comments" data-comments data-comment-type="page" data-comment-key="calculator:search" data-comment-title="맞춤 내집 찾기" data-comment-page="/calculators/search.html"></section>
+<section class="content-comments" data-comments data-comment-type="page" data-comment-key="calculator:search" data-comment-title="단지 찾기" data-comment-page="/calculators/search.html"></section>
 <script src="../assets/supabase-client.js?v=f3fcb8c375"></script>
 <script src="../assets/comments.js?v=5cf2e12589"></script>
 <div class="cx-bar" id="cxBar" hidden><div class="container"><span id="cxBarText"></span><a class="btn btn-primary" href="compare.html">비교하기</a></div></div>
@@ -440,7 +443,8 @@
         <h4>도구</h4>
         <ul>
           <li><a href="../calculators/index.html">계산기</a></li>
-          <li><a href="../market.html">단지·시세</a></li>
+          <li><a href="../calculators/search.html">단지 찾기</a></li>
+          <li><a href="../market.html">시세</a></li>
           <li><a href="../apt/">지역별 아파트 실거래</a></li>
           <li><a href="../checklists/index.html">체크리스트</a></li>
         </ul>
@@ -1143,7 +1147,7 @@
           num0(a.around && a.around.academy), num0(a.around && a.around.care), num0(a.around && a.around.park_m < 9999 ? a.around.park_m : null),
           a.built_year || null, num0(a.households), a.zone ? a.zone.label : null, jr, jr == null ? null : lease ? '이 면적' : a._jr_region ? '지역 평균' : '이 단지', r.total].concat(areaKeys.map(function (k) { return Math.round(r.areas[k]); })).concat([{ low: '낮음', mid: '비슷', high: '높음' }[S.valueBand(a.value)] || null, new URL(C.reportUrl(a.id, u.area_m2 && C.areaKey(u.area_m2)), location.href).href]));
     }));
-    var info = [[{ v: '톺다 맞춤 내집 찾기', s: 'title' }], [{ v: '만든 날', s: 'bold' }, new Date()],
+    var info = [[{ v: '톺다 단지 찾기', s: 'title' }], [{ v: '만든 날', s: 'bold' }, new Date()],
       [{ v: '조건', s: 'bold' }, applied.map(function (x) { return x[1]; }).join(' · ') || '없음'], [{ v: '정렬', s: 'bold' }, sortSel.options[sortSel.selectedIndex].text],
       [{ v: '담은 단지', s: 'bold' }, list.length.toLocaleString() + '곳' + (curList.length > EXCEL_MAX ? ' (조건에 맞는 ' + curList.length.toLocaleString() + '곳 중 앞에서부터)' : '')],
       [{ v: '시세 기준', s: 'bold' }, '해당 면적의 최근 3건 중앙값(국토교통부 ' + (lease ? '전월세 실거래가, 최근 6개월 신규 전세' : '실거래가') + ')'], [{ v: '거리 기준', s: 'bold' }, '단지 대표 좌표에서 잰 직선거리'],
