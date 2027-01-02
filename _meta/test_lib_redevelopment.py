@@ -59,6 +59,49 @@ class Match(unittest.TestCase):
         self.assertEqual(self.run_match(z, (rec("새집", by=2020), (65, 32)), (rec("신반포7", d="반포동"), (65, 32)), (rec("모름", by=None), (65, 32))), [])
 
 
+    def test_sibling_on_the_same_lot(self):
+        z = zone("신반포7차", "잠원동65-32")
+        self.assertEqual(self.run_match(z, (rec("신반포7"), (65, 32)), (rec("신반포8"), (65, 32))), [("신반포7", "지번")])
+
+    def test_name_without_households(self):
+        z = zone("우성아파트", "잠원동10")
+        del z["hh"]
+        self.assertEqual(self.run_match(z, (rec("우성"), (11, 0))), [("우성", "동+이름")])
+        self.assertEqual(self.run_match(z, (rec("우성"), (11, 0)), (rec("우성아파트"), (12, 0))), [])
+
+
+class MatchNames(unittest.TestCase):
+    """지번이 없는 국토교통부 자료와 시 고시"""
+
+    def names(self, z, *records):
+        z = {"rk": "경기 남양주시", "type": "재건축", "stage": "추진위", **z}
+        return [(r["d"], r["n"]) for _, r, _ in Z.match([z], list(records), {})]
+
+    def test_only_when_one_dong_has_the_name(self):
+        a, b = rec("삼익", "파장동"), rec("삼익", "정자동")
+        self.assertEqual(self.names({"name": "1구역(삼익아파트)"}, a), [("파장동", "삼익")])
+        self.assertEqual(self.names({"name": "1구역(삼익아파트)"}, a, b), [])
+        self.assertEqual(self.names({"name": "1구역(삼익아파트)", "dong": "정자동", "as": "삼익"}, a, b), [("정자동", "삼익")])
+
+    def test_zone_name_tells_the_dong(self):
+        here, there = rec("서울", "평내동"), rec("진주(1차)", "오남읍 오남리")
+        self.assertEqual(self.names({"name": "평내1(진주아파트)"}, here, there), [])
+        self.assertEqual(self.names({"name": "평내1(서울아파트)"}, here, there), [("평내동", "서울")])
+
+    def test_bundle_and_suffix(self):
+        rows = [rec(f"주공{i}", "하안동") for i in (1, 10, 11)]
+        self.assertEqual(self.names({"name": "하안주공10·11단지"}, *rows), [("하안동", "주공10"), ("하안동", "주공11")])
+        self.assertEqual(self.names({"name": "장원맨션재건축사업"}, rec("장원맨션", "범어동")), [("범어동", "장원맨션")])
+        self.assertEqual(self.names({"name": "115-12"}, *rows), [])
+
+    def test_notice_uses_exact_names(self):
+        z = {"name": "은하마을", "dong": "중동", "is": ["은하마을(대우)"], "by": ["부천시 고시", "2026-08"], "stage": "시행자지정"}
+        a, b = rec("은하마을(대우)", "중동"), rec("은하마을(동부)", "중동")
+        self.assertEqual(self.names(z, a, b), [("중동", "은하마을(대우)")])
+        Z.attach({"경기 부천시 원미구": [a, b]}, {"zones": [{"rk": "경기 부천시 원미구", "type": "재건축", **z}]}, {"map": {}, "by_dong": {}})
+        self.assertEqual(a["rz"], ["재건축", "시행자지정", "은하마을", None, None, ["부천시 고시", "2026-08"]])
+
+
 class Attach(unittest.TestCase):
     def test_later_stage_wins_and_wrong_address_is_ignored(self):
         a, b = rec("신반포7"), rec("신반포8")
@@ -78,8 +121,21 @@ class Data(unittest.TestCase):
             self.assertIn(z["stage"], Z.STAGES)
             self.assertIn(z["type"], ("재건축", "재개발"))
             self.assertIn(z["rk"].split()[0], doc["sources"])
+            if "lot" not in z:
+                self.assertNotEqual(z["stage"], "착공", z)   # 이미 헐린 단지다
+            if "by" in z:
+                self.assertRegex(" ".join(z["by"]), r"^\S+시 고시 20\d\d-(0[1-9]|1[0-2])$")
             for m in z.get("move", []):
                 self.assertRegex(m or "2026-01", r"^20\d\d-(0[1-9]|1[0-2])$")
+
+    def test_notice_names_exist(self):
+        """고시 목록의 단지 이름이 실거래 자료의 표기와 어긋나면 조용히 빠지므로 여기서 막는다."""
+        with open(os.path.join(HERE, "..", "data", "redevelopment.json"), encoding="utf-8") as f:
+            zones = [z for z in json.load(f)["zones"] if "is" in z]
+        with open(os.path.join(HERE, "..", "site", "assets", "complex_addr.json"), encoding="utf-8") as f:
+            addr = json.load(f)["map"]
+        self.assertGreater(len(zones), 10)
+        self.assertEqual([(z["rk"], n) for z in zones for n in z["is"] if f"{z['rk']}|{n}" not in addr], [])
 
 
 if __name__ == "__main__":
