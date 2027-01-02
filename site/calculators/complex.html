@@ -67,7 +67,7 @@
       <li><strong>점수</strong>는 교통 28, 학군 20, 단지 22, 생활 12, 가격 흐름 10, 거래 8로 합칩니다. 지난 1년 자료로 매긴 값이며 앞으로의 가격을 말하지 않습니다.</li>
       <li><strong>학군 수요</strong>는 고학년 쏠림과 전입·전출, 중학교 학급당 학생 수로 잰 값입니다. 학교의 우열이 아니며, 가까운 학교 기준이라 배정 학교와 다를 수 있습니다.</li>
     </ul></details>
-    <p class="cx-note">출처: 국토교통부 실거래가 공개시스템, 건축물대장(공동주택가격), K-apt 공동주택관리정보시스템, 한국부동산원, 학교알리미, 카카오 로컬. 세금 근거: 지방세법, 지방세법 시행령, 종합부동산세법, 주택도시기금법 시행령.</p>
+    <p class="cx-note">출처: 국토교통부 실거래가 공개시스템, 건축물대장(공동주택가격), K-apt 공동주택관리정보시스템, 한국부동산원, 학교알리미, 카카오 로컬, 서울특별시 도시정비사업 통계. 세금 근거: 지방세법, 지방세법 시행령, 종합부동산세법, 주택도시기금법 시행령.</p>
     <p class="cx-note">본 계산기는 일반 정보 제공용입니다. 계약 전 등기부등본과 현장, 대출 한도와 세액은 반드시 따로 확인하세요.</p>
   </section>
 </main>
@@ -115,9 +115,9 @@
 
 <script src="../assets/kmap.js?v=8ea8089138"></script>
 <script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=75c8a6a87c"></script>
+<script src="../assets/app.js?v=9c7d1d1fcd"></script>
 <script src="../assets/score.js?v=226f3e1a2c"></script>
-<script src="../assets/complex.js?v=418456df3b"></script>
+<script src="../assets/complex.js?v=8dd1988ab6"></script>
 <script src="../assets/closing.js?v=02d4102c27"></script>
 <script>
 (function () {
@@ -145,7 +145,7 @@
       if (!rec) { fail(key.rk + '에서 「' + key.n + '」 단지를 찾지 못했습니다. 최근 12개월 안에 신고된 매매가 없으면 나오지 않습니다.'); return; }
       bond = r[3];
       var groups = C.groupByArea(rec.t), units = C.regionUnits(r[1].complexes);
-      S = { man: r[0], all: r[1].complexes, rk: key.rk, rec: rec, id: C.idOf(key.rk, rec), groups: groups, units: units,
+      S = { man: r[0], all: r[1].complexes, rk: key.rk, rec: rec, zone: C.recZone(rec), id: C.idOf(key.rk, rec), groups: groups, units: units,
         since: r[2] && r[2].since, flow: r[2] && r[2].regions.filter(function (f) { return f.k === key.rk; })[0],
         months: C.monthList(r[0].window), reg: C.regulation(key.rk, rec.d, RATES), gu: key.rk.split(' ').slice(1).join(' '), price: null, showAll: false };
       var apts = r[1].complexes.filter(function (c) { return c.t.length; }).map(function (c) { return C.toApt(key.rk, c, r[0].latest_date); });
@@ -168,6 +168,7 @@
     var r = S.rec, out = [], y = r.by && new Date().getFullYear() - r.by;
     if (r.by) out.push(r.by + '년 준공 (' + (y < 1 ? '1년 미만' : y + '년차') + ')');
     if (r.hh) out.push(r.hh.toLocaleString() + '세대');
+    if (S.zone) out.push(S.zone.label);
     if (r.sw && r.sw[1] <= 1000) out.push(r.sw[0] + ' 직선 ' + r.sw[1] + 'm');
     if (S.reg.regulated) out.push('규제지역', '토지거래허가구역 ~' + S.reg.zone.validUntil.replace(/-/g, '.'));
     return out.map(function (t) { return '<span>' + C.esc(t) + '</span>'; }).join('');
@@ -178,7 +179,7 @@
     document.title = name + ' 단지 리포트 — 톺다';
     var html = '<div class="cx-title"><div><h1>' + C.esc(name) + '</h1><div class="place">' + C.esc(r.ad || S.rk + ' ' + r.d)
       + (r.dn ? ' · 신고명 ' + C.esc(r.n) : '') + '</div></div><div class="cx-actions"><button type="button" class="btn btn-secondary" id="cxSave"></button><button type="button" class="btn btn-primary" id="cxAdd"></button><button type="button" class="btn btn-secondary" id="cxShare">링크 복사</button></div></div>'
-      + '<div class="cx-facts">' + chips() + '</div><p class="cx-note" id="cxMsg" role="status"></p>';
+      + '<div class="cx-facts">' + chips() + '</div>' + (S.zone ? '<p class="cx-note">' + C.esc(C.zoneNote(S.zone, (S.man.redev || {})[S.rk.split(' ')[0]])) + '</p>' : '') + '<p class="cx-note" id="cxMsg" role="status"></p>';
     if (!g) {
       body.innerHTML = html + '<div class="cx-empty">최근 12개월 안에 유효한 매매가 없습니다' + (r.xc ? '(해제 신고 ' + r.xc + '건).' : '.') + ' 기준가와 비용은 계산하지 않습니다.</div>';
       paintAdd();
@@ -264,7 +265,7 @@
       + kv('매매가와 전세가 차이', (j.gap < 0 ? '−' : '') + C.man(Math.abs(j.gap)) + '원', j.gap < 0 ? '전세가 매매보다 높음' : '');
     else if (S.man.rents) out = kv('전세 기준가', '자료 없음', '최근 6개월 신규 전세 신고 없음');
     if (S.flow && S.flow.jr != null) out += kv(S.gu + ' 평균 전세가율', S.flow.jr + '%', S.flow.je ? '한국부동산원 통계' : '전월세 실거래');
-    var low = (S.rec.lo || []).indexOf(g.key) >= 0, note = !j ? '' : S.rec.rb ? '준공 30년이 넘고 전세가율이 지역보다 낮아 재건축 기대가 매매가에 반영된 단지로 추정합니다. 전세로 계약한다면 정비사업 단계와 이주 시기를 확인하세요.'
+    var low = (S.rec.lo || []).indexOf(g.key) >= 0, note = !j ? '' : S.zone ? '이주가 시작되면 전세 계약 기간을 채우지 못할 수 있습니다. 계약 전에 이주 시기를 확인하세요.' : S.rec.rb ? '준공 30년이 넘고 전세가율이 지역보다 낮아 재건축 기대가 매매가에 반영된 단지로 추정합니다. 전세로 계약한다면 정비사업 단계와 이주 시기를 확인하세요.'
       : low ? '전세가율이 지역 중간값의 60%에 못 미칩니다. 임대주택이나 가족 간 계약이 섞였을 수 있습니다.' : '';
     if (S.rec.jp) note += (note ? ' ' : '') + '임대주택으로 보이는 전세 계약 ' + S.rec.jp + '건은 시세에서 제외했습니다.';
     return out ? '<dl class="cx-kv">' + out + '</dl>' + (note ? '<p class="cx-note">' + note + '</p>' : '') : '';
@@ -456,7 +457,7 @@
   }
   function infoHtml() {
     var r = S.rec, off = C.officialFor(r, S.g.key), f = C.facts({ rec: r, group: null, pos: null, gu: S.gu });
-    var rows = [['준공', r.by ? r.by + '년' : null], ['세대수', r.hh ? r.hh.toLocaleString() + '세대' : null], ['시공사', r.bl], ['세대당 주차', r.pk ? r.pk + '대' : null],
+    var rows = [['준공', r.by ? r.by + '년' : null], ['세대수', r.hh ? r.hh.toLocaleString() + '세대' : null], ['정비사업', S.zone ? S.zone.label + ' (' + r.rz[2] + ')' : null], ['시공사', r.bl], ['세대당 주차', r.pk ? r.pk + '대' : null],
       ['관리비', r.mf ? '평당 월 ' + r.mf.toLocaleString() + '원' : null], ['공시가격', off ? C.won(off.value) + ' (전용 ' + S.g.label + ' 중앙값, ' + String(off.day).replace(/(\d{4})(\d\d)(\d\d)/, '$1.$2.$3') + ')' : null],
       ['12개월 거래', r.t.length + '건' + (r.xc ? ' · 해제 ' + r.xc + '건' : '')]].filter(function (x) { return x[1]; });
     return '<div><table class="sheet"><tbody>' + rows.map(function (x) { return '<tr><th scope="row">' + x[0] + '</th><td>' + C.esc(x[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>'

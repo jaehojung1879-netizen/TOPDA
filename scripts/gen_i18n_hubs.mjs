@@ -275,7 +275,7 @@ ${g.ref.map(cardHtml).join('\n')}
 
 ${footer(c)}
 
-<script src="../assets/app.js?v=75c8a6a87c"></script>
+<script src="../assets/app.js?v=9c7d1d1fcd"></script>
 </body>
 </html>
 `;
@@ -454,7 +454,7 @@ ${m.tools.map(toolHtml).join('\n')}
 
 ${footer(c)}
 
-<script src="../assets/app.js?v=75c8a6a87c"></script>
+<script src="../assets/app.js?v=9c7d1d1fcd"></script>
 <script>
 (function () {
   Promise.all([

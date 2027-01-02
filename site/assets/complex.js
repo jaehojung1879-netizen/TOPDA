@@ -543,7 +543,21 @@
         around: c.ac && c.ac[i] >= 0 ? { academy: c.ac[i], care: c.cl[i], night: c.nr[i], park_m: c.pm[i] } : null,
       });
     }
+    (f.rz || []).forEach(function (z) { out[z[0]].zone = zoneOf(z[1], z[2], z[3], z[4]); });
     return out;
+  }
+  /** 정비사업 구역 안 단지(_meta/lib_redevelopment.py). 구역 자료가 있는 지역은 manifest.redev 에 [자료 이름, 기준월]이 있다. */
+  var ZONE_STAGE = { 구역지정: '정비구역 지정', 추진위: '추진위원회', 조합설립: '조합설립인가', 건축심의: '건축심의', 사업시행: '사업시행인가', 관리처분: '관리처분인가', 착공: '착공' };
+  function zoneOf(type, stage, from, to) {
+    return { type: type, stage: stage, short: type + ' ' + stage, label: type + ' ' + (ZONE_STAGE[stage] || stage), from: from || null, to: to || null, late: !!from || stage === '관리처분' || stage === '착공' };
+  }
+  function recZone(rec) { return rec && rec.rz ? zoneOf(rec.rz[0], rec.rz[1], rec.rz[3], rec.rz[4]) : null; }
+  function ymKo(m) { return m.slice(0, 4) + '년 ' + +m.slice(5) + '월'; }
+  /** 정비사업 안내 문장. src = manifest.redev[시·도] */
+  function zoneNote(z, src, forLease) {
+    return (src ? src[0] + '(' + ymKo(src[1]) + ' 기준)에 ' : '공공 정비사업 자료에 ') + z.label + ' 단계로 나옵니다.'
+      + (z.from ? ' 이주 기간은 ' + ymKo(z.from) + (z.to && z.to !== z.from ? '부터 ' + (z.to.slice(0, 4) === z.from.slice(0, 4) ? ymKo(z.to).slice(6) : ymKo(z.to)) + '까지입니다.' : '부터입니다.') : '')
+      + (forLease ? ' 이주가 시작되면 계약 기간을 채우지 못할 수 있으니 이주 시기를 확인하세요.' : z.late ? (z.from ? '' : ' 이주를 앞두었거나 시작한 단계입니다.') + ' 입주할 수 있는지 먼저 확인하세요.' : '');
   }
   /** 주변 자료(_meta/lib_amenity.py). 맞춤 찾기 목록의 값(build_complex_shards.py amenity_cols)과 같아야 한다. */
   function aroundOf(am) {
@@ -996,7 +1010,7 @@
     lineChart: lineChart, barChart: barChart, paceChart: paceChart,
     costs: costs, rentGap: rentGap, breakEven: breakEven, affordable: affordable, maxPrice: maxPrice, withinBudget: withinBudget, loadBudget: loadBudget, loadBusy: loadBusy,
     RENTERS: RENTERS, loadLease: loadLease, leaseApts: leaseApts, leaseCosts: leaseCosts, leaseable: leaseable, maxDeposit: maxDeposit, facts: facts, searchIndex: searchIndex, attachSearch: attachSearch,
-    manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadHistory: loadHistory, loadFinder: loadFinder, unpackFinder: unpackFinder, toApt: toApt, scoreRows: scoreRows, unpackDeals: unpackDeals, loadBond: loadBond,
+    manifest: manifest, loadRegion: loadRegion, loadIndex: loadIndex, loadFlow: loadFlow, loadHistory: loadHistory, loadFinder: loadFinder, unpackFinder: unpackFinder, recZone: recZone, zoneNote: zoneNote, toApt: toApt, scoreRows: scoreRows, unpackDeals: unpackDeals, loadBond: loadBond,
     wideTable: wideTable, handoff: handoff, basket: basket, toggleBasket: toggleBasket, setBasket: function (b) { writeStore(BASKET, b); },
     buyer: buyer, saveBuyer: saveBuyer, fundFields: fundFields, readFund: readFund, balance: balance, clearBuyer: clearBuyer, recent: recent, addRecent: addRecent, saved: saved, savedOf: savedOf, toggleSaved: toggleSaved, savedRows: savedRows, savedTable: savedTable,
     parseMan: parseMan, moneyFields: moneyFields, refreshMan: refreshMan, manValue: manValue, setMan: setMan,
