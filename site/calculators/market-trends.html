@@ -10,8 +10,8 @@
 <link rel="canonical" href="https://topda.kr/calculators/market-trends.html" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/styles.css?v=9b89994e88" />
-<link rel="stylesheet" href="../assets/complex.css?v=14b7c718b2" />
+<link rel="stylesheet" href="../assets/styles.css?v=02d961bb6a" />
+<link rel="stylesheet" href="../assets/complex.css?v=e5430b38c4" />
 </head>
 <body>
 
@@ -69,7 +69,12 @@
   </section>
   <section class="cx-sec">
     <h2>지역별 순위</h2>
-        <div class="cx-table"><table class="sheet"><thead><tr id="mktHead"></tr></thead><tbody id="mktRows"></tbody></table></div>
+    <div class="cx-view" id="mktView" role="group" aria-label="표에 표시할 지표">
+      <button type="button" class="cx-chip" data-v="sale" aria-pressed="true">매매</button>
+      <button type="button" class="cx-chip" data-v="lease" aria-pressed="false">전세</button>
+      <button type="button" class="cx-chip" data-v="deal" aria-pressed="false">거래·최고점</button>
+    </div>
+        <div class="cx-table" id="mktTable" data-view="sale"><table class="sheet"><thead><tr id="mktHead"></tr></thead><tbody id="mktRows"></tbody></table></div>
     <button type="button" class="btn btn-secondary cx-more" id="mktAll" hidden></button>
     <p class="cx-note">다른 도시와 이름이 같은 구(서울 중구, 부산 중구 등)는 통계표에서 값을 구분할 수 없어 지수를 비워 둡니다.</p>
   </section>
@@ -129,7 +134,7 @@
 
 <script src="../assets/region.js?v=20260629"></script>
 <script src="../assets/rates.js?v=7d8b1fc0e3"></script>
-<script src="../assets/app.js?v=bde394767e"></script>
+<script src="../assets/app.js?v=edb1a1a39b"></script>
 <script src="../assets/complex.js?v=59a5deff9b"></script>
 <script>
 (function () {
@@ -137,6 +142,10 @@
   var C = window.TopdaComplex, $ = function (id) { return document.getElementById(id); };
   var F, M, ROWS = [], sido = '전체', sort = { k: 'y', d: -1 }, pick = null, all = false, SHOW = 20;
   var COLS = [['key', '지역'], ['y', '매매 1년'], ['q', '매매 3개월'], ['jy', '전세 1년'], ['jr', '전세가율'], ['m84', '84㎡ 중앙값'], ['vol', '최근 거래'], ['volChange', '거래 증감']];
+  // 휴대폰에서는 지역과 고른 묶음의 세 열만 보인다. 84㎡ 중앙값은 매매와 전세에 함께 둔다.
+  var VIEW = { y: 'v-sale', q: 'v-sale', m84: 'v-sale v-lease', jy: 'v-lease', jr: 'v-lease', vol: 'v-deal', volChange: 'v-deal', hi: 'v-deal' };
+  var FIRST = { sale: 'y', lease: 'jy', deal: 'vol' };
+  var num = function (k) { return ' class="num v ' + VIEW[k] + '"'; };
   var p1 = function (v) { return v == null ? '—' : C.pct(v); };
   function card(k, v, s) { return '<div><dt>' + C.esc(k) + '</dt><dd>' + C.esc(v) + (s ? '<small>' + C.esc(s) + '</small>' : '') + '</dd></div>'; }
   function monthsFrom(m, n) { var y = +m.slice(0, 4), k = +m.slice(5), out = []; for (var i = 0; i < n; i += 1) { out.push(y + '-' + String(k).padStart(2, '0')); k += 1; if (k > 12) { k = 1; y += 1; } } return out; }
@@ -155,12 +164,12 @@
       if (x == null || y == null) return (x == null) - (y == null);
       return (typeof x === 'string' ? x.localeCompare(y, 'ko') : x - y) * sort.d;
     });
-    $('mktHead').innerHTML = COLS.map(function (c, i) { return '<th' + (i ? ' class="num"' : '') + ' aria-sort="' + (c[0] === sort.k ? (sort.d > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" class="cx-sort" data-k="' + c[0] + '" aria-pressed="' + (c[0] === sort.k) + '">' + c[1] + '</button></th>'; }).join('');
+    $('mktHead').innerHTML = COLS.map(function (c, i) { return '<th' + (i ? num(c[0]) : '') + ' aria-sort="' + (c[0] === sort.k ? (sort.d > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" class="cx-sort" data-k="' + c[0] + '" aria-pressed="' + (c[0] === sort.k) + '">' + c[1] + '</button></th>'; }).join('');
     $('mktAll').hidden = all || rows.length <= SHOW;
     $('mktAll').textContent = '전체 ' + rows.length + '곳 보기';
     if (!all) rows = rows.slice(0, SHOW);
     $('mktRows').innerHTML = rows.map(function (r) {
-      return '<tr' + (r.key === pick ? ' class="on"' : '') + '><td><button type="button" class="cx-pick" data-r="' + C.esc(r.key) + '">' + C.esc(r.key) + '</button></td><td class="num">' + p1(r.y) + '</td><td class="num">' + p1(r.q) + '</td><td class="num">' + p1(r.jy) + '</td><td class="num">' + (r.jr == null ? '—' : r.jr + '%') + '</td><td class="num">' + (r.m84 ? C.man(r.m84) + '원' : '—') + '</td><td class="num">' + (r.vol == null ? '—' : r.vol.toLocaleString() + '건') + '</td><td class="num">' + (r.volChange == null ? '—' : C.pct(r.volChange, 0)) + '</td>' + (F.since ? '<td class="num">' + (r.hi == null ? '—' : r.hi === 0 ? '최고' : C.pct(r.hi)) + '</td>' : '') + '</tr>';
+      return '<tr' + (r.key === pick ? ' class="on"' : '') + '><td><button type="button" class="cx-pick" data-r="' + C.esc(r.key) + '">' + C.esc(r.key) + '</button></td><td' + num('y') + '>' + p1(r.y) + '</td><td' + num('q') + '>' + p1(r.q) + '</td><td' + num('jy') + '>' + p1(r.jy) + '</td><td' + num('jr') + '>' + (r.jr == null ? '—' : r.jr + '%') + '</td><td' + num('m84') + '>' + (r.m84 ? C.man(r.m84) + '원' : '—') + '</td><td' + num('vol') + '>' + (r.vol == null ? '—' : r.vol.toLocaleString() + '건') + '</td><td' + num('volChange') + '>' + (r.volChange == null ? '—' : C.pct(r.volChange, 0)) + '</td>' + (F.since ? '<td' + num('hi') + '>' + (r.hi == null ? '—' : r.hi === 0 ? '최고' : C.pct(r.hi)) + '</td>' : '') + '</tr>';
     }).join('');
   }
   function pace() { C.paceChart($('mktPace'), shown(), pick, function (k) { choose(k, true); }); }
@@ -223,6 +232,13 @@
   }
 
   $('mktSido').addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (b) { sido = b.dataset.s; chips(); pace(); table(); } });
+  $('mktView').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-v]'); if (!b) return;
+    var v = b.dataset.v; $('mktTable').dataset.view = v;
+    [].forEach.call(this.children, function (x) { x.setAttribute('aria-pressed', x === b); });
+    // 정렬 기준 열이 가려지면 보이는 첫 열 기준으로 바꾼다.
+    if (sort.k !== 'key' && VIEW[sort.k].indexOf('v-' + v) < 0) { sort = { k: FIRST[v], d: -1 }; table(); }
+  });
   $('mktHead').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; sort = { k: b.dataset.k, d: sort.k === b.dataset.k ? -sort.d : b.dataset.k === 'key' ? 1 : -1 }; table(); var n = $('mktHead').querySelector('[data-k="' + sort.k + '"]'); if (n) n.focus(); });
   $('mktRows').addEventListener('click', function (e) { var b = e.target.closest('[data-r]'); if (b) choose(b.dataset.r, true); });
   $('mktAll').addEventListener('click', function () { all = true; table(); });
