@@ -543,18 +543,19 @@
         around: c.ac && c.ac[i] >= 0 ? { academy: c.ac[i], care: c.cl[i], night: c.nr[i], park_m: c.pm[i] } : null,
       });
     }
-    (f.rz || []).forEach(function (z) { out[z[0]].zone = zoneOf(z[1], z[2], z[3], z[4]); });
+    (f.rz || []).forEach(function (z) { out[z[0]].zone = zoneOf(z[1], z[2], z[3], z[4], z[5]); });
     return out;
   }
   /** 정비사업 구역 안 단지(_meta/lib_redevelopment.py). 구역 자료가 있는 지역은 manifest.redev 에 [자료 이름, 기준월]이 있다. */
-  var ZONE_STAGE = { 구역지정: '정비구역 지정', 추진위: '추진위원회', 조합설립: '조합설립인가', 건축심의: '건축심의', 사업시행: '사업시행인가', 관리처분: '관리처분인가', 착공: '착공' };
-  function zoneOf(type, stage, from, to) {
-    return { type: type, stage: stage, short: type + ' ' + stage, label: type + ' ' + (ZONE_STAGE[stage] || stage), from: from || null, to: to || null, late: !!from || stage === '관리처분' || stage === '착공' };
+  var ZONE_STAGE = { 구역지정: '정비구역 지정', 추진위: '추진위원회', 조합설립: '조합설립인가', 시행자지정: '사업시행자 지정', 건축심의: '건축심의', 사업시행: '사업시행인가', 관리처분: '관리처분인가', 착공: '착공' };
+  function zoneOf(type, stage, from, to, by) {
+    return { type: type, stage: stage, short: type + ' ' + stage, label: type + ' ' + (ZONE_STAGE[stage] || stage), from: from || null, to: to || null, late: !!from || stage === '관리처분' || stage === '착공', by: by || null };
   }
-  function recZone(rec) { return rec && rec.rz ? zoneOf(rec.rz[0], rec.rz[1], rec.rz[3], rec.rz[4]) : null; }
+  function recZone(rec) { return rec && rec.rz ? zoneOf(rec.rz[0], rec.rz[1], rec.rz[3], rec.rz[4], rec.rz[5]) : null; }
   function ymKo(m) { return m.slice(0, 4) + '년 ' + +m.slice(5) + '월'; }
-  /** 정비사업 안내 문장. src = manifest.redev[시·도] */
+  /** 정비사업 안내 문장. src = manifest.redev[시·도]. 시 고시로 확인한 구역은 z.by 에 자료가 따로 있다. */
   function zoneNote(z, src, forLease) {
+    src = z.by || src;
     return (src ? src[0] + '(' + ymKo(src[1]) + ' 기준)에 ' : '공공 정비사업 자료에 ') + z.label + ' 단계로 나옵니다.'
       + (z.from ? ' 이주 기간은 ' + ymKo(z.from) + (z.to && z.to !== z.from ? '부터 ' + (z.to.slice(0, 4) === z.from.slice(0, 4) ? ymKo(z.to).slice(6) : ymKo(z.to)) + '까지입니다.' : '부터입니다.') : '')
       + (forLease ? ' 이주가 시작되면 계약 기간을 채우지 못할 수 있으니 이주 시기를 확인하세요.' : z.late ? (z.from ? '' : ' 이주를 앞두었거나 시작한 단계입니다.') + ' 입주할 수 있는지 먼저 확인하세요.' : '');
@@ -566,7 +567,7 @@
   function memberLimit(z, regulated, rule) {
     if (!z || !regulated || !rule || !rule.from[z.type]) return null;
     var order = Object.keys(ZONE_STAGE), now = order.indexOf(z.stage) >= order.indexOf(rule.from[z.type]), rebuild = z.type === '재건축';
-    var gate = ZONE_STAGE[rule.from[z.type]] + (rebuild ? '(신탁 방식은 사업시행자 지정)' : '');
+    var gate = ZONE_STAGE[rule.from[z.type]] + (rebuild ? '(신탁·공공 방식은 사업시행자 지정)' : '');
     return {
       now: now,
       title: now ? '지금 사면 조합원이 되지 못할 수 있습니다' : ZONE_STAGE[rule.from[z.type]] + ' 뒤에는 조합원 지위를 넘겨받기 어렵습니다',

@@ -101,8 +101,8 @@ for (const rk of RATES.regulatedAreas.regions) ok(man.files[rk], '규제지역 �
 {
   const rule = RATES.redevMembership, z = (type, stage) => ({ type, stage });
   const now = (type, stage) => C.memberLimit(z(type, stage), true, rule).now;
-  ok(!now('재건축', '구역지정') && !now('재건축', '추진위') && ['조합설립', '건축심의', '사업시행', '관리처분', '착공'].every((s) => now('재건축', s)), '재건축 제한 시점');
-  ok(['구역지정', '추진위', '조합설립', '건축심의', '사업시행'].every((s) => !now('재개발', s)) && now('재개발', '관리처분') && now('재개발', '착공'), '재개발 제한 시점');
+  ok(!now('재건축', '구역지정') && !now('재건축', '추진위') && ['조합설립', '시행자지정', '건축심의', '사업시행', '관리처분', '착공'].every((s) => now('재건축', s)), '재건축 제한 시점');
+  ok(['구역지정', '추진위', '조합설립', '시행자지정', '건축심의', '사업시행'].every((s) => !now('재개발', s)) && now('재개발', '관리처분') && now('재개발', '착공'), '재개발 제한 시점');
   ok(C.memberLimit(z('재건축', '조합설립'), false, rule) === null && C.memberLimit(null, true, rule) === null, '비규제지역이나 정비사업이 아니면 안내하지 않는다');
   const text = JSON.stringify(C.memberLimit(z('재건축', '조합설립'), true, rule));
   ok(text.includes('10년 이상 소유, 5년 이상 거주') && !/undefined|NaN/.test(text), '예외 문구');

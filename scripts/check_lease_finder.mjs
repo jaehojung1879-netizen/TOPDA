@@ -101,19 +101,20 @@ check('재건축 추정·저가 계약·임대 제외 표시가 단지 자료와
 check('정비사업 표시가 단지 자료와 같고, 30년 안팎 단지에만 붙는다', () => {
   const recs = new Map();
   for (const [rk, file] of Object.entries(man.files)) for (const r of json('cx/' + file).complexes) recs.set(C.idOf(rk, r), r);
-  let zones = 0, moving = 0;
+  let zones = 0, moving = 0; const by = {};
   for (const a of D) {
     const z = C.recZone(recs.get(a.id));
     assert.deepEqual(a.zone || null, z, a.id);
     if (!z) continue;
-    zones += 1; moving += !!z.from;
+    zones += 1; moving += !!z.from; by[a.sido] = (by[a.sido] || 0) + 1;
     assert.ok(a.built_year <= 2000 && man.redev[a.sido], a.id);
-    assert.match(z.label, /^(재건축|재개발) (정비구역 지정|추진위원회|조합설립인가|건축심의|사업시행인가|관리처분인가|착공)$/, a.id);
+    assert.match(z.label, /^(재건축|재개발) (정비구역 지정|추진위원회|조합설립인가|사업시행자 지정|건축심의|사업시행인가|관리처분인가|착공)$/, a.id);
     const note = C.zoneNote(z, man.redev[a.sido], true);
-    assert.ok(note.includes(z.label) && !/undefined|NaN/.test(note), note);
+    assert.ok(note.startsWith((z.by || man.redev[a.sido])[0] + '(') && note.includes(z.label) && !/undefined|NaN/.test(note), note);
   }
   const old = L.filter((a) => a.rebuild && a.zone).length;
-  console.log(`    구역 안 ${zones} · 이주 일정 ${moving} · 재건축 추정 중 확인 ${old}`); assert.ok(zones > 100 && zones < 400 && old > 60);
+  console.log(`    구역 안 ${zones} · 이주 일정 ${moving} · 재건축 추정 중 확인 ${old} ·`, by); assert.ok(zones > 200 && zones < 800 && old > 100);
+  for (const s of ['서울', '경기', '인천']) assert.ok(by[s] >= 15, s);
 });
 check('HUG 기준: 매매 시세의 90%와 수도권 7억·그 밖 5억을 함께 지킨 면적만', () => {
   let pass = 0, over = 0;
